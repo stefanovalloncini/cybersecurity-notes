@@ -1,0 +1,109 @@
+% Source: Di Iorio, "Introduction to Unix Shell" slides (credits: Prandini), up to the Hello World
+%         exercise; lecture of 28 Nov 2026, morning, in person (first 30 minutes).
+\section{The Unix Shell}
+\label{sec:shell-basics}
+
+The module opened with the command line because it is the administrator's first tool for finding out what is happening on a machine. As the lecturer put it, the shell serves two purposes in the rest of the course:
+\begin{itemize}
+    \item as an \textbf{interactive tool}, to check the status of the computer and the network you are working on: which processes run, which files exist, what they contain;
+    \item as a \textbf{programming environment}, to write small \textbf{scripts} that do these checks automatically, for example reading an application's log, the accesses to the machine, or its errors.
+\end{itemize}
+Many shells exist (\texttt{sh}, \texttt{bash}, \texttt{ksh}, \texttt{zsh}, \dots) with small differences. The lecture used \textbf{bash}, the default on most Linux distributions, and did not go into the differences.
+
+\begin{definition}[Shell]
+A \textbf{shell} is a user interface to a Unix operating system (also Linux and macOS) that processes a sequence of characters: it splits the command line into tokens and words, executes the commands with the given parameters, and combines and outputs the results. The shell is not the operating system, only an interface to it. It works as a \textbf{command processor}, reading commands typed on the command line, or as a \textbf{programming environment}, reading commands from a file called a \textbf{script}.
+\end{definition}
+
+\paragraph{A first script.} The Hello World script of the slides shows all the components: comments, commands, and options.
+\begin{minted}{bash}
+#!/bin/bash
+#
+# Hello World script, just printing:
+#    - name of the script
+#    - list of .sh scripts in the folder
+
+echo "Running..."
+echo ".sh scripts in the current dir:"
+ls -ls *.sh
+\end{minted}
+Lines starting with \texttt{\#} are comments. The first line, the \emph{shebang} \texttt{\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\texttt{chmod +x hello.sh}, then \texttt{./hello.sh}). In class the scripts were run by naming the shell instead (\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \texttt{*.sh} is already an \emph{expansion}: the shell replaces it with the names of all files ending in \texttt{.sh} before \texttt{ls} runs (\cref{sec:shell-expansions}).
+
+\begin{remark}[\texttt{sh} is not always bash]
+Beyond the slides. The slides and the lecture also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash}, a minimal POSIX shell: brace expansion, substrings \texttt{\$\{v:0:7\}} and \texttt{source} are bash features and fail there. Run bash scripts with \texttt{bash}, or make them executable with a \texttt{\#!/bin/bash} shebang. Also, the \texttt{/bin/bash} of macOS is the old version 3.2; a few details below differ from bash~4 and~5, and are pointed out where they matter.
+\end{remark}
+
+\subsection{Command-line structure}
+
+A command line consists of one or more \textbf{tokens} separated by metacharacters (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). The first word is the \textbf{command}; the others, if any, are its \textbf{arguments} (parameters). Before running anything, the shell goes through four steps:
+\begin{enumerate}
+    \item \textbf{tokenization} of the input;
+    \item \textbf{expansions}: tokens are transformed into the final list of command, arguments and file names (\cref{sec:shell-expansions});
+    \item \textbf{redirections}, if any, of the input and output streams (\cref{sec:shell-redirections});
+    \item \textbf{execution} of the command.
+\end{enumerate}
+Only after the expansions does the shell have the \enquote{complete} command, with every piece it needs to run it.
+
+\paragraph{Kinds of commands.}
+\begin{itemize}
+    \item \textbf{Built-ins}: internal commands executed by the shell itself, without starting another program: \texttt{echo}, \texttt{printf}, \texttt{cd}, \texttt{pwd}, \texttt{history}, \texttt{kill}, \dots
+    \item \textbf{External} commands: executable files that the shell runs, usually as a child process (\texttt{ls}, \texttt{grep}, \texttt{cat}).
+    \item \textbf{Functions}: a named sequence of commands, with parameters, defined in the shell or in a script.
+    \item \textbf{Aliases}: a string replaced by another one (\emph{alias expansion}), often used to define personal commands or to change the default behaviour of existing ones, e.g.\ \mintinline{bash}{alias ll='ls -l'}.
+\end{itemize}
+Beyond the slides: \texttt{type -a} \emph{name} tells which kind a command is, and lists every definition in order (\texttt{type -a echo} shows both the built-in and \texttt{/bin/echo}).
+
+\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \textbf{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class: \texttt{ls -l} gives the long listing, \texttt{-s} the size of each file, \texttt{-a} includes hidden files; \texttt{du -sh /home/} prints the disk usage of \texttt{/home} as a single summary (\texttt{-s}) in human-readable units (\texttt{-h}). Every command has its own options, and nobody remembers them all: they are looked up in the documentation.
+
+\paragraph{Help and manual.} \texttt{help} documents the bash built-ins (\texttt{help -s cd} prints a one-line synopsis such as \texttt{cd [-L|-P] [dir]}); \texttt{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}.
+
+\begin{remark}[Copying commands from the slides]
+In the PDF of the slides many options are typeset with an en dash instead of a hyphen (\enquote{\texttt{ls –l}}, \enquote{\texttt{grep –i}}). Copied into a terminal, the en dash is not an option marker: \texttt{ls} looks for a file called \enquote{–l} and fails. Retype the hyphens.
+\end{remark}
+
+\subsection{Variables}
+
+Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable is assigned with \texttt{NAME=value} and read with \texttt{\$NAME}, which is the simplest form of \emph{parameter expansion} (\cref{sec:shell-expansions}). Two syntax rules: there must be \textbf{no spaces} around \texttt{=}, and \textbf{no \texttt{\$}} on the left side.
+
+\begin{minted}{bash}
+NAME=Angelo
+echo NAME       # NAME     (just a word)
+echo $NAME      # Angelo
+NAME = 8        # NAME: command not found
+$NAME=8         # Angelo=8: command not found
+echo $NAME      # Angelo   (unchanged)
+\end{minted}
+The class went through this example line by line. \texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above: the shell first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist.
+
+\begin{summary}
+\begin{itemize}
+    \item The shell is the user interface to the operating system: interactive command processor, or interpreter of scripts. Administrators use it to inspect the machine and to automate checks (logs, accesses, errors).
+    \item A command line is split into tokens; the first word is the command, the rest are arguments; arguments starting with \texttt{-} are options, and can be grouped.
+    \item Processing order: tokenization, expansions, redirections, execution.
+    \item Commands are built-ins, external programs, functions, or aliases. Documentation: \texttt{help} for built-ins, \texttt{man} for programs.
+    \item Variables: \texttt{NAME=value} with no spaces and no \texttt{\$}; \texttt{\$NAME} reads the value. Expansion happens before the command is looked up.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+(Slides, \enquote{Exercise Hello World}.) Write a script that clears the terminal screen, stores the string \enquote{Hello World script:} in a variable, prints the value of the variable followed by a newline, and then prints the full content of the script itself.
+\end{exercise}
+\begin{solution}
+In a script, \texttt{\$0} holds the name the script was run with, so \texttt{cat "\$0"} prints the script itself.
+\begin{minted}{bash}
+#!/bin/bash
+clear
+MSG="Hello World script:"
+echo "$MSG"          # echo ends its output with a newline
+cat "$0"
+\end{minted}
+Run it with \texttt{bash hello.sh}. Writing \texttt{echo MSG} would print the word \texttt{MSG}, not the value. In class the script was written with the \texttt{pico} editor; any editor works.
+\end{solution}
+
+\begin{exercise}
+What do \texttt{COUNT = 3} and \texttt{\$COUNT=3} do in bash, if \texttt{COUNT} currently holds \texttt{7}?
+\end{exercise}
+\begin{solution}
+Neither assigns. \texttt{COUNT = 3} runs a command named \texttt{COUNT} with the arguments \texttt{=} and \texttt{3} (\enquote{command not found}). In \texttt{\$COUNT=3} the shell first expands \texttt{\$COUNT}, giving the single word \texttt{7=3}, and tries to run a command with that name. The assignment is \texttt{COUNT=3}.
+\end{solution}

@@ -1,0 +1,237 @@
+% Source: Di Iorio, "Introduction to Unix Shell" slides (credits: Prandini), "Shell expansion" part
+%         (Exercises 1 and 2); lecture of 28 Nov 2026, morning, in person (about 0:16--1:16).
+%         All outputs below were checked in bash.
+\section{Shell Expansions and Quoting}
+\label{sec:shell-expansions}
+
+Before a command is executed, the shell transforms the tokenized command line through a series of \textbf{expansions}, performed in a fixed order: at each step a token is replaced by its expansion. The lecturer called them \enquote{one of the main topics of today}: they are what make one short line act on many files, and most surprises in shell scripts come from them. To see the command that actually runs after all expansions, run the script with \texttt{bash -x script.sh}: every command is printed, expanded, before it is executed.
+
+\subsection{From the command line to the command}
+
+\paragraph{Lexical analysis and parsing.} The line is split into tokens at the metacharacters (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). Tokens are words, keywords, I/O redirectors, and semicolons. Then:
+\begin{itemize}
+    \item if the first token is an \emph{opening} keyword (\texttt{if}, \texttt{while}, \texttt{for}, \texttt{case}, \dots), the command is a \textbf{compound command}: the shell reads the following tokens until the matching closing keyword;
+    \item if it is a keyword but not an opening one (\texttt{then}, \texttt{fi}, \texttt{done}), it is a syntax error (\mintinline{text}{syntax error near unexpected token `then'});
+    \item the first token is checked against the list of \textbf{aliases}; if it matches, the alias definition is substituted and the process restarts.
+\end{itemize}
+
+\paragraph{The order of the expansions.} The slides show the diagram of the Korn shell, but the structure is the same in bash. In bash the order is:
+\begin{enumerate}
+    \item brace expansion;
+    \item tilde expansion, parameter expansion, arithmetic expansion and command substitution, from left to right;
+    \item word splitting;
+    \item pathname expansion;
+    \item quote removal.
+\end{enumerate}
+The command is then looked up and executed (\cref{subsec:shell-lookup}).
+
+\paragraph{Escaping and quoting.} Some expansions can be suppressed by \emph{quoting}:
+\begin{itemize}
+    \item a \textbf{backslash} \texttt{\textbackslash} removes the special meaning of the next character;
+    \item \textbf{single quotes} \mintinline{bash}{'...'} preserve the literal value of every character: no expansion at all;
+    \item \textbf{double quotes} \mintinline{bash}{"..."} preserve the literal value of every character except \texttt{\$}, \mintinline{bash}{`} and \texttt{\textbackslash}: parameter expansion, command substitution, and arithmetic expansion still happen, the other expansions do not.
+\end{itemize}
+Choosing between the two kinds of quotes chooses which expansions happen. \Cref{tab:shell-expansions} summarises them.
+
+\begin{table}[H]
+\centering
+\caption{Bash expansions, in the order they are performed, and whether each happens inside double quotes. Nothing is expanded inside single quotes.}
+\label{tab:shell-expansions}
+\begin{tabularx}{\textwidth}{@{}l l X c@{}}
+\toprule
+\textbf{Expansion} & \textbf{Syntax} & \textbf{Example} & \textbf{In \texttt{"\dots"}} \\
+\midrule
+Brace      & \texttt{pre\{x,y\}post}, \texttt{\{x..y\}} & \texttt{echo 1\{a,b\}} $\to$ \texttt{1a 1b} & no \\
+Tilde      & \texttt{\textasciitilde}, \texttt{\textasciitilde user} & \texttt{echo \textasciitilde} $\to$ \texttt{/home/tom} & no \\
+Parameter  & \texttt{\$name}, \texttt{\$\{name\}} & \texttt{echo \$HOME} & yes \\
+Command    & \texttt{\$(cmd)}, \texttt{\textasciigrave cmd\textasciigrave} & \texttt{echo \$(date +\%Y)} $\to$ \texttt{2026} & yes \\
+Arithmetic & \texttt{\$((expr))} & \texttt{echo \$((8+17))} $\to$ \texttt{25} & yes \\
+Word splitting & on spaces, tabs, newlines & unquoted results become separate words & no \\
+Pathname   & \texttt{*}, \texttt{?}, \texttt{[\dots]} & \texttt{ls *.txt} & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Brace and tilde expansion}
+
+\textbf{Brace expansion} generates arbitrary strings. It resembles pathname expansion, but the generated names do not have to exist. The syntax is a preamble, a list of comma-separated strings or a sequence \texttt{x..y} in braces, and a postscript; the preamble and the postscript are combined with every element. Brace expansions can be nested or combined, giving all combinations. It is \emph{not} performed inside double quotes.
+\begin{minted}{bash}
+echo 1{a,b,c}           # 1a 1b 1c
+echo {a,b,c}1           # a1 b1 c1
+echo {a-c}1             # {a-c}1      (not a valid brace expression: left as it is)
+echo {a..c}1            # a1 b1 c1
+echo {a,b,c}{d,e,f}     # ad ae af bd be bf cd ce cf
+echo "{a,b}"            # {a,b}
+\end{minted}
+The class was asked how \texttt{\{a-c\}1} expands. The lecturer suggested either \texttt{a-c1} or a syntax error, depending on the shell. In bash it is neither: a hyphen is not a valid range, so the braces are not a brace expression, and the word is printed unchanged as \texttt{\{a-c\}1}.
+
+\textbf{Tilde expansion} replaces \texttt{\textasciitilde} at the start of a word with the home directory of the current user (the value of \texttt{\$HOME}), and \texttt{\textasciitilde}\emph{username} with the home directory of that user, if the user exists. It is not performed inside double quotes either. As the lecturer stressed, an expansion only builds a piece of the final command: \texttt{\textasciitilde alice} is just a path, and listing the directory still needs \texttt{ls \textasciitilde alice}.
+
+\paragraph{In class: Exercise 1.} The task (\cref{ex:shell-docs-tree}) was to create a directory \texttt{docs} with one subdirectory per year, 2030 and 2031, each containing one subdirectory per month. The lecturer's method is worth copying: first build the names with \texttt{echo}, check them, and only then replace \texttt{echo} with \texttt{mkdir}. The first attempt failed with \enquote{No such file or directory}, because \texttt{mkdir} does not create missing parent directories; the manual page gives the option \texttt{-p}, which creates the intermediate directories (and does not complain about existing ones). The slides note that this is an over-simplification: a real script would also check the directories and set their permissions.
+
+\subsection{Parameter expansion}
+
+The character \texttt{\$} introduces parameter expansion, command substitution, and arithmetic expansion. The basic forms are \texttt{\$\{param\}} and \texttt{\$param}, replaced by the value of \texttt{param}. The braces are required when the name is followed by characters that could be part of it: \texttt{\$\{MSG\}2} is the value of \texttt{MSG} followed by \texttt{2}, while \texttt{\$MSG2} is the value of a different variable, \texttt{MSG2}. Other useful forms:
+\begin{itemize}
+    \item \texttt{\$\{param:offset:length\}}: substring, starting at \texttt{offset} (from 0), \texttt{length} characters (to the end if omitted), as in Python's slicing;
+    \item \texttt{\$\{param:-word\}}: if \texttt{param} is unset or empty, the expansion of \texttt{word}; otherwise the value of \texttt{param}. Used for \textbf{default values};
+    \item \texttt{\$\{param:=word\}}: the same, but \texttt{word} is also \textbf{assigned} to \texttt{param}, so the variable stays set for the rest of the script;
+    \item \texttt{\$\{param:+word\}}: if \texttt{param} is set and not empty, the expansion of \texttt{word} (an \emph{alternative} value); otherwise nothing.
+\end{itemize}
+Parameter expansion \emph{is} performed inside double quotes, which is how messages that contain the name of a file or a user are built: \mintinline{bash}{echo "Hello, $USER"}.
+
+The class predicted the output of the demo on the slides, line by line:
+\begin{minted}{bash}
+MSG="Welcome to Bash."
+echo ${MSG}                     # Welcome to Bash.
+echo $MSG                       # Welcome to Bash.
+echo {$MSG}                     # {Welcome to Bash.}   (braces before $: plain characters)
+echo $MSG2                      #                      (empty: MSG2 is not set)
+echo ${MSG}2                    # Welcome to Bash.2
+echo {$MSG}2                    # {Welcome to Bash.}2
+echo ${MSG:0:7}                 # Welcome
+echo ${MSG:7}                   # to Bash.             (from offset 7, with the leading space)
+echo ${WELCOME:-"Benvenuti"}    # Benvenuti            (WELCOME unset: default)
+echo ${WELCOME:+"Benvenuti"}    #                      (WELCOME unset: nothing)
+echo ${MSG:+"MSG is defined"}   # MSG is defined
+echo ${WELCOME:="Benvenuti"}    # Benvenuti            (and assigns it)
+echo $WELCOME                   # Benvenuti
+\end{minted}
+Points that came up: \texttt{\$MSG2} is not an error, just the empty value of an undefined variable; the shell prints an empty line. \texttt{\{\$MSG\}} keeps the braces because parameter expansion is \texttt{\$\{} followed by the name: a brace \emph{before} the \texttt{\$} is an ordinary character.
+
+\begin{remark}[\texttt{:+} never assigns]
+In class the \texttt{:+} form was at first described as overwriting the variable. It does not: of the four forms only \texttt{:=} changes the variable. \texttt{:-} and \texttt{:=} are used when the variable is \emph{missing} (a default file name, say). \texttt{:+} is used to produce something only when the variable \emph{is} set, for example an option that appears only if a value was given: \mintinline{bash}{grep ${IGNORE:+-i} "$WORD" file}. Beyond the slides, a fifth form is handy in scripts: \texttt{\$\{param:?message\}} stops the script with \texttt{message} if \texttt{param} is unset or empty.
+\end{remark}
+
+\subsection{Command substitution}
+
+\textbf{Command substitution} replaces a command with its output. Bash runs the command in a \emph{subshell} (a separate child environment) and substitutes its standard output, with trailing newlines removed. There are two syntaxes: \texttt{\$(command)} and the older \mintinline{bash}{`command`}, still supported. Substitutions can be nested; with \texttt{\$(\dots)} nesting needs no escaping. It is performed inside double quotes. Combined with an assignment, it stores the result of a check in a variable for later use: \mintinline{bash}{NOW=$(date +%H:%M)}.
+
+\paragraph{In class: Exercise 2.} The script of \cref{ex:shell-sysinfo} greets the user and prints the date, the week of the year, and information about the machine. The lecturer first wrote \mintinline{bash}{echo "Today is date"}, which prints the word \texttt{date}: without \texttt{\$(\dots)} a command name is just a string, an argument of \texttt{echo}. With \texttt{\$(date)} the output of the command is printed instead. The option that gives the week number was found in the manual page of \texttt{date}.
+
+\subsection{Arithmetic expansion}
+
+\texttt{\$((expression))} evaluates an integer arithmetic expression and is replaced by the result. It must not be confused with command substitution, which has \emph{one} pair of parentheses: \texttt{\$( 8 + 17 )} tries to run a command called \texttt{8}. Inside the double parentheses variables can be written with or without \texttt{\$}. It is performed inside double quotes.
+\begin{minted}{bash}
+COUNTER=5
+echo $((8+17))              # 25
+echo $((9%4))               # 1     (remainder)
+echo $(( $COUNTER + 1 ))    # 6
+echo $(( COUNTER + 1 ))     # 6
+echo $(( COUNTER++ ))       # 5     (post-increment: prints 5, then COUNTER is 6)
+echo $(( $COUNTER++ ))      # error: $COUNTER is expanded first, giving 5++
+echo '$((8+7))'             # $((8+7))
+echo "$((9+9))"             # 18
+\end{minted}
+Asked which of the last two increments is correct, the class answered the first. In the second, parameter expansion replaces \texttt{\$COUNTER} by its value before the arithmetic is evaluated, and \texttt{5++} tries to increment a number instead of a variable (bash reports \texttt{syntax error: operand expected}).
+
+\subsection{Word splitting and pathname expansion}
+
+The results of the unquoted expansions are then \textbf{split into words}, by default at spaces, tabs and newlines. Each word is then scanned for the characters \texttt{*}, \texttt{?} and \texttt{[}. A word that contains one of them is a \textbf{pattern} and is replaced by the alphabetically sorted list of the existing file names that match it. If nothing matches, bash leaves the word as it is. Neither step happens inside double quotes. In class: \texttt{ls *.txt} lists all the \texttt{.txt} files of the current directory, and \texttt{mv [0-9]*.tgz ../bak/} moves archives into \texttt{../bak/}. The expansion happens first, and \texttt{mv} only receives the names that exist. This is how scripts select the files to move, archive or delete: the condition is written as a pattern.
+
+\begin{remark}[Patterns are not regular expressions]
+The slides and the lecture call these patterns regular expressions. They are \emph{glob patterns}, with a different syntax: \texttt{*} matches any string (also empty), \texttt{?} any single character, \texttt{[0-9]} one character of the set. So \texttt{[0-9]*.tgz} matches the \texttt{.tgz} files whose name \emph{starts} with a digit, whatever follows, e.g.\ \texttt{2026-backup.tgz}, and not, as said in class, only those whose name contains only digits. In a regular expression (\cref{sec:shell-redirections}) \texttt{*} means instead \enquote{zero or more of the previous item}, and \texttt{[0-9]+} would be a sequence of digits.
+\end{remark}
+
+\subsection{Quoting in practice}
+
+The quoting demo of the slides, checked in bash (\texttt{\$HOME} is \texttt{/home/tom}):
+\begin{minted}{bash}
+echo "Use \" to weak escape."     # Use " to weak escape.
+echo "Use ' to strong escape"     # Use ' to strong escape
+echo "Use \$((...)) for math"     # Use $((...)) for math
+echo "Use \$(...) for commands"   # Use $(...) for commands
+echo ~/{a,b}                      # /home/tom/a /home/tom/b
+echo "~/{a,b}"                    # ~/{a,b}
+HELLO="Hello      World"
+echo $HELLO                       # Hello World
+echo "$HELLO"                     # Hello      World
+echo '$((8+7))'                   # $((8+7))
+echo "$((8+7))"                   # 15
+echo $((8+7))                     # 15
+echo 'Year: $(date +%Y) '         # Year: $(date +%Y)
+echo "Year: $(date +%Y) "         # Year: 2026
+echo "TXTs: *.txt"                # TXTs: *.txt
+echo TXTs: *.txt                  # TXTs: a.txt b.txt   (the .txt files present)
+\end{minted}
+Inside double quotes the backslash escapes \texttt{"} and \texttt{\$}, so \texttt{\textbackslash\$((} is no longer the start of an arithmetic expansion but two plain characters. \texttt{\textasciitilde} and braces are not expanded in double quotes; \texttt{\$(\dots)} and \texttt{\$((\dots))} are.
+
+\begin{remark}[Who collapses the spaces]
+In class the difference between \texttt{echo \$HELLO} and \texttt{echo "\$HELLO"} was explained as \texttt{echo} collapsing the spaces. It is the shell that does it, through word splitting. Unquoted, the value is split into two words, \texttt{Hello} and \texttt{World}, so \texttt{echo} receives two arguments and prints them separated by one space, as it always does. Quoted, the value stays one argument, spaces included. The difference is not about printing. \mintinline{bash}{F="my file"; ls $F} asks \texttt{ls} for two files, \texttt{my} and \texttt{file}, neither of which exists.
+\end{remark}
+
+\begin{remark}[Always quote expansions]
+Beyond the slides, and important for security scripts. An unquoted \texttt{\$var} is split into words and then expanded as a pattern. A file name with a space becomes two arguments, a value containing \texttt{*} becomes a list of files, and an empty value disappears altogether. A script that runs \texttt{rm \$FILE} on a name an attacker can choose may delete other files. The rule is to write \texttt{"\$var"} and \texttt{"\$(command)"} unless splitting is wanted. For the same reason, a file name that starts with \texttt{-} can be taken for an option: \texttt{rm -- "\$f"} marks the end of the options.
+\end{remark}
+
+\subsection{Command look-up and execution}
+\label{subsec:shell-lookup}
+
+After the expansions, the unquoted \texttt{\textbackslash}, \texttt{\textquotesingle} and \texttt{"} characters are removed (\emph{quote removal}), the redirections are set up (\cref{sec:shell-redirections}), and the command to execute is searched in this order: (1)~functions, (2)~built-ins, (3)~executables in the directories listed in \texttt{\$PATH}. Then it runs.
+
+\begin{remark}[\texttt{PATH} and privileged scripts]
+Beyond the slides. Because external commands are found through \texttt{\$PATH}, whoever controls a directory early in \texttt{PATH} controls what \texttt{ls} or \texttt{cp} means. If a script run by root inherits a \texttt{PATH} that contains \texttt{.} or a directory writable by other users, an attacker can place a program called \texttt{ls} there and have it run with root privileges. Scripts that run with privileges (from \texttt{cron}, at boot, through \texttt{sudo}) should set \texttt{PATH} explicitly or call commands by absolute path.
+\end{remark}
+
+\begin{summary}
+\begin{itemize}
+    \item Bash order: brace; tilde, parameter, arithmetic, command (left to right); word splitting; pathname; quote removal. \texttt{bash -x} shows the result.
+    \item Single quotes: nothing is expanded. Double quotes: only \texttt{\$\dots} (parameter, command, arithmetic) is expanded. Backslash: escapes one character.
+    \item Brace expansion generates strings, existing or not (\texttt{\{a,b\}}, \texttt{\{1..12\}}); tilde gives home directories.
+    \item \texttt{\$\{p:-w\}} default, \texttt{\$\{p:=w\}} default and assign, \texttt{\$\{p:+w\}} alternative if set, \texttt{\$\{p:o:l\}} substring.
+    \item \texttt{\$(cmd)} is replaced by the output of \texttt{cmd}; \texttt{\$((expr))} by the value of the expression.
+    \item Unquoted results are split into words and glob patterns (\texttt{*}, \texttt{?}, \texttt{[\dots]}) are replaced by matching file names. Quote expansions (\texttt{"\$var"}) unless splitting is wanted.
+    \item Look-up order: functions, built-ins, \texttt{\$PATH}.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:shell-docs-tree}
+(Slides, Exercise 1.) With one command, create in the current directory the hierarchy \texttt{docs/2030/01}, \dots, \texttt{docs/2030/12}, \texttt{docs/2031/01}, \dots, \texttt{docs/2031/12}.
+\end{exercise}
+\begin{solution}
+\begin{minted}{bash}
+echo  docs/{2030,2031}/{01..12}      # check the 24 names first
+mkdir -p docs/{2030,2031}/{01..12}   # -p creates docs/ and docs/20xx/ as needed
+\end{minted}
+The two brace expressions give all $2 \times 12$ combinations, and \texttt{\{2030..2031\}} works as well. Without \texttt{-p}, \texttt{mkdir} fails because \texttt{docs} does not exist yet. Bash~4 and later keep the leading zero of \texttt{\{01..12\}}; the old bash~3.2 of macOS produces \texttt{1 2 \dots\ 12}, so there the months must be listed: \texttt{\{01,02,03,04,05,06,07,08,09,10,11,12\}}.
+\end{solution}
+
+\begin{exercise}
+\label{ex:shell-sysinfo}
+(Slides, Exercise 2.) Write a script that prints the name of the logged user, the current date and week of the year, and information about the system, in this form:
+\begin{minted}{text}
+Hello, diiorio.
+
+Today's date is Sun Nov 17 11:54:37 CET 2019, this is week 46.
+
+Your OS is Linux 4.9.0-9-amd64 running on a x86_64 processor.
+\end{minted}
+\end{exercise}
+\begin{solution}
+\begin{minted}{bash}
+#!/bin/bash
+echo "Hello, $USER."
+echo
+echo "Today's date is $(date), this is week $(date +%V)."
+echo
+echo "Your OS is $(uname -s) $(uname -r) running on a $(uname -m) processor."
+\end{minted}
+\texttt{\$USER} is a parameter expansion and \texttt{\$(\dots)} command substitution, both performed inside double quotes. \texttt{date +\%V} is the ISO week number (\texttt{\%U} and \texttt{\%W} count weeks from Sunday and from Monday instead). \texttt{uname -s}, \texttt{-r} and \texttt{-m} give the kernel name, its release, and the hardware type.
+\end{solution}
+
+\begin{exercise}
+A directory contains \texttt{a.txt} and \texttt{b.txt}. What do these lines print? \texttt{X="*.txt"}, then \texttt{echo \$X}, \texttt{echo "\$X"}, \mintinline{bash}{echo '$X'}, \texttt{echo \$(echo \$X | wc -w)}.
+\end{exercise}
+\begin{solution}
+\texttt{echo \$X} prints \texttt{a.txt b.txt}: the unquoted value is expanded as a pattern (the assignment itself does not expand it). \texttt{echo "\$X"} prints \texttt{*.txt}: parameter expansion happens in double quotes, pathname expansion does not. \mintinline{bash}{echo '$X'} prints \texttt{\$X}: nothing is expanded in single quotes. The last line prints \texttt{2}: inside the substitution \texttt{\$X} becomes two file names, which \texttt{wc -w} counts.
+\end{solution}
+
+\begin{exercise}
+\texttt{DIR="My Documents"}. Why does \texttt{ls \$DIR} fail, and how do you fix it? What does \texttt{ls \textasciitilde/"\$DIR"} do?
+\end{exercise}
+\begin{solution}
+Word splitting turns the unquoted value into two arguments, \texttt{My} and \texttt{Documents}, and \texttt{ls} reports that neither exists. \texttt{ls "\$DIR"} passes one argument. In \texttt{ls \textasciitilde/"\$DIR"} the tilde is outside the quotes, so it is expanded to the home directory, and the quoted part stays one word: the command lists \texttt{\$HOME/My Documents}.
+\end{solution}

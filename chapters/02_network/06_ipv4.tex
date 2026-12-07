@@ -1,0 +1,130 @@
+% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 1-33: the IPv4
+%         protocol, header and fragmentation (written from the slides only; IP forwarding was
+%         announced in class for the lecture of Friday 4 Dec).
+\section{The IPv4 Protocol}
+\label{sec:net-ipv4}
+
+Written from the slides. The Internet architecture puts \textbf{IP} at the network layer (layer 3), with \textbf{ICMP} beside it for control and \textbf{ARP} between it and the link layer; above it, the transport protocols \textbf{TCP} and \textbf{UDP} (layer 4) and the applications (e-mail, FTP, Telnet, web, \dots). The link and physical layers are not specified by the Internet architecture: IP runs over Ethernet, Wi-Fi, and anything else.
+
+\begin{definition}[IPv4, RFC 791]
+The Internet Protocol, version 4:
+\begin{itemize}
+    \item operates over packet switching in \textbf{connectionless} mode;
+    \item transmits packets, called \textbf{datagrams}, from source to destination across heterogeneous networks;
+    \item identifies hosts and routers with fixed-length addresses, grouped into IP networks (\cref{sec:net-forwarding});
+    \item fragments and reassembles datagrams when needed;
+    \item provides a \textbf{best-effort} service: no mechanism increases the reliability of the end-to-end path, and there is no flow control or sequence control (no ARQ, automatic repeat request). Reliability, if needed, is left to higher layers (TCP).
+\end{itemize}
+\end{definition}
+
+IPv4 addresses are 32 bits, written in dotted decimal notation (\cref{sec:net-addressing}). The theoretical maximum is $2^{32} = 4{,}294{,}967{,}296$ addresses, but the usable number is much lower. They are allocated by IANA to the Regional Internet Registries (RIRs).
+
+\subsection{The header}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.42cm, y=0.62cm,
+    fl/.style={draw, font=\scriptsize, align=center, inner sep=0pt, anchor=south west}]
+    \foreach \b in {0,8,16,24,31} \node[font=\tiny, text=themegray] at (\b+0.5,6.35) {\b};
+    \newcommand{\netfld}[4]{\node[fl, minimum width=#3*0.42cm, minimum height=0.62cm] at (#1,#2) {#4};}
+    \netfld{0}{5}{4}{Version}
+    \netfld{4}{5}{4}{IHL}
+    \netfld{8}{5}{8}{Type of Service}
+    \netfld{16}{5}{16}{Total Length}
+    \netfld{0}{4}{16}{Identification}
+    \netfld{16}{4}{3}{Flags}
+    \netfld{19}{4}{13}{Fragment Offset}
+    \netfld{0}{3}{8}{TTL}
+    \netfld{8}{3}{8}{Protocol}
+    \netfld{16}{3}{16}{Header Checksum}
+    \netfld{0}{2}{32}{Source Address}
+    \netfld{0}{1}{32}{Destination Address}
+    \netfld{0}{0}{24}{Options (variable)}
+    \netfld{24}{0}{8}{Padding}
+    \draw[decorate, decoration={brace, amplitude=4pt}, themegray] (32.3,6) -- node[right=5pt, font=\scriptsize] {20 bytes} (32.3,1);
+\end{tikzpicture}
+\caption{The IPv4 header, 32 bits per row. The header is followed by the user data.}
+\label{fig:net-ipv4-header}
+\end{figure}
+
+The fields (the protocol control information, PCI):
+\begin{itemize}
+    \item \textbf{Version}: the header format, 4 for IPv4.
+    \item \textbf{IHL} (Internet Header Length): header length in 32-bit words; minimum 5 (20 bytes).
+    \item \textbf{Type of Service}: the requested type of service, also used as a sort of priority; today redefined as DSCP + ECN (RFC 2474, RFC 3168).
+    \item \textbf{Total Length}: length of the whole datagram in bytes; at most 65535, though not every implementation handles that size.
+    \item \textbf{Identification}: a value that associates the fragments of the same datagram.
+    \item \textbf{Flags}: bit 0 always 0; bit 1 \textbf{DF} (Don't Fragment: 0 = fragmentation allowed, 1 = not allowed); bit 2 \textbf{MF} (More Fragments: 0 = last fragment, 1 = more follow).
+    \item \textbf{Fragment Offset}: position of this fragment in the original datagram, as a distance from the start in units of 64 bits (8 bytes).
+    \item \textbf{TTL} (Time To Live): the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram.
+    \item \textbf{Protocol}: the higher-layer protocol of the payload (beyond the slides: 1 = ICMP, 6 = TCP, 17 = UDP).
+    \item \textbf{Header Checksum}: error check on the header only, recomputed by every node, since the TTL changes.
+    \item \textbf{Source} and \textbf{Destination Address}.
+    \item \textbf{Options}: related to the transfer (route recording, security mechanisms), hence of variable length; \textbf{Padding} makes the header length a multiple of 32 bits.
+\end{itemize}
+
+The IPv4 header provides three main functions: \textbf{addressing} (source and destination), \textbf{fragmentation} (adapting the datagram size along the path), and \textbf{control} (the TTL removes packets that are not reaching their destination, mitigating malfunctions such as routing loops).
+
+\subsection{Fragmentation}
+
+The maximum payload a layer-2 frame can carry depends on the technology: the \textbf{MTU} (Maximum Transmission Unit), in bytes (1500 for Ethernet). A datagram created on a network with a large MTU may have to cross one with a smaller MTU; in principle any node connected to different layer-2 technologies faces this problem. Therefore:
+\begin{itemize}
+    \item any node running IP must be able to fragment a datagram, and may do so, unless the DF flag forbids it;
+    \item fragments may be fragmented again in later nodes; numbering by offset was designed to make renumbering the fragments of a fragment easy;
+    \item intermediate nodes do \emph{not} reassemble: only the receiving end host does.
+\end{itemize}
+The datagram's data are virtually divided into 8-byte blocks, numbered from 0; each fragment carries a copy of the header, with the number of its first block in Fragment Offset. Hence every fragment except the last carries a multiple of 8 data bytes.
+
+\paragraph{Reassembly.} IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received. Fragments of the same datagram share \emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete.
+
+\begin{example}[Offset computation]
+A datagram with a 20-byte header and 80 bytes of data (offset 0) reaches node X, whose outgoing link has an MTU of 64 bytes (512 bits). At most $64 - 20 = 44$ data bytes fit, rounded down to a multiple of 8: 40. Node X sends two fragments of $20 + 40 = 60$ bytes, with offsets 0 and $40/8 = 5$.
+
+The first fragment then reaches node Y, whose MTU is 38 bytes (304 bits): at most 18 data bytes, rounded down to 16. Its 40 data bytes become three fragments with 16, 16 and 8 data bytes (36, 36 and 28 bytes in total), with offsets 0, 2 and 4. The offsets remain relative to the \emph{original} datagram.
+\end{example}
+
+\begin{example}[A more realistic case]
+A host on an open Wi-Fi network (MTU 2304 bytes) sends a datagram of $20 + 2284$ bytes, i.e.\ 285.5 blocks of data: offset 0, MF = 0.
+\begin{itemize}
+    \item Router X forwards it on Ethernet (MTU 1500): fragment 1 carries 1480 bytes (185 blocks), offset 0, MF = 1; fragment 2 carries the remaining 804 bytes (100.5 blocks), offset 185, MF = 0. Total lengths $1500 + 824 = 2324 = 2304 + 20$: one extra header.
+    \item Router Y forwards them into a VXLAN tunnel (MTU 1450): fragment 1 becomes 1424 bytes (178 blocks), offset 0, MF = 1, plus 56 bytes (7 blocks), offset 178, MF = 1; fragment 2 fits and passes unchanged (offset 185, MF = 0). Total $1444 + 76 + 824 = 2344 = 2304 + 20 + 20$.
+    \item Router Z forwards them on Ethernet (MTU 1500): they all fit, nothing changes. The receiver reassembles 2284 bytes from three fragments.
+\end{itemize}
+Note that a middle fragment keeps MF = 1 even though it is the last piece of a fragment: only the piece that ends the \emph{original} datagram has MF = 0. The slides include captures of this exchange on each link; in the opposite direction the fragmentation is different, since it depends on the MTUs met along that path.
+\end{example}
+
+\begin{remark}[Fragmentation and security]
+Beyond the slides. Fragments are a classic tool for attacks and evasion. Overlapping fragments with inconsistent content were used to crash old stacks (the 1997 \emph{Teardrop} attack) and to evade firewalls and intrusion detection systems, which may reassemble differently from the target host; tiny fragments can split the TCP header across two fragments so that a filter looking at the first one does not see the ports. Holding incomplete datagrams also consumes the receiver's memory. Modern systems drop overlapping fragments, and IPv6 forbids them. Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}), relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
+\end{remark}
+
+\begin{summary}
+\begin{itemize}
+    \item IPv4 (RFC 791): connectionless, best-effort datagram delivery across heterogeneous networks; 32-bit addresses.
+    \item Header: 20 bytes minimum (IHL = 5); key fields: Total Length, Identification, DF/MF, Fragment Offset (8-byte units), TTL, Protocol, header-only checksum, addresses.
+    \item TTL: decremented at each hop, datagram discarded at 0; checksum recomputed at each hop.
+    \item Fragmentation when the MTU is too small (Ethernet: 1500): any node may fragment (unless DF), only the destination reassembles, using (source, destination, protocol, identification) and offsets; data in all fragments but the last are multiples of 8 bytes.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+A datagram of total length 4000 bytes (20-byte header, no options) must be sent on an Ethernet link with MTU 1500. Give, for each fragment, the total length, the Fragment Offset and the MF flag.
+\end{exercise}
+\begin{solution}
+Data: $4000 - 20 = 3980$ bytes. Each fragment can carry at most $1500 - 20 = 1480$ bytes, a multiple of 8 (185 blocks). Fragments: 1480 data bytes, total 1500, offset 0, MF = 1; 1480 bytes, total 1500, offset 185, MF = 1; $3980 - 2960 = 1020$ bytes, total 1040, offset 370, MF = 0.
+\end{solution}
+
+\begin{exercise}
+Why is the header checksum recomputed at every hop, while it covers only the header? Why is the offset expressed in 8-byte units?
+\end{exercise}
+\begin{solution}
+Each router decrements the TTL (and may change other fields, e.g.\ when fragmenting), so the header changes at every hop and the checksum must follow. It covers only the header to keep processing cheap at every router; protecting the data is left to the end hosts (transport layer). The offset field has 13 bits, while the total length can reach $2^{16} - 1$ bytes: counting in 8-byte units ($2^{13} \cdot 8 = 2^{16}$) lets 13 bits cover any position in the largest datagram, at the price of fragments (except the last) carrying multiples of 8 bytes.
+\end{solution}
+
+\begin{exercise}
+Why do routers not reassemble fragments?
+\end{exercise}
+\begin{solution}
+Fragments of the same datagram may follow different paths, so an intermediate router may never see all of them; waiting for them would require buffers and timers in every router and slow down forwarding, and the next link might require fragmenting again anyway. Only the destination is certain to receive all the fragments, so it reassembles.
+\end{solution}
