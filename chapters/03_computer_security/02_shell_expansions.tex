@@ -63,7 +63,7 @@ echo {a..c}1            # a1 b1 c1
 echo {a,b,c}{d,e,f}     # ad ae af bd be bf cd ce cf
 echo "{a,b}"            # {a,b}
 \end{minted}
-The class was asked how \texttt{\{a-c\}1} expands. The lecturer suggested either \texttt{a-c1} or a syntax error, depending on the shell. In bash it is neither: a hyphen is not a valid range, so the braces are not a brace expression, and the word is printed unchanged as \texttt{\{a-c\}1}.
+The lecturer asked how \texttt{\{a-c\}1} expands, and answered himself: there is no expansion, because a hyphen is not valid brace syntax (he added that, depending on the shell, it might also be a syntax error). In bash the braces without a comma or \texttt{..} are not a brace expression, and the word is printed unchanged as \texttt{\{a-c\}1}.
 
 \textbf{Tilde expansion} replaces \texttt{\textasciitilde} at the start of a word with the home directory of the current user (the value of \texttt{\$HOME}), and \texttt{\textasciitilde}\emph{username} with the home directory of that user, if the user exists. It is not performed inside double quotes either. As the lecturer stressed, an expansion only builds a piece of the final command: \texttt{\textasciitilde alice} is just a path, and listing the directory still needs \texttt{ls \textasciitilde alice}.
 
@@ -73,7 +73,7 @@ The class was asked how \texttt{\{a-c\}1} expands. The lecturer suggested either
 
 The character \texttt{\$} introduces parameter expansion, command substitution, and arithmetic expansion. The basic forms are \texttt{\$\{param\}} and \texttt{\$param}, replaced by the value of \texttt{param}. The braces are required when the name is followed by characters that could be part of it: \texttt{\$\{MSG\}2} is the value of \texttt{MSG} followed by \texttt{2}, while \texttt{\$MSG2} is the value of a different variable, \texttt{MSG2}. Other useful forms:
 \begin{itemize}
-    \item \texttt{\$\{param:offset:length\}}: substring, starting at \texttt{offset} (from 0), \texttt{length} characters (to the end if omitted), as in Python's slicing;
+    \item \texttt{\$\{param:offset:length\}}: substring, starting at \texttt{offset} (from 0), \texttt{length} characters (to the end if omitted). The lecturer compared it to Python's slicing: \texttt{\$\{s:2:3\}} is \texttt{s[2:5]}, since the second number is a length, not an end position;
     \item \texttt{\$\{param:-word\}}: if \texttt{param} is unset or empty, the expansion of \texttt{word}; otherwise the value of \texttt{param}. Used for \textbf{default values};
     \item \texttt{\$\{param:=word\}}: the same, but \texttt{word} is also \textbf{assigned} to \texttt{param}, so the variable stays set for the rest of the script;
     \item \texttt{\$\{param:+word\}}: if \texttt{param} is set and not empty, the expansion of \texttt{word} (an \emph{alternative} value); otherwise nothing.
@@ -90,17 +90,17 @@ echo $MSG2                      #                      (empty: MSG2 is not set)
 echo ${MSG}2                    # Welcome to Bash.2
 echo {$MSG}2                    # {Welcome to Bash.}2
 echo ${MSG:0:7}                 # Welcome
-echo ${MSG:7}                   # to Bash.             (from offset 7, with the leading space)
+echo ${MSG:7}                   # to Bash.             (value " to Bash.")
 echo ${WELCOME:-"Benvenuti"}    # Benvenuti            (WELCOME unset: default)
 echo ${WELCOME:+"Benvenuti"}    #                      (WELCOME unset: nothing)
 echo ${MSG:+"MSG is defined"}   # MSG is defined
 echo ${WELCOME:="Benvenuti"}    # Benvenuti            (and assigns it)
 echo $WELCOME                   # Benvenuti
 \end{minted}
-Points that came up: \texttt{\$MSG2} is not an error, just the empty value of an undefined variable; the shell prints an empty line. \texttt{\{\$MSG\}} keeps the braces because parameter expansion is \texttt{\$\{} followed by the name: a brace \emph{before} the \texttt{\$} is an ordinary character.
+Points that came up: \texttt{\$MSG2} is not an error, just the empty value of an undefined variable; the shell prints an empty line. \texttt{\{\$MSG\}} keeps the braces because parameter expansion is \texttt{\$\{} followed by the name: a brace \emph{before} the \texttt{\$} is an ordinary character, and \texttt{\{\$MSG\}} is not a brace expression either, since it has no comma and no \texttt{..}. The value of \texttt{\$\{MSG:7\}} starts with a space, but the unquoted expansion is split into words, so \texttt{echo} does not print it (\texttt{echo "[\$\{MSG:7\}]"} shows it).
 
 \begin{remark}[\texttt{:+} never assigns]
-In class the \texttt{:+} form was at first described as overwriting the variable. It does not: of the four forms only \texttt{:=} changes the variable. \texttt{:-} and \texttt{:=} are used when the variable is \emph{missing} (a default file name, say). \texttt{:+} is used to produce something only when the variable \emph{is} set, for example an option that appears only if a value was given: \mintinline{bash}{grep ${IGNORE:+-i} "$WORD" file}. Beyond the slides, a fifth form is handy in scripts: \texttt{\$\{param:?message\}} stops the script with \texttt{message} if \texttt{param} is unset or empty.
+In class the \texttt{:+} form was at first described as overwriting the variable, and the lecturer corrected himself right away. It never assigns: of the four forms only \texttt{:=} changes the variable. \texttt{:-} and \texttt{:=} are used when the variable is \emph{missing} (a default file name, say). \texttt{:+} is used to produce something only when the variable \emph{is} set, for example an option that appears only if a value was given: \mintinline{bash}{grep ${IGNORE:+-i} "$WORD" file}. Beyond the slides, a fifth form is handy in scripts: \texttt{\$\{param:?message\}} stops the script with \texttt{message} if \texttt{param} is unset or empty.
 \end{remark}
 
 \subsection{Command substitution}
@@ -119,23 +119,23 @@ echo $((9%4))               # 1     (remainder)
 echo $(( $COUNTER + 1 ))    # 6
 echo $(( COUNTER + 1 ))     # 6
 echo $(( COUNTER++ ))       # 5     (post-increment: prints 5, then COUNTER is 6)
-echo $(( $COUNTER++ ))      # error: $COUNTER is expanded first, giving 5++
+echo $(( $COUNTER++ ))      # error: $COUNTER is expanded first (6++ here)
 echo '$((8+7))'             # $((8+7))
 echo "$((9+9))"             # 18
 \end{minted}
-Asked which of the last two increments is correct, the class answered the first. In the second, parameter expansion replaces \texttt{\$COUNTER} by its value before the arithmetic is evaluated, and \texttt{5++} tries to increment a number instead of a variable (bash reports \texttt{syntax error: operand expected}).
+Asked which of the last two increments is correct, the class answered the first. In the second, parameter expansion replaces \texttt{\$COUNTER} by its value before the arithmetic is evaluated, giving \texttt{5++} with the slide's \texttt{COUNTER=5} (\texttt{6++} after the previous line), which tries to increment a number instead of a variable (bash reports \texttt{syntax error: operand expected}).
 
 \subsection{Word splitting and pathname expansion}
 
-The results of the unquoted expansions are then \textbf{split into words}, by default at spaces, tabs and newlines. Each word is then scanned for the characters \texttt{*}, \texttt{?} and \texttt{[}. A word that contains one of them is a \textbf{pattern} and is replaced by the alphabetically sorted list of the existing file names that match it. If nothing matches, bash leaves the word as it is. Neither step happens inside double quotes. In class: \texttt{ls *.txt} lists all the \texttt{.txt} files of the current directory, and \texttt{mv [0-9]*.tgz ../bak/} moves archives into \texttt{../bak/}. The expansion happens first, and \texttt{mv} only receives the names that exist. This is how scripts select the files to move, archive or delete: the condition is written as a pattern.
+The results of the unquoted expansions are then \textbf{split into words}, by default at spaces, tabs and newlines. Each word is then scanned for the characters \texttt{*}, \texttt{?} and \texttt{[}. A word that contains one of them is a \textbf{pattern} and is replaced by the alphabetically sorted list of the existing file names that match it. If nothing matches, bash leaves the word as it is. Neither step happens inside double quotes. In class: \texttt{ls *.txt} lists all the \texttt{.txt} files of the current directory, and \texttt{mv [0-9]*.tgz ../bak/} moves archives into \texttt{../bak/}. The expansion happens first: \texttt{mv} receives the names of the matching files, or the pattern itself if none matches, and then fails. This is how scripts select the files to move, archive or delete: the condition is written as a pattern.
 
 \begin{remark}[Patterns are not regular expressions]
-The slides and the lecture call these patterns regular expressions. They are \emph{glob patterns}, with a different syntax: \texttt{*} matches any string (also empty), \texttt{?} any single character, \texttt{[0-9]} one character of the set. So \texttt{[0-9]*.tgz} matches the \texttt{.tgz} files whose name \emph{starts} with a digit, whatever follows, e.g.\ \texttt{2026-backup.tgz}, and not, as said in class, only those whose name contains only digits. In a regular expression (\cref{sec:shell-redirections}) \texttt{*} means instead \enquote{zero or more of the previous item}, and \texttt{[0-9]+} would be a sequence of digits.
+The slides and the lecture call these patterns regular expressions. They are \emph{glob patterns}, with a different syntax: \texttt{*} matches any string (also empty), \texttt{?} any single character, \texttt{[0-9]} one character of the set. So \texttt{[0-9]*.tgz} matches the \texttt{.tgz} files whose name \emph{starts} with a digit, whatever follows, e.g.\ \texttt{2026-backup.tgz}, and not, as said in class, only those whose name contains only digits. The same reading came up again with a pattern starting with \texttt{x}, described in class as \enquote{x, then a non-empty sequence of digits}: in a glob, \texttt{[0-9]} is exactly one digit. In a regular expression (\cref{sec:shell-redirections}) \texttt{*} means instead \enquote{zero or more of the previous item}, and \texttt{[0-9]+} would be a sequence of digits.
 \end{remark}
 
 \subsection{Quoting in practice}
 
-The quoting demo of the slides, checked in bash (\texttt{\$HOME} is \texttt{/home/tom}):
+The quoting demo of the slides, checked in bash (\texttt{\$HOME} is \texttt{/home/tom}); the last line, without quotes, was added in class:
 \begin{minted}{bash}
 echo "Use \" to weak escape."     # Use " to weak escape.
 echo "Use ' to strong escape"     # Use ' to strong escape
@@ -154,7 +154,7 @@ echo "Year: $(date +%Y) "         # Year: 2026
 echo "TXTs: *.txt"                # TXTs: *.txt
 echo TXTs: *.txt                  # TXTs: a.txt b.txt   (the .txt files present)
 \end{minted}
-Inside double quotes the backslash escapes \texttt{"} and \texttt{\$}, so \texttt{\textbackslash\$((} is no longer the start of an arithmetic expansion but two plain characters. \texttt{\textasciitilde} and braces are not expanded in double quotes; \texttt{\$(\dots)} and \texttt{\$((\dots))} are.
+Inside double quotes the backslash escapes only \texttt{\$}, \texttt{\textasciigrave}, \texttt{"}, \texttt{\textbackslash} and newline, so \texttt{\textbackslash\$((} is no longer the start of an arithmetic expansion: it prints the literal text \texttt{\$((}. \texttt{\textasciitilde} and braces are not expanded in double quotes; \texttt{\$(\dots)} and \texttt{\$((\dots))} are.
 
 \begin{remark}[Who collapses the spaces]
 In class the difference between \texttt{echo \$HELLO} and \texttt{echo "\$HELLO"} was explained as \texttt{echo} collapsing the spaces. It is the shell that does it, through word splitting. Unquoted, the value is split into two words, \texttt{Hello} and \texttt{World}, so \texttt{echo} receives two arguments and prints them separated by one space, as it always does. Quoted, the value stays one argument, spaces included. The difference is not about printing. \mintinline{bash}{F="my file"; ls $F} asks \texttt{ls} for two files, \texttt{my} and \texttt{file}, neither of which exists.
@@ -176,7 +176,7 @@ Beyond the slides. Because external commands are found through \texttt{\$PATH}, 
 \begin{summary}
 \begin{itemize}
     \item Bash order: brace; tilde, parameter, arithmetic, command (left to right); word splitting; pathname; quote removal. \texttt{bash -x} shows the result.
-    \item Single quotes: nothing is expanded. Double quotes: only \texttt{\$\dots} (parameter, command, arithmetic) is expanded. Backslash: escapes one character.
+    \item Single quotes: nothing is expanded. Double quotes: only \texttt{\$\dots} and \texttt{\textasciigrave\dots\textasciigrave} (parameter, command, arithmetic) are expanded. Backslash: escapes one character.
     \item Brace expansion generates strings, existing or not (\texttt{\{a,b\}}, \texttt{\{1..12\}}); tilde gives home directories.
     \item \texttt{\$\{p:-w\}} default, \texttt{\$\{p:=w\}} default and assign, \texttt{\$\{p:+w\}} alternative if set, \texttt{\$\{p:o:l\}} substring.
     \item \texttt{\$(cmd)} is replaced by the output of \texttt{cmd}; \texttt{\$((expr))} by the value of the expression.
@@ -219,7 +219,7 @@ echo "Today's date is $(date), this is week $(date +%V)."
 echo
 echo "Your OS is $(uname -s) $(uname -r) running on a $(uname -m) processor."
 \end{minted}
-\texttt{\$USER} is a parameter expansion and \texttt{\$(\dots)} command substitution, both performed inside double quotes. \texttt{date +\%V} is the ISO week number (\texttt{\%U} and \texttt{\%W} count weeks from Sunday and from Monday instead). \texttt{uname -s}, \texttt{-r} and \texttt{-m} give the kernel name, its release, and the hardware type.
+\texttt{\$USER} is a parameter expansion and \texttt{\$(\dots)} command substitution, both performed inside double quotes. \texttt{date +\%V} is the ISO week number (\texttt{\%U} and \texttt{\%W} instead count the weeks that start on the first Sunday or the first Monday of the year, the days before it being week 0; ISO weeks start on Monday, and week 1 is the one that contains the first Thursday). \texttt{uname -s}, \texttt{-r} and \texttt{-m} give the kernel name, its release, and the hardware type.
 \end{solution}
 
 \begin{exercise}

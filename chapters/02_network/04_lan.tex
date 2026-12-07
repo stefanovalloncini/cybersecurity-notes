@@ -1,9 +1,10 @@
-% Source: Callegati/Cerroni, Unit2 slides (LAN technologies), slides 1-31; lecture of 28 Nov 2026,
-%         afternoon (last hour: LANs, Ethernet history, MAC addresses, broadcast domain, hub and
-%         switch, learning switch, structured cabling).
-%         Written from the slides only: the Ethernet frame fields, Wi-Fi (802.11 service sets and
-%         addressing, bridging to 802.3), and the filtering/aging/MAC-flooding details of the
-%         learning switch.
+% Source: Callegati/Cerroni, Unit2 slides (LAN technologies), slides 1-29; lecture of 28 Nov 2026,
+%         afternoon (last hour: slides 1-4, 8-17 and 27-29: LANs, cabling history, MAC addresses,
+%         broadcast domain, hub and switch, learning switch, then back to structured cabling).
+%         Written from the slides only: the Ethernet dates and CSMA/CD, the frame fields (5-7), the
+%         I/G multicast bit, Wi-Fi (18-26: 802.11 service sets and addressing, bridging to 802.3),
+%         the filtering/aging/MAC-flooding details of the learning switch, the cabling standards and
+%         the switch-module example.
 \section{Local Area Networks}
 \label{sec:net-lan}
 
@@ -14,7 +15,7 @@ A \textbf{Local Area Network} covers a short distance, in the range of 100\,m--1
 As the lecturer explained, when LANs were designed some thirty or more years ago, geographical networks offered a few kilobits per second, far too little for a distributed application, so locally people wanted at least megabits per second. A LAN is also private: nobody wants complex management at home. So LANs grew almost unregulated, aiming at high performance over a short range. After a period (the 1980s and 1990s) in which LAN research was hugely popular, two technologies dominate today:
 \begin{itemize}
     \item \textbf{wired}: Ethernet, over copper twisted pair and optical fibre;
-    \item \textbf{wireless}: Wi-Fi, which became practical only when processors could handle high-speed wireless transmission (in class: \enquote{roughly 20 years ago}).
+    \item \textbf{wireless}: Wi-Fi, which became practical only when processors could handle high-speed wireless transmission (in class: \enquote{roughly 20 years ago}; IEEE 802.11 dates from 1997, 802.11b and the Wi-Fi brand from 1999).
 \end{itemize}
 Other technologies are used locally but are not general-purpose LANs: Bluetooth (personal area network, a star of peripherals around one host), Zigbee (short range, low power, IoT), LoRaWAN and Sigfox (long range, very low bit rate: sensors spread over kilometres, at a few kilobits or even a few bits per second), and Fibre Channel (storage area networks in data centres). In a LAN, by contrast, all computers are logically equal. LANs are today's access networks in the local environment; the geographical access network is mostly the mobile network.
 
@@ -24,7 +25,7 @@ Ethernet was born at Xerox PARC in 1973 (published in 1976). A consortium of Dig
 
 \paragraph{From coaxial cable to twisted pair.} The historical cabling types, all at 10\,Mbit/s, show how the network card became integrated:
 \begin{itemize}
-    \item \textbf{10Base5} (\enquote{thick Ethernet}): a thick, rigid coaxial cable, usually yellow, with no plugs. A station was attached with a clamp that pierced the cable to reach the conductor, and a transceiver cable linked it to the card inside the computer: in practice an extension of the card's internal bus, since the interface was built in two or three pieces;
+    \item \textbf{10Base5} (\enquote{thick Ethernet}): a thick, rigid coaxial cable, usually yellow, with no plugs. A station was attached with a clamp that pierced the cable to reach the conductor, and a transceiver cable linked it to the card inside the computer. The lecturer described it as an extension of the card's internal bus, since the interface was built in two or three pieces (technically, an AUI cable to an external transceiver, the MAU, clamped on the coaxial cable);
     \item \textbf{10Base2} (\enquote{thin Ethernet}): thin coaxial cable with BNC connectors, like a TV antenna plug. Still a bus, closed at both ends by \emph{terminators} so that the signal does not bounce back;
     \item \textbf{10Base-T}: twisted pair to a central device; the whole interface is inside the computer and the cable is only a connection.
 \end{itemize}
@@ -70,7 +71,7 @@ A 48-bit (6-byte) address of the network card, written in hexadecimal (\texttt{0
 
 Wireshark shows the manufacturer's name next to each MAC address, because it reads the first three bytes as the manufacturer code; online lookup services do the same.
 
-\paragraph{Hard-wired in theory.} The lecturer explained why the MAC address, although logically hard-wired, is in practice stored in a memory that can be rewritten. The chip maker writes its own code and a serial number into the chip; but the chip is soldered onto a card by another company, and the card goes into a computer sold by yet another. By convention the manufacturer is the \emph{last} in the chain, so the code must be changed along the way, and the memory cannot be strictly read-only.
+\paragraph{Hard-wired in theory.} The lecturer explained why the MAC address, although logically hard-wired, is in practice stored in a memory that can be rewritten. The chip maker writes its own code and a serial number into the chip, but the chip ends up in a computer built by someone else, and in his account the convention is that the manufacturer code is that of whoever produces the final product, so the code must be changed along the way and the memory cannot be strictly read-only. (In practice the prefix belongs to whoever programs the address: many laptops of other brands carry adapters with Intel's prefix.)
 
 \begin{remark}[MAC spoofing]
 If the address can be rewritten, two cards can be given the same address, or a card can impersonate another: \textbf{MAC spoofing}. In the past the MAC address was often used as an identification or even authentication code (the lecturer's image: a tattoo on your arm, which works until someone prints the same tattoo). Wi-Fi networks whose only protection was a filter on MAC addresses could be entered simply by copying an authorised address. Spoofing in general (rewriting addresses) was announced for the following lectures.
@@ -101,7 +102,7 @@ In class this was described as \enquote{hacking} the card. Beyond the slides: no
 Modern LANs have a central box, a network node built on purpose, with a cable from each computer's card. At first the box mimicked the old shared cable: whatever entered one port went out of all the others, so that broadcasting was preserved.
 \begin{itemize}
     \item A \textbf{hub} emulates a bus: a single collision domain, and the throughput is shared, equal to the speed of a single port. With 10\,Mbit/s links the hub handles 10\,Mbit/s in total: one communication at a time.
-    \item A \textbf{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}.
+    \item A \textbf{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}. Beyond the slides: the figures assume one-way, half-duplex exchanges. Switch ports normally work in full duplex, so each pair can send in both directions at once, and the same four ports can carry up to 40\,Mbit/s in and 40\,Mbit/s out.
 \end{itemize}
 Once people accepted that a LAN needs a box, the question was: why keep broadcasting everything just because it was so before? The move from hubs to switches, in the late 1990s, required switches to read MAC addresses and made LANs much faster. The lecturer considers it one of the real reasons for Ethernet's lasting success: had it stayed bound to the hub, something else would have replaced it.
 
@@ -151,9 +152,9 @@ Buildings are cabled according to standards (EIA/TIA 568, ISO 11801), based on u
 Connectivity is made with \textbf{patch cords}, short cables with two RJ45 plugs that connect a patch-panel socket (i.e.\ a wall socket) to a switch port. The switch and the patch panel should have a comparable number of ports, otherwise there are cables with nowhere to go or unused ports.
 
 \begin{remark}[Cabinets and wall sockets: two security lessons]
-Physical security is not part of the module, but an unguarded cabinet lets anyone tamper with the network: cabinets are normally locked and placed in dedicated rooms. In the historic building where the class meets (built around ninety years ago, when nobody thought of networks, and protected, so walls cannot be broken), the cabling runs in suspended ducts and the cabinets stand in the corridors.
+Physical security is not part of the module, but an unguarded cabinet lets anyone tamper with the network: cabinets are normally locked and placed in dedicated rooms. In the historic building where the class meets (built around ninety years ago, when nobody thought of networks, and protected, so walls cannot be broken), the cabling runs in suspended ducts, visible in the corridors, and walking around you can see the cabinets.
 
-The second lesson concerns the broadcast domain. All ports of a switch, and therefore all the wall sockets patched to it, form a single broadcast domain. Plug a PC into any socket in the building and you receive the broadcasts of all the computers connected there; stay long enough and you learn how many computers there are, who talks with whom, and much more. Communication on a LAN always starts with broadcasts, because a host needs not only the IP address of its counterpart (from the DNS) but also its MAC address (from ARP, \cref{subsec:net-arp}). This is why one may want to split the broadcast domain and keep broadcasts away from some wall sockets: the VLANs of \cref{sec:net-vlan}.
+The second lesson concerns the broadcast domain. All ports of a switch, and therefore all the wall sockets patched to it, form a single broadcast domain. Plug a PC into any socket in the building and you receive the broadcasts of all the computers connected there; stay long enough and you learn how many computers there are, who talks with whom, and much more. As the lecturer put it, communication on a LAN always starts with broadcasts, because a host needs not only the IP address of its counterpart (from the DNS) but also a MAC address (from ARP, \cref{subsec:net-arp}). More precisely, it needs the MAC address of the next hop (the counterpart itself if it is on the same LAN, otherwise the default gateway), and sends the ARP broadcast only if that address is not already in its cache. This is why one may want to split the broadcast domain and keep broadcasts away from some wall sockets: the VLANs of \cref{sec:net-vlan}.
 \end{remark}
 
 \subsection{Wi-Fi}

@@ -59,8 +59,8 @@ In class the general error was first given as $-1$, then corrected to 1. Exit st
 
 \paragraph{Brackets, spaces and semicolons.} \texttt{[} is a built-in command, not punctuation: \texttt{type -a [} shows that it is both a built-in and a program (\texttt{/bin/[} or \texttt{/usr/bin/[}). Its last argument must be \texttt{]}. Hence two rules:
 \begin{itemize}
-    \item the \textbf{spaces} inside the brackets are required. \texttt{[\$A -lt \$B ]} gives \texttt{[1: command not found} (with \texttt{A=1}), and \texttt{[ \$A -lt \$B]} gives \mintinline{text}{[: missing `]'}. In class the lecturer forgot one by accident while solving Exercise 10, and got exactly this error;
-    \item \texttt{;} is a command separator, and can replace a newline. To write \texttt{then} on the same line as the condition, a \texttt{;} is needed before it, otherwise \texttt{then} is taken as another argument of \texttt{[} and the shell reports a syntax error at \texttt{fi}:
+    \item the \textbf{spaces} inside the brackets are required. \texttt{[\$A -lt \$B ]} gives \texttt{[1: command not found} (with \texttt{A=1}), and \texttt{[ \$A -lt \$B]} gives \mintinline{text}{[: missing `]'}. In class the lecturer forgot a space by accident while solving Exercise 10, and got one of these errors;
+    \item \texttt{;} is a command separator, and can replace a newline. To write \texttt{then} on the same line as the condition, a \texttt{;} is needed before it, otherwise \texttt{then} is taken as another argument of \texttt{[} and the shell reports a syntax error at the next keyword (\texttt{else}, or \texttt{fi} if there is no \texttt{else}):
 \end{itemize}
 \begin{minted}{bash}
 if [ $A -lt $B ]; then echo "$A < $B"; else echo "$A >= $B"; fi    # correct
@@ -83,7 +83,7 @@ File comparison & \texttt{f1 -nt f2}: \texttt{f1} is newer than \texttt{f2}; \te
 \end{tabularx}
 \end{table}
 
-The slides list \texttt{-D} for sockets; the operator is \texttt{-S} (\texttt{-D} does not exist and gives \texttt{unary operator expected}). The file tests are what scripts use to check their input: whether the file given as a parameter exists, whether it is a directory, whether it is writable, which is simpler and more reliable than matching the output of \texttt{ls -l} with \texttt{grep} as in \cref{ex:shell-ex4}. \texttt{-nt} and \texttt{-ot} tell whether something changed, for instance whether a newer version of a file exists.
+The slides list \texttt{-D} for sockets; the operator is \texttt{-S} (\texttt{-D} does not exist and gives \texttt{unary operator expected}). The file tests are what scripts use to check their input: whether the file given as a parameter exists, whether it is a directory, whether it is writable. The lecturer compared them to matching the output of \texttt{ls -l} with \texttt{grep} as in \cref{ex:shell-ex4}, but they answer a different question: \texttt{-r}, \texttt{-w} and \texttt{-x} tell whether the user \emph{running the test} can read, write or execute the file, not which permission bits are set for owner, group and others (for that, use \texttt{find -perm} or \texttt{stat}). \texttt{-nt} and \texttt{-ot} tell whether something changed, for instance whether a newer version of a file exists.
 
 \begin{remark}[Writing robust tests]
 Beyond the slides. Quote the variables inside \texttt{[ ]}. With an empty \texttt{x}, \texttt{[ -n \$x ]} becomes \texttt{[ -n ]}, which is \emph{true} (a one-argument test checks only that the argument is not empty, and \texttt{-n} is not empty), while \texttt{[ -n "\$x" ]} is correctly false. POSIX marks \texttt{-a} and \texttt{-o} as obsolescent, because they are ambiguous with some arguments; combine separate tests with the shell's operators instead: \texttt{[ -d "\$S" ] \&\& [ -d "\$D" ]}. Bash also has the keyword \texttt{[[ \dots ]]}, which does not split words, accepts \texttt{\&\&} and \texttt{||} inside, and matches glob patterns with \texttt{==}.
@@ -207,9 +207,9 @@ if [ ! -d "$DST/tmp" ]; then
 fi
 
 cp "$SRC"/*."$EXT" "$DST/tmp/" 2>/dev/null
-echo "Files in $DST/tmp: $(ls "$DST/tmp" | wc -l)"
+echo "Files in $DST/tmp: $(ls "$DST/tmp" | wc -l | tr -d ' ')"
 \end{minted}
-The class solved a simplified version, and the lecturer gave the arguments names (\texttt{EXT}, \texttt{SRC}, \texttt{DST}) instead of repeating \texttt{\$1}, \texttt{\$2}, \texttt{\$3}, which is only a convention but makes the script readable. A student pointed out that \enquote{does not exist} should also cover a path that exists but is a regular file. \texttt{[ ! -d \dots ]} handles both, since \texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \texttt{/dev/null}, as suggested in class. The test \texttt{\$\# -lt 3} accepts extra arguments; \texttt{-ne 3} would require exactly three. In class the lecturer mentioned both options: one test combining the two checks, or two separate \texttt{if}s with a different message for the source and the destination.
+The class solved a simplified version, and the lecturer gave the arguments names (here \texttt{EXT}, \texttt{SRC}, \texttt{DST}) instead of repeating \texttt{\$1}, \texttt{\$2}, \texttt{\$3}, which is only a convention but makes the script readable. A student pointed out that \enquote{does not exist} should also cover a path that exists but is a regular file. \texttt{[ ! -d \dots ]} handles both, since \texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \texttt{/dev/null}, as suggested in class. The test \texttt{\$\# -lt 3} accepts extra arguments; \texttt{-ne 3} would require exactly three. In class the lecturer mentioned both options: one test combining the two checks, or two separate \texttt{if}s with a different message for the source and the destination.
 \end{solution}
 
 \begin{exercise}
@@ -224,12 +224,12 @@ if [ $# -lt 1 ]; then
 fi
 for f in *.txt; do
     [ -f "$f" ] || continue                       # no .txt files at all
-    n=$(grep -c -- "$1" "$f")
+    n=$(grep -cF -- "$1" "$f")
     if [ "$n" -gt 0 ]; then
         h=$(printf '%s' "$f" | md5sum | cut -d' ' -f1)   # macOS: h=$(md5 -q -s "$f")
         echo "$h $f: $n"
     fi
 done
 \end{minted}
-The loop is a \texttt{for} over a pathname expansion; the word comes from the first parameter. \texttt{--} protects \texttt{grep} from a word starting with \texttt{-}. \texttt{md5} is the macOS command of the hint; Linux has \texttt{md5sum}, which reads standard input, hence \texttt{printf} without a trailing newline. Note that \texttt{grep -c} counts \emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \texttt{grep -o -- "\$1" "\$f" | wc -l}. In class the lecturer described the hash as computed on the file's content; the slides say the name. For the content it is \texttt{md5sum "\$f"} (\texttt{md5 -q "\$f"} on macOS).
+The loop is a \texttt{for} over a pathname expansion; the word comes from the first parameter. \texttt{-F} makes \texttt{grep} search for the string literally (without it, a dot in the word would match any character), and \texttt{--} protects it from a word starting with \texttt{-}. \texttt{tr -d ' '} in Exercise 10 removes the spaces with which macOS \texttt{wc} pads the count. \texttt{md5} is the macOS command of the hint; Linux has \texttt{md5sum}, which reads standard input, hence \texttt{printf} without a trailing newline. Note that \texttt{grep -c} counts \emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \texttt{grep -oF -- "\$1" "\$f" | wc -l}. In class the lecturer described the hash as computed on the file's content; the slides say the name. For the content it is \texttt{md5sum "\$f"} (\texttt{md5 -q "\$f"} on macOS).
 \end{solution}

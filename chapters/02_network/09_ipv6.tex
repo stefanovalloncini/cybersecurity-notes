@@ -42,7 +42,7 @@ IPv6 improves on IPv4 but is \textbf{not backward compatible}. The forwarding lo
     \item \textbf{Next Header} (8 bits): the type of the header that follows: a transport protocol (e.g.\ TCP, UDP) or an IPv6 extension header.
     \item \textbf{Hop Limit} (8 bits): decremented by one by each router, which discards the packet when it reaches 0 (the IPv4 TTL).
 \end{itemize}
-Compared with IPv4 (\cref{fig:net-ipv4-header}), the header length, the fragmentation fields (Identification, Flags, Offset, moved to an extension header used only by the source), the header checksum, and the options (replaced by extension headers) are gone; Type of Service became Traffic Class, Protocol became Next Header, TTL became Hop Limit. A fixed header without checksum is what makes fast hardware processing easier (\cref{sec:net-icmp-dhcp-nat}).
+Compared with IPv4 (\cref{fig:net-ipv4-header}), the header length, the fragmentation fields (Identification, Flags, Offset: moved to a Fragment extension header, which only the source inserts and only the destination processes), the header checksum, and the options (replaced by extension headers) are gone. Type of Service became Traffic Class, Protocol became Next Header, TTL became Hop Limit, and Total Length became Payload Length, which no longer counts the 40-byte fixed header. The Flow Label is the only new field. A fixed header without checksum is what makes fast hardware processing easier (\cref{sec:net-icmp-dhcp-nat}).
 
 \subsection{Addresses}
 
@@ -64,6 +64,7 @@ Link-local & \texttt{fe80::/10} & Valid only on the link \\
 Multicast & \texttt{ff00::/8} & One-to-many; replaces most uses of broadcast \\
 Anycast & same format as unicast & Reaches one of the interfaces of the group \\
 Unspecified, loopback & \texttt{::}, \texttt{::1} & No address; the local node \\
+Unique local & \texttt{fc00::/7} & Beyond the slides: private addresses, the counterpart of RFC 1918 (RFC 4193) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -76,9 +77,9 @@ Unspecified, loopback & \texttt{::}, \texttt{::1} & No address; the local node \
 
 The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface. A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \textbf{interface identifier}; /64 is the most typical case, not a universal rule for every link.
 
-\paragraph{Anycast.} A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no prefix for anycast and the packet has no field saying \enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \enquote{which node} but \enquote{any reachable instance of a service}.
+\paragraph{Anycast.} A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no general prefix for anycast and the packet has no field saying \enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \enquote{which node} but \enquote{any reachable instance of a service}. (Beyond the slides, a few specific anycast addresses are defined, such as the Subnet-Router anycast address: a subnet's prefix with an all-zero interface identifier, which reaches one of the routers of that subnet.)
 
-\paragraph{Address assignment.} IANA allocates large blocks to the RIRs (e.g.\ \texttt{2001:600::/23} and \texttt{2a00::/12} to RIPE NCC); RIRs allocate blocks, typically /32, to LIRs and operators (\texttt{2001:760::/32} to GARR, \texttt{2a00:1620::/32} to CNR); LIRs assign blocks, typically /48, to organisations (\texttt{2001:760::/48} to GARR itself, \texttt{2a00:1620:a0::/48} to CNR's Bologna site); organisations use /64 networks internally (\texttt{2001:760:1a::/64}, \texttt{2a00:1620:a0:5a00::/64}).
+\paragraph{Address assignment.} IANA allocates large blocks to the RIRs (e.g.\ \texttt{2001:600::/23} and \texttt{2a00::/12} to RIPE NCC); RIRs allocate blocks, typically /32, to LIRs and operators (\texttt{2001:760::/32} to GARR, \texttt{2a00:1620::/32} to CNR); LIRs assign blocks, typically /48, to organisations (\texttt{2001:760::/48} to GARR itself, \texttt{2a00:1620:a0::/48} to CNR's Bologna site); organisations use /64 networks internally (\texttt{2a00:1620:a0:5a00::/64} inside CNR Bologna's /48). The slides' other example, \texttt{2001:760:1a::/64} as a subnet of GARR's \texttt{2001:760::/48}, is inconsistent: its third group is \texttt{1a}, so it lies in \texttt{2001:760:1a::/48}, inside GARR's /32 but not in that /48. A /64 inside \texttt{2001:760::/48} looks like \texttt{2001:760:0:1a::/64}.
 
 \subsection{ICMPv6 and Neighbor Discovery}
 
@@ -120,12 +121,12 @@ Redirect & Better next-hop indication & ICMP Redirect \\
 
 \paragraph{SLAAC.} Stateless Address Autoconfiguration (RFC 4862) is the standard IPv6 autoconfiguration mechanism, not a standalone protocol with its own packets. The host generates a link-local address and checks it with DAD; receives an IPv6 prefix via Router Advertisement; combines the prefix with an interface identifier to build its own address, checked with DAD too; and receives the default router via Router Advertisement. It is \emph{stateless}: no central server assigns addresses or keeps a lease table; the host keeps the information and lifetimes locally.
 
-\paragraph{DHCPv6.} Runs over UDP like DHCP (server port 547, client 546), in two modes: \emph{stateful}, where the server assigns addresses and leases (the basic sequence, Solicit, Advertise, Request, Reply, mirrors IPv4 DHCP); and \emph{stateless}, assigning no addresses, only additional network parameters.
+\paragraph{DHCPv6.} Runs over UDP like DHCP (server port 547, client 546), in two modes: \emph{stateful}, where the server assigns addresses and leases (the basic sequence, Solicit, Advertise, Request, Reply, mirrors IPv4 DHCP); and \emph{stateless}, assigning no addresses, only additional network parameters. Beyond the slides, one difference from IPv4: DHCPv6 has no default-gateway option. The host always learns its routers from Router Advertisements, whose M and O flags also tell it whether to use stateful or stateless DHCPv6.
 
 \paragraph{IPv6 host start-up.} (1) Generate a link-local address and run DAD; (2) obtain prefix, router, and parameters via Router Solicitation and Advertisement; (3) obtain the global address via SLAAC or DHCPv6; (4) to deliver, resolve the L2 address of the next hop via Neighbor Solicitation and Advertisement.
 
 \begin{remark}[Same trust problems, new names]
-Beyond the slides. NDP inherits ARP's lack of authentication: forged Neighbor Advertisements allow the same man-in-the-middle as ARP spoofing, and a rogue \textbf{Router Advertisement} can make every host on the link adopt the attacker as default router, the IPv6 analogue of a rogue DHCP server. Switches mitigate it with \emph{RA Guard}, which drops Router Advertisements from host ports. A cryptographic fix exists (SEND, RFC 3971) but is rarely deployed. Since the interface identifier was originally derived from the MAC address, which made a device trackable across networks, hosts now generate random or opaque interface identifiers instead (temporary addresses, RFC 8981).
+Beyond the slides. NDP inherits ARP's lack of authentication: forged Neighbor Advertisements allow the same man-in-the-middle as ARP spoofing, and a rogue \textbf{Router Advertisement} can make every host on the link adopt the attacker as default router, the IPv6 analogue of a rogue DHCP server. Switches mitigate it with \emph{RA Guard}, which drops Router Advertisements from host ports. A cryptographic fix exists (SEND, RFC 3971) but is rarely deployed. Since the interface identifier was originally derived from the MAC address, which made a device trackable across networks, hosts now use stable opaque identifiers (RFC 7217, recommended by RFC 8064) and temporary random addresses that change over time (RFC 8981). Finally, ICMPv6 cannot be blocked wholesale as ICMP sometimes is in IPv4: Neighbor Discovery runs on it, and Packet Too Big is indispensable because routers never fragment (RFC 4890 gives filtering recommendations).
 \end{remark}
 
 \begin{summary}
@@ -146,7 +147,7 @@ Write in compressed form the address\\
 and expand \texttt{fe80::1:2}. Why is \texttt{2001::1::2} invalid?
 \end{exercise}
 \begin{solution}
-Compressed: \texttt{2001:db8::1:0:0:1} (only one run of zero groups can become \texttt{::}; the convention is to compress the longest run, the first if they are equal). Expanded: \texttt{fe80:0000:0000:0000:0000:0000:0001:0002}. With two \texttt{::}, the number of zero groups in each run cannot be determined (two in total, but split how?), so the address is ambiguous.
+Compressed: \texttt{2001:db8::1:0:0:1}. Only one run of zero groups can become \texttt{::}; the convention (RFC 5952) is to compress the longest run, the first if they are equal, never a single zero group, and to write hexadecimal digits in lowercase. Expanded: \texttt{fe80:0000:0000:0000:0000:0000:0001:0002}. In \texttt{2001::1::2} three groups are written, so five zero groups are missing, but there is no way to tell how they are split between the two \texttt{::} (1 and 4, 2 and 3, \dots): the address is ambiguous.
 \end{solution}
 
 \begin{exercise}
@@ -160,7 +161,7 @@ $64 - 48 = 16$ bits of subnet ID: $2^{16} = 65536$ subnets. Each /64 leaves 64 b
 Host \texttt{2001:db8:1::10} wants the MAC address of \texttt{2001:db8:1::abcd:20}. To which address does it send the Neighbor Solicitation, and why is this better than an ARP broadcast?
 \end{exercise}
 \begin{solution}
-To the solicited-node multicast address formed by \texttt{ff02::1:ff} and the last 24 bits of the target (\texttt{cd:0020}): \texttt{ff02::1:ffcd:20}. Only interfaces whose addresses end with those 24 bits join that group, so in practice only the target (and its card) processes the message, whereas an ARP broadcast is passed up to every host in the broadcast domain.
+To the solicited-node multicast address formed by \texttt{ff02::1:ff} and the last 24 bits of the target (\texttt{cd:0020}): \texttt{ff02::1:ffcd:20}. Only interfaces whose addresses end with those 24 bits join that group. The frame goes to the multicast MAC address \texttt{33:33:ff:cd:00:20}, which the other hosts' cards discard in hardware, so in practice only the target processes the message, whereas an ARP broadcast is passed up to every host in the broadcast domain. (Without MLD snooping, the switch still floods the frame to all ports.)
 \end{solution}
 
 \begin{exercise}

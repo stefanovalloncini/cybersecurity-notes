@@ -14,7 +14,7 @@ The \textbf{Internet Control Message Protocol} performs control functions for IP
     \item \textbf{code} (1 byte): further detail (e.g.\ the kind of error);
     \item \textbf{checksum} (2 bytes): detects bit errors in the ICMP message;
     \item additional fields, depending on the type;
-    \item \textbf{data}: for errors, the IP header and the first 8 bytes of the datagram that caused the error, so that the source can tell which flow it belongs to (the first 8 bytes contain the ports).
+    \item \textbf{data}: for errors, the IP header of the datagram that caused the error and the first 8 bytes of its payload, so that the source can tell which flow it belongs to (the first 8 bytes of a TCP or UDP header contain the ports). Beyond the slides: RFC 1812 lets routers quote more of the datagram, up to a total ICMP packet of 576 bytes.
 \end{itemize}
 \end{definition}
 
@@ -55,17 +55,21 @@ The initial configuration of an IP interface can be manual or automatic. \textbf
 A detailed analysis, with examples and traffic captures, is on the course's Virtuale page. Beyond the slides: the address is granted for a limited time, a \emph{lease}, which the client renews periodically.
 
 \begin{remark}[Rogue DHCP servers]
-Beyond the slides. DHCP is not authenticated, and the client accepts the first suitable offer. A rogue server in the broadcast domain can answer faster than the legitimate one and assign itself as default gateway or DNS server, putting itself in the middle of the victim's traffic; an attacker can also exhaust the legitimate server's pool with requests from fake MAC addresses (\emph{DHCP starvation}). Switches counter this with \emph{DHCP snooping}: only ports towards trusted servers may send offers.
+Beyond the slides. DHCP is not authenticated, and the client accepts the first suitable offer. A rogue server in the broadcast domain can answer faster than the legitimate one and assign itself as default gateway or DNS server, putting itself in the middle of the victim's traffic. Switches counter it with \emph{DHCP snooping}: server messages (offers, acknowledgements) are accepted only from ports towards trusted servers. An attacker can also exhaust the legitimate server's pool with requests from fake MAC addresses (\emph{DHCP starvation}), often to make room for a rogue server; the countermeasures are port security (a limit on the MAC addresses learned per port) and rate limits on DHCP requests from untrusted ports.
 \end{remark}
 
 \subsection{Private addresses}
+
+\paragraph{Who assigns addresses.} Addresses are managed hierarchically. ICANN, through its IANA function, allocates blocks to the five \textbf{Regional Internet Registries} (RIRs): ARIN (North America), RIPE NCC (Europe, the Middle East and Central Asia), APNIC (Asia-Pacific), LACNIC (Latin America and the Caribbean) and AFRINIC (Africa). RIRs allocate to National and Local Internet Registries (NIRs, LIRs), typically Internet service providers, which assign addresses to the end users.
+
+\paragraph{Exhaustion.} The timeline in the slides: IPv4 standardised by RFC 791 (September 1981); the ROAD group (Routing and Addressing) created in November 1991; the first description of the exhaustion problem, RFC 1338 (June 1992); CIDR (RFC 1519, September 1993) and NAT (RFC 1631, May 1994) proposed as remedies; IPv6 proposed with RFC 1883 (the slides date it December 1996; it was published in December 1995). In January 2011 IANA allocated its last free /8 blocks. The RIRs then started using their last /8: APNIC in April 2011, RIPE NCC in September 2012, LACNIC in June 2014, ARIN in September 2014, AFRINIC in March 2017. In November 2019 RIPE NCC allocated its last /22; since then requests wait in a queue for recovered addresses.
 
 IPv4 addresses are many, but not enough for today's Internet. How can IPv4 still be used?
 
 \begin{definition}[Private address spaces, RFC 1918]
 Ranges reserved for IP networks used by organisations internally: \texttt{10.0.0.0/8} (\texttt{10.0.0.0}--\texttt{10.255.255.255}), \texttt{172.16.0.0/12} (\texttt{172.16.0.0}--\texttt{172.31.255.255}), \texttt{192.168.0.0/16} (\texttt{192.168.0.0}--\texttt{192.168.255.255}).
 \end{definition}
-What does private mean? RFC 1918 divides an enterprise's hosts into three categories: (1) hosts that need no access outside the enterprise; (2) hosts that need only a limited set of outside services (e-mail, file transfer, remote login), which can be handled by mediating gateways such as application-layer gateways, and for which unrestricted external access may even be undesirable for privacy or security; (3) hosts that need network-layer access outside. Categories 1 and 2 are \enquote{private}: their addresses must be unambiguous within the enterprise but may be ambiguous between enterprises. Category 3 hosts are \enquote{public} and need globally unique addresses. Because private addresses have no global meaning, routing information about them must not be propagated outside the enterprise, packets with private source or destination addresses should not be forwarded across inter-enterprise links, and providers' routers are expected to filter them out. Indirect references to them, such as DNS records, should also stay inside the enterprise.
+What does private mean? RFC 1918 divides an enterprise's hosts into three categories: (1) hosts that need no access outside the enterprise; (2) hosts that need only a limited set of outside services (e-mail, file transfer, remote login), which can be handled by mediating gateways such as application-layer gateways, and for which unrestricted external access may even be undesirable for privacy or security; (3) hosts that need network-layer access outside. Categories 1 and 2 are \enquote{private}: their addresses must be unambiguous within the enterprise but may be ambiguous between enterprises. Category 3 hosts are \enquote{public} and need globally unique addresses. Because private addresses have no global meaning, routing information about them must not be propagated outside the enterprise, packets with private source or destination addresses should not be forwarded across inter-enterprise links, and providers' routers are expected to reject routing information about them. Indirect references to them, such as DNS records, should also stay inside the enterprise.
 
 \subsection{NAT}
 
@@ -79,11 +83,20 @@ Motivation: overcome the shortage of IP addresses, sharing one or a few public a
 A gateway with internal address \texttt{192.168.10.254} on \texttt{192.168.10.0/24} connects it to the public network \texttt{137.204.191.0/24}; the external server is \texttt{137.204.191.140}.
 \begin{itemize}
     \item \textbf{Basic NAT} (static or dynamic) maps each internal address to a public address of the gateway: \texttt{192.168.10.1:3123} $\to$ \texttt{137.204.191.141:3123} towards port 80; \texttt{192.168.10.2:5039} $\to$ \texttt{137.204.191.142:5039} towards port 22. The number of simultaneous translations is limited by the number of public addresses available.
-    \item \textbf{NAPT} also translates ports, so a single public address suffices: \texttt{192.168.10.1:3123} $\to$ \texttt{137.204.191.141:3123}, and \texttt{192.168.10.2:3123} $\to$ \texttt{137.204.191.141:4131}. The second host happened to choose the same source port, so the gateway assigns a different one to keep the two flows distinct.
+    \item \textbf{NAPT} also translates ports, so a single public address suffices. In the example the second host happened to choose the same source port as the first. The gateway recognises replies by the public port they are addressed to, so each internal address and port needs its own public port, and it assigns a different one:
+    \begin{center}
+    \begin{tabular}{@{}l l l@{}}
+    Internal endpoint & Public endpoint & Server \\
+    \texttt{192.168.10.1:3123} & \texttt{137.204.191.141:3123} & \texttt{137.204.191.140:80} \\
+    \texttt{192.168.10.2:3123} & \texttt{137.204.191.141:4131} & \texttt{137.204.191.140:22} \\
+    \end{tabular}
+    \end{center}
 \end{itemize}
 \end{example}
 
 \paragraph{Direction of connections.} Connections typically go from the private to the public network: the NAT records the active mappings in a table and performs the reverse translation when replies arrive. Whether an internal host can be contacted from outside depends on the NAT type and configuration. With \textbf{port forwarding}, the NAT lets in packets destined to specific ports, translating them to a chosen internal host: e.g.\ \texttt{137.204.191.141:80} $\to$ \texttt{192.168.10.1:80} and \texttt{137.204.191.141:8080} $\to$ \texttt{192.168.10.2:8080}, so two internal servers are reachable through one public address.
+
+The slides also show a real capture through a NAT. Inside, host \texttt{192.168.10.174}, port 3770, loads a page from the web server \texttt{137.204.24.12:80}; outside, the same packets carry the source \texttt{137.204.57.76:3770}: only the address was rewritten, the port was kept.
 
 \paragraph{NAT and applications.} NAT should be transparent to applications: it modifies the IP and TCP/UDP headers but not the payload. This is a problem whenever an application carries IP addresses in its data. FTP, for example, uses two parallel connections: a control connection (TCP port 21) for commands and a data connection for transfers, whose parameters are carried in the data of the first. A NAT that does not understand FTP leaves an internal address in the payload.
 

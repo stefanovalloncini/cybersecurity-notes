@@ -1,5 +1,7 @@
 % Source: Callegati/Cerroni, Unit1 slides (Introduction to modern networking), slides 1-8;
-%         lecture of 28 Nov 2026, afternoon (second half of the first hour, and after the first break).
+%         lecture of 28 Nov 2026, afternoon (about 0:52-1:08 and 1:30-1:36). From the slides only:
+%         the header sizes and the 1460-byte computation, the switch/router/PPP path of fig:net-path,
+%         and which devices implement which layers.
 \section{Layering and the Internet Model}
 \label{sec:net-layering}
 
@@ -9,9 +11,9 @@ A packet-switched network must solve many different problems. The solution that 
 
 The lecturer derived the layers from the path of a typical communication: a client (a PC) reaches a server through an access network shared with colleagues or family (e.g.\ a Wi-Fi access point), the switching nodes of a provider paid with a monthly fee, and the access network of the server.
 \begin{itemize}
-    \item Each link needs a specific technology to control it, and that technology changes along the path: Wi-Fi covers hundreds of metres, not the distance to Florence. Problem: \textbf{local connectivity}, i.e.\ link control.
+    \item Each link needs a specific technology to control it, and that technology changes along the path: Wi-Fi covers a room or a corridor (tens of metres indoors; \enquote{hundreds of metres} in class), not the distance to Florence. Problem: \textbf{local connectivity}, i.e.\ link control.
     \item An access point has almost no choices (traffic from the radio side goes to its single wired link and vice versa), but a big switching centre, such as the University of Bologna's main one, can send a packet in several directions. Someone must choose the right one for the end-to-end path. Problem: \textbf{global connectivity}.
-    \item At the ends, someone must check that the end-to-end channel works: whether all three envelopes of the letter arrived, in order. Problem: \textbf{end-to-end reliable data transfer}.
+    \item At the ends, someone must check that the end-to-end channel works: whether all three envelopes of the letter arrived, or one is missing. Problem: \textbf{end-to-end reliable data transfer}.
     \item The user does not want to know about paths, links, or channels. Problem: \textbf{data exchange between applications}.
 \end{itemize}
 
@@ -33,13 +35,13 @@ Link (2) & Ethernet, Wi-Fi, mobile, \dots & Local connectivity (link control) & 
 
 The terminals implement all the layers, since they must go from the user down to the link. An Ethernet \textbf{switch} only implements the link layer; an IP \textbf{router} implements the network layer too, and has one link-layer implementation per type of link it connects (e.g.\ Ethernet on one side, PPP on the other).
 
-\paragraph{Layer numbers.} The physical layer (connectors, voltages, currents) and the logical control of the link are usually grouped together as the data link, called \textbf{layer 2}; then come the network layer (\textbf{layer 3}) and the transport layer (\textbf{layer 4}). These are the layers the module deals with: theory with Callegati, practical examples with Cerroni. Beyond the slides: the application layer is commonly called \enquote{layer 7}, after the seven-layer OSI reference model, which also has session and presentation layers between transport and application; hence names such as \enquote{L7 firewall}.
+\paragraph{Layer numbers.} The physical layer (connectors, voltages, currents) and the logical control of the link are usually grouped together as the data link, called \textbf{layer 2}; then come the network layer (\textbf{layer 3}) and the transport layer (\textbf{layer 4}). In class the application layer was numbered \textbf{5}, as in the five-layer Internet model. Layers 2, 3 and 4 are the ones the module deals with: theory with Callegati, practical examples with Cerroni. Beyond the slides: in common usage the application layer is called \enquote{layer 7}, after the seven-layer OSI reference model, which also has session and presentation layers between transport and application; hence names such as \enquote{L7 firewall}.
 
 Some problems are not addressed by the Internet model. The lecturer's example is the \textbf{presentation} problem: the data format must be consistent between applications. Everyone has received an e-mail with strange symbols in place of accented letters (or German umlauts): somebody forgot to translate an encoding. The Internet leaves this to the user, who can usually still read the text.
 
 \subsection{Encapsulation}
 
-How does each layer do its job? By \emph{adding information}. Going down the stack, every layer adds a \textbf{header} (its signalling) to the data received from above; the link layer typically adds a trailer too, to mark where a block ends. Going up, each layer strips its own header. The receiver's layer $N$ reads exactly what the sender's layer $N$ wrote.
+How does each layer do its job? By \emph{adding information}. Going down the stack, every layer adds a \textbf{header} (its signalling) to the data received from above. The link layer must also mark where each block starts and ends (Ethernet uses a preamble at the start and simply stops transmitting at the end; other protocols use flag bytes), and usually adds a trailer with an error-detecting code (the Ethernet FCS). Going up, each layer strips its own header. The receiver's layer $N$ reads exactly what the sender's layer $N$ wrote.
 
 \begin{figure}[H]
 \centering
@@ -125,11 +127,11 @@ Along the path, different layers are processed in different places (\cref{fig:ne
     \draw[lk] (r1b.east) -- node[below=2pt, font=\scriptsize, text=black] {3} (r2a.west);
     \draw[lk] (r2b.east) -- node[below=2pt, font=\scriptsize, text=black] {4} (v1.west);
 \end{tikzpicture}
-\caption{Layers implemented along the path. Links 1 and 2 carry the same Ethernet frame (client MAC to R1's MAC); on link 3 R1 builds a PPP header; on link 4 R2 builds a new Ethernet header (R2's MAC to the server's MAC). The IP, TCP and HTTP headers are the same on all four links.}
+\caption{Layers implemented along the path. Links 1 and 2 carry the same Ethernet frame (client MAC to R1's MAC); on link 3 R1 builds a PPP header; on link 4 R2 builds a new Ethernet header (R2's MAC to the server's MAC). The IP addresses and the TCP and HTTP headers are the same on all four links; each router only updates the TTL and the IP header checksum.}
 \label{fig:net-path}
 \end{figure}
 
-This is where network security lives. The lecturer insisted that most network attacks hide in the signalling information that each layer adds: whoever knows its logic well can try to make things go in a direction different from what was planned. A deep knowledge of the protocols is therefore the starting point of network security, and it is not only knowing what each field means: a field's content has a \emph{dynamic} effect on what happens next, and many attacks tamper with the dynamics of a protocol rather than with its content. In the network even the \emph{absence} of information can be information: the end of a block can be signalled by a pause rather than by a marker.
+This is where network security lives. The lecturer insisted that most network attacks hide in the signalling information that each layer adds: whoever knows its logic well can try to make things go in a direction different from what was planned. A deep knowledge of the protocols is therefore the starting point of network security, and it is not only knowing what each field means: a field's content has a \emph{dynamic} effect on what happens next, and many attacks tamper with the dynamics of a protocol rather than with its content, which the lecturer singled out as especially relevant for denial of service, one of the hardest cases. In the network even the \emph{absence} of information can be information: the end of a block can be signalled by a pause rather than by a marker.
 
 \subsection{Protocols and interfaces}
 

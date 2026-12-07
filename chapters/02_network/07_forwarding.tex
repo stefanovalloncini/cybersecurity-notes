@@ -1,4 +1,4 @@
-% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 34-124: IP networks,
+% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 23-124: IP networks,
 %         netmask, direct and indirect delivery, routing table and longest prefix match, ARP,
 %         classes, subnetting, CIDR and aggregation, numbering plans (written from the slides only).
 \section{IP Addressing and Forwarding}
@@ -53,7 +53,7 @@ Net ID \texttt{137.204}: the network has address \texttt{137.204.0.0} and every 
 
 \subsection{Direct and indirect delivery}
 
-To send a datagram, a host compares the destination's network ID (destination address AND its netmask) with its own:
+To send a datagram, a host compares the destination's network ID (destination address AND the host's own netmask) with its own:
 \begin{itemize}
     \item \textbf{direct delivery}: same network, the source sends the datagram directly to the destination;
     \item \textbf{indirect delivery}: different networks, the source sends the datagram to an intermediate router.
@@ -134,7 +134,7 @@ A host with a second interface \texttt{en1} on \texttt{10.0.0.0/24} has a third 
 \end{example}
 
 \begin{remark}[ARP trusts everybody]
-Beyond the slides. ARP has no authentication, and most hosts update their cache even with replies they never requested (\enquote{gratuitous} ARP). An attacker on the LAN can therefore send replies associating the gateway's IP address with its own MAC address: the victims send it all their outgoing traffic, which it can read, modify, and forward (\textbf{ARP spoofing} or \textbf{ARP poisoning}, a man in the middle). It only works within the broadcast domain, another reason to keep broadcast domains small. Switches can validate ARP messages against the address assignments seen by DHCP (dynamic ARP inspection); critical mappings can be fixed as static entries.
+Beyond the slides. ARP has no authentication. Hosts accept ARP replies they never requested, and update an existing entry from any ARP packet that carries that IP address as sender, including \enquote{gratuitous} ARP announcements (a host announcing its own mapping). An attacker on the LAN can therefore send replies associating the gateway's IP address with its own MAC address: the victims send it all their outgoing traffic, which it can read, modify, and forward (\textbf{ARP spoofing} or \textbf{ARP poisoning}, a man in the middle). It only works within the broadcast domain, another reason to keep broadcast domains small. Switches can validate ARP messages against the address assignments seen by DHCP (dynamic ARP inspection); critical mappings can be fixed as static entries.
 \end{remark}
 
 \subsection{From classes to CIDR}
@@ -176,7 +176,7 @@ With the growth of the Internet, the rigid three-class split made routing inflex
 
 \begin{example}[Route aggregation, and an exception]
 \label{ex:net-aggr}
-Router R1 connects networks \texttt{137.204.64.0/24} to \texttt{137.204.67.0/24} (interfaces \texttt{en0}--\texttt{en3}, address \texttt{.254} on each) and, through the point-to-point network \texttt{192.168.10.0/30}, router R2 (\texttt{.1}), which leads to the rest of the Internet. R1's table is \cref{tab:net-rt}. Must R2 know the details of R1's networks? No: it reaches all four via R1 anyway. The third bytes 64--67 are \texttt{010000}\textbf{\texttt{00}} to \texttt{010000}\textbf{\texttt{11}}: they share the first 6 bits, so with netmask \texttt{255.255.252.0} each of them ANDs to \texttt{137.204.64.0}. R2 needs a single route (\cref{tab:net-aggr}).
+Router R1 connects networks \texttt{137.204.64.0/24} to \texttt{137.204.67.0/24} (interfaces \texttt{en0}--\texttt{en3}, address \texttt{.254} on each) and, through the point-to-point network \texttt{192.168.10.0/30}, router R2 (\texttt{.1}), which leads to the rest of the Internet. R1's table is \cref{tab:net-rt}. Must R2 know the details of R1's networks? No: it reaches all four via R1 anyway. The third bytes 64--67 are \texttt{010000}\textbf{\texttt{00}} to \texttt{010000}\textbf{\texttt{11}}: they share the first 6 bits, so with netmask \texttt{255.255.252.0} each of them ANDs to \texttt{137.204.64.0}. R2 needs a single route (\cref{tab:net-aggr}). Since the net-ID/host-ID split is local, defined by each node's netmask, the same address \texttt{137.204.66.100} belongs to network \texttt{137.204.66.0/24} for R1 and to \texttt{137.204.64.0/22} for R2: the same address may be interpreted differently at different points of the network.
 
 \begin{table}[H]
 \centering
@@ -192,12 +192,13 @@ Destination & Netmask & Gateway & Interface \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{if \texttt{137.204.66.0/24} is moved behind R2, add:}} \\
 \texttt{137.204.66.0} & \texttt{255.255.255.0} & on link & \texttt{en0} \\
+\multicolumn{4}{@{}l}{\emph{and, with the later host route:}} \\
 \texttt{137.204.66.130} & \texttt{255.255.255.255} & on link & \texttt{en1} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Now suppose network \texttt{137.204.66.0/24} is moved and attached directly to R2. R2 keeps the aggregate \texttt{/22} towards R1 and adds the more specific \texttt{/24} on its own interface: by longest prefix match, the exception wins for \texttt{137.204.66.x} and the aggregate handles the other three networks. R1 drops its route to \texttt{.66} and sends that traffic to its default gateway, R2. The slides push this further with a host route (netmask \texttt{/32}) for a single machine, \texttt{137.204.66.130}, reached on another interface of R2 (whose own address on that link is \texttt{.129}). The same address \texttt{137.204.66.100} thus belongs to network \texttt{137.204.66.0/24} for one router and to \texttt{137.204.64.0/22} for another: today the net-ID/host-ID split is local, defined by the netmask, and the same address may be interpreted differently at different points of the network.
+Now suppose network \texttt{137.204.66.0/24} is moved and attached directly to R2. R2 keeps the aggregate \texttt{/22} towards R1 and adds the more specific \texttt{/24} on its own interface: by longest prefix match, the exception wins for \texttt{137.204.66.x} and the aggregate handles the other three networks. R1 drops its route to \texttt{.66} and sends that traffic to its default gateway, R2. The slides push this further with a host route (netmask \texttt{/32}) for a single machine, \texttt{137.204.66.130}, reached on another interface of R2 (whose own address on that link is \texttt{.129}).
 \end{example}
 
 \begin{table}[H]

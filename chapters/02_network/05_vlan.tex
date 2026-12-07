@@ -1,4 +1,4 @@
-% Source: Callegati/Cerroni, Unit2 slides (LAN technologies), slides 32-48 (written from the slides only;
+% Source: Callegati/Cerroni, Unit2 slides (LAN technologies), slides 30-48 (written from the slides only;
 %         announced in class on 28 Nov for the lecture of Friday 4 Dec, with exercises to follow).
 \section{Redundant Switches and VLANs}
 \label{sec:net-vlan}
@@ -86,7 +86,7 @@ An \textbf{access} port belongs to a single VLAN and needs no tagging: the typic
 \end{definition}
 
 \begin{remark}[VLAN hopping]
-From the slides: a misconfigured native VLAN enables \textbf{VLAN hopping} by \emph{double tagging}. Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too, and disable trunk negotiation on access ports.
+From the slides: a misconfigured native VLAN enables \textbf{VLAN hopping} by \emph{double tagging}. Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \emph{switch spoofing}, has the attacker's port negotiate itself into a trunk (Cisco's DTP); against it, disable trunk negotiation on access ports.
 \end{remark}
 
 \subsection{Inter-VLAN routing}

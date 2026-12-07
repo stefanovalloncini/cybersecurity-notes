@@ -1,4 +1,4 @@
-% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 1-33: the IPv4
+% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 1-22: the IPv4
 %         protocol, header and fragmentation (written from the slides only; IP forwarding was
 %         announced in class for the lecture of Friday 4 Dec).
 \section{The IPv4 Protocol}
@@ -73,7 +73,7 @@ The maximum payload a layer-2 frame can carry depends on the technology: the \te
     \item fragments may be fragmented again in later nodes; numbering by offset was designed to make renumbering the fragments of a fragment easy;
     \item intermediate nodes do \emph{not} reassemble: only the receiving end host does.
 \end{itemize}
-The datagram's data are virtually divided into 8-byte blocks, numbered from 0; each fragment carries a copy of the header, with the number of its first block in Fragment Offset. Hence every fragment except the last carries a multiple of 8 data bytes.
+The datagram's data are virtually divided into 8-byte blocks, numbered from 0; each fragment carries a copy of the header (adjusted: Total Length, MF, offset and checksum change), with the number of its first block in Fragment Offset. Hence every fragment except the last carries a multiple of 8 data bytes.
 
 \paragraph{Reassembly.} IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received. Fragments of the same datagram share \emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete.
 
@@ -87,14 +87,13 @@ The first fragment then reaches node Y, whose MTU is 38 bytes (304 bits): at mos
 A host on an open Wi-Fi network (MTU 2304 bytes) sends a datagram of $20 + 2284$ bytes, i.e.\ 285.5 blocks of data: offset 0, MF = 0.
 \begin{itemize}
     \item Router X forwards it on Ethernet (MTU 1500): fragment 1 carries 1480 bytes (185 blocks), offset 0, MF = 1; fragment 2 carries the remaining 804 bytes (100.5 blocks), offset 185, MF = 0. Total lengths $1500 + 824 = 2324 = 2304 + 20$: one extra header.
-    \item Router Y forwards them into a VXLAN tunnel (MTU 1450): fragment 1 becomes 1424 bytes (178 blocks), offset 0, MF = 1, plus 56 bytes (7 blocks), offset 178, MF = 1; fragment 2 fits and passes unchanged (offset 185, MF = 0). Total $1444 + 76 + 824 = 2344 = 2304 + 20 + 20$.
-    \item Router Z forwards them on Ethernet (MTU 1500): they all fit, nothing changes. The receiver reassembles 2284 bytes from three fragments.
+    \item In the figure the two fragments then take different paths. Router Y sends fragment 1 into a VXLAN tunnel (MTU 1450), splitting it into 1424 bytes (178 blocks), offset 0, MF = 1, and 56 bytes (7 blocks), offset 178, MF = 1. Router Z forwards fragment 2 on another Ethernet link (MTU 1500), unchanged (offset 185, MF = 0).
 \end{itemize}
-Note that a middle fragment keeps MF = 1 even though it is the last piece of a fragment: only the piece that ends the \emph{original} datagram has MF = 0. The slides include captures of this exchange on each link; in the opposite direction the fragmentation is different, since it depends on the MTUs met along that path.
+Note that the 56-byte piece keeps MF = 1 even though it is the last piece of fragment 1: only the piece that ends the \emph{original} datagram has MF = 0. The captures in the slides follow a simpler path, three links of MTU 2304, 1500 and 1450, with the destination \texttt{172.16.8.5} on the last one: all three fragments (total lengths 1444, 76 and 824, i.e.\ $2344 = 2304 + 20 + 20$) arrive there, and the receiver reassembles 2284 bytes. The reply in the opposite direction is fragmented differently, because the MTUs are met in the opposite order: its source is on the 1450-byte link and fragments it at once into 1424 data bytes (total 1444, offset 0, MF = 1) and 860 (total 880, offset 178, MF = 0), which then cross the 1500 and 2304 links unchanged, arriving with TTL 62 after two routers.
 \end{example}
 
 \begin{remark}[Fragmentation and security]
-Beyond the slides. Fragments are a classic tool for attacks and evasion. Overlapping fragments with inconsistent content were used to crash old stacks (the 1997 \emph{Teardrop} attack) and to evade firewalls and intrusion detection systems, which may reassemble differently from the target host; tiny fragments can split the TCP header across two fragments so that a filter looking at the first one does not see the ports. Holding incomplete datagrams also consumes the receiver's memory. Modern systems drop overlapping fragments, and IPv6 forbids them. Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}), relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
+Beyond the slides. Fragments are a classic tool for attacks and evasion. Fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \emph{Teardrop} attack). Overlapping fragments with inconsistent content are used to evade firewalls and intrusion detection systems, which may reassemble differently from the target host. Tiny fragments can split the TCP header across two fragments: the ports are always in the first one, but the flags (SYN, ACK) end up in the second, where a filter that inspects only the first fragment does not see them (RFC 1858). Holding incomplete datagrams also consumes the receiver's memory. Modern systems drop overlapping fragments, and IPv6 forbids them. Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}), relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
 \end{remark}
 
 \begin{summary}
