@@ -11,7 +11,7 @@ Many addressing schemes coexist, for different users: symbolic names, easy to re
 \subsection{Identifiers and locators, global and local}
 
 \begin{definition}[Identifier and locator]
-An \textbf{identifier} uniquely identifies a network resource: it says \emph{who}. A \textbf{locator} identifies the network location of the resource: it says \emph{where}. On the Internet, a Uniform Resource Identifier (URI) is an identifier and a Uniform Resource Locator (URL) a locator.
+An \textbf{identifier} uniquely identifies a network resource: it says \emph{who}. A \textbf{locator} identifies the network location of the resource: it says \emph{where}. On the Internet the slides contrast the Uniform Resource Identifier (URI), an identifier, with the Uniform Resource Locator (URL), a locator. (Strictly, RFC 3986 makes URLs a subset of URIs, those that also say where the resource is; pure identifiers are URNs.)
 \end{definition}
 
 It is exactly as in real life: the Italian tax code (\emph{codice fiscale}) says who you are, your home address says where you live. Which one a service needs depends on its purpose:
@@ -54,12 +54,14 @@ IP addresses are given to \textbf{network interfaces}, not to hosts: the IP addr
 
 \paragraph{Link: the MAC address.} LAN technologies address the network cards with a \textbf{MAC address} of 48 bits (6 bytes), written in hexadecimal, e.g.\ \texttt{00-60-b0-78-e8-fd}; its structure is described in \cref{sec:net-lan}. The MAC address is technology dependent (it may be absent, depending on the link technology) and bound to manufacturing; the IP address is logical, an abstraction over physical addressing and the basis of a general forwarding strategy. Why we need both is explained in \cref{subsec:net-arp}.
 
-Why so many addresses? Because each level tells the network something different: that \emph{this} computer wants to reach \emph{that} one (network layer), that \emph{this} application wants to talk with \emph{that} application (transport layer), and what must happen on \emph{this} particular link (link layer). All of them are just bits (16, 32, 48); the decimal and hexadecimal notations exist only for humans, and are pure historical convention.
+Why so many addresses? Because each level tells the network something different: that \emph{this} computer wants to reach \emph{that} one (network layer), that \emph{this} application wants to talk with \emph{that} application (transport layer), and what must happen on \emph{this} particular link (link layer). All of them are just bits (16, 32, 48); the decimal and hexadecimal notations exist only for humans (for the hexadecimal of MAC addresses, the lecturer said, there is no reason other than historical convention).
+
+In class the lecturer also classified them. Well-known port numbers are \emph{identifiers}, \enquote{because when you say 80 you say web}, and \emph{local}, meaningful inside one computer. IP addresses are global locators, which makes them trickier.
 
 \subsection{Flows}
 
 \begin{definition}[Flow]
-Packets belong to the same \textbf{traffic flow} if they share four addresses: source IP, destination IP, source transport port, destination transport port, plus the transport protocol (the \textbf{5-tuple}). An (IP address, port) pair is an \textbf{endpoint}. If at least one of the numbers differs, the flow is a different one.
+Packets belong to the same \textbf{traffic flow} if they share four addresses: source IP, destination IP, source transport port, destination transport port, plus the transport protocol (the \textbf{5-tuple}). An (IP address, port) pair is an \textbf{endpoint}. If at least one of the numbers differs, the flow is a different one. The slides treat the two directions of a connection together, with the endpoints swapped; flow-monitoring tools such as NetFlow count each direction as a separate flow.
 \end{definition}
 
 \begin{example}[Three flows to one server]
@@ -197,7 +199,7 @@ Beyond the slides. In today's Internet the two strategies are combined in a fixe
 
 \subsection{Security: DNS as a threat and as an opportunity}
 
-DNS is one of the weak points of the whole architecture. Its messages travel \emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and the basis of phishing (beyond the slides: this is \emph{DNS spoofing}, or \emph{cache poisoning} when the forged answer lands in a resolver's cache and is served to all its clients). There is a trend towards secure DNS, but most DNS traffic is still open.
+DNS is one of the weak points of the whole architecture. Its messages travel \emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and, the lecturer added, very easy to do. (Beyond the slides: this is \emph{DNS spoofing}, or \emph{cache poisoning} when the forged answer lands in a resolver's cache and is served to all its clients; luring victims to a fake site this way is sometimes called \emph{pharming}.) There is a trend towards secure DNS, but most DNS traffic is still open.
 
 But DNS is also an \emph{opportunity}. Since every communication starts with a name resolution, DNS is almost always allowed through, even when everything else is blocked. On a pay-per-use Wi-Fi network (at an airport, say), DNS usually works before you pay, because you need it to reach the payment page. With a few tricks, you can hide additional data inside DNS queries addressed to a DNS server you control, which extracts the data and uses them to communicate: for example, a mail service reached not through the mail protocols but through DNS, letting you send e-mail without paying. The lecturer's point: if you know the \emph{logic} of a protocol, not even its packet format, you can see that something is always open and use it for what it was not meant to do.
 
@@ -211,7 +213,7 @@ At the end of the second hour the lecturer opened in Wireshark an old capture (m
 \begin{enumerate}
     \item The first packet goes from the client \texttt{192.168.10.199}, source port 1057, to \texttt{137.204.59.1}, port 53: a DNS \emph{query}. The client is the source of the first packet, as expected, but the destination is not yet the web server: it is the DNS server that somebody configured by hand on the client.
     \item The reply comes from \texttt{137.204.59.1:53} to \texttt{192.168.10.199:1057}. It repeats the question, and the answer says that the requested name is an \textbf{alias} (a CNAME) for another name, which corresponds to \texttt{137.204.57.85}. Aliases let an administrator move the web server elsewhere without changing the published name.
-    \item Then the client opens a connection from port 1058 (a new source port: it could have reused 1057, but changing is safer) to \texttt{137.204.57.85:80}, the web server. From here on, all packets carry the same pair of addresses, in one direction or the other.
+    \item Then the client opens a connection from port 1058 (a new source port: the lecturer remarked that he could have used 1057 again, but it is better to change; in fact the operating system simply took the next free ephemeral port, and the DNS query was UDP while the connection is TCP, two separate port spaces) to \texttt{137.204.57.85:80}, the web server. From here on, all packets carry the same pair of addresses, in one direction or the other.
 \end{enumerate}
 Wireshark shows the layering directly: for each packet the bits, then the layer-2 addresses, the layer-3 addresses and signalling, the layer-4 signalling, and finally the data. Repeating the experiment a few seconds later, the two DNS packets would no longer appear, because the answer would be cached: the client asks its resolver, which answers locally. This dynamic, resolve then connect, is the same in every client-server exchange.
 
@@ -241,7 +243,7 @@ The following packets are observed (protocol TCP for all). How many flows are th
 (a) \texttt{10.0.0.5:51000} $\to$ \texttt{93.184.216.34:443}; (b) \texttt{10.0.0.5:51001} $\to$ \texttt{93.184.216.34:443}; (c) \texttt{93.184.216.34:443} $\to$ \texttt{10.0.0.5:51000}; (d) \texttt{10.0.0.6:51000} $\to$ \texttt{93.184.216.34:443}.
 \end{exercise}
 \begin{solution}
-Three. (a) and (c) are the two directions of the same flow (same endpoints, swapped). (b) differs from (a) in the source port, (d) in the source IP address, so each is a separate flow.
+Three connections. (a) and (c) are the two directions of the same connection (same endpoints, swapped); a tool that counts each direction separately sees four unidirectional flows. (b) differs from (a) in the source port, (d) in the source IP address, so each is a separate flow.
 \end{solution}
 
 \begin{exercise}
