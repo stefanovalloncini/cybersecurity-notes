@@ -1,0 +1,146 @@
+% Source: Callegati/Cerroni, Unit2 slides (LAN technologies), slides 32-48 (written from the slides only;
+%         announced in class on 28 Nov for the lecture of Friday 4 Dec, with exercises to follow).
+\section{Redundant Switches and VLANs}
+\label{sec:net-vlan}
+
+Written from the slides. A LAN built with several switches raises two problems: redundant links create loops, and the whole LAN remains a single broadcast domain.
+
+\subsection{Loops and the Spanning Tree Protocol}
+
+Redundant links between switches improve reliability, but create \textbf{loops}. Ethernet frames have no time-to-live field, so a broadcast frame sent into a loop is flooded by every switch and circulates forever, copied at every switch:
+\begin{itemize}
+    \item \textbf{broadcast storm}: the copies multiply and the LAN saturates within seconds;
+    \item MAC tables become unstable, since the same source address is seen on different ports (\textbf{MAC flapping});
+    \item hosts receive duplicated frames.
+\end{itemize}
+With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW1, which floods it on both links; SW2 floods each copy back on the other link, and the two copies keep circling in opposite directions, delivering a new copy to B at every turn.
+
+\begin{definition}[Spanning Tree Protocol]
+STP (IEEE 802.1D; today Rapid STP, 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree}. Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):
+\begin{enumerate}
+    \item they elect the \textbf{root bridge}: the switch with the lowest Bridge ID (priority, then MAC address);
+    \item each other switch keeps as \textbf{root port} the port with the lowest-cost path to the root;
+    \item on each link, one \textbf{designated port} forwards traffic;
+    \item all other ports are \textbf{blocked}: they carry no data frames.
+\end{enumerate}
+If a link or switch fails, blocked ports are re-enabled (in seconds with RSTP).
+\end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    sw/.style={draw, rounded corners, fill=themeblue!10, minimum width=1.4cm, minimum height=0.7cm, font=\small},
+    pt/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt}]
+    \node[sw] (s1) at (0,2.2) {SW1};
+    \node[font=\scriptsize, above=1pt of s1] {root bridge (lowest ID)};
+    \node[sw] (s2) at (-2.6,0) {SW2};
+    \node[sw] (s3) at (2.6,0) {SW3};
+    \draw[thick] (s1) -- (s2) node[pt, pos=0.15] {D} node[pt, pos=0.85] {R};
+    \draw[thick] (s1) -- (s3) node[pt, pos=0.15] {D} node[pt, pos=0.85] {R};
+    \draw[thick, dashed, themegray] (s2) -- (s3) node[pt, pos=0.12] {D} node[pt, pos=0.88, text=red] {$\times$};
+    \node[font=\scriptsize, align=center, text=themegray] at (0,-0.6) {SW2--SW3: blocked, kept as backup};
+\end{tikzpicture}
+\caption{STP on a triangle of switches: R = root port, D = designated port, $\times$ = blocked port. The SW2--SW3 link is activated only if SW1--SW2 or SW1--SW3 fails.}
+\label{fig:net-stp}
+\end{figure}
+
+\begin{remark}[STP is not authenticated]
+BPDUs are not authenticated: a rogue device can send BPDUs claiming to be the root (with a lower Bridge ID) and pull traffic through itself, or force continuous recomputations. The countermeasures named in the slides are \textbf{BPDU guard} and \textbf{root guard}. Beyond the slides: BPDU guard shuts down an access port (where only hosts should be) as soon as it receives a BPDU; root guard lets a port take part in STP but never accepts a root bridge through it.
+\end{remark}
+
+\subsection{The broadcast domain problem}
+
+With a single broadcast domain, a broadcast sent by one computer reaches all the others, even those on different IP networks. This is a twofold problem:
+\begin{itemize}
+    \item \textbf{performance}: broadcasts consume capacity, leaving less for the rest of the traffic;
+    \item \textbf{security}: broadcasts can be used to discover the network topology and to attack the network itself (\cref{sec:net-lan}).
+\end{itemize}
+
+\subsection{Virtual LANs}
+
+\begin{definition}[VLAN]
+A \textbf{Virtual LAN} lets a single switch implement several separate LANs: each VLAN is a different broadcast domain. If IP networks coincide with VLANs, the broadcasts of one network do not reach the hosts of another.
+\end{definition}
+
+VLAN membership can be:
+\begin{itemize}
+    \item \textbf{static} or \textbf{port-based}: each switch port is associated with a VLAN, and a host belongs to the VLAN of the port it is connected to. Moving a host to another VLAN means reconfiguring the VLAN of its port;
+    \item \textbf{dynamic}: membership depends on the host's address (MAC-based or IP-based), regardless of the port. Moving a host means changing the VLAN associated with its address.
+\end{itemize}
+Static VLANs are the usual choice. Beyond the slides, a security note: dynamic VLANs based on MAC or IP addresses trust an address that the host itself chooses, which can be spoofed (\cref{sec:net-lan}).
+
+\paragraph{VLANs across switches.} When a LAN is built with several switches, the same VLANs must exist on all of them, and a frame crossing the link between two switches must say which VLAN it belongs to.
+
+\begin{definition}[IEEE 802.1Q tag]
+A 4-byte \textbf{tag} inserted in the Ethernet header (after the source address), so that the same VLANs can be used on several interconnected switches:
+\begin{itemize}
+    \item \textbf{TPID} (Tag Protocol Identifier), 16 bits, usually \texttt{0x8100}: it sits where the type field would be, so a receiver recognises a tagged frame;
+    \item \textbf{PCP} (Priority Code Point, IEEE 802.1p), 3 bits: the frame's priority;
+    \item \textbf{DEI} (Drop Eligible Indicator), 1 bit: originally CFI, the MAC address format;
+    \item \textbf{VID} (VLAN Identifier), 12 bits: the VLAN number, 1 to 4094 (0 and 4095 are reserved).
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Access and trunk ports]
+An \textbf{access} port belongs to a single VLAN and needs no tagging: the typical mode for ports connected to hosts, which are unaware of VLANs. A \textbf{trunk} port carries multiple VLANs, so 802.1Q tagging tells the VLAN of each frame: the typical mode for ports connected to other switches and to routers. A trunk can carry one \emph{untagged} VLAN (the \textbf{native VLAN}) and several tagged ones at the same time.
+\end{definition}
+
+\begin{remark}[VLAN hopping]
+From the slides: a misconfigured native VLAN enables \textbf{VLAN hopping} by \emph{double tagging}. Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too, and disable trunk negotiation on access ports.
+\end{remark}
+
+\subsection{Inter-VLAN routing}
+
+Different VLANs are different IP networks, so traffic between them must go through a router.
+\begin{itemize}
+    \item In principle the router has one interface dedicated to each VLAN, connected to an access port of that VLAN. This is inefficient and does not scale: $n$ VLANs need $n$ router interfaces and $n$ switch ports.
+    \item More efficient and scalable: \textbf{virtual interfaces} (sub-interfaces). A single physical interface supporting 802.1Q is connected to a trunk port, and $n$ virtual interfaces are configured on it, each using the VLAN ID of its VLAN and an IP address in that VLAN's network. The logical topology is the same as with $n$ physical interfaces. (Beyond the slides, this set-up is often called \enquote{router on a stick}.)
+\end{itemize}
+
+\begin{example}[Two switches, three networks]
+\label{ex:net-vlan1}
+Physical topology: SW1 with hosts H1 and H2, SW2 with H3 and H4, and a router (also doing NAT). Wanted logical topology: H1 and H2 in network \texttt{10.0.1.0/24}, H3 alone in \texttt{172.16.30.0/24}, H4 alone in \texttt{172.16.20.0/24}, all three networks attached to the router.
+
+Solution in the slides: SW1 needs no VLAN separation, all its ports (H1, H2, and the port to the router) are in the same VLAN. On SW2, H3's port and one port to the router are in one VLAN, H4's port and another port to the router in a second VLAN: the router uses one physical interface per network, and every switch port is an access port.
+\end{example}
+
+\begin{summary}
+\begin{itemize}
+    \item Loops between switches cause broadcast storms, MAC flapping, duplicated frames (Ethernet has no TTL).
+    \item STP: elect root (lowest Bridge ID), keep root ports and one designated port per link, block the rest; unauthenticated BPDUs need BPDU guard and root guard.
+    \item One broadcast domain is a performance and security problem. VLANs split a switched LAN into several broadcast domains, ideally one per IP network.
+    \item Static (port-based) VLANs are the norm. 802.1Q adds a 4-byte tag with a 12-bit VID (1--4094).
+    \item Access ports: one VLAN, untagged (hosts). Trunk ports: many VLANs, tagged, plus an untagged native VLAN; a misconfigured native VLAN allows VLAN hopping.
+    \item Inter-VLAN traffic needs a router: one interface per VLAN, or sub-interfaces on one trunk.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+Why does a loop between switches saturate a LAN, while a loop between IP routers only wastes a limited amount of capacity?
+\end{exercise}
+\begin{solution}
+Switches flood broadcasts (and unknown unicasts) on every port except the input one, and an Ethernet frame has no field limiting its lifetime, so every copy circulates forever and is multiplied at every switch: a broadcast storm. An IP datagram carries a TTL decremented by every router (\cref{sec:net-ipv4}), so a datagram caught in a routing loop is discarded after at most 255 hops; and routers do not flood.
+\end{solution}
+
+\begin{exercise}
+Three switches SW1--SW3 are connected in a line (SW1--SW2--SW3) and a router R is connected to SW3. Hosts: H1 and H2 on SW1, H3 and H4 on SW2, H5 and H6 on SW3. Wanted: H1, H3, H5 in \texttt{172.16.10.0/24}; H2, H4 in \texttt{172.16.20.0/24}; H6 in \texttt{172.16.30.0/24}; R routes between the three networks with a single physical interface. Configure the ports.
+\end{exercise}
+\begin{solution}
+Define three VLANs, say 10, 20, 30, one per network. Access ports: H1, H3, H5 in VLAN 10; H2, H4 in VLAN 20; H6 in VLAN 30. Trunks: SW1--SW2 and SW2--SW3 must carry VLANs 10 and 20 (VLAN 30 exists only on SW3, so it need not cross them); SW3--R must carry VLANs 10, 20 and 30. On R, configure three 802.1Q sub-interfaces on the physical interface, with VLAN IDs 10, 20, 30 and an address in each network (e.g.\ \texttt{172.16.10.254}, \texttt{172.16.20.254}, \texttt{172.16.30.254}), used by the hosts as default gateway. This is the slides' second VLAN example.
+\end{solution}
+
+\begin{exercise}
+Compare the two ways of routing between $n$ VLANs. Which resource limits each?
+\end{exercise}
+\begin{solution}
+One router interface per VLAN needs $n$ physical interfaces on the router and $n$ access ports on the switch: it does not scale, and adding a VLAN means adding cabling. Sub-interfaces on a single trunk need one physical interface and one switch port whatever $n$ is (up to 4094 VLAN IDs); adding a VLAN is a configuration change. The limit becomes the capacity of the single link and interface, which all inter-VLAN traffic crosses twice (in and out).
+\end{solution}
+
+\begin{exercise}
+A host is connected to an access port in VLAN 1, which is also the native VLAN of the trunks. Explain how it could inject frames into VLAN 20, and how to prevent it.
+\end{exercise}
+\begin{solution}
+Double tagging: it sends a frame tagged with VLAN 1 outside and VLAN 20 inside. The first switch strips the native-VLAN tag before sending it on the trunk; the next switch reads the remaining VLAN 20 tag and delivers the frame into VLAN 20. Prevention: assign hosts to a VLAN different from the native VLAN of the trunks (e.g.\ make an unused VLAN native) or configure trunks to tag the native VLAN as well.
+\end{solution}

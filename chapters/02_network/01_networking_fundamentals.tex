@@ -1,0 +1,165 @@
+% Source: Callegati, Unit0 slides (Networking fundamentals); lecture of 28 Nov 2026, afternoon,
+%         in person (first hour, up to circuit and packet switching).
+\section{Networking Fundamentals}
+\label{sec:net-fundamentals}
+
+The module opened with the basics of networking, which most students had already met in some form. The lecturer's aim was to fix a common vocabulary on which the rest of the module builds: the theory part (Callegati) is followed by a very practical part (Cerroni) in which the class builds and tests virtual network infrastructures, configured much as in real life.
+
+Why networking matters for security: when information moves from one place to another it is exposed to dangers, and as in computing, the real dangers usually hide in the bugs, misconfigurations, and unforeseen cases of the \emph{implementations} of a technology. The difference is that a network cannot be locked away. As the lecturer put it, a computer can in the end be made safe by putting it in a vault, but information that does not move is useless, so by default it cannot be locked in a vault. (The cryptography lectures of the Fundamentals module took the same view: endpoints trusted, channel untrusted, an attacker who can read, modify, and inject anything in transit, as in the Dolev--Yao model \cite{dolev1983}.)
+
+\subsection{Channels}
+
+\begin{definition}[Channel]
+A \textbf{channel} is a logical or physical entity that transports individual information flows between points (nodes) that are remote in space. It is a \emph{logical} concept: what matters is that it moves information, not how it is implemented (a cable, a radio link, \dots).
+\end{definition}
+
+Channels are classified by direction and by connectivity:
+\begin{itemize}
+    \item \textbf{simplex} (one direction only) or \textbf{duplex} (both directions). In class, \emph{full duplex} was added for channels that carry both directions \emph{at the same time};
+    \item \textbf{point-to-point} (a node is connected to a single other node) or \textbf{point-to-multipoint} (a node communicates with many others). Point-to-multipoint includes \textbf{broadcast} (simultaneously to all nodes of the network or area) and \textbf{multicast} (simultaneously to a subset of them). For multicast there must be a way to say which subset, which is a problem in itself.
+\end{itemize}
+
+\subsection{Why a network}
+
+Two users can build a channel over a physical medium in a static, predefined configuration: the tin-can telephone, two cans joined by a string. But a large population that wants to communicate on demand cannot have a dedicated channel between every pair: as the lecturer said, the hall would be covered with strings, with no room left for the people. Channels must be \emph{reused} and reconfigured, and that requires a complex system: the telecommunication network.
+
+\begin{definition}[Network components]
+\leavevmode
+\begin{itemize}
+    \item \textbf{Terminals}: the interface to the end user; they encode information in a form suitable for transfer. The user is not necessarily a human: it can be a computer or a sensor.
+    \item \textbf{Links}: transfer one or more information flows between remote points; they implement the channels.
+    \item \textbf{Switching nodes}: use the transmission media to create communication channels according to user requests; they make reconfiguration possible.
+\end{itemize}
+\end{definition}
+
+A network is described geometrically by its \textbf{topology}: nodes (where the switching nodes sit) and branches (the links), i.e.\ a \textbf{graph}, so graph theory and its algorithms apply. Links are built over transmission media (free space, copper cables, optical fibres); medium and topology determine how much information a link can carry and with what quality. The first switching node a terminal meets is its \emph{access node}.
+
+\paragraph{Multiplexing.} Typically a single link implements several channels at once: this is \textbf{multiplexing}. It is needed because, between switching nodes, one channel per link would be far too little (one conversation at a time for a thousand users on each side), while one channel per possible pair would be wasteful: users do not all talk at the same time, so sharing part of the infrastructure is normal.
+
+\begin{remark}[Multiplexing and security]
+Multiplexing means that different users have access to the \emph{same piece of infrastructure} at the same time. If everything works they stay separated, but if something goes wrong one user may be able to listen to another's communication. With physically separate cables an eavesdropper must physically reach the cable and tap it. The lecturer recalled that physical hacking of the telephone network, opening street cabinets and connecting wires, was a real practice not long ago; as a student he attended a seminar by a phone hacker. Someone particularly sensitive to security should therefore ask whether their channel travels together with others, and if so try to keep it separate.
+\end{remark}
+
+\paragraph{Topologies.} Building a topology is a trade-off between the number of links and resilience:
+\begin{itemize}
+    \item \textbf{full mesh}: every node connected to every other. With $n$ nodes it needs $n(n-1)/2$ links (\enquote{roughly $n^2$} in class), but offers many alternative paths: if a link breaks, traffic goes another way;
+    \item \textbf{star}: every node connected to one central switching node. Only $n$ links, the cheapest possible, but the least resilient: if a link breaks, that node is cut off.
+\end{itemize}
+Real networks are compromises driven by the assets. Near the terminals, where nodes are many, topologies are star-like to save links; in the transport part, where a few big nodes carry the traffic of many users, resilience matters more and topologies tend to full or partial mesh. Between Milan and Bologna there are several alternative routes, because \enquote{you don't want Milan to be cut off}. In Italy, many nodes lie along the two coasts and only a few links cross the Apennines, because laying cables there is physically hard.
+
+As an example of the fragility of the access part, the lecturer told how, while repaving his garden the summer before, the workers cut a large telephone cable that was not where it was supposed to be: the surrounding buildings were left without Internet access for a couple of days, because the star-shaped access network had no alternative path. Digging regularly cuts cables nobody remembered were there.
+
+\begin{definition}[Hierarchical network]
+Networks are organised in levels: terminals are connected to \textbf{edge} (peripheral) nodes, edge nodes are connected through intermediate nodes, and long-distance interconnection goes through \textbf{transit} nodes, typically in a full mesh. The part near the users is the \textbf{access network}; the core is the \textbf{transit} or \textbf{transport network} (backbone), whose links multiplex many channels and are therefore more important than access links.
+\end{definition}
+
+\subsection{What the network must do}
+
+The goal of the network is to allow communication
+\begin{itemize}
+    \item between any combination of terminals, at the users' will: \textbf{dynamic reconfiguration} of the infrastructure;
+    \item with acceptable \textbf{quality of service} (QoS), through resource allocation and control of the channel. A phone call that goes through but in which you cannot understand the other person is useless.
+\end{itemize}
+
+\begin{definition}[End-to-end channel and path]
+The \textbf{end-to-end channel} is the communication channel that lets the source reach the destination, built by joining sub-channels on the various links. It follows an \textbf{end-to-end path} through the network devices. The path is the geometric description (Bologna, then Florence, then Naples); the channel is the logical carrier of the information over that path.
+\end{definition}
+
+The lecturer's analogy: to go from Bologna to Modena, the path is essentially a straight line along the Via Emilia; but the channel is not unique, since you can drive on the Via Emilia, take the motorway, or the train, each with its own multiplexing logic, performance, and cost. Building an end-to-end channel raises several questions: who chooses the path (the caller, the callee, both, a third party, or the infrastructure manager regardless of what the users want), which resources are dedicated to it and how, which channels are connected to create it, and who actually sets it up. The answers are \emph{conventions}: what looks like a simple action (\enquote{I call my friend}) hides many choices that could, one day, be made differently.
+
+\begin{definition}[Network functions]
+Every network performs four functions:
+\begin{itemize}
+    \item \textbf{transmission}: physical transfer of the signal, point-to-point or point-to-multipoint;
+    \item \textbf{switching}: forwarding information through nodes and links according to user requests; in the most general sense, finding the resources to implement the channels;
+    \item \textbf{signalling}: exchange of the information needed to manage the communication and the network itself, both \emph{user-to-network} and \emph{internal to the network};
+    \item \textbf{management}: keeping everything operational: reconfiguration after faults or structural changes, connection of new users, billing.
+\end{itemize}
+\end{definition}
+
+Signalling is unavoidable because the network is \emph{distributed}: what is decided in one place is not known a priori elsewhere, so it must be communicated. This is why networks rest on very precisely specified rules, i.e.\ \textbf{standards}. The lecturer called networking one of the few human activities where standards really work, since without them there is no network; by contrast, humanity has managed to invent about ten different ways of putting two pins into a power socket. Translators between different \enquote{languages} exist (interconnection gateways), but used extensively they make everything too complicated: large areas must behave the same way.
+
+\paragraph{The network cube.} User communications are only part of what travels across a network. Besides the \textbf{user (data) plane}, carrying the end users' flows, there is a \textbf{control plane} (network signalling) that controls what happens in the data plane; since it is itself distributed, it needs its own communication system. Behind both lies a \textbf{management plane} with the same structure: reconfigurations, failures, and economic aspects (billing). The lecturer stressed that in real networks the control part is smaller in traffic volume but \emph{larger in complexity} than the data part, and is often forgotten. Whether control traffic shares the same physical resources as user data, or travels separately, is one of the big design questions of modern networks.
+
+\begin{remark}[Beyond the slides: in-band signalling and phone phreaking]
+The telephone network gives a classic example of why sharing resources between control and data planes matters for security. In the 1960s and 1970s the North American long-distance network signalled \emph{in band}: a 2600\,Hz tone on the voice channel meant \enquote{trunk idle}. Since control information travelled on the same channel as the user's voice, anyone who could play that tone (and the dialling tones that followed) into the handset with a \enquote{blue box} could seize the trunk and place free calls. The fix was \emph{out-of-band} signalling on a separate network (common-channel signalling, later SS7), which users cannot reach from the voice channel.
+\end{remark}
+
+\subsection{Circuit switching and packet switching}
+
+The two traditional switching techniques map onto the two big networks of our era, the telephone network and the Internet, but they are logical concepts that could be applied either way.
+
+\paragraph{Circuit switching.} The network creates a dedicated end-to-end channel, the \textbf{circuit}, reserved for the exclusive use of the calling and called terminals for as long as they need it. The time frame is:
+\begin{enumerate}
+    \item \textbf{set-up}: the caller signals the network what circuit it wants and with whom; the network must also signal the \emph{callee} (the phone rings). This causes an initial delay, the call set-up time;
+    \item \textbf{communication}: the network \enquote{disappears} and behaves like a direct physical link; users just see their reserved channel;
+    \item \textbf{tear-down}: another signalling phase releases the resources so that others can use them.
+\end{enumerate}
+The lecturer pointed out that network-to-user signalling is often forgotten: communication is not always driven by the user who wants to talk, the user being called must be reachable too. If the phone does not ring, the network is useless, and the same holds for programs, sensors, and actuators.
+
+\paragraph{Packet switching.} The network never builds anything for the users: it takes what they give it and tries to deliver. A \textbf{packet} is a block of information that carries in its \textbf{header} all the information needed to deliver it, so user data and signalling travel together. Packets share resources on an availability basis; in overload periods they queue in the nodes. It works like the postal service: you post a letter and lose track of it until it appears in the recipient's letterbox.
+
+\begin{example}[Three sheets, one or three envelopes]
+A letter written on three sheets can be posted in one envelope or in three. In one envelope, the sheets share their fate: all lost or all delivered, all fast or all slow. In three envelopes, one may be lost and two arrive, one may arrive at once and the others later. Splitting information into packets brings exactly these quality-of-service problems, which someone must handle (whether a missing sheet matters depends on what was written on it).
+\end{example}
+
+\begin{table}[H]
+\centering
+\caption{Circuit switching versus packet switching.}
+\label{tab:net-switching}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & Circuit switching & Packet switching \\
+\midrule
+Pros & Dedicated resource: reliable and isolated from other users. Time transparency (only propagation delay). Signalling limited to set-up and tear-down. & Links used only when there are data. Services with different speeds can coexist. Easier to process the data, e.g.\ to code them against transmission errors (semantic transparency). \\
+Cons & An idle source wastes the channel. Capacity fixed by the circuit technology: a circuit built for voice cannot carry video. & Queuing causes delays, so time transparency is not guaranteed; congestion when traffic exceeds capacity. Less control. \\
+Business model & Pay per circuit (flat or usage based). & Pay per data (bulk or usage based), like mobile tariffs selling gigabytes per month. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Reserved resources give stable quality (the lecturer: if you are driven to Modena in a comfortable heated car, you know how you will arrive), but resources held while nobody speaks are wasted, and someone must pay for them. The lack of flexibility clashes with something we now take for granted: a smartphone lets us talk, watch, take a picture and send it, all over the same communication.
+
+Fifty years ago the answer to \enquote{what networks do we have?} would have been: telephone, radio and TV broadcasting, all circuit-based (even a radio station is a channel built once and for all on a given frequency). Today most networks have migrated to packet switching, although broadcasting still follows the old logic. The Internet is packet-switched throughout, and the rest of the module focuses on it.
+
+\begin{summary}
+\begin{itemize}
+    \item Moving information exposes it to dangers that cannot be avoided by locking it away; the dangers hide in protocols' implementations and configurations.
+    \item Channel: logical carrier of information; simplex/duplex, point-to-point/point-to-multipoint (broadcast, multicast).
+    \item Network = terminals + links + switching nodes; topology as a graph. Full mesh: $n(n-1)/2$ links, resilient; star: $n$ links, fragile. Access network (star-like) versus transit network (mesh-like, multiplexed links).
+    \item Multiplexing puts several users on the same infrastructure: a risk of one listening to another.
+    \item Goals: dynamic reconfiguration and acceptable QoS. End-to-end path (geometry) $\ne$ end-to-end channel (logical carrier).
+    \item Four functions: transmission, switching, signalling, management. Three planes: user, control, management; control is the most complex.
+    \item Circuit switching: reserved resources, set-up delay, stable quality, pay per circuit. Packet switching: shared resources, queuing, flexibility, pay per data.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+A company wants to interconnect 12 sites. How many links does a full mesh require, and how many a star centred on one of the sites? What does each choice imply if a single link fails?
+\end{exercise}
+\begin{solution}
+Full mesh: $12 \cdot 11 / 2 = 66$ links; a single failure only removes one of many alternative paths. Star centred on one site: 11 links (one per other site); a failed link isolates that site, and a failure of the central site disconnects everybody. Real designs mix the two: star-like access, meshed core.
+\end{solution}
+
+\begin{exercise}
+Explain the difference between the end-to-end path and the end-to-end channel, and give an example in which the same path carries two different channels.
+\end{exercise}
+\begin{solution}
+The path is the sequence of nodes and links crossed; the channel is the logical carrier built on that path (which sub-channels on each link, with which resources). Two applications on the same pair of computers (a web download and a video call) follow the same path but use two distinct end-to-end channels; in the road analogy, the Bologna--Modena path can be travelled on the Via Emilia, the motorway, or by train.
+\end{solution}
+
+\begin{exercise}
+Why does packet switching make it possible to charge per data volume, while circuit switching leads to charging per circuit? What is the security implication of multiplexing in either case?
+\end{exercise}
+\begin{solution}
+A circuit reserves resources for the whole call, whether or not data flow, so the cost depends on the circuit and its duration. In packet switching resources are used only when packets are sent, so data volume is the natural measure. In both cases a multiplexed link carries several users' channels on the same infrastructure: a fault, misconfiguration, or attack on the shared device or link may let one user read or disturb another's traffic, whereas physically separate links would require physical tapping.
+\end{solution}
+
+\begin{exercise}
+In the telephone network the called party must be alerted. What is the equivalent problem for a program, and why is it harder?
+\end{exercise}
+\begin{solution}
+The network must be able to signal \emph{towards} the callee. A human is always \enquote{listening} (the phone rings and they hear it), but a program can receive a message only if it is running as an active process. A program that expects to be contacted must therefore be started in advance and wait: this is the origin of the server role (\cref{sec:net-addressing}).
+\end{solution}

@@ -1,0 +1,175 @@
+% Source: Callegati/Cerroni, Unit1 slides (Introduction to modern networking), slides 1-8;
+%         lecture of 28 Nov 2026, afternoon (second half of the first hour, and after the first break).
+\section{Layering and the Internet Model}
+\label{sec:net-layering}
+
+A packet-switched network must solve many different problems. The solution that emerged in practice from the 1970s on is to split them into sub-problems, each handled by a logical operational \textbf{layer}.
+
+\subsection{Four problems, four layers}
+
+The lecturer derived the layers from the path of a typical communication: a client (a PC) reaches a server through an access network shared with colleagues or family (e.g.\ a Wi-Fi access point), the switching nodes of a provider paid with a monthly fee, and the access network of the server.
+\begin{itemize}
+    \item Each link needs a specific technology to control it, and that technology changes along the path: Wi-Fi covers hundreds of metres, not the distance to Florence. Problem: \textbf{local connectivity}, i.e.\ link control.
+    \item An access point has almost no choices (traffic from the radio side goes to its single wired link and vice versa), but a big switching centre, such as the University of Bologna's main one, can send a packet in several directions. Someone must choose the right one for the end-to-end path. Problem: \textbf{global connectivity}.
+    \item At the ends, someone must check that the end-to-end channel works: whether all three envelopes of the letter arrived, in order. Problem: \textbf{end-to-end reliable data transfer}.
+    \item The user does not want to know about paths, links, or channels. Problem: \textbf{data exchange between applications}.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{The layers of the Internet model, the problem each solves, and the security technologies at each layer (from the slides).}
+\label{tab:net-layers}
+\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+\toprule
+Layer & Example & Problem solved & Security technologies \\
+\midrule
+Application & HTTP & Data exchange between applications & Authentication, cryptography, application-layer VPNs, application-specific solutions \\
+Transport (4) & TCP & End-to-end reliable data transfer & SSL, TLS \\
+Network (3) & IP & Global connectivity (the end-to-end path) & IPsec, layer-3 VPNs, router authentication \\
+Link (2) & Ethernet, Wi-Fi, mobile, \dots & Local connectivity (link control) & IEEE 802.1X, WPA2, layer-2 VPNs \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The terminals implement all the layers, since they must go from the user down to the link. An Ethernet \textbf{switch} only implements the link layer; an IP \textbf{router} implements the network layer too, and has one link-layer implementation per type of link it connects (e.g.\ Ethernet on one side, PPP on the other).
+
+\paragraph{Layer numbers.} The physical layer (connectors, voltages, currents) and the logical control of the link are usually grouped together as the data link, called \textbf{layer 2}; then come the network layer (\textbf{layer 3}) and the transport layer (\textbf{layer 4}). These are the layers the module deals with: theory with Callegati, practical examples with Cerroni. Beyond the slides: the application layer is commonly called \enquote{layer 7}, after the seven-layer OSI reference model, which also has session and presentation layers between transport and application; hence names such as \enquote{L7 firewall}.
+
+Some problems are not addressed by the Internet model. The lecturer's example is the \textbf{presentation} problem: the data format must be consistent between applications. Everyone has received an e-mail with strange symbols in place of accented letters (or German umlauts): somebody forgot to translate an encoding. The Internet leaves this to the user, who can usually still read the text.
+
+\subsection{Encapsulation}
+
+How does each layer do its job? By \emph{adding information}. Going down the stack, every layer adds a \textbf{header} (its signalling) to the data received from above; the link layer typically adds a trailer too, to mark where a block ends. Going up, each layer strips its own header. The receiver's layer $N$ reads exactly what the sender's layer $N$ wrote.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.8cm,
+    hd/.style={draw, minimum height=0.55cm, minimum width=1.35cm, inner xsep=1pt, font=\scriptsize, anchor=west},
+    pg/.style={hd, fill=white, minimum width=2.4cm},
+    lb/.style={font=\footnotesize, anchor=east}]
+    \def\encE{0.8} \def\encI{2.15} \def\encT{3.5} \def\encH{4.85} \def\encP{6.2} \def\encF{8.6}
+    % HTTP
+    \node[lb] at (0.6,0) {HTTP message};
+    \node[hd, fill=themeblue!20] at (\encH,0) {HTTP};
+    \node[pg] at (\encP,0) {web page};
+    % TCP
+    \node[lb] at (0.6,-1) {TCP segment};
+    \node[hd, fill=red!20] at (\encT,-1) {TCP 20\,B};
+    \node[hd, fill=themeblue!20] at (\encH,-1) {HTTP};
+    \node[pg] at (\encP,-1) {web page};
+    % IP
+    \node[lb] at (0.6,-2) {IP packet};
+    \node[hd, fill=themegreen!25] at (\encI,-2) {IP 20\,B};
+    \node[hd, fill=red!20] at (\encT,-2) {TCP};
+    \node[hd, fill=themeblue!20] at (\encH,-2) {HTTP};
+    \node[pg] at (\encP,-2) {web page};
+    % Ethernet
+    \node[lb] at (0.6,-3) {Ethernet frame};
+    \node[hd, fill=themeorange!30] at (\encE,-3) {Eth 14\,B};
+    \node[hd, fill=themegreen!25] at (\encI,-3) {IP};
+    \node[hd, fill=red!20] at (\encT,-3) {TCP};
+    \node[hd, fill=themeblue!20] at (\encH,-3) {HTTP};
+    \node[pg] at (\encP,-3) {web page};
+    \node[hd, fill=themeorange!30] at (\encF,-3) {FCS 4\,B};
+    \draw[decorate, decoration={brace, mirror, amplitude=4pt}, themegray] (\encI,-3.42) -- node[below=5pt, font=\scriptsize, text=black] {Ethernet payload $\le$ 1500\,B (MTU)} (\encF,-3.42);
+    % physical
+    \node[lb] at (0.6,-4.6) {bits on the medium};
+    \node[font=\scriptsize\ttfamily, anchor=west] at (\encE,-4.6) {0110100101110010\dots};
+\end{tikzpicture}
+\caption{Encapsulation of a web page: each layer adds its header (sizes without options).}
+\label{fig:net-encapsulation}
+\end{figure}
+
+With the Ethernet payload limited to 1500 bytes (the MTU, \cref{sec:net-ipv4}), the TCP data in one frame are at most $1500 - 20 - 20 = 1460$ bytes.
+
+Along the path, different layers are processed in different places (\cref{fig:net-path}):
+\begin{itemize}
+    \item an Ethernet switch forwards the \emph{same} frame without modifying it;
+    \item a router reads and processes the IP header, and \emph{rebuilds} the layer-2 header and trailer at the entrance of every new link (e.g.\ a PPP header towards the provider, a new Ethernet header with the server's MAC address at the other end);
+    \item the TCP and HTTP headers travel end to end and are read only by the terminals.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    st/.style={draw, minimum width=1.25cm, minimum height=0.42cm, font=\scriptsize, inner sep=1pt},
+    lk/.style={thick, themegray}]
+    % client
+    \node[st, fill=themeblue!20] (c4) at (0,1.26) {HTTP};
+    \node[st, fill=red!20]  (c3) at (0,0.84) {TCP};
+    \node[st, fill=themegreen!25](c2) at (0,0.42) {IP};
+    \node[st, fill=themeorange!30](c1) at (0,0) {Ethernet};
+    \node[font=\footnotesize] at (0,1.85) {Client};
+    % switch
+    \node[st, fill=themeorange!30] (s1) at (2.6,0) {Ethernet};
+    \node[font=\footnotesize] at (2.6,0.65) {Switch};
+    % router 1
+    \node[st, fill=themegreen!25, minimum width=1.6cm] (r12) at (5.4,0.42) {IP};
+    \node[st, fill=themeorange!30, minimum width=0.8cm] (r1a) at (5.0,0) {Eth};
+    \node[st, fill=themeorange!30, minimum width=0.8cm] (r1b) at (5.8,0) {PPP};
+    \node[font=\footnotesize] at (5.4,1.0) {Router R1};
+    % router 2
+    \node[st, fill=themegreen!25, minimum width=1.6cm] (r22) at (8.6,0.42) {IP};
+    \node[st, fill=themeorange!30, minimum width=0.8cm] (r2a) at (8.2,0) {PPP};
+    \node[st, fill=themeorange!30, minimum width=0.8cm] (r2b) at (9.0,0) {Eth};
+    \node[font=\footnotesize] at (8.6,1.0) {Router R2};
+    % server
+    \node[st, fill=themeblue!20] (v4) at (11.4,1.26) {HTTP};
+    \node[st, fill=red!20]  (v3) at (11.4,0.84) {TCP};
+    \node[st, fill=themegreen!25](v2) at (11.4,0.42) {IP};
+    \node[st, fill=themeorange!30](v1) at (11.4,0) {Ethernet};
+    \node[font=\footnotesize] at (11.4,1.85) {Server};
+    % links
+    \draw[lk] (c1.east) -- node[below=2pt, font=\scriptsize, text=black] {1} (s1.west);
+    \draw[lk] (s1.east) -- node[below=2pt, font=\scriptsize, text=black] {2} (r1a.west);
+    \draw[lk] (r1b.east) -- node[below=2pt, font=\scriptsize, text=black] {3} (r2a.west);
+    \draw[lk] (r2b.east) -- node[below=2pt, font=\scriptsize, text=black] {4} (v1.west);
+\end{tikzpicture}
+\caption{Layers implemented along the path. Links 1 and 2 carry the same Ethernet frame (client MAC to R1's MAC); on link 3 R1 builds a PPP header; on link 4 R2 builds a new Ethernet header (R2's MAC to the server's MAC). The IP, TCP and HTTP headers are the same on all four links.}
+\label{fig:net-path}
+\end{figure}
+
+This is where network security lives. The lecturer insisted that most network attacks hide in the signalling information that each layer adds: whoever knows its logic well can try to make things go in a direction different from what was planned. A deep knowledge of the protocols is therefore the starting point of network security, and it is not only knowing what each field means: a field's content has a \emph{dynamic} effect on what happens next, and many attacks tamper with the dynamics of a protocol rather than with its content. In the network even the \emph{absence} of information can be information: the end of a block can be signalled by a pause rather than by a marker.
+
+\subsection{Protocols and interfaces}
+
+Two kinds of communication take place in a layered stack:
+\begin{itemize}
+    \item \textbf{vertical}, between adjacent layers of the same system: the \textbf{interfaces}. How a layer hands data to the one above or below is a \emph{local} matter of that computer. Interfaces need to be standardised only when building blocks must be interchangeable: a Wi-Fi dongle must speak USB to work with any PC, but a Wi-Fi module soldered on the motherboard can use whatever internal interface its maker likes;
+    \item \textbf{horizontal}, between the same layer in two remote systems: the \textbf{protocols}. They involve remote entities that cannot coordinate otherwise, so they must be standardised with a very high level of detail, like a language that everybody must know.
+\end{itemize}
+A typical protocol standard starts from its goals, then states what data it needs to achieve them, and finally fixes exactly how they are written in the packet: how many bits, where, with what meaning. The module deals with protocols, not with interfaces, nor with how the software implementing them is written.
+
+\begin{summary}
+\begin{itemize}
+    \item Four problems, four layers: local connectivity (link, L2), global connectivity (network, L3, IP), end-to-end reliability (transport, L4, TCP), data exchange (application, HTTP).
+    \item Each layer adds a header (encapsulation); the receiver's peer layer reads it and strips it. Ethernet adds 14\,B + 4\,B, IP and TCP 20\,B each; with a 1500\,B MTU, TCP carries at most 1460\,B per frame.
+    \item Switches leave frames unchanged; routers process IP and rebuild the L2 header on every link; TCP and HTTP are end to end.
+    \item Security technologies exist at every layer: 802.1X/WPA2 (L2), IPsec (L3), TLS (L4), application-level solutions.
+    \item Protocols (horizontal, between peers) must be standardised; interfaces (vertical, local) only for interchangeable components.
+    \item Knowing the protocols, including their dynamics, is the basis of network security.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+A web server sends 1460 bytes of HTTP data in one TCP segment over Ethernet. Compute the size of the Ethernet frame (header, payload, FCS) and the fraction of it that is application data. Repeat for a segment carrying a single byte (a keystroke in a remote terminal), recalling that the Ethernet data field is at least 46 bytes.
+\end{exercise}
+\begin{solution}
+Full segment: $14 + 20 + 20 + 1460 + 4 = 1518$ bytes, the maximum Ethernet frame; efficiency $1460/1518 \approx 96\%$. One byte: the IP packet is $20 + 20 + 1 = 41$ bytes, below the 46-byte minimum, so 5 bytes of padding are added and the frame is $14 + 46 + 4 = 64$ bytes, the minimum frame; efficiency $1/64 \approx 1.6\%$. (Preamble and inter-frame gap would lower both figures further.)
+\end{solution}
+
+\begin{exercise}
+A frame travels client $\to$ switch $\to$ router R1 $\to$ (PPP link) $\to$ router R2 $\to$ server. Which headers are modified, and by whom?
+\end{exercise}
+\begin{solution}
+The switch modifies nothing. R1 removes the Ethernet header and trailer, processes the IP header (it decrements the TTL and recomputes the header checksum, \cref{sec:net-ipv4}), and builds a PPP header and trailer. R2 does the same and builds a new Ethernet header with its own MAC address as source and the server's as destination. The source and destination IP addresses (without NAT) and the TCP and HTTP headers are not modified.
+\end{solution}
+
+\begin{exercise}
+Why must protocols be standardised while interfaces need not be? Give an example of an interface that must be standardised.
+\end{exercise}
+\begin{solution}
+A protocol is the language spoken between remote entities built by different people, which cannot agree on anything except through the standard. An interface is internal to one system, so its builder can choose it freely. It must be standardised when components from different vendors must be interchangeable, e.g.\ USB between a PC and a plug-in Wi-Fi adapter.
+\end{solution}

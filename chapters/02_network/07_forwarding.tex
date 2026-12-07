@@ -1,0 +1,290 @@
+% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 34-124: IP networks,
+%         netmask, direct and indirect delivery, routing table and longest prefix match, ARP,
+%         classes, subnetting, CIDR and aggregation, numbering plans (written from the slides only).
+\section{IP Addressing and Forwarding}
+\label{sec:net-forwarding}
+
+Written from the slides. Applications on computers far apart talk to each other, normally with no direct link between them. How can a packet reach its destination across heterogeneous technologies that the source does not know in advance? Who decides which path it follows, and is the decision taken packet by packet or per data flow?
+
+\subsection{A network of networks}
+
+The Internet is a large \enquote{network of networks}. Its elementary component is the \textbf{IP network}, a sort of island:
+\begin{itemize}
+    \item from the infrastructure point of view, its computers are connected by the same physical network (layers 1 and 2);
+    \item from the functional point of view, all its hosts can exchange packets \emph{directly}, thanks to the technology that implements it. Between two hosts of the same network there is a direct communication channel; between hosts of different networks there is not.
+\end{itemize}
+Each IP network can use its own technology: Wi-Fi (wireless LAN), ADSL/xDSL/PON (medium-distance cable or fibre through a provider), Ethernet (private short-distance cable), 4G/5G (cellular radio through a provider's infrastructure).
+
+To let the islands talk, there must be links between networks (often with yet other technologies), devices able to use them, and a way to choose the right link towards the destination network. These devices are \textbf{routers} or \textbf{gateways}: specialised computers connected to more than one IP network, speaking each network's technology, implementing layers 1 to 3, and able to receive a packet from one network and retransmit it on another (\textbf{forwarding}). For uniformity, links between routers are also considered IP networks, often with only two computers connected.
+
+IP is agnostic with respect to the technology: it has a purely logical function, separate from the physical implementation, and its goal is to make communication between networks possible regardless of their implementation and location. Every node faces one crucial question: \emph{should this packet go on my own network, or must I use a gateway?} Every Internet node has a database of possible destinations; it starts from the destination IP address, reads the database, and decides: use its own network's technology either to reach the final destination, or to reach the first gateway. Each router then decides in which direction to forward the datagram; a single step is called a \textbf{hop}.
+
+\subsection{Network ID, host ID and netmask}
+
+\begin{definition}[Net ID and host ID]
+An IP address is logically split into two contiguous parts: the \textbf{network ID} (on the left), a prefix shared by all the addresses of the same IP network, and the \textbf{host ID} (on the right), which identifies the host, or rather the interface, within the network.
+\end{definition}
+
+\begin{definition}[Netmask]
+A 32-bit mask associated with the address: the bits set to 1 identify the bits of the address that belong to the net ID. It can be written in dotted decimal (\texttt{255.255.255.192}), in hexadecimal (\texttt{ff.ff.ff.c0}), or as a \textbf{prefix length} (\texttt{/26}, the number of ones).
+\end{definition}
+
+\begin{example}[Address \texttt{137.204.191.85}, netmask \texttt{255.255.255.192}]
+In binary:
+\begin{center}
+\begin{tabular}{@{}l l@{}}
+Address & \texttt{10001001.11001100.10111111.01|010101} \\
+Netmask & \texttt{11111111.11111111.11111111.11|000000} \\
+\end{tabular}
+\end{center}
+Net ID: the first 26 bits; host ID: \texttt{010101}. Bit strings of variable length are awkward to write, so the 32-bit form is kept: the \textbf{network address} is the net ID with the host ID set to 0, \texttt{137.204.191.64} (the bitwise AND of address and netmask); it is the network's \enquote{name} and cannot be used for a host. The \textbf{broadcast address}, used to reach all the computers of one's own network at once, is the one with the host ID all ones: \texttt{137.204.191.127}. It cannot be a host's address either.
+\end{example}
+
+With a net ID of $N$ bits, $H = 32 - N$ bits remain for the host ID, giving $2^H$ addresses, two of which are reserved (all zeros: the network; all ones: broadcast). The usable addresses are
+\[
+I' = 2^H - 2 .
+\]
+
+\begin{example}[University of Bologna]
+Net ID \texttt{137.204}: the network has address \texttt{137.204.0.0} and every University address shares this prefix. The host ID is any combination of the remaining 16 bits, except \texttt{137.204.0.0} and \texttt{137.204.255.255}: the UniBo web server is \texttt{137.204.24.35}, the DEIS web server \texttt{137.204.24.40}, the DEISNet web server \texttt{137.204.57.85}.
+\end{example}
+
+\paragraph{Point-to-point links.} A link between two routers needs only 2 addresses. A /24 network would give 254, wasting 252; ideally a \textbf{/30} network is used (4 addresses: network, two hosts, broadcast). A /31 (RFC 3021) can be used too, but requires routers compatible with that RFC.
+
+\subsection{Direct and indirect delivery}
+
+To send a datagram, a host compares the destination's network ID (destination address AND its netmask) with its own:
+\begin{itemize}
+    \item \textbf{direct delivery}: same network, the source sends the datagram directly to the destination;
+    \item \textbf{indirect delivery}: different networks, the source sends the datagram to an intermediate router.
+\end{itemize}
+\textbf{Routing} is the choice of the path: routers form an interconnected, cooperating structure, and datagrams pass from one router to the next until they reach the one that can deliver them directly. On the way from sender to receiver there is always exactly one direct delivery (the last), and there may be zero, one or more indirect deliveries.
+
+\subsection{The routing table}
+
+How does a host know which gateway to use? Every computer running IP has a \textbf{routing table}: a database whose rows (routes, entries) each describe one forwarding option and whose columns (fields) hold information of the same type. Its format depends on the operating system, but the information is the same. Typical fields:
+\begin{itemize}
+    \item \textbf{prefix}: destination and netmask together, identifying a set of addresses (a network or a single host);
+    \item \textbf{gateway} (next hop): the IP address to which the datagram is handed over, which also indicates the type of delivery;
+    \item \textbf{interface}: the network interface (including loopback) through which to deliver it, i.e.\ the hardware device used;
+    \item \textbf{metric}: the cost of the route, since there may be several routes to the same destination.
+\end{itemize}
+
+\begin{definition}[Prefix and CIDR notation]
+An \textbf{IP prefix} is a contiguous sequence of the most significant bits of an address, identifying a set of addresses: any 32-bit sequence is just an address, but together with a netmask it becomes a prefix. The \textbf{CIDR notation} writes it compactly as \emph{network address / number of ones in the netmask}: \texttt{192.168.8.0} netmask \texttt{255.255.252.0} is \texttt{192.168.8.0/22}.
+\end{definition}
+
+\begin{table}[H]
+\centering
+\caption{Routing table of router R1 in \cref{ex:net-aggr}.}
+\label{tab:net-rt}
+\begin{tabular}{@{}l l l c@{}}
+\toprule
+Prefix & Next hop & Interface & Metric \\
+\midrule
+\texttt{0.0.0.0/0} & \texttt{192.168.10.1} & \texttt{ppp0} & 1 \\
+\texttt{137.204.64.0/24} & on link & \texttt{en0} & 1 \\
+\texttt{137.204.65.0/24} & on link & \texttt{en1} & 1 \\
+\texttt{137.204.66.0/24} & on link & \texttt{en2} & 1 \\
+\texttt{137.204.67.0/24} & on link & \texttt{en3} & 1 \\
+\texttt{192.168.10.0/30} & on link & \texttt{ppp0} & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The gateway field.} It specifies the type of delivery. For direct delivery the syntax depends on the implementation: today the label \enquote{on link} is usually shown; in the past Windows wrote the local IP address of the interface, and Linux/Unix \texttt{0.0.0.0}. For indirect delivery, it is the IP address of the router to contact. Gateway and interface are both needed because a computer may have several interfaces, each with its own address and network; and even with a single interface the same interface is used in two different ways, direct delivery to the computers of its network and indirect delivery to a gateway, which imply different operations. The route \texttt{0.0.0.0/0} matches every address: it is the \textbf{default route}, and its next hop the \textbf{default gateway}.
+
+\begin{definition}[Longest prefix match]
+When a node receives (or must send) a datagram, it extracts the destination address $IP_D$ and compares it with the routes, \textbf{starting from the longest prefix} (the netmask with the most ones) towards the shortest. For each route with prefix $D$ and netmask $N$: if $IP_D \mathbin{\mathrm{AND}} N = D$, the route is selected and the process ends; otherwise the next route is tried. If no route matches, the datagram is discarded and an error is typically notified to the source (ICMP Destination Unreachable, \cref{sec:net-icmp-dhcp-nat}). Real implementations may not literally scan the table this way, but logically this is what must happen.
+\end{definition}
+
+\begin{example}[Lookups]
+A table holds three routes: (1) \texttt{0.0.0.0/0}, (2) \texttt{192.168.2.0/24}, (3) \texttt{192.168.2.0/30}.
+\begin{itemize}
+    \item $IP_D = $ \texttt{192.168.2.1}: row 3 first: \texttt{192.168.2.1} AND \texttt{255.255.255.252} = \texttt{192.168.2.0}, a match. Row 3 is used (the 30-bit prefix).
+    \item $IP_D = $ \texttt{192.168.2.21}: row 3 gives \texttt{192.168.2.20} $\ne$ \texttt{192.168.2.0}; row 2 gives \texttt{192.168.2.0}, a match: the network-specific route.
+    \item $IP_D = $ \texttt{80.48.15.170}: row 3 gives \texttt{80.48.15.168}, row 2 \texttt{80.48.15.0}, neither matches; row 1, with netmask \texttt{0.0.0.0}, always gives \texttt{0.0.0.0}: the default gateway.
+\end{itemize}
+\end{example}
+
+\subsection{ARP: from IP address to MAC address}
+\label{subsec:net-arp}
+
+The network layer knows only IP addresses, but hosts communicate through a physical network (e.g.\ a LAN) that has its own layer-2 addresses. How does host A obtain the physical address of B from B's IP address? Physical addresses depend on the technology and hardware, and may change when hardware is replaced or the network changes, so they must be associated with IP addresses \emph{dynamically}. In IPv4 this is the job of the \textbf{Address Resolution Protocol} (ARP, RFC 826):
+\begin{enumerate}
+    \item the source sends a \textbf{broadcast} frame, an \emph{ARP request}, containing the IP address whose layer-2 address it wants; all stations of the local network read it;
+    \item the target (if it exists) replies with a \emph{unicast} \emph{ARP reply} containing its own layer-2 address;
+    \item the source associates that address with the IP address and stores the mapping in its \textbf{ARP cache}, the table of mappings already known (shown by \texttt{arp -a}).
+\end{enumerate}
+This is the broadcast with which, as the lecturer anticipated on 28 November, every communication on a LAN starts: the IP address comes from the DNS, the MAC address from ARP.
+
+The layer-2 destination differs between the two kinds of delivery, while the IP destination never changes:
+\begin{itemize}
+    \item direct delivery: the frame carries L2 address = destination host, IP address = destination host;
+    \item indirect delivery: the frame carries L2 address = \emph{router}, IP address = final destination.
+\end{itemize}
+
+\begin{example}[A host with one interface]
+Host \texttt{137.204.64.1} on \texttt{137.204.64.0/24}, interface \texttt{en0}, gateway \texttt{137.204.64.254}. Routing table: \texttt{0.0.0.0/0} via \texttt{137.204.64.254} on \texttt{en0}; \texttt{137.204.64.0/24} on link on \texttt{en0}.
+\begin{itemize}
+    \item To \texttt{137.204.64.95}: same network, so the destination itself is the next hop (direct delivery). If its L2 address is in the ARP cache, the packet is sent on \texttt{en0}; otherwise ARP runs on \texttt{en0} first.
+    \item To \texttt{137.204.67.3}: another network, so the next hop is the gateway \texttt{137.204.64.254}. The host needs the gateway's L2 address (from the cache, or by running ARP on \texttt{en0}) and sends it the packet, still addressed at the IP level to \texttt{137.204.67.3}.
+\end{itemize}
+A host with a second interface \texttt{en1} on \texttt{10.0.0.0/24} has a third route, \texttt{10.0.0.0/24} on link on \texttt{en1}: to reach \texttt{10.0.0.15} it runs ARP and delivers directly on \texttt{en1}. The routing table thus tells on which interface to run ARP, and whether the next hop is the destination itself or a gateway.
+\end{example}
+
+\begin{remark}[ARP trusts everybody]
+Beyond the slides. ARP has no authentication, and most hosts update their cache even with replies they never requested (\enquote{gratuitous} ARP). An attacker on the LAN can therefore send replies associating the gateway's IP address with its own MAC address: the victims send it all their outgoing traffic, which it can read, modify, and forward (\textbf{ARP spoofing} or \textbf{ARP poisoning}, a man in the middle). It only works within the broadcast domain, another reason to keep broadcast domains small. Switches can validate ARP messages against the address assignments seen by DHCP (dynamic ARP inspection); critical mappings can be fixed as static entries.
+\end{remark}
+
+\subsection{From classes to CIDR}
+
+An IP address is meaningful only together with its netmask, which complicates table management. The address has an absolute meaning (a public address must be unique on the Internet, and source and destination addresses are part of the datagram header), but the netmask is \emph{relative to the node} that processes the datagram: it is not carried in the header, and the same address may correspond to different netmasks in different nodes. It was not always so.
+
+\paragraph{Network classes.} In the early Internet the split between net ID and host ID was absolute: the first bits of the address identified the class, which every router knew, so the net ID could be derived from the address alone.
+
+\begin{table}[H]
+\centering
+\caption{IPv4 address classes.}
+\label{tab:net-classes}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Class & First bits & Range & Net ID / host ID \\
+\midrule
+A & \texttt{0} & \texttt{0.0.0.0}--\texttt{127.255.255.255} & 8 / 24 bits \\
+B & \texttt{10} & \texttt{128.0.0.0}--\texttt{191.255.255.255} & 16 / 16 bits \\
+C & \texttt{110} & \texttt{192.0.0.0}--\texttt{223.255.255.255} & 24 / 8 bits \\
+D (multicast) & \texttt{1110} & \texttt{224.0.0.0}--\texttt{239.255.255.255} & -- \\
+E (experimental) & \texttt{1111} & \texttt{240.0.0.0}--\texttt{255.255.255.255} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Special-purpose addresses} (RFC 6890): \texttt{0.0.0.0} is \enquote{this host}, used while its address is not yet known; the all-zeros host ID identifies the network and the all-ones host ID is the network's broadcast address; \texttt{0.x.y.z} is a given host ID on the current network; \texttt{255.255.255.255} is the broadcast on the local link, never forwarded by routers; \texttt{127.x.y.z} is the \textbf{loopback}, which sends datagrams back up to the upper layers of the same host.
+
+\paragraph{Subnetting.} An organisation assigned one network may be split into logically separate sub-organisations, and it is convenient to split the network accordingly. The split is decided \emph{locally}, independently of the classes: the host ID is divided into a \textbf{subnet ID} and the host part, with a custom netmask configured on each interface. It must be local and reversible: the rest of the Internet still sees a single network. The University of Bologna's class B network \texttt{137.204.0.0} is split using the first byte of the host ID as subnet number (netmask \texttt{255.255.255.0}), giving 256 networks the size of a class C for schools, departments, and research centres. Different subnets are different networks: \texttt{137.204.59.4} cannot reach \texttt{137.204.57.18} directly, a gateway is needed for indirect delivery between them.
+
+\begin{definition}[CIDR]
+With the growth of the Internet, the rigid three-class split made routing inflexible and not scalable. \textbf{Classless Inter-Domain Routing} (CIDR, RFC 4632) abandons the classes: the net ID can have any length, so routing tables must also include the netmask. It generalises subnetting and supernetting: an IP network is defined by net ID and netmask. Its goals: allocate networks of variable size, using the address space more efficiently; aggregate routing information, representing several contiguous networks with a single row; and so mitigate the scarcity of class A and B networks and the explosive growth of routing tables.
+\end{definition}
+
+\paragraph{Supernetting.} The dual of subnetting: in subnetting, $n$ host-ID bits become part of the net ID; in supernetting, $n$ net-ID bits become part of the host ID, grouping networks with consecutive addresses into a single entry. An organisation needing about 2000 addresses would waste a class B (65536 addresses); 8 class C networks give $8 \times 256 = 2048$, from \texttt{194.24.0.0} to \texttt{194.24.7.0}, and can be merged into the supernet \texttt{194.24.0.0/21} (mask \texttt{255.255.248.0}, hosts \texttt{194.24.0.1}--\texttt{194.24.7.254}, broadcast \texttt{194.24.7.255}). $N = 2^n$ networks can be aggregated only if they are
+\begin{itemize}
+    \item \emph{contiguous}: \texttt{194.24.0.0/24} + \texttt{194.24.1.0/24} = \texttt{194.24.0.0/23}, but \texttt{194.24.0.0/24} + \texttt{194.24.2.0/24} cannot be merged;
+    \item \emph{aligned} on multiples of $2^n$: \texttt{194.24.0.0/24} to \texttt{194.24.3.0/24} = \texttt{194.24.0.0/22}, but \texttt{194.24.2.0/24} to \texttt{194.24.5.0/24} is not aligned (it is two /23s).
+\end{itemize}
+
+\begin{example}[Route aggregation, and an exception]
+\label{ex:net-aggr}
+Router R1 connects networks \texttt{137.204.64.0/24} to \texttt{137.204.67.0/24} (interfaces \texttt{en0}--\texttt{en3}, address \texttt{.254} on each) and, through the point-to-point network \texttt{192.168.10.0/30}, router R2 (\texttt{.1}), which leads to the rest of the Internet. R1's table is \cref{tab:net-rt}. Must R2 know the details of R1's networks? No: it reaches all four via R1 anyway. The third bytes 64--67 are \texttt{010000}\textbf{\texttt{00}} to \texttt{010000}\textbf{\texttt{11}}: they share the first 6 bits, so with netmask \texttt{255.255.252.0} each of them ANDs to \texttt{137.204.64.0}. R2 needs a single route (\cref{tab:net-aggr}).
+
+\begin{table}[H]
+\centering
+\caption{R2's table, without and with an exception.}
+\label{tab:net-aggr}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Destination & Netmask & Gateway & Interface \\
+\midrule
+\texttt{0.0.0.0} & \texttt{0.0.0.0} & -- & \texttt{ppp1} (to the provider) \\
+\texttt{137.204.64.0} & \texttt{255.255.252.0} & \texttt{192.168.10.2} (R1) & \texttt{ppp0} \\
+\texttt{192.168.10.0} & \texttt{255.255.255.252} & on link & \texttt{ppp0} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{if \texttt{137.204.66.0/24} is moved behind R2, add:}} \\
+\texttt{137.204.66.0} & \texttt{255.255.255.0} & on link & \texttt{en0} \\
+\texttt{137.204.66.130} & \texttt{255.255.255.255} & on link & \texttt{en1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now suppose network \texttt{137.204.66.0/24} is moved and attached directly to R2. R2 keeps the aggregate \texttt{/22} towards R1 and adds the more specific \texttt{/24} on its own interface: by longest prefix match, the exception wins for \texttt{137.204.66.x} and the aggregate handles the other three networks. R1 drops its route to \texttt{.66} and sends that traffic to its default gateway, R2. The slides push this further with a host route (netmask \texttt{/32}) for a single machine, \texttt{137.204.66.130}, reached on another interface of R2 (whose own address on that link is \texttt{.129}). The same address \texttt{137.204.66.100} thus belongs to network \texttt{137.204.66.0/24} for one router and to \texttt{137.204.64.0/22} for another: today the net-ID/host-ID split is local, defined by the netmask, and the same address may be interpreted differently at different points of the network.
+\end{example}
+
+\begin{table}[H]
+\centering
+\caption{Classful addressing versus CIDR.}
+\label{tab:net-classful-cidr}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & Classful & CIDR \\
+\midrule
+Pro & Simplifies gateway implementation & Maximum flexibility in network size; smaller routing tables \\
+Con & Networks only of a few predefined sizes & Implementation complexity \\
+Trade-off & Simplicity at the expense of flexibility & Flexibility at the expense of simplicity \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Planning a numbering plan}
+
+\begin{example}[Three sites, one /24]
+\label{ex:net-plan}
+A company has three sites, each with a LAN and a router interconnecting it with the other sites: S1 and S2 with 50 hosts each, S3 with 20. It acquires the pool \texttt{196.200.96.0/24}. Borrowing bits from the last byte gives:
+\begin{center}
+\begin{tabular}{@{}l r r@{}}
+\toprule
+Last byte of the netmask & Hosts per subnet & Subnets \\
+\midrule
+\texttt{00000000} (/24) & 254 & 1 \\
+\texttt{10000000} (/25) & 126 & 2 \\
+\texttt{11000000} (/26) & 62 & 4 \\
+\texttt{11100000} (/27) & 30 & 8 \\
+\texttt{11110000} (/28) & 14 & 16 \\
+\texttt{11111000} (/29) & 6 & 32 \\
+\texttt{11111100} (/30) & 2 & 64 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Option 1}: four /26 subnets (62 hosts each), three for the sites and one, M, for the shared metropolitan network joining the three routers: S1 \texttt{196.200.96.0/26} (hosts \texttt{.1}--\texttt{.61}, router \texttt{.62}, broadcast \texttt{.63}); S2 \texttt{.64/26} (hosts \texttt{.65}--\texttt{.125}, router \texttt{.126}, broadcast \texttt{.127}); S3 \texttt{.128/26} (hosts \texttt{.129}--\texttt{.189}, router \texttt{.190}, broadcast \texttt{.191}); M \texttt{.192/26} (routers anywhere in \texttt{.193}--\texttt{.254}, broadcast \texttt{.255}). Simple, but the whole pool is used, and M wastes 59 addresses on three routers.
+
+\emph{Option 2}: subnets of different sizes (beyond the slides' wording: \emph{variable-length subnet masks}). S1 \texttt{.0/26} and S2 \texttt{.64/26} (62 hosts each), S3 \texttt{.128/27} (30 hosts, enough for 20), and the routers joined by point-to-point /30 links: \texttt{.240/30} (S1--S2), \texttt{.244/30} (S1--S3), \texttt{.248/30} (S2--S3). Still free for future use: \texttt{.160/27}, \texttt{.192/27}, \texttt{.224/28}, \texttt{.252/30}.
+\end{example}
+
+\begin{summary}
+\begin{itemize}
+    \item The Internet is a network of IP networks; inside a network delivery is direct, between networks routers forward hop by hop.
+    \item Netmask: ones over the net ID; network address = address AND netmask; broadcast = host ID all ones; $2^H - 2$ usable addresses; /30 for point-to-point links.
+    \item Routing table rows: prefix, gateway (on link for direct delivery, router address for indirect), interface, metric; \texttt{0.0.0.0/0} is the default route.
+    \item Longest prefix match: try routes from the longest prefix; first match wins.
+    \item ARP: broadcast request, unicast reply, ARP cache. Direct delivery: L2 address of the destination; indirect: L2 address of the router, IP address of the destination. ARP is unauthenticated (spoofing).
+    \item Classes (A, B, C, D, E) fixed the net ID; CIDR makes it arbitrary, enabling subnetting, supernetting, and aggregation; more specific routes handle exceptions.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+Find the range of host addresses, their number, and the broadcast address of: (a) \texttt{192.168.8.0} netmask \texttt{255.255.252.0}; (b) \texttt{10.0.0.128} netmask \texttt{255.255.255.128}. Write both in CIDR notation.
+\end{exercise}
+\begin{solution}
+(a) \texttt{192.168.8.0/22}: 10 host bits; hosts \texttt{192.168.8.1}--\texttt{192.168.11.254}, $2^{10} - 2 = 1022$ addresses; broadcast \texttt{192.168.11.255}. (b) \texttt{10.0.0.128/25}: 7 host bits; hosts \texttt{10.0.0.129}--\texttt{10.0.0.254}, $2^7 - 2 = 126$; broadcast \texttt{10.0.0.255}.
+\end{solution}
+
+\begin{exercise}
+Host \texttt{137.204.191.85/26} wants to send datagrams to \texttt{137.204.191.120} and to \texttt{137.204.191.130}. Which delivery is used in each case, and which MAC address does the frame carry?
+\end{exercise}
+\begin{solution}
+The host's network is \texttt{137.204.191.64/26} (\texttt{.64}--\texttt{.127}). \texttt{.120} is in it: direct delivery, frame addressed to the MAC address of \texttt{.120} (from ARP). \texttt{.130} is in \texttt{137.204.191.128/26}, another network: indirect delivery, the frame carries the MAC address of the default gateway, while the IP destination remains \texttt{.130}.
+\end{solution}
+
+\begin{exercise}
+A routing table contains \texttt{0.0.0.0/0} via G0, \texttt{10.1.0.0/16} via G1, \texttt{10.1.2.0/24} via G2, \texttt{10.1.2.128/25} via G3. Which gateway is used for \texttt{10.1.2.200}, \texttt{10.1.2.100}, \texttt{10.1.3.7}, \texttt{10.2.0.1}?
+\end{exercise}
+\begin{solution}
+\texttt{10.1.2.200}: matches the /25 (\texttt{.128}--\texttt{.255}), G3. \texttt{10.1.2.100}: not in the /25, matches the /24, G2. \texttt{10.1.3.7}: matches only the /16, G1. \texttt{10.2.0.1}: only the default route, G0.
+\end{solution}
+
+\begin{exercise}
+Can the four networks from \texttt{172.16.4.0/24} to \texttt{172.16.7.0/24} be aggregated into a single route? And the four from \texttt{172.16.5.0/24} to \texttt{172.16.8.0/24}?
+\end{exercise}
+\begin{solution}
+The first four: the third bytes 4--7 are \texttt{000001}\textbf{\texttt{00}} to \texttt{000001}\textbf{\texttt{11}}, contiguous and aligned on a multiple of 4, so they form \texttt{172.16.4.0/22}. The second set (5--8) is contiguous but not aligned: 5 and 8 differ already in the fifth bit of the byte, and the smallest prefix covering all four, \texttt{172.16.0.0/20}, would include other networks too. The best is three routes: \texttt{172.16.5.0/24}, \texttt{172.16.6.0/23}, \texttt{172.16.8.0/24}.
+\end{solution}
+
+\begin{exercise}
+Why must a router's routing table store the netmask of each route, while the netmask never appears in the IP header?
+\end{exercise}
+\begin{solution}
+With CIDR the length of the net ID is not implied by the address: it is a local decision, and the same address may belong to a /24 for one router and to an aggregate /22 for another. Each router therefore needs, for each route, the netmask to apply when matching. The sender does not need to tell anyone how its address is split: the receiver's and each router's tables decide.
+\end{solution}

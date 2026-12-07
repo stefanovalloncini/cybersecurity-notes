@@ -203,6 +203,12 @@
 \tcolorboxenvironment{example}   {notebox=themeorange, colback=themeorange!6}
 \tcolorboxenvironment{remark}    {notebox=themegray!45, colback=white}
 
+% These counters restart in every chapter: include the chapter in their hyperlink
+% anchors too, or the anchors of different chapters clash.
+\def\theHdefinition{\theHchapter.\arabic{definition}}
+\def\theHtheorem{\theHchapter.\arabic{theorem}}
+\def\theHexample{\theHchapter.\arabic{example}}
+
 \renewenvironment{proof}[1][\proofname]{%
     \par\pushQED{\qed}\normalfont
     \trivlist
@@ -217,6 +223,7 @@
 
 \newcounter{exercise}[chapter]
 \renewcommand{\theexercise}{\thechapter.\arabic{exercise}}
+\def\theHexercise{\theHchapter.\arabic{exercise}}
 
 \newtcolorbox{exercise}{
     notebox=themeviolet, colback=themeviolet!5,
