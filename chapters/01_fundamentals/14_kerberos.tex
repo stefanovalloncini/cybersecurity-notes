@@ -4,12 +4,6 @@
 
 Kerberos is an authentication service developed at MIT as part of Project Athena in the 1980s. It assumes an open distributed environment: users at workstations want to access services on servers spread across the network, and a workstation \emph{cannot be trusted} to identify its users correctly to network services. Kerberos is the KDC of \cref{sec:key-distribution} turned into a complete system: it uses only symmetric cryptography, a trusted third party, and timestamps, exactly the fix that Denning and Sacco proposed for Needham--Schroeder.
 
-\tikzset{
-    kbparty/.style={draw, rounded corners, fill=themeblue!10, minimum width=1.6cm, minimum height=0.7cm, font=\small\bfseries},
-    kbmsg/.style={-{Stealth}, thick},
-    kblab/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
-}
-
 \paragraph{Threats.}
 \begin{itemize}
     \item A user gains access to a workstation and pretends to be another user operating from it.
@@ -44,31 +38,47 @@ The answers are a \textbf{session key} inside each ticket, and an \textbf{authen
 
 \subsection{The Kerberos version 4 dialogue}
 
+The dialogue has three exchanges of two messages each (\cref{fig:kerberos}); \cref{tab:kerberos} gives the full content of every message.
+
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \node[kbparty] (C) at (0,0)  {Client $C$};
-    \node[kbparty] (A) at (4,0)  {AS};
-    \node[kbparty] (T) at (8,0)  {TGS};
-    \node[kbparty] (V) at (12,0) {Server $V$};
-    \foreach \n/\x in {C/0, A/4, T/8, V/12} \draw[themegray!60, dashed] (\n.south) -- (\x,-7.4);
-    \draw[kbmsg] (0,-1.0) -- node[kblab, above] {(1) $ID_C \concat ID_{tgs} \concat TS_1$} (4,-1.0);
-    \draw[kbmsg] (4,-2.0) -- node[kblab, above] {(2) $\Enc_{K_c}(K_{c,tgs}, \dots, \mathit{Ticket}_{tgs})$} (0,-2.0);
-    \draw[kbmsg] (0,-3.4) -- node[kblab, above, pos=0.6] {(3) $ID_V \concat \mathit{Ticket}_{tgs} \concat \mathit{Authenticator}_C$} (8,-3.4);
-    \draw[kbmsg] (8,-4.4) -- node[kblab, above, pos=0.4] {(4) $\Enc_{K_{c,tgs}}(K_{c,v}, \dots, \mathit{Ticket}_V)$} (0,-4.4);
-    \draw[kbmsg] (0,-5.8) -- node[kblab, above, pos=0.7] {(5) $\mathit{Ticket}_V \concat \mathit{Authenticator}_C$} (12,-5.8);
-    \draw[kbmsg] (12,-6.8) -- node[kblab, above, pos=0.3] {(6) $\Enc_{K_{c,v}}(TS_5 + 1)$} (0,-6.8);
-    \node[font=\scriptsize\itshape, text=themegray, anchor=west] at (12.3,-1.5) {once per logon};
-    \node[font=\scriptsize\itshape, text=themegray, anchor=west] at (12.3,-3.9) {once per service type};
-    \node[font=\scriptsize\itshape, text=themegray, anchor=west] at (12.3,-6.3) {once per session};
+\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt}]
+    \node[party] (C) at (0,0)  {Client $C$};
+    \node[party] (A) at (4.9,0)  {AS};
+    \node[party] (T) at (8.9,0)  {TGS};
+    \node[party] (V) at (12.6,0) {Server $V$};
+    % one shaded band per exchange
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\when in {-0.55/-2.25/once per logon, -2.95/-4.65/once per service type, -5.35/-7.05/once per session} {
+            \fill[themegray!7, rounded corners=3pt] (-1.1,\top) rectangle (15.8,\bot);
+            \node[note, anchor=east] at (15.7,{(\top+\bot)/2}) {\when};
+        }
+    \end{scope}
+    \foreach \n in {C, A, T, V} \draw[lifeline] (\n.south) -- ++(0,-7.0);
+    \draw[msg] (0,-1.0) -- node[m] {(1) $ID_C \concat ID_{tgs} \concat TS_1$} (4.9,-1.0);
+    \draw[msg] (4.9,-2.0) -- node[m] {(2) $\Enc_{K_c}(K_{c,tgs}, \dots, \mathit{Ticket}_{tgs})$} (0,-2.0);
+    \draw[msg] (0,-3.4) -- node[m, pos=0.5] {(3) $ID_V \concat \mathit{Ticket}_{tgs} \concat \mathit{Authenticator}_C$} (8.9,-3.4);
+    \draw[msg] (8.9,-4.4) -- node[m, pos=0.5] {(4) $\Enc_{K_{c,tgs}}(K_{c,v}, \dots, \mathit{Ticket}_V)$} (0,-4.4);
+    \draw[msg] (0,-5.8) -- node[m, pos=0.5] {(5) $\mathit{Ticket}_V \concat \mathit{Authenticator}_C$} (12.6,-5.8);
+    \draw[msg] (12.6,-6.8) -- node[m, pos=0.5] {(6) $\Enc_{K_{c,v}}(TS_5 + 1)$} (0,-6.8);
 \end{tikzpicture}
-\caption{The three Kerberos exchanges: with the AS (to get a ticket-granting ticket), with the TGS (to get a service ticket), and with the server (to obtain the service).}
+\caption{The three Kerberos exchanges: with the AS (to get a ticket-granting ticket), with the TGS (to get a service ticket), and with the server (to obtain the service). The password is needed only to open message 2; every later request is backed by a ticket and an authenticator.}
 \label{fig:kerberos}
 \end{figure}
 
+\paragraph{Step by step} (\cref{fig:kerberos,tab:kerberos}).
+\begin{enumerate}
+    \item The user logs on; the client asks the AS for a TGT, sending its ID, the TGS's ID, and a timestamp (which lets the AS check that the client's clock is synchronised). No password is sent.
+    \item The AS looks up the user, creates the TGT and a session key $K_{c,tgs}$ for talking to the TGS, and encrypts the reply with $K_c$, a key \emph{derived from the user's password}. The workstation asks for the password, derives $K_c$, decrypts the reply, and then forgets the password. Only the real user can open the reply; an impostor at the workstation gets nothing usable. The reply also carries $TS_2$ and the lifetime, so the client knows when the TGT expires. The TGT inside is encrypted with $K_{tgs}$: the client stores it as an opaque blob.
+    \item To use a service $V$, the client sends the TGS the TGT and an \textbf{authenticator}: its ID, address, and a fresh timestamp, encrypted with $K_{c,tgs}$. The TGS opens the TGT with $K_{tgs}$, finds $K_{c,tgs}$ inside, decrypts the authenticator, and checks that names and addresses match and the timestamp is recent. Since only the legitimate client received $K_{c,tgs}$ (in message 2, under its password key), a stolen TGT is useless without it: this answers the proof-of-ownership problem. The authenticator is short-lived and meant to be used once.
+    \item The TGS returns a service ticket for $V$ and a new session key $K_{c,v}$, encrypted with $K_{c,tgs}$. The ticket itself is encrypted with $K_v$, the key of $V$, and holds a second copy of $K_{c,v}$: this is how $V$ will learn the session key. The exchange happens once per type of service, with no password involved.
+    \item The client sends $V$ the ticket and a new authenticator under $K_{c,v}$. $V$ opens the ticket with its own key $K_v$, recovers $K_{c,v}$, and checks the authenticator.
+    \item For mutual authentication, $V$ returns $TS_5 + 1$ encrypted with $K_{c,v}$: only the real $V$ could open the ticket and learn $K_{c,v}$, and adding 1 shows that it decrypted the timestamp rather than replaying the client's own ciphertext.
+\end{enumerate}
+
 \begin{table}[H]
 \centering
-\caption{Kerberos version 4 messages. $K_c$ is derived from the user's password, $K_{tgs}$ and $K_v$ are shared by the AS with the TGS and with the server $V$, $AD_C$ is the client's network address, $TS$ are timestamps.}
+\caption{Kerberos version 4 messages. $K_c$ is derived from the user's password; $K_{tgs}$ and $K_v$ are the long-term keys of the TGS and of the server $V$, registered in the Kerberos database; $K_{c,tgs}$ and $K_{c,v}$ are session keys; $AD_C$ is the client's network address; the $TS_i$ are timestamps.}
 \label{tab:kerberos}
 \small
 \begin{tabularx}{\textwidth}{@{}l X@{}}
@@ -80,30 +90,21 @@ The answers are a \textbf{session key} inside each ticket, and an \textbf{authen
 \midrule
 \multicolumn{2}{@{}l}{\emph{(b) Ticket-granting service exchange: obtain a service-granting ticket}} \\
 (3) $C \to TGS$ & $ID_V \concat \mathit{Ticket}_{tgs} \concat \mathit{Authenticator}_C$ \\
+ & $\mathit{Authenticator}_C = \Enc_{K_{c,tgs}}(ID_C \concat AD_C \concat TS_3)$ \\
 (4) $TGS \to C$ & $\Enc_{K_{c,tgs}}(K_{c,v} \concat ID_V \concat TS_4 \concat \mathit{Ticket}_V)$ \\
  & $\mathit{Ticket}_V = \Enc_{K_v}(K_{c,v} \concat ID_C \concat AD_C \concat ID_V \concat TS_4 \concat \mathit{Lifetime}_4)$ \\
- & $\mathit{Authenticator}_C = \Enc_{K_{c,tgs}}(ID_C \concat AD_C \concat TS_3)$ \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{(c) Client/server authentication exchange: obtain the service}} \\
-(5) $C \to V$ & $\mathit{Ticket}_V \concat \mathit{Authenticator}_C$, with $\mathit{Authenticator}_C = \Enc_{K_{c,v}}(ID_C \concat AD_C \concat TS_5)$ \\
+(5) $C \to V$ & $\mathit{Ticket}_V \concat \mathit{Authenticator}_C$ \\
+ & $\mathit{Authenticator}_C = \Enc_{K_{c,v}}(ID_C \concat AD_C \concat TS_5)$ \\
 (6) $V \to C$ & $\Enc_{K_{c,v}}(TS_5 + 1)$ \quad (for mutual authentication) \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-\paragraph{Step by step} (\cref{fig:kerberos,tab:kerberos}).
-\begin{enumerate}
-    \item The user logs on; the client asks the AS for a TGT, sending its ID, the TGS's ID, and a timestamp. No password is sent.
-    \item The AS looks up the user, creates the TGT and a session key $K_{c,tgs}$ for talking to the TGS, and encrypts the reply with $K_c$, a key \emph{derived from the user's password}. The workstation asks for the password, derives $K_c$, decrypts the reply, and then forgets the password. Only the real user can open the reply; an impostor at the workstation gets nothing usable. The TGT inside is encrypted with $K_{tgs}$: the client stores it as an opaque blob.
-    \item To use a service $V$, the client sends the TGS the TGT and an \textbf{authenticator}: its ID, address, and a fresh timestamp, encrypted with $K_{c,tgs}$. The TGS opens the TGT with $K_{tgs}$, finds $K_{c,tgs}$ inside, decrypts the authenticator, and checks that names and addresses match and the timestamp is recent. Since only the legitimate client received $K_{c,tgs}$ (in message 2, under its password key), a stolen TGT is useless without it: this answers the proof-of-ownership problem. The authenticator is short-lived and meant to be used once.
-    \item The TGS returns a service ticket for $V$, with a new session key $K_{c,v}$, encrypted with $K_{c,tgs}$. This exchange happens once per type of service, with no password involved.
-    \item The client sends $V$ the ticket and a new authenticator under $K_{c,v}$. $V$ opens the ticket with its own key $K_v$, recovers $K_{c,v}$, and checks the authenticator.
-    \item For mutual authentication, $V$ returns $TS_5 + 1$ encrypted with $K_{c,v}$: only the real $V$ could open the ticket and learn $K_{c,v}$, and adding 1 shows that it decrypted the timestamp rather than replaying the client's own ciphertext.
-\end{enumerate}
 \begin{remark}[What was said in class]
-The lecturer said you will not be asked to reproduce the messages; what matters is the reason for each element. Timestamps give freshness against replay. $TS_5 + 1$ is a challenge/response. The ticket is encrypted for the next server, so the client only carries it. Kerberos was designed for fixed desktop workstations inside a company, and it is the KDC of \cref{sec:key-distribution} extended to give access to \emph{services}, so the ticket also says that you are allowed to use that service.
+The lecturer said you will not be asked to reproduce the messages; what matters is the reason for each element. Timestamps give freshness against replay. $TS_5 + 1$ is a challenge/response. The ticket is encrypted for the next server, so the client only carries it. Kerberos was designed for fixed desktop workstations inside a company, and it is the KDC of \cref{sec:key-distribution} extended to give access to \emph{services}, so the ticket also says that you are allowed to use that service. More precisely, a ticket proves to the service \emph{who you are}; whether you may use the service is decided by the service itself (Active Directory helps it by putting the user's group memberships inside the ticket).
 
-Typical lifetimes: the TGT lasts a working day (say 10 hours), a service ticket about an hour. When a service ticket expires, the client goes back to the TGS with the still-valid TGT, without typing the password again. The password is only involved with the AS, which holds the user database. Lifetimes are a trade-off: short ones mean more requests, long ones give an attacker more traffic under the same key to analyse and more time to use a stolen ticket. Realms can mirror an organisation's departments: you authenticate in your own realm and are redirected to the other department's TGS for its services. A student asked whether the name comes from the three servers involved. The lecturer was not sure, only that it comes from mythology (Cerberus, the three-headed dog guarding the underworld).
+Typical lifetimes: the TGT lasts a working day (say 10 hours), a service ticket about an hour (the numbers are a matter of configuration: Active Directory's default is 10 hours for both). When a service ticket expires, the client goes back to the TGS with the still-valid TGT, without typing the password again. The password is only involved with the AS, which holds the user database. Lifetimes are a trade-off: short ones mean more requests, long ones give an attacker more traffic under the same key to analyse and more time to use a stolen ticket. Realms can mirror an organisation's departments: you authenticate in your own realm and are redirected to the other department's TGS for its services. A student asked whether the name comes from the three servers involved. The lecturer was not sure, only that it comes from mythology (Cerberus, the three-headed dog guarding the underworld). Beyond the slides: according to the designers, the three heads were to be authentication, accounting and audit, and only the first was ever built.
 \end{remark}
 
 The timestamps and lifetimes bound the replay window: a server rejects authenticators whose timestamp is outside a small tolerance (typically five minutes) and, ideally, remembers recently seen ones to reject exact replays inside it. The price is that \textbf{all clocks must be synchronised}: a client whose clock drifts beyond the tolerance cannot log in. $K_{c,v}$ can then also protect the rest of the session.
@@ -119,22 +120,69 @@ A full-service Kerberos environment, with a Kerberos server, clients, and applic
     \item the \emph{realm} is the administrative domain, conventionally in uppercase (\texttt{EXAMPLE.COM}).
 \end{itemize}
 
-\paragraph{Cross-realm authentication.} Organisations have separate realms, and users of one may need services of another. The Kerberos servers of interoperating realms share an \emph{inter-realm key} and are registered with each other. A client in realm A that wants a server in realm B:
+\paragraph{Cross-realm authentication.} Organisations have separate realms, and users of one may need services of another. The Kerberos servers of interoperating realms share an \emph{inter-realm key} and are registered with each other. A client in realm A that wants a server in realm B (\cref{fig:kerberos-realms}):
 \begin{enumerate}
     \item[1--2.] obtains a TGT for its local TGS, as usual;
     \item[3--4.] asks its local TGS for a ticket for the \emph{remote} TGS, encrypted with the inter-realm key;
     \item[5--6.] presents it to the remote TGS and receives a ticket for the remote server;
     \item[7.] uses it with the remote server.
 \end{enumerate}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[kb/.style={block=#1, minimum width=16mm}, kb/.default=blue,
+        in zone/.style={lbl, fill=themegray!11, inner sep=1.5pt}]
+    \node[kb, minimum height=15mm] (C)  at (0,0) {Client $C$};
+    \node[kb] (AA) at (8.4,0.45)  {AS};
+    \node[kb] (TA) at (8.4,-0.45) {TGS};
+    \node[kb] (V)  at (0,-3.2)   {Server $V$};
+    \node[kb] (TB) at (8.4,-2.9)  {TGS};
+    \node[kb=muted] (AB) at (8.4,-3.8) {AS};
+    \begin{scope}[on background layer]
+        \node[zone, fit=(C)(AA)(TA), inner xsep=14pt, inner ysep=8pt] (RA) {};
+        \node[zone, fit=(V)(TB)(AB), inner xsep=14pt, inner ysep=8pt] (RB) {};
+    \end{scope}
+    \node[heading, anchor=south west] at (RA.north west) {Realm A};
+    \node[heading, anchor=north west] at (RB.south west) {Realm B};
+    \draw[flow, <->] (C.east |- AA) -- node[in zone] {1--2: ticket-granting ticket} (AA.west);
+    \draw[flow, <->] (C.east |- TA) -- node[in zone] {3--4: ticket for the TGS of realm B} (TA.west);
+    \draw[flow, <->] ([xshift=-2mm]C.south east) -- node[lbl on, pos=0.44] {5--6: ticket for $V$} (TB.west);
+    \draw[flow] (C.south) -- node[lbl on, pos=0.42] {7: request} (V.north);
+    \draw[wire, dashed, draw=themeorange!85!black] (TA.south) -- node[lbl on, text=themeorange!70!black, pos=0.4] {inter-realm key} (TB.north);
+\end{tikzpicture}
+\caption{A request for a service in another realm. The client's own TGS issues a ticket for the remote TGS, encrypted with the inter-realm key; the remote AS is not involved.}
+\label{fig:kerberos-realms}
+\end{figure}
+
 The remote server trusts the remote TGS, which trusts the local Kerberos server to have authenticated the user. With $N$ realms all trusting each other, $N(N-1)/2$ inter-realm keys are needed: the same quadratic growth as pairwise keys, solved in the same way by a hierarchy (\cref{sec:key-distribution}). The toy cross-realm KDC exercise in that section is a simplified version of this exchange.
 
 \subsection{Kerberos today}
 
-Beyond the slides.
+Beyond the slides. The course presents version 4 because it is the simplest; what runs today is \textbf{version 5} (RFC 4120), which keeps the same three exchanges and removes the limits of version 4 (\cref{tab:kerberos-v5}).
+
+\begin{table}[H]
+\centering
+\caption{Version 4 against version 5.}
+\label{tab:kerberos-v5}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & Version 4 & Version 5 \\
+\midrule
+Encryption & DES only, in a non-standard mode (PCBC) & any algorithm, named in the message; today AES with an HMAC \\
+Addresses & IP addresses only & any address type, and the address is optional \\
+Ticket lifetime & 8 bits in units of 5 minutes: at most $2^8 \cdot 5 = 1280$ minutes (about 21 hours) & explicit start and end times; tickets can be renewed \\
+Delegation & none & a server can be given a \emph{forwardable} ticket to act for the user \\
+Freshness of replies & timestamps only & the client also puts a nonce in requests 1 and 3, and the reply must repeat it \\
+Realms & a key for every pair of realms & trust can pass through intermediate realms (a hierarchy) \\
+Password guessing & anyone can ask the AS for message 2 of any user and try passwords on it offline & \emph{pre-authentication} (on by default in Active Directory): the client first sends a timestamp encrypted with $K_c$, and the AS answers only if it decrypts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \begin{itemize}
-    \item \textbf{Version 5} (RFC 4120) fixes the limits of version 4: it supports modern ciphers (AES) instead of DES only, does not depend on IP addresses, allows longer ticket lifetimes and forwarding of credentials, and adds \emph{pre-authentication}: the client must prove knowledge of its key before the AS answers, because the AS reply, encrypted with a key derived from the password, would otherwise let anyone collect material for offline password guessing.
     \item Kerberos v5 is how users authenticate in a Windows \textbf{Active Directory} domain (every domain controller is a KDC), and it is widely used on Linux and macOS: it is the single sign-on of corporate networks.
-    \item The KDC is the single point of trust of the realm (\cref{sec:key-distribution}): whoever obtains the TGS's long-term key can forge tickets for any user, and whoever steals a user's TGT from a machine's memory can use it until it expires. Protecting domain controllers and limiting ticket lifetimes are central to Windows security, as the computer security module discusses.
+    \item Pre-authentication does not make weak passwords safe. Whatever is encrypted with a key derived from a password (the pre-authentication timestamp seen by an eavesdropper, or a ticket for a service that runs under an ordinary account with a human-chosen password) can still be attacked offline with a dictionary, as in \cref{sec:user-auth}.
+    \item The KDC is the single point of trust of the realm (\cref{sec:key-distribution}): whoever obtains the TGS's long-term key $K_{tgs}$ can forge a TGT for any user, and whoever steals a user's TGT and session key from a machine's memory can use them until they expire. Protecting domain controllers and limiting ticket lifetimes are central to Windows security, as the computer security module discusses.
 \end{itemize}
 
 \begin{summary}
@@ -144,6 +192,7 @@ Beyond the slides.
     \item The password never travels: the AS reply is encrypted with a key derived from it. Tickets are encrypted for their target server and carry a session key; authenticators (ID, address, timestamp under the session key) prove that the presenter owns the ticket. $\Enc_{K_{c,v}}(TS_5+1)$ authenticates the server.
     \item Timestamps and lifetimes limit replay, at the cost of synchronised clocks. TGT lifetime trades usability against exposure.
     \item A realm shares one Kerberos database (master plus read-only replicas); principals are \texttt{primary/instance@REALM}; realms interoperate through inter-realm keys.
+    \item Version 5 (the one in use, e.g.\ in Active Directory) keeps the three exchanges and adds modern ciphers, explicit lifetimes, delegation, nonces and pre-authentication.
 \end{itemize}
 \end{summary}
 
@@ -160,7 +209,7 @@ With a single server, the user would either have to type the password for every 
 An eavesdropper records messages 3 to 5 of a Kerberos session. (a) Can it use the recorded $\mathit{Ticket}_V$ to access $V$ from its own machine? (b) Can it replay message 5 unchanged ten minutes later?
 \end{exercise}
 \begin{solution}
-(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only inside message 4, encrypted with $K_{c,tgs}$, which the eavesdropper does not have. The ticket also contains the client's address $AD_C$. (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once.
+(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only inside message 4, encrypted with $K_{c,tgs}$, which the eavesdropper does not have. The ticket also contains the client's address $AD_C$, so $V$ expects the request to come from there (a weak check on its own, since addresses can be forged). (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once.
 \end{solution}
 
 \begin{exercise}

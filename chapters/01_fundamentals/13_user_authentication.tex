@@ -22,6 +22,8 @@ In most security contexts user authentication is the fundamental building block 
 \textbf{Multi-factor authentication} (MFA) combines factors of \emph{different} kinds, so that stealing one is not enough.
 \end{definition}
 
+Beyond the slides: a biometric is matched approximately, never exactly, so the system has a threshold and two error rates: the \emph{false acceptance rate} (FAR, an impostor is accepted) and the \emph{false rejection rate} (FRR, the real user is refused). A stricter threshold lowers the FAR and raises the FRR; the setting where the two are equal (the \emph{equal error rate}) is used to compare systems. A copied fingerprint cannot be replaced like a password, which is why a biometric is best used locally, to unlock a key on the user's own device, as FIDO2 does below.
+
 \subsection{Mutual authentication and protocol attacks}
 
 \textbf{Mutual authentication} lets two parties convince each other of their identities and, usually, exchange session keys. Two issues are central:
@@ -42,11 +44,11 @@ Two countermeasures:
     \item \textbf{Timestamps}: $A$ accepts a message as fresh only if it carries a timestamp close enough to $A$'s current time. Requires synchronised clocks, and an attacker who can tamper with clocks can exploit the tolerance window.
     \item \textbf{Challenge/response}: $A$, expecting a fresh message from $B$, first sends a \textbf{nonce} (challenge) and accepts only a response that contains it. No clocks needed, but an extra round trip, and unsuitable for connectionless one-shot messages.
 \end{itemize}
-The KDC protocol (\cref{fig:kdc}) and the public-key authority (\cref{fig:pk-authority}) use both.
+The KDC protocol (\cref{fig:kdc}) uses nonces; the public-key authority (\cref{fig:pk-authority}) uses timestamps in the authority's replies and nonces between the two parties; Kerberos (\cref{sec:kerberos}) relies on timestamps.
 
 \paragraph{Defending against each replay: the exercise of 21 November.} The lecture opened with the class looking for a defence against each kind of replay. The running examples were a message \enquote{open the door} and a message \enquote{send me 100 euros}: encrypted and signed, so the attacker cannot read them, only copy them.
 \begin{itemize}
-    \item \emph{Simple replay.} Make every message unique, with a nonce, a counter, or a timestamp, and let $B$ remember what it has already accepted. B cannot simply refuse to see the same command twice, since \enquote{open the door} is legitimately sent many times a day: it is the nonce that makes each copy distinct. A timestamp with a short validity window (say 30 seconds) also bounds how long $B$ must remember.
+    \item \emph{Simple replay.} Make every message unique, with a nonce, a counter, or a timestamp, and let $B$ remember what it has already accepted. $B$ cannot simply refuse to see the same command twice, since \enquote{open the door} is legitimately sent many times a day: it is the nonce that makes each copy distinct. A timestamp with a short validity window (say 30 seconds) also bounds how long $B$ must remember.
     \item \emph{Repetition within the window.} $B$ keeps a log (e.g.\ the hashes) of the messages received during the validity window and rejects duplicates. Entries can be dropped once they expire, because by then the timestamp rejects the message anyway.
     \item \emph{Suppress, then replay.} This one \emph{cannot be prevented}. To $B$ the replayed message is the only copy, and to $A$ it looks like a network failure. The Internet is asynchronous, so messages are lost or delayed even without an attacker, and $A$ cannot even be sure that $B$ received a message, since an acknowledgement can be lost too. The only mitigation is a short validity window. Network latency is usually 50--100\,ms, so even one second is generous, and a ten-second delay to \enquote{open the door} costs the user little. A window that grows when the network is slow (like TCP's congestion window) is reasonable, but not by much, or the attacker can make the network look slow to get a longer window.
     \item \emph{Backward replay.} Under a symmetric session key, messages have no direction: $A$ and $B$ encrypt with the same key. The attacker reflects $A$'s \enquote{send me 100 euros} back to $A$, who takes it for a request from $B$ and pays. The fix is to give messages a direction. Either put the sender's and receiver's identifiers inside the encrypted message (\enquote{from $A$ to $B$}), so that $A$ discards a message addressed to $B$, or use per-direction counters, or a transformation of the nonce as in the KDC protocol. Signing every message would work too, but public-key operations are far too slow for every packet: they are used only to set up the session key. Beyond the slides: TLS derives separate keys for the two directions (client-to-server and server-to-client), so a reflected record simply fails to decrypt.
@@ -69,11 +71,15 @@ Passwords are by far the most common method. According to the slides, an average
 \paragraph{Choosing a password.} Current guidance (NIST SP 800-63B-4 \cite{nist80063b4}) has moved away from the old complexity rules:
 \begin{itemize}
     \item no personal information, no sequences of adjacent keys, no simple manipulations (letters replaced by digits, which attackers anticipate);
-    \item \textbf{length matters more than character types}: prefer long passphrases. NIST requires at least 15 characters when a password is the only factor;
+    \item \textbf{length matters more than character types}: prefer long passphrases. NIST requires at least 15 characters when a password is the only factor (8 when it is one factor of MFA), forbids composition rules, and asks services to accept at least 64 characters;
     \item change a password \textbf{only when it may be compromised}: forced periodic rotation is no longer recommended, since it pushes users towards predictable variations;
     \item check new passwords against lists of known leaked passwords, and use a \textbf{password manager}, so that every account can have a different random password.
 \end{itemize}
 The lecturer's warning about complexity rules: asked for an uppercase letter, a digit and a symbol, most people put the capital first, a digit at the end and a question or exclamation mark after it. Attackers know these patterns too.
+
+\begin{example}[Length against character types]
+Beyond the slides. A random password of 8 characters drawn from the 94 printable ASCII symbols is one of $94^8 \approx 6 \cdot 10^{15}$ (52 bits). A random string of 15 lowercase letters is one of $26^{15} \approx 1.7 \cdot 10^{21}$ (70 bits): about 275{,}000 times more, without a single digit or symbol. At $10^{10}$ guesses per second, which one high-end graphics card reaches against a fast hash such as SHA-256, the first space is searched completely in a week, the second in about 5{,}000 years. The numbers hold only for \emph{random} choices: a password chosen by a person, such as \texttt{Summer2026!}, is found by a dictionary with rules long before brute force gets there.
+\end{example}
 
 \paragraph{Passwords are shared secrets.} The service (the \emph{relying party}, RP) must know or be able to check the secret, so a password can be stolen from either side:
 \begin{itemize}
@@ -92,12 +98,66 @@ Under the GDPR, companies that do not properly protect user data can be fined he
     \item \textbf{Dictionary attacks}: words and their usual transformations (\texttt{3} for \texttt{e}, \texttt{4} for \texttt{a}) are predictable, and computing hashes is cheap. Ready-made wordlists exist; Kali Linux ships \texttt{rockyou.txt}, millions of real passwords from a 2009 breach. A stolen table of plain hashes is cracked by hashing the list and looking up the results.
 \end{itemize}
 
-\paragraph{Storing passwords.} A service must never store passwords in clear, nor encrypted with a key it holds: it stores a \emph{hash}, and at login hashes the submitted password and compares. Since hashes are one-way (\cref{sec:base-mechanisms}), a stolen table does not directly reveal passwords, but an attacker can still hash candidate passwords and compare. Two defences make that expensive:
+\paragraph{Cracking stolen hashes.} The slides add three points to the discussion in class.
 \begin{itemize}
-    \item a random \textbf{salt} per password, stored with the hash: identical passwords get different hashes, and tables of hashes precomputed once cannot be reused across users or services;
-    \item a deliberately \textbf{slow} (and ideally memory-hard) password-hashing function: bcrypt, scrypt, Argon2, or PBKDF2 with many iterations (\cref{sec:crypto-lab}). A fast general-purpose hash such as MD5 or SHA-256 is the wrong tool.
+    \item \emph{Dictionary or brute force.} A dictionary attack has a small search space but succeeds only if the wordlist contains the password; brute force covers everything but may never end. Both can take days or months, depend on the hardware, and run well in parallel.
+    \item \emph{Precomputation} trades memory for time: hash the whole wordlist once and store the results (32 hexadecimal characters per word with MD5); every hash stolen later is then a lookup.
+    \item \emph{Recognising the algorithm.} Before attacking, one must know which hash was used. Length, encoding and delimiters give it away (32 hexadecimal characters suggest MD5, a string starting with \texttt{\$2b\$} is bcrypt); the tool \texttt{hashid} automates the guess, and hashing a known password confirms it.
 \end{itemize}
-Even so, a password from a list of common ones is found quickly: storage protects strong passwords, not weak ones.
+The precomputation loop of the slides, corrected:
+\begin{minted}{bash}
+while read -r word; do
+    printf '%s' "$word" | md5sum | cut -c 1-32
+done < wordlist.txt > precomputed.txt
+\end{minted}
+The slide pipes \mintinline{bash}{echo $WORD} into \texttt{md5sum}. Since \texttt{echo} appends a newline, that would hash the word plus a newline and match no real password hash.
+
+\paragraph{Storing passwords.} A service must never store passwords in clear, nor encrypted with a key it holds: it stores a \emph{hash}, and at login hashes the submitted password and compares (\cref{fig:auth-password-storage}). Since hashes are one-way (\cref{sec:base-mechanisms}), a stolen table does not directly reveal passwords, but an attacker can still hash candidate passwords and compare. Two defences make that expensive:
+\begin{itemize}
+    \item a random \textbf{salt} per password (typically 16 random bytes), stored in clear next to the hash: identical passwords get different hashes, and tables of hashes precomputed once cannot be reused across users or services;
+    \item a deliberately \textbf{slow} (and ideally memory-hard) password-hashing function: bcrypt, scrypt, Argon2, or PBKDF2 with many iterations (\cref{sec:crypto-lab}). OWASP's current minimums are Argon2id with 19~MiB of memory and 2 iterations, bcrypt with cost 10, or PBKDF2-HMAC-SHA256 with 600{,}000 iterations.
+\end{itemize}
+Beyond the slides: NIST also recommends a \emph{pepper}, a secret key used for one more keyed hash of the result and kept outside the database (in an HSM or a secrets vault), so that the stolen table alone cannot be attacked at all.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[rec/.style={field=#1, font=\footnotesize, minimum width=16mm, minimum height=6mm}, rec/.default=plain]
+    % registration
+    \node[heading] at (2.8,0.85) {Registration};
+    \node[data=orange] (pw)   at (1.2,0) {password $p$};
+    \node[data=muted]  (salt) at (4.4,0) {random salt $s$};
+    \node[op]          (H)    at (2.8,-1.3) {slow hash $H$};
+    \node[rec=muted]   (ru)   at (1.2,-3.7) {alice};
+    \node[rec]         (rh)   at (2.8,-3.7) {$h$};
+    \node[rec=muted]   (rs)   at (4.4,-3.7) {$s$};
+    \node[dot] (d) at (4.4,-1.3) {};
+    \draw[flow] (pw.south) |- (H.west);
+    \draw[flow] (salt.south) -- (rs.north);
+    \draw[flow] (d) -- (H.east);
+    \draw[flow] (H) -- node[lbl, left] {$h = H(s, p)$} (rh);
+    \node[note] at (2.8,-4.3) {the stored row: user, hash, salt};
+    % login
+    \node[heading] at (10.4,0.85) {Login};
+    \node[data=orange] (pw2) at (8.8,0) {typed password $p'$};
+    \node[op]          (H2)  at (10.4,-1.3) {slow hash $H$};
+    \node[op=green]    (cmp) at (10.4,-2.55) {equal?};
+    \node[rec=muted]   (ru2) at (8.8,-3.7) {alice};
+    \node[rec]         (rh2) at (10.4,-3.7) {$h$};
+    \node[rec=muted]   (rs2) at (12.0,-3.7) {$s$};
+    \draw[flow] (pw2.south) |- (H2.west);
+    \draw[flow] (rs2.north) |- (H2.east);
+    \draw[flow] (H2) -- node[lbl, left] {$H(s, p')$} (cmp);
+    \draw[flow] (rh2) -- (cmp);
+    \draw[flow] (cmp.east) -- ++(0.55,0) node[lbl, right] {yes: log in};
+    \node[note] at (10.4,-4.3) {the same row, read back};
+\end{tikzpicture}
+\caption{Salted password storage. The password itself is never stored: the table keeps the salt, in clear, and the slow hash of salt and password. At login the service repeats the computation with the stored salt and compares the result with the stored hash.}
+\label{fig:auth-password-storage}
+\end{figure}
+
+\begin{warning}[A fast hash is not password storage]
+Salted SHA-256 is still a fast hash: one graphics card tests about $10^{10}$ candidates per second against it, and only a few thousand against bcrypt or Argon2. And no scheme saves a password that is in the attacker's wordlist: storage protects strong passwords, not weak ones.
+\end{warning}
 
 \begin{remark}[What the salt does, and what it does not]
 In class the salt was said to \enquote{not block a brute force or dictionary attack, it just makes it slower}. More precisely, the salt is public and does not slow down a single guess. What it removes is \emph{precomputation and sharing}: a table of hashes computed in advance is useless, and every user's password must be attacked separately. Slowing down each guess is the job of the slow password-hashing function. With a fast hash, a single targeted user's salted password falls almost as fast as an unsalted one: the attacker just hashes the wordlist again with that user's salt.
@@ -123,6 +183,8 @@ MFA blocks the large majority of attacks that use a stolen password, but factors
     \item one-time codes can still be relayed by a \emph{phishing proxy}, a fake site that forwards the password and the code to the real one in real time and steals the resulting session;
     \item for high-value accounts, use \textbf{phishing-resistant MFA}: FIDO2 security keys or passkeys, where the credential is bound to the real site.
 \end{itemize}
+
+\paragraph{How one-time codes work.} Beyond the slides. At enrolment the service and the app share a random secret $K$ (the QR code). HOTP (RFC 4226) computes HMAC-SHA1 of a counter $C$ under $K$ and reduces the result to six decimal digits. TOTP (RFC 6238), which authenticator apps use, takes $C = \lfloor t/30 \rfloor$ with $t$ the Unix time in seconds, so the code changes every 30 seconds; the server accepts the current step and usually a neighbouring one, for clock drift. An old code is useless, which defeats replay. But $K$ is again a shared secret stored by the server, and nothing ties a code to the site where it is typed: this is why a phishing proxy can relay it.
 
 \subsection{Passwordless authentication: FIDO2 and passkeys}
 
@@ -164,7 +226,7 @@ The trade-off: synced passkeys are as safe as the account that synchronises them
 \paragraph{The live demo.} On a WebAuthn test site, registering an account made Chrome's password manager offer to create a passkey, after a fingerprint scan. Logging in again took only the fingerprint, with no password. The key pair was created by the operating system, on the browser's request, and stored in Chrome's passkey manager, which synchronises it across the lecturer's devices. The fingerprint reader only unlocks that store; it does not hold the key.
 
 \begin{remark}[Is passwordless a second factor?]
-The lecturer said that passwordless is not two-factor authentication by itself, since everything rests on the private key. More precisely, the private key is something you \emph{have}, and the authenticator normally unlocks it only after a local PIN or biometric check (user verification), which is something you know or are. With user verification a passkey therefore combines two factors in one step, and NIST accepts passkeys at its multi-factor level (AAL2). Without user verification, i.e.\ with only a touch of the security key, it is a single factor.
+The lecturer said that passwordless is not two-factor authentication by itself, since everything rests on the private key. More precisely, the private key is something you \emph{have}, and the authenticator normally unlocks it only after a local PIN or biometric check (user verification), which is something you know or are. With user verification a passkey therefore combines two factors in one step, and NIST accepts passkeys at its multi-factor level (AAL2; the highest level, AAL3, requires a key that cannot be exported, so a synchronised passkey does not qualify). Without user verification, i.e.\ with only a touch of the security key, it is a single factor.
 \end{remark}
 
 \paragraph{Why FIDO2 resists phishing.} A user can be fooled by \texttt{examp1e.com}; the browser cannot. The authenticator only uses a credential for the \texttt{rpID} it was created for, and the signed data include the origin reported by the browser. A fake site gets no signature at all, or a signature bound to the wrong origin that the real RP rejects. The toy model below (Ed25519 standing in for the authenticator's key; real WebAuthn signs more data) shows the mechanism:
@@ -215,7 +277,7 @@ It prints \texttt{True} (normal sign-in), \texttt{None} (the look-alike domain h
 \begin{itemize}
     \item \textbf{OAuth 2.0} (RFC 6749) is an \emph{authorisation} framework: it lets a service access data managed by another application on the user's behalf, receiving only the access it needs (e.g.\ a printing service reading your photos without your password).
     \item \textbf{OpenID Connect} (OIDC) is a thin \emph{identity} layer on top of OAuth 2.0: it adds login and profile information about the user. An OIDC authorisation server is the IdP, and one login across many applications is \textbf{single sign-on} (SSO).
-    \item In practice: \textbf{SPID}, the Italian public digital identity, is a federation of accredited identity providers trusted by public and private service providers; \emph{social login} (\enquote{Sign in with Google}) is the same idea with commercial IdPs.
+    \item In practice: \textbf{SPID}, the Italian public digital identity, is a federation of accredited identity providers trusted by public and private service providers; \emph{social login} (\enquote{Sign in with Google}) is the same idea with commercial IdPs. Beyond the slides: SPID, and the login with the electronic identity card (CIE), were built on SAML~2.0, an older XML-based federation protocol with the same roles; OIDC was added later.
 \end{itemize}
 Limits: dependency on the IdP (if it is compromised or down, access fails); limited privacy (the IdP can see every service the user logs into, and personal data are centralised and shared); reduced user control over where data go.
 
@@ -225,7 +287,7 @@ Limits: dependency on the IdP (if it is compromised or down, access fails); limi
     \item the \textbf{client} is Terrible Pun of the Day, the application that wants access (not the user, a common confusion);
     \item the \textbf{authorisation server} is Google's login and consent service, and the \textbf{resource server} is the Gmail API that the client wants to call.
 \end{itemize}
-Beforehand, the client must have registered with Google (on Google's developer pages). It received a \textbf{client ID} (public) and a \textbf{client secret} (shared with Google only) and declared a \textbf{redirect URI}. Without that prior agreement there is no OAuth. Then:
+Beforehand, the client must have registered with Google (on Google's developer pages). It received a \textbf{client ID} (public) and a \textbf{client secret} (shared with Google only) and declared a \textbf{redirect URI}. Without that prior agreement there is no OAuth. Then (\cref{fig:auth-oauth}):
 \begin{enumerate}
     \item The client sends your browser to the authorisation server with its client ID, the redirect URI, the response type (\texttt{code}) and the \textbf{scope}, i.e.\ the permissions it wants (e.g.\ read contacts, send e-mail).
     \item You are now on Google's page, not the client's (check the address bar). You log in to Google, if not already logged in, and a consent screen lists the requested scope; you allow or deny. The client sees none of this.
@@ -235,8 +297,38 @@ Beforehand, the client must have registered with Google (on Google's developer p
     \item The client calls the Gmail API with the access token. It never learns your password, and it can do only what you allowed.
 \end{enumerate}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
+        bn/.style={note, fill=themegray!7}, party/.append style={text height=1.6ex, text depth=.5ex}]
+    \node[party] (B) at (0,0)    {You (browser)};
+    \node[party] (C) at (4.3,0)  {Client};
+    \node[party] (A) at (9.1,0)  {Authorisation server};
+    \node[party] (R) at (13.1,0) {Resource server};
+    \begin{scope}[on background layer]
+        \foreach \top/\bot in {-0.55/-4.1, -4.4/-6.05, -6.35/-8.05}
+            \fill[themegray!7, rounded corners=3pt] (-1.35,\top) rectangle (14.6,\bot);
+    \end{scope}
+    \foreach \n in {B, C, A, R} \draw[lifeline] (\n.south) -- ++(0,-7.8);
+    \node[bn, anchor=east] at (12.9,-2.3) {front channel:\\through the browser};
+    \node[bn, anchor=east] at (12.9,-5.2) {back channel:\\server to server};
+    \node[bn, anchor=west] at (-1.2,-7.3) {the client uses the token};
+    \draw[msg] (4.3,-1.0) -- node[m] {(1) redirect} (0,-1.0);
+    \draw[msg] (0,-1.7) -- node[m] {client ID, redirect URI, scope, response type \texttt{code}} (9.1,-1.7);
+    \draw[msg, <->] (0,-2.4) -- node[m] {(2) login and consent} (9.1,-2.4);
+    \draw[msg] (9.1,-3.1) -- node[m] {(3) redirect to the redirect URI} (0,-3.1);
+    \draw[msg] (0,-3.8) -- node[m] {authorisation code} (4.3,-3.8);
+    \draw[msg] (4.3,-4.95) -- node[m] {(4) code, client ID, client secret} (9.1,-4.95);
+    \draw[msg] (9.1,-5.75) -- node[m] {(5) access token} (4.3,-5.75);
+    \draw[msg] (4.3,-6.95) -- node[m, pos=0.62] {(6) API request with the access token} (13.1,-6.95);
+    \draw[flow weak] (13.1,-7.75) -- node[m, pos=0.38] {your contacts} (4.3,-7.75);
+\end{tikzpicture}
+\caption{The OAuth 2.0 authorisation-code flow. In the example the client is Terrible Pun of the Day, the authorisation server is Google's login and consent page, and the resource server is the Gmail API. Only the short-lived code passes through the browser; the access token travels directly between the two servers, and your password is seen by Google alone.}
+\label{fig:auth-oauth}
+\end{figure}
+
 \begin{remark}[Why the authorisation code? A question from class]
-A student asked why step 3 hands out a code instead of the access token itself, since the client already proves who it is with its secret. The lecturer's answer: the code ties the token to \emph{this} user's consent and \emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \emph{front channel}), where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \emph{back channel}), and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \emph{PKCE} (RFC 7636) instead: the client sends a hash of a random value in step 1 and reveals the value in step 4.
+A student asked why step 3 hands out a code instead of the access token itself, since the client already proves who it is with its secret. The lecturer's answer: the code ties the token to \emph{this} user's consent and \emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \emph{front channel}), where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \emph{back channel}), and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \emph{PKCE} (RFC 7636) instead: the client sends a hash of a random value in step 1 and reveals the value in step 4. Current best practice (RFC 9700) asks every client to use it. The request of step 1 also carries a random \texttt{state} value, which the client checks when the browser comes back, so that an attacker cannot make it accept a redirect it never started.
 \end{remark}
 
 \paragraph{OpenID Connect: the ID token.} OAuth alone authorises; it does not tell the client who you are. With OIDC the client adds \texttt{openid} to the scope, and step 5 also returns an \textbf{ID token}: a JSON Web Token (header, claims, signature) \emph{signed by the IdP}. It says, in effect, \enquote{this is user 123 of Google}, with the IdP's stable identifier for you, the issuer, the audience (the client ID), and an expiry. The client uses that identifier to create or find your account. Names will not do, since there are many Mario Rossi; the IdP's identifier is unique, and the IdP vouches for it with its signature. If the scope is only \texttt{openid}, the access token is not needed at all. The access token is meant for the resource server; the client must not treat it as proof of identity, which is the ID token's job. Every later login goes through the IdP again, unless a session is still cached. And signing in with Apple on a site where you registered with Google gives you a second, separate account, unless the site links them.
@@ -274,10 +366,10 @@ A student asked why step 3 hands out a code instead of the access token itself, 
 \begin{itemize}
     \item Authentication = identification + verification, with factors you know, have, are, or do; MFA combines different kinds.
     \item Mutual authentication needs confidentiality and timeliness. Replays are countered with timestamps (synchronised clocks) or challenge/response (nonces); other attacks: impersonation, interleaving, reflection, forced delay, chosen text.
-    \item Passwords are shared secrets: guessed, reused, phished, stolen from databases. Guidance: long passphrases, no forced rotation, blocklists, password managers. Store them salted and with slow password-hashing functions.
-    \item MFA stops most password attacks; SMS is weak (SIM swap), push approvals suffer fatigue, codes can be relayed. Phishing-resistant MFA binds the credential to the site.
+    \item Passwords are shared secrets: guessed, reused, phished, stolen from databases. Guidance: long passphrases, no forced rotation, blocklists, password managers. Store them with a per-user salt (against precomputation) and a slow password-hashing function (against guessing); a fast hash such as SHA-256 is not enough.
+    \item MFA stops most password attacks; SMS is weak (SIM swap), push approvals suffer fatigue, one-time codes (TOTP: HMAC of a shared secret and the time) can be relayed. Phishing-resistant MFA binds the credential to the site.
     \item FIDO2/WebAuthn: one key pair per site in an authenticator; registration (with attestation) and authentication by signing a challenge with the origin. Passkeys are synchronised FIDO2 credentials.
-    \item Identity models: centralised, federated (OAuth 2.0 for authorisation, OIDC for identity, SSO, SPID), self-sovereign (DIDs, verifiable credentials, selective disclosure), now in the EU Digital Identity Wallet.
+    \item Identity models: centralised, federated (OAuth 2.0 for authorisation, with the code through the browser and the token on the back channel; OIDC adds a signed ID token for identity; SSO, SPID), self-sovereign (DIDs, verifiable credentials, selective disclosure), now in the EU Digital Identity Wallet.
 \end{itemize}
 \end{summary}
 
@@ -301,7 +393,7 @@ Timestamps need synchronised clocks and a tolerance window, within which a repla
 A company forces employees to change their 8-character password every 90 days and requires a digit and a symbol. What does current NIST guidance say about each rule, and what would you recommend instead?
 \end{exercise}
 \begin{solution}
-Periodic forced rotation is no longer recommended: users respond with predictable variations (\texttt{Summer2026!} becomes \texttt{Autumn2026!}); passwords should change only when there is evidence of compromise. Composition rules are discouraged: they add little entropy and encourage predictable patterns. Instead: a longer minimum length (15 characters if the password is the only factor), checks against lists of leaked and common passwords, support for password managers (allow pasting), and MFA, preferably phishing-resistant.
+Periodic forced rotation is no longer recommended: users respond with predictable variations (\texttt{Summer2026!} becomes \texttt{Autumn2026!}); passwords should change only when there is evidence of compromise. Composition rules are discouraged: they add little entropy and encourage predictable patterns. Instead: a longer minimum length (15 characters if the password is the only factor, 8 with MFA), checks against lists of leaked and common passwords, support for password managers (allow pasting), and MFA, preferably phishing-resistant.
 \end{solution}
 
 \begin{exercise}
