@@ -3,9 +3,11 @@
 %         networks, direct and indirect delivery, routing table and longest prefix match, ARP,
 %         examples 1 and 2), classes and subnetting as a short aside (92, 94-102), and the
 %         aggregation and exception example (106-112) from an updated deck in Italian; ARP poisoning and
-%         routing-table tampering at the end. From the slides only: the UniBo examples (47, 99),
+%         routing-table tampering at the end. Lecture of 11 Dec 2026, online: recap of direct and
+%         indirect delivery (0:00-0:03, adding the case of a host talking to its router), then the numbering
+%         plan exercise, slides 115-124 (0:03-0:22). From the slides only: the UniBo examples (47, 99),
 %         the metric field, the special-purpose addresses, supernetting and the aggregation rules
-%         (103-105), the classful/CIDR comparison and the numbering plan (114-124).
+%         (103-105), and the classful/CIDR comparison (114).
 \section{IP Addressing and Forwarding}
 \label{sec:net-forwarding}
 
@@ -140,6 +142,8 @@ The layer-2 destination differs between the two kinds of delivery, while the IP 
 \end{itemize}
 In both cases the sender uses ARP, but for different targets: the destination in direct delivery, the gateway in indirect delivery. The router that receives the frame strips the layer-2 header, reads the IP destination, chooses the next gateway from its own table, and repeats. \enquote{That is the trick}, as the lecturer put it: packets are delivered hop by hop through layer-2 addresses, while the layer-3 address keeps the final destination intact. From sender to receiver there is one direct delivery if they share a network; otherwise a chain of indirect deliveries from gateway to gateway, then a final direct delivery from the last gateway.
 
+Recapping all this at the start of the lecture of 11 December, the lecturer added a case he had not mentioned before. A host may want to talk to its router \emph{as a destination}, \enquote{for some reason, whatever it is} (to manage it, for instance). Then the frame carries the router's address at layer 2 \emph{and} at layer 3: the two must correspond if the packet is to stop inside the router rather than be forwarded. It is a direct delivery whose destination happens to be a gateway.
+
 \begin{example}[A host with one interface, slides 87--90, shown in class]
 Host \texttt{137.204.64.1} on \texttt{137.204.64.0/24}, interface \texttt{en0}, gateway \texttt{137.204.64.254}. Routing table: \texttt{0.0.0.0/0} via \texttt{137.204.64.254} on \texttt{en0}; \texttt{137.204.64.0/24} on link on \texttt{en0}.
 \begin{itemize}
@@ -256,9 +260,11 @@ The lecturer's last point: routing tables decide where packets go, so they are a
 
 \subsection{Planning a numbering plan}
 
-\begin{example}[Three sites, one /24]
+After a short recap, the lecture of 11 December started with a simple exercise of IP network planning (slides 115--124): how to split one block of addresses among the networks of a company.
+
+\begin{example}[Three sites, one /24; worked in class]
 \label{ex:net-plan}
-A company has three sites, each with a LAN and a router interconnecting it with the other sites: S1 and S2 with 50 hosts each, S3 with 20. It acquires the pool \texttt{196.200.96.0/24}. Borrowing bits from the last byte gives:
+A company has three sites, each with a LAN and a router interconnecting it with the other sites: S1 and S2 with 50 hosts each, S3 with 20. It acquires the pool \texttt{196.200.96.0/24}, hence 254 usable addresses. The sites are far apart, so they cannot share a LAN: their routers are joined by some wider technology, drawn in the slides as a metropolitan area network (MAN). Borrowing bits from the last byte gives:
 \begin{center}
 \begin{tabular}{@{}l r r@{}}
 \toprule
@@ -280,6 +286,20 @@ Last byte of the netmask & Hosts per subnet & Subnets \\
 \emph{Option 2}: subnets of different sizes (beyond the slides' wording: \emph{variable-length subnet masks}). S1 \texttt{.0/26} and S2 \texttt{.64/26} (62 hosts each), S3 \texttt{.128/27} (30 hosts, enough for 20), and the routers joined by point-to-point /30 links: \texttt{.240/30} (S1--S2), \texttt{.244/30} (S1--S3), \texttt{.248/30} (S2--S3). Still free for future use: \texttt{.160/27}, \texttt{.192/27}, \texttt{.224/28}, \texttt{.252/30}.
 \end{example}
 
+In class, Option 1 came first, as the obvious choice: four networks to number (the three sites and the interconnection), so four equal slices. Why /26? To create more than one network out of the /24, the network ID is extended into the last byte. One bit (/25) gives two subnets of 126 hosts, too few subnets; two bits (/26) give four subnets of 62, enough for every site. The two borrowed bits take the values \texttt{00}, \texttt{01}, \texttt{10}, \texttt{11}, which as the top bits of the byte are worth 0, 64, 128 and 192: hence the four network numbers, and each broadcast is the number just before the next network. The netmask is \texttt{255.255.255.192}.
+
+Asked whether this was a good plan, the class answered at once: it wastes addresses. The two sites with 50 hosts are fine with 62 addresses, and could not use less, since sizes go by powers of two and half a /26 has only 30. S3 needs 20, so a /27 would do. Most of all, M spends 62 addresses on three router interfaces. Addresses allocated to a network are locked in it: they cannot be reused in another site, because they are part of that network.
+
+Option 2 tailors each network to its real size, which the lecturer built by successive splits. The first two /26 blocks go to S1 and S2. The third /26 is split in two /27s: \texttt{.128/27} for S3, \texttt{.160/27} spare. The last /26 is also split: \texttt{.192/27} stays spare, and the remaining 32 addresses are split into two /28s; the first, \texttt{.224/28}, stays spare, and the second is split into four /30s. Three of these number point-to-point links between the routers, which replace the shared network M; the lecturer found this cleaner, since each link then has a clear direction. The result: every network is about as large as it needs, and four blocks are free (two /27s, a /28 and a /30).
+
+The advantage shows when the company changes. As it stands, the network needs no further addresses. But if one day a site grows beyond 62 hosts, its network cannot be enlarged, since a network is fixed at the size it was given; a spare block, however, can be connected to that site's router, which becomes the gateway of two networks. With Option 1 there is no room left: the company would have to renumber (always possible, but every interface must be reconfigured) or acquire more addresses, at a cost. The lecturer's lessons:
+\begin{itemize}
+    \item planning is not complex, but not trivial either: cutting as many equal slices as there are networks can turn into a bad choice, \enquote{big slices even for small mouths};
+    \item \textbf{the netmask does not need to be the same everywhere}: each network gets the size closest to its needs, within the constraint of powers of two (he said the number of hosts must be a power of two: it is the block that has $2^n$ addresses, of which $2^n - 2$ can be hosts, so 62, 30, 14);
+    \item today the allocation is usually found already done, but whoever builds a new infrastructure faces this problem.
+\end{itemize}
+With private addresses the problem largely disappears, as long as the hosts do not need the Internet or a NAT is provided (\cref{sec:net-icmp-dhcp-nat}).
+
 \begin{summary}
 \begin{itemize}
     \item The Internet is a network of IP networks; inside a network delivery is direct, between networks routers forward hop by hop.
@@ -290,6 +310,7 @@ Last byte of the netmask & Hosts per subnet & Subnets \\
     \item Classes (A, B, C, D, E) fixed the net ID; CIDR makes it arbitrary, enabling subnetting, supernetting, and aggregation; more specific routes handle exceptions.
     \item Aggregate only where all the grouped networks mean the same action (far from them); hosts and the routers attached to them keep the long prefixes. Smaller tables, faster forwarding.
     \item Routing tables are a target: whoever tampers with them (rogue DHCP, ICMP Redirect, BGP hijacking) decides where traffic goes.
+    \item Numbering plan: the netmask need not be the same everywhere. Size each subnet to its hosts (blocks of $2^n$ addresses, $2^n - 2$ hosts), use /30s for links between routers, and keep spare blocks for growth; equal slices waste addresses that stay locked in their networks.
 \end{itemize}
 \end{summary}
 
@@ -328,6 +349,13 @@ In \cref{ex:net-aggr}, after network \texttt{.66} has moved, R2 has \texttt{137.
 \end{exercise}
 \begin{solution}
 (a) \texttt{137.204.66.7} matches both routes; the /24 is longer, so R2 delivers it directly on \texttt{en0} (after ARP). \texttt{137.204.67.7} matches only the /22, so it goes to R1, which delivers it on its \texttt{en3}. (b) With a /22 the host believes that \texttt{137.204.65.20} is on its own network and tries direct delivery: it broadcasts an ARP request on its LAN, where nobody has that address, so nothing answers and the datagram is never sent (unless R1 happened to answer on the other host's behalf, a feature called proxy ARP). Traffic to the Internet still works: the address is outside the /22, so the default route via \texttt{.254} is used. The netmask may be shortened only where all the grouped networks really mean the same action.
+\end{solution}
+
+\begin{exercise}
+A company receives \texttt{192.0.2.0/24} and must number four LANs with 100, 40, 25 and 10 hosts, plus three point-to-point links between its routers. Write a plan with subnets sized to their needs, and list what remains free.
+\end{exercise}
+\begin{solution}
+Assign the largest blocks first, so that each starts on a multiple of its size: 100 hosts need a /25 (126), \texttt{192.0.2.0/25}; 40 need a /26 (62), \texttt{.128/26}; 25 need a /27 (30), \texttt{.192/27}; 10 need a /28 (14), \texttt{.224/28}; the links take three /30s, \texttt{.240/30}, \texttt{.244/30}, \texttt{.248/30}. Free: \texttt{.252/30}. With equal slices the plan would be impossible: seven networks need eight slices, i.e.\ /27s of 30 hosts, too small for the first two LANs.
 \end{solution}
 
 \begin{exercise}

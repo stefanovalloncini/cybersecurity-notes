@@ -1,0 +1,220 @@
+% Source: Callegati/Cerroni, Common_Attacks_on_IP_Networks slides (17 slides, put in the course's
+%         shared folder right after the lecture of 11 Dec 2026, at a student's request); lecture of
+%         11 Dec 2026, online (about 2:04-2:18: slides 5-14, and slide 15 in a few words; at 3:37-3:38,
+%         slide 2, the threats to the information flow). From the slides only: slides 3-4
+%         (authentication vs authorisation, CIA), most of slide 15 (DNSSEC and encrypted DNS),
+%         16 (source IP spoofing) and 17 (DNS reflection and amplification).
+\section{Common Attacks on IP Networks}
+\label{sec:net-attacks}
+
+Before moving on to routing, the lecturer devoted the end of the IP block of 11 December to one question: \emph{why} are there security problems in the network mechanisms as they are? Cerroni's practical lessons, starting the next day, would have the class configure infrastructures and also try attacks on them, and the lecturer wanted the reason to be clear first. The answer lies in the details of how IP works, the subject of the previous sections. The slides he used were not yet in the course's shared folder; a student asked for them at the end of the lecture, and he uploaded them right after.
+
+\subsection{Threats to the information flow}
+
+Showing the deck's second slide (the first after the title) at the very end of the lecture, as a reference he assumed familiar, the lecturer recalled the four ways a third party C can interfere with a flow from A to B (\cref{fig:passive-active}): the communication is blocked (\textbf{interruption}, denial of service); false information is fabricated by C as if it came from A (\textbf{fabrication}, which he called spoofing); the communication is read by C (\textbf{interception}, sniffing); the information is modified by C on its way (\textbf{modification}, man in the middle), the case discussed most in this section.
+
+From the slides only, two notions from the first module follow. \textbf{Authentication} assesses the identity of a subject, by something it has (a smart card), something it knows (a password) or something it is (a fingerprint, a voice) (\cref{sec:user-auth}), or the authenticity of a message; \textbf{authorisation} assesses what a subject may do. Authorisation is not authentication, but it requires it. And the properties at stake are confidentiality, integrity and availability (\cref{sec:security-basics}). The protocols discussed below perform neither authentication nor authorisation: they accept information from whoever provides it.
+
+\subsection{Where network trust can fail}
+
+Before a host can reach a service, it relies on several pieces of information (slide 5), and each of them can be falsified (\cref{tab:net-trust}).
+
+\begin{table}[H]
+\centering
+\caption{What a host must trust before it can reach a service (the first two columns are the slide's; the other two are added here).}
+\label{tab:net-trust}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} X >{\raggedright\arraybackslash}p{2.6cm} X@{}}
+\toprule
+Need & Question & Answered by & Attacks \\
+\midrule
+Local delivery & Which MAC address belongs to the next hop? & ARP; Neighbor Discovery & ARP poisoning, forged Neighbor Advertisements \\
+Host configuration & Which gateway and DNS resolver should the host use? & DHCP; Router Advertisements & DHCP spoofing and starvation, rogue Router Advertisements \\
+Name resolution and routing & Which IP address identifies the service, and where should packets to it go? & DNS; routing protocols & Cache poisoning, DNS hijacking; false routes (\cref{sec:net-routing}) \\
+Availability & Can the service and the network handle the incoming traffic? & Capacity & Denial of service, reflection and amplification \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In class the lecturer walked down the list. Local delivery is always needed, to reach the target directly or to reach the next hop, the gateway (\cref{sec:net-forwarding}). The gateway and the DNS server are part of the interface's configuration, and without them, he said, the host cannot go out of its network. Precisely, only the gateway is needed to leave the network: without a resolver the host can still reach services by IP address, just not by name. Then the packets go to the final destination, which hopefully runs a working service. Each of these steps can be disrupted, to various extents.
+
+\subsection{Local delivery: ARP poisoning and the man in the middle}
+
+\begin{definition}[ARP poisoning]
+A false ARP association makes a host map the IPv4 address of its gateway (or of another host) to a MAC address that does not belong to it. Goal: divert local Ethernet frames to an intermediary, which can observe them, relay them, or disrupt their delivery.
+\end{definition}
+
+The mechanism, ARP accepting answers from anybody, even unrequested ones, was described with forwarding (\cref{subsec:net-arp}). On 11 December the lecturer called it the easiest place to start and one of the most typical attacks, open to anyone connected to your own infrastructure. Take the default gateway: the host sends all its traffic for the outside to the gateway's MAC address. With its ARP cache poisoned, it sends that traffic to an intermediary instead, which can do two things with it. It can drop it, a denial of service. Or it can relay it to the real gateway, so that everything the host sends out of its network crosses a third party that can inspect it in detail (\cref{fig:net-arp-mitm}). This is the typical \textbf{man in the middle} (slide 7), and many man-in-the-middle attacks rest on the same idea: the victim is convinced to send its traffic not to the right gateway but to an intermediary that relays it there.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\scriptsize,
+    nd/.style={draw, rounded corners, fill=themeblue!8, align=center, minimum width=1.7cm, minimum height=0.6cm},
+    bad/.style={draw, rounded corners, fill=red!12, align=center, minimum width=1.7cm, minimum height=0.6cm},
+    fl/.style={->, thick, themeblue},
+    cache/.style={align=center, text=themegray}]
+    \begin{scope}
+        \node[font=\footnotesize\bfseries] at (1.8,1.1) {Normal};
+        \node[nd] (h) at (0,0) {Host};
+        \node[nd] (g) at (3.6,0) {Gateway};
+        \draw[fl] (h) -- (g);
+        \node[cache] at (0,-0.85) {ARP cache:\\GW's IP $\to$ GW's MAC};
+    \end{scope}
+    \begin{scope}[xshift=6.6cm]
+        \node[font=\footnotesize\bfseries] at (1.8,1.1) {Poisoned};
+        \node[nd] (h2) at (0,0) {Host};
+        \node[nd] (g2) at (3.6,0) {Gateway};
+        \node[bad] (m) at (1.8,-1.3) {Intermediary};
+        \draw[dashed, themegray] (h2) -- (g2);
+        \draw[fl] (h2.south) |- (m.west);
+        \draw[fl] (m.east) -| node[pos=0.75, right, text=black] {relays} (g2.south);
+        \node[cache] at (0,-2.15) {ARP cache:\\GW's IP $\to$ intermediary's MAC};
+    \end{scope}
+\end{tikzpicture}
+\caption{ARP poisoning. The host still addresses its packets to the gateway at the IP level, but the frames carry the intermediary's MAC address, which can read, alter, drop, or relay them.}
+\label{fig:net-arp-mitm}
+\end{figure}
+
+Beyond the slides: to sit in the middle of both directions, the intermediary poisons both caches, the host's (the gateway's IP mapped to its own MAC) and the gateway's (the host's IP mapped to its own MAC), and forwards what it receives, so that the victims notice nothing. The forged entries must be refreshed, since cache entries expire and a fresh ARP request would be answered by the real owner too.
+
+The goal, the lecturer said, is to check what is inside the packets: read or alter unprotected content or, \enquote{even worse}, interrupt communication selectively, letting some packets through and not others, so that \enquote{apparently something is working, something is not working}. And ARP cannot be done without: local delivery needs the match between IP and MAC addresses. Nor does IPv6 help, since Neighbor Discovery has the same problem (\cref{sec:net-ipv6}): \enquote{whether you use IPv4 or IPv6 doesn't matter}.
+
+\begin{remark}[What encryption changes]
+Beyond the slides. \enquote{Unprotected} is the key word of slide 7. If the traffic is protected end to end by an authenticated encryption protocol such as TLS, with the client validating the server's certificate, the intermediary can no longer read it or alter it undetected. It can still drop or delay it, and observe metadata: who talks to whom, when, how much, and whatever travels in clear, such as ordinary DNS queries. Encryption limits what a man in the middle gains; it does not remove the position. On the LAN itself, the defences noted in \cref{subsec:net-arp} apply: static entries for critical mappings and dynamic ARP inspection on switches.
+\end{remark}
+
+\subsection{Host configuration: DHCP and Router Advertisements}
+
+\begin{definition}[DHCP spoofing]
+A rogue DHCPv4 server supplies a lease with unauthorised gateway or DNS resolver settings. The client applies the options it accepts: a forged gateway option changes its next hop, a forged DNS option changes its resolver. Goal: place a device on the traffic path, influence the names clients resolve, or leave clients without working connectivity.
+\end{definition}
+
+\enquote{The old story} of host configuration, in the lecturer's words. As a client you cannot control the servers: the DHCPDISCOVER is a broadcast (\cref{sec:net-icmp-dhcp-nat}), everyone sees it, and anyone with access to the network can start a DHCP server and answer it. The client applies the options it receives; if they point to a fake gateway or a fake DNS server, simply accepting the offer of an unauthorised server puts the victim's traffic through an intermediary instead of straight to the real gateway or destination. It is the man in the middle again, obtained without touching ARP.
+
+\begin{definition}[DHCP starvation]
+Excessive lease allocations consume the addresses available in the DHCP pool, so that a new client finds none. Goal: deny network access to legitimate clients that need an address.
+\end{definition}
+
+Here the lecturer asked the class to think not of illegal DHCP servers but of the legal one: it is there, and it is supposed to answer. A set of clients that keep asking for configurations exhausts its resources, and new legitimate clients get nothing. The requests are fake, but the server has no way to tell. Beyond the slides: each request carries a different made-up client hardware address, so each looks like a new machine; and starvation is also a prelude to spoofing, since clients that get no offer from the exhausted legitimate server will accept the rogue one.
+
+\begin{definition}[Rogue Router Advertisements]
+A rogue IPv6 Router Advertisement can change a host's default router or other IPv6 settings. Goal: redirect or interrupt IPv6 traffic on the local link. An IPv4-only check may still look normal.
+\end{definition}
+
+\enquote{Same thing for IPv6}: a Router Advertisement \enquote{comes out of the blue}, with no authorisation and no authentication, so anybody can send one, and a malicious user doing so can redirect or interrupt IPv6 traffic on the link by announcing a gateway that is not the authorised one. This is the IPv6 counterpart of the rogue DHCP server, and it qualifies the lecturer's earlier remark that SLAAC avoids the DHCP server's vulnerability (\cref{sec:net-ipv6}): with no server to impersonate, the router is impersonated instead. An attacker can also forge an advertisement in the real router's name with a lifetime of zero, and the hosts drop their default router.
+
+The slide's last line deserves an explanation (beyond the slides). Most operating systems enable IPv6 by default and, when they have a global IPv6 address and a destination has one too, prefer IPv6 (RFC 6724). So even on a network that runs only IPv4, an attacker can advertise a prefix of its choice and become the hosts' IPv6 default router; provided it relays that traffic onwards, connections to dual-stack destinations then flow through it over IPv6, while the IPv4 configuration, the IPv4 gateway and the ARP tables all look perfectly normal (RFC 6104 describes the rogue RA problem).
+
+\begin{remark}[Restricting who may answer]
+Beyond the slides. The switch-level defences were outlined with DHCP (\cref{sec:net-icmp-dhcp-nat}): \textbf{DHCP snooping} accepts server messages only from the ports towards trusted servers, and the bindings it records (MAC address, IP address, port) also feed dynamic ARP inspection; against starvation, \textbf{port security} (a limit on the MAC addresses learned per port) helps only when the tool changes the frame's source MAC address; many change only the client hardware address inside the DHCP message, which port security never sees, so the real defences are snooping's check that this address matches the frame's source and rate limits on DHCP requests from untrusted ports. The IPv6 counterpart is \textbf{RA Guard} (RFC 6105), which drops Router Advertisements arriving from host ports; on an IPv4-only network the same filter, or IPv6 disabled where it is not used, prevents the trick above.
+\end{remark}
+
+\subsection{Name resolution: attacks on DNS}
+
+\enquote{DNS is a similar problem}, the lecturer went on (\cref{sec:net-addressing} for how resolution works). You choose a resolver; the resolver gives you the data it has cached, or obtains them from other servers; and this chain can be tampered with, so that a service points to an unauthorised IP address and the traffic goes somewhere it was not supposed to. Slide 11 locates three places where a lookup can be affected, and changing any one of them can make the same domain name lead users to a different destination:
+\begin{itemize}
+    \item \textbf{resolver selection}: the client chooses (or is told, by DHCP or by a Router Advertisement) which recursive resolver to ask;
+    \item the \textbf{recursive resolver}: it answers from its cache, or obtains the data through the DNS hierarchy;
+    \item the \textbf{authoritative servers}: they publish the domain's records.
+\end{itemize}
+
+\begin{definition}[DNS cache poisoning]
+A recursive resolver accepts forged DNS data and may reuse it when other clients ask about the same name, so that all of them receive the same bad answer. Goal: redirect users to an attacker-controlled destination, or make a legitimate service unreachable.
+\end{definition}
+
+The lecturer called it the typical attack: a recursive resolver that periodically contacts other servers may receive a fake set of entries, and from then on everyone who asks gets incorrect data, so the attack goes \enquote{very quickly from one to many}. The redirection serves either purpose: the attacker can hand out the address of its own man in the middle and inspect the traffic, or point to somewhere that does not exist, a denial of service against selected services.
+
+Beyond the slides, how forged data gets in. An attacker who is not on the path makes the resolver look up a name in the target domain and floods it with forged answers before the real one arrives; a forgery is accepted if it matches the query's 16-bit identifier and its source port. In 2008 Dan Kaminsky showed how to retry almost endlessly, by asking each time for a new random name in the domain and putting a forged delegation for the whole domain in the answers. Resolvers responded by randomising the source port of every query (RFC 5452); the letter case of the query name can be randomised too (the \enquote{0x20} trick), and data validated with DNSSEC cannot be forged without the zone's private key.
+
+\begin{definition}[DNS resolver hijacking]
+A change to the host's or the network's configuration makes clients send their queries to an unauthorised resolver. Goal: observe the clients' queries, selectively manipulate replies, or disrupt access to selected services.
+\end{definition}
+
+\begin{definition}[Authoritative DNS hijacking]
+Unauthorised changes to a zone's records or to its delegation alter the DNS data that resolvers obtain for a domain. Goal: redirect the domain's visitors, divert its mail when mail routing changes, or disrupt access to the domain.
+\end{definition}
+
+Beyond the slides, typical routes: a resolver is hijacked by a rogue DHCP server or Router Advertisement that supplies its own DNS option, by malware that rewrites the DNS settings of a host or a home router, or by a network that intercepts port-53 traffic. Authoritative hijacking usually goes through the domain's registrar or DNS-hosting account: once the attacker can change the records or the name servers, every resolver in the world receives the changed answers, and nothing in them looks forged, because the authoritative source itself says so. Changing a domain's MX records, which name its mail servers, diverts its incoming mail.
+
+\begin{remark}[Two kinds of DNS hijacking]
+In class \enquote{DNS hijacking} was described as unauthorised changes to the replies you get from your DNS, made by someone in between, which can leave the DNS server itself safe but point you to the wrong services; the lecturer added that DNS also gives, for instance, the mail server of a domain. The first part is an on-path manipulation of the replies, close to what a hijacked resolver does (slide 13); the mail example belongs to slide 14, where the data are changed at the source, and the authoritative DNS is precisely \emph{not} safe. (On 28 November the same name was used for something else again, DNS tunnelling: \cref{sec:net-addressing}.)
+\end{remark}
+
+\paragraph{DNSSEC and encrypted DNS.} Slide 15 separates protections that act in different places:
+\begin{itemize}
+    \item \textbf{DNSSEC} validates the origin and integrity of signed DNS data;
+    \item \textbf{DNS over TLS} or \textbf{over HTTPS} protects the transport to the chosen resolver, when that endpoint is authenticated;
+    \item \textbf{HTTPS} certificate validation authenticates the web service reached after resolution.
+\end{itemize}
+In class the lecturer mentioned only \enquote{a proposal to have DNS secure}, describing it as a DNS server validated with an identity certificate similar to the ones used by HTTPS on the web, and warned that it requires a substantial change in the infrastructure of our networks.
+
+\begin{remark}[What DNSSEC is]
+That description merges two rows of the slide. DNSSEC (RFC 4033--4035, 2005; the root zone has been signed since 2010) is a standard rather than a proposal, and it does not certify servers: the owner of a zone signs its records, and a validating resolver checks the signatures through a chain of keys starting from the root, so forged or altered data are detected whichever server delivered them. It provides no confidentiality. Authenticating the resolver with a certificate, as HTTPS does for web servers, is what DNS over TLS (RFC 7858) and DNS over HTTPS (RFC 8484) do; they protect the client--resolver leg, but cannot detect a resolver that is itself poisoned or malicious. HTTPS is the last line: even when a lookup is falsified, a client that validates certificates refuses a server that cannot prove it owns the name. The warning about deployment is fair, though: many zones are still unsigned, and many resolvers do not validate.
+\end{remark}
+
+\subsection{Source spoofing and amplification}
+
+From the slides only (slides 16 and 17, not discussed in class).
+
+\begin{definition}[Source IP spoofing]
+An IP packet carries a forged source address, if the sending network allows the packet to leave. The recipient may reply to that address. Goal: misdirect replies, or make traffic appear to originate from an uninvolved system.
+\end{definition}
+
+Nothing in forwarding checks the source: routers decide on the destination address alone (\cref{sec:net-forwarding}), so a packet with a forged source travels as well as a genuine one. The replies, however, go to the forged address, and the attacker does not see them. Beyond the slides: spoofing therefore suits one-way traffic, such as single UDP queries and floods, far better than TCP connections, whose handshake needs the replies. The remedy is to stop forged packets where they enter the Internet: with \textbf{ingress filtering} (BCP 38, RFC 2827) a provider drops packets coming from a customer network whose source address does not belong to that network; unicast reverse-path forwarding (BCP 84, RFC 3704) automates the check, accepting a packet only if the route back to its source goes through the interface it arrived on. Filtering protects the rest of the Internet more than the network that deploys it, which is one reason it is still not universal.
+
+\begin{definition}[DNS reflection and amplification]
+DNS servers reply to a victim whose address was forged as the source of the queries, and their replies can be larger than the requests that prompted them. Goal: overwhelm the victim's link or service capacity, using traffic sent by third-party servers.
+\end{definition}
+
+The two effects multiply. Reflection hides the attacker and spreads the attack over many sources, all of them legitimate servers; amplification turns each byte sent by the attacker into several bytes at the victim. Beyond the slides: the amplification factor is the ratio between response and request size, and a query of a few tens of bytes can elicit a response of thousands (large records, signed zones), factors of several tens. Open resolvers, which answer anybody, are the usual reflectors. The victim alone can do little, since the traffic comes from many legitimate servers and fills its link before any local filter; the mitigations are upstream: ingress filtering in the networks where the attack originates, closing open resolvers, and rate-limiting responses on authoritative servers.
+
+\subsection{Why the network is so exposed}
+
+The lecturer's diagnosis, for all the attacks above, repeated from the previous lecture: most of these activities must be done before you can even use the network, and they must be done with no authentication and no authorisation, in clear, open to everyone, often with a broadcast that any host connected to the infrastructure can see. Broadcast is considered a danger because it reveals to everyone what you want to do, and everyone can answer, even those who are not supposed to.
+
+As for countermeasures, he said there are no real ones except monitoring, checking periodically what is going on in your network, or implementing new versions of the protocols, which requires substantial changes to the infrastructure. Whoever manages an infrastructure needs suitable surveillance to keep track of what happens, or will easily run into issues like these; Cerroni's labs would show examples. And this, he concluded, is why he wanted everyone to be fully aware of how the technology of IP works.
+
+\begin{remark}[More than monitoring]
+Beyond the slides. Monitoring is indispensable, but \enquote{no real countermeasures} is too pessimistic for managed networks. Without changing the protocols, switches can restrict who may answer (DHCP snooping, dynamic ARP inspection, RA Guard, port security), and network access control (IEEE 802.1X) admits only authenticated devices to the network in the first place. Ingress filtering removes most source spoofing, DNSSEC validation detects forged DNS data, and end-to-end encryption with authentication (TLS, VPNs: \cref{sec:net-firewalls-vpn}) limits what an attacker in the middle gains. The lecturer's main point stands: the base protocols trust whoever answers, so these controls have to be added, configured, and watched. The same holds for the routing protocols (\cref{sec:net-routing}).
+\end{remark}
+
+\begin{summary}
+\begin{itemize}
+    \item Threats to a flow: interruption (DoS), interception (sniffing), modification (man in the middle), fabrication (spoofing). Authorisation requires authentication.
+    \item A host must trust local delivery (ARP, NDP), its configuration (DHCP, Router Advertisements), name resolution (DNS) and routing; all are unauthenticated, in clear, often broadcast.
+    \item ARP poisoning: the gateway's IP mapped to the attacker's MAC; the attacker drops (DoS), or relays and inspects (man in the middle), possibly selectively. Same problem with NDP in IPv6.
+    \item DHCP spoofing: forged gateway or DNS options. DHCP starvation: fake clients exhaust the pool. Rogue Router Advertisements: the IPv6 equivalent, effective even on IPv4-only networks.
+    \item DNS: cache poisoning (one to many), resolver hijacking, authoritative hijacking. DNSSEC protects data integrity, DoT/DoH the client--resolver channel, HTTPS the final server's identity.
+    \item Source spoofing works because forwarding ignores the source; with DNS reflection and amplification it turns third-party servers into a DoS weapon. Ingress filtering (BCP 38) is the remedy.
+    \item Countermeasures: monitoring, switch-level controls (snooping, DAI, RA Guard, port security, 802.1X), validation and encryption.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+For each attack, say which row of \cref{tab:net-trust} it targets and where the attacker must be: ARP poisoning, DHCP spoofing, rogue Router Advertisement, DNS cache poisoning, authoritative DNS hijacking, DNS amplification.
+\end{exercise}
+\begin{solution}
+ARP poisoning: local delivery; on the same link (broadcast domain) as the victim. DHCP spoofing: host configuration; in the victim's broadcast domain, to hear the DHCPDISCOVER. Rogue Router Advertisement: host configuration; on the same link. Cache poisoning: name resolution; anywhere it can make the resolver send a query (an open resolver, or a client behind it) and send it forged answers, which carry the authoritative server's source address, so the attacker's own network must let spoofed packets out (an off-path attacker races the real answer). Authoritative hijacking: name resolution; at the domain's registrar or DNS hosting, with effect on every resolver in the world. DNS amplification: availability; anywhere, as long as its own network lets packets with a forged source leave.
+\end{solution}
+
+\begin{exercise}
+On an office network that runs only IPv4, an administrator checks a workstation: correct IPv4 address, correct gateway, the gateway's genuine MAC address in the ARP cache. Yet its connections to a large website pass through an unknown machine. Explain a possible cause and a defence.
+\end{exercise}
+\begin{solution}
+A rogue Router Advertisement. IPv6 is enabled by default on the workstation; an attacker on the link advertised a prefix and itself as IPv6 router, so the workstation configured a global IPv6 address by SLAAC. The website is dual-stack, the workstation prefers IPv6, and the connection goes over IPv6 through the attacker, which relays it. None of the IPv4 checks can see this. Defences: RA Guard on the switch ports, or IPv6 disabled on hosts of a network that does not use it, and monitoring for unexpected Router Advertisements.
+\end{solution}
+
+\begin{exercise}
+An attacker with a 10 Mbit/s uplink sends DNS queries of 64 bytes, with the victim's address as source, to open resolvers whose replies are 3000 bytes long. How much traffic can reach the victim? Why can the victim not simply block the attacker, and which measure in the attacker's network would have stopped the attack?
+\end{exercise}
+\begin{solution}
+Amplification factor $3000/64 \approx 47$, so up to about $10 \times 47 \approx 470$ Mbit/s at the victim (ignoring headers and losses). The victim never sees the attacker's address: the traffic comes from many legitimate resolvers, and it saturates the victim's link before any filter the victim controls. Ingress filtering (BCP 38) at the attacker's provider would have dropped the queries, since their source address does not belong to the attacker's network.
+\end{solution}
+
+\begin{exercise}
+A client uses DNS over TLS to its provider's resolver, whose cache has been poisoned for \texttt{bank.example}. Does DNS over TLS protect the client? Would DNSSEC? What still protects the user if neither does?
+\end{exercise}
+\begin{solution}
+DNS over TLS does not: it authenticates the resolver and protects the channel, but the resolver itself serves the bad data. DNSSEC would, if the zone is signed and the resolver (or the client) validates: the forged records lack valid signatures and are rejected, so the lookup fails instead of being redirected (still a denial of service, but no redirection). If neither applies, HTTPS protects the user: the attacker's server cannot present a valid certificate for \texttt{bank.example}, so the browser refuses the connection, unless the user ignores the warning or the site is reached over plain HTTP.
+\end{solution}

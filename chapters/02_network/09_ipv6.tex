@@ -1,9 +1,12 @@
-% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 164-190: IPv6
-%         (written from the slides only).
+% Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 164-190: IPv6;
+%         lecture of 11 Dec 2026, online (about 1:29-1:41: slides 164-167, 169-171 and 173-176; after the
+%         break, 1:50-2:03: slides 177-188 and 190). From the slides only: the field-by-field slide
+%         168 (skipped: "here is just the description of the..."), slide 172 (unicast, multicast and
+%         anycast in particular) and the address-assignment example (189).
 \section{IPv6}
 \label{sec:net-ipv6}
 
-Written from the slides. IPv6 was standardised by the IETF in RFC 2460 (1998), replaced by RFC 8200 (2017). Its main changes with respect to IPv4:
+IPv6 closed the IP part of the lecture of 11 December, right after NAT: \enquote{what comes after IPv4?} IPv6 was standardised by the IETF in RFC 2460 (1998), replaced by RFC 8200 (2017). Its main goal, the lecturer said, is to replace the addressing scheme of IPv4: addresses of 16 bytes instead of 4, which makes the address space huge. Its main changes with respect to IPv4:
 \begin{itemize}
     \item addresses extended to \textbf{128 bits}: $2^{128} \approx 3.4 \times 10^{38}$ addresses. Covering the whole surface of the Earth with network devices, about $7 \times 10^{23}$ addresses per square metre could be assigned: the space is designed to be inexhaustible even with inefficient allocation of networks;
     \item a simplified header of \textbf{fixed size}, 40 bytes, with fewer fields; fragmentation only at the source, never in routers;
@@ -12,6 +15,8 @@ Written from the slides. IPv6 was standardised by the IETF in RFC 2460 (1998), r
     \item built-in support for authentication and encryption (IPsec, mandatory in the early specifications, now recommended).
 \end{itemize}
 IPv6 improves on IPv4 but is \textbf{not backward compatible}. The forwarding logic, however, is unchanged: connectionless and best effort, hop-by-hop forwarding, longest prefix match, end-to-end destination address (\cref{sec:net-forwarding}).
+
+The lecturer called this last point \enquote{the very important thing}: \enquote{we change the header, but we don't change the logic}. Direct and indirect delivery, gateways, a forwarding table read with longest prefix match, a packet that carries its end-to-end destination: all of it still holds, only the addressing is built differently. He came back to it in his summary at the end (slide 190): IPv6 enlarges the address space enormously; its configuration mechanisms are different, \enquote{therefore IPv6 is not backward compatible} (precisely: the slide says that the configuration mechanisms are not backward compatible; IPv6 as a whole is incompatible with IPv4 because of its different header and address format); but the forwarding logic of IP does not change, which, he said, has important implications for what comes later. One of them came a few minutes afterwards, with the attacks on local delivery: \enquote{whether you use IPv4 or IPv6 doesn't matter, because the problem is the same} (\cref{sec:net-attacks}).
 
 \subsection{The header}
 
@@ -44,12 +49,15 @@ IPv6 improves on IPv4 but is \textbf{not backward compatible}. The forwarding lo
 \end{itemize}
 Compared with IPv4 (\cref{fig:net-ipv4-header}), the header length, the fragmentation fields (Identification, Flags, Offset: moved to a Fragment extension header, which only the source inserts and only the destination processes), the header checksum, and the options (replaced by extension headers) are gone. Type of Service became Traffic Class, Protocol became Next Header, TTL became Hop Limit, and Total Length became Payload Length, which no longer counts the 40-byte fixed header. The Flow Label is the only new field. A fixed header without checksum is what makes fast hardware processing easier (\cref{sec:net-icmp-dhcp-nat}).
 
+In class the field-by-field slide was skipped in favour of the side-by-side comparison. The IPv6 header, the lecturer observed, is made mostly of the two large addresses plus a few other things, while the IPv4 header carried much more information for additional functions, fragmentation first of all: it was decided that IPv4's fragmentation along the way should not be used any more, and if a packet must be fragmented, the source itself does it. Of the few remaining fields he pointed out the version, which tells IPv6 apart from IPv4; the traffic class, similar to the old type of service; and the flow label, which carries into the header the concept of flow seen earlier (\cref{sec:net-addressing}), a more modern idea absent from the IPv4 header, which can be used to link a set of packets together logically. The TTL survives as Hop Limit, with exactly the same logic.
+
 \subsection{Addresses}
 
 An IPv6 address is written as eight 16-bit groups in hexadecimal, separated by colons. Leading zeros in each group can be omitted, and \emph{one} run of all-zero groups can be replaced by \texttt{::} (never twice in the same address, or the address would be ambiguous):
 \[
 \texttt{2001:0db8:1234:0000:0000:0000:0000:0042} \;\longrightarrow\; \texttt{2001:db8:1234::42}
 \]
+In class the rule was read on this example: the address is taken two bytes at a time, each pair written in hexadecimal, with a colon in between (the lecturer said \enquote{semicolon}, but the separator is the colon, \texttt{:}); the long run of zeros becomes \texttt{::}, only once per address; \texttt{0042} shrinks to \texttt{42} and \texttt{0db8} to \texttt{db8}. The result is more compact, but still longer, less friendly and harder to remember than an IPv4 address.
 
 \begin{table}[H]
 \centering
@@ -69,21 +77,38 @@ Unique local & \texttt{fc00::/7} & Beyond the slides: private addresses, the cou
 \end{tabularx}
 \end{table}
 
+In class: global unicast addresses are the equivalent of IPv4 public addresses, each identifying one interface and routable wherever it is in the world; link-local addresses are valid only on the link, inside the local network; multicast means one-to-many; anycast is a new feature that did not exist before. The following details come from a slide that was not shown:
 \begin{itemize}
     \item \textbf{Unicast} identifies a single interface; a packet is delivered only to it. The address may be link-local or global.
     \item \textbf{Multicast} identifies a set of interfaces; a packet is delivered to all of them. Broadcast is replaced by multicast.
     \item \textbf{Anycast} identifies a set of interfaces; a packet is delivered to only \emph{one} of them, typically the one the routing protocols consider \enquote{nearest}.
 \end{itemize}
 
-The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface. A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \textbf{interface identifier}; /64 is the most typical case, not a universal rule for every link.
+\begin{remark}[Why no broadcast]
+The lecturer explained the absence of broadcast as a security choice: broadcast is a possible threat, since sending to everyone discloses information with no control over who sees it (the theme of \cref{sec:net-attacks}). The standards give a different reason: broadcast's function is \enquote{superseded by multicast addresses} (RFC 4291), which reach only the nodes concerned instead of interrupting every host on the link, as the solicited-node address below shows. Less exposure is at most a side benefit, and a partial one: the all-nodes group \texttt{ff02::1} still reaches every host on the link, and Router Advertisements are sent to it.
+\end{remark}
+
+The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface. A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \textbf{interface identifier}; /64 is the most typical case, not a universal rule for every link. In class: \enquote{by far the most typical case}, though not universal.
 
 \paragraph{Anycast.} A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no general prefix for anycast and the packet has no field saying \enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \enquote{which node} but \enquote{any reachable instance of a service}. (Beyond the slides, a few specific anycast addresses are defined, such as the Subnet-Router anycast address: a subnet's prefix with an all-zero interface identifier, which reaches one of the routers of that subnet.)
 
-\paragraph{Address assignment.} IANA allocates large blocks to the RIRs (e.g.\ \texttt{2001:600::/23} and \texttt{2a00::/12} to RIPE NCC); RIRs allocate blocks, typically /32, to LIRs and operators (\texttt{2001:760::/32} to GARR, \texttt{2a00:1620::/32} to CNR); LIRs assign blocks, typically /48, to organisations (\texttt{2001:760::/48} to GARR itself, \texttt{2a00:1620:a0::/48} to CNR's Bologna site); organisations use /64 networks internally (\texttt{2a00:1620:a0:5a00::/64} inside CNR Bologna's /48). The slides' other example, \texttt{2001:760:1a::/64} as a subnet of GARR's \texttt{2001:760::/48}, is inconsistent: its third group is \texttt{1a}, so it lies in \texttt{2001:760:1a::/48}, inside GARR's /32 but not in that /48. A /64 inside \texttt{2001:760::/48} looks like \texttt{2001:760:0:1a::/64}.
+In class the lecturer presented anycast as a violation of the idea of the network: an IPv4 address is bound to its own network, while an anycast address can be placed anywhere, regardless of how the networks are split. The three DNS servers, replicated for performance or reliability, are three hosts on the Internet with the same address. Each router knows more than one way towards that destination and decides which to take according to its own criteria (its position, the source of the packet, \enquote{the time of the day, whatever you like}): the choice depends only on how the routers are configured, purely locally, while the packet just carries an ordinary destination address. (At one point the transcript has him say that what makes these addresses \enquote{unicast} is being given to more than one interface: anycast is meant.)
+
+\begin{remark}[Anycast in IPv4]
+In class anycast was called \enquote{strictly forbidden} in IPv4 and non-existent there. It is not part of IPv4's addressing architecture, but it is widely used on IPv4 all the same, by announcing the same prefix from several places through routing (RFC 4786): most DNS root servers and public resolvers such as \texttt{8.8.8.8} and \texttt{1.1.1.1} work this way. What IPv6 adds is the explicit definition in the addressing architecture.
+\end{remark}
+
+\paragraph{Address assignment.} From the slides only. IANA allocates large blocks to the RIRs (e.g.\ \texttt{2001:600::/23} and \texttt{2a00::/12} to RIPE NCC); RIRs allocate blocks, typically /32, to LIRs and operators (\texttt{2001:760::/32} to GARR, \texttt{2a00:1620::/32} to CNR); LIRs assign blocks, typically /48, to organisations (\texttt{2001:760::/48} to GARR itself, \texttt{2a00:1620:a0::/48} to CNR's Bologna site); organisations use /64 networks internally (\texttt{2a00:1620:a0:5a00::/64} inside CNR Bologna's /48). The slides' other example, \texttt{2001:760:1a::/64} as a subnet of GARR's \texttt{2001:760::/48}, is inconsistent: its third group is \texttt{1a}, so it lies in \texttt{2001:760:1a::/48}, inside GARR's /32 but not in that /48. A /64 inside \texttt{2001:760::/48} looks like \texttt{2001:760:0:1a::/64}.
 
 \subsection{ICMPv6 and Neighbor Discovery}
 
 \textbf{ICMPv6} (RFC 4443) handles errors (Destination Unreachable, Packet Too Big, Time Exceeded, Parameter Problem) and diagnostics (Echo Request and Reply, the basis of \texttt{ping}). Packet Too Big replaces the IPv4 \enquote{fragmentation needed}, since routers no longer fragment. ICMPv6 is also used for \textbf{Neighbor Discovery} between nodes on the same link (RFC 4861).
+
+After the break the lecturer started from a point made with ICMP (\cref{sec:net-icmp-dhcp-nat}): whatever IPv4 does with its ancillary protocols must be done by someone in IPv6 too. ICMPv6 is the control protocol: its errors and diagnostics are very similar to those of IPv4, and it also takes over the job of ARP, router discovery (asking which gateways lead out of the network), the check that an address is not duplicated, and a neighbor reachability check, which he presented as missing in IPv4, where reachability is checked with ping and redirects exist: similar functions with another methodology.
+
+\begin{remark}[Precision on the lecture]
+Three statements need qualifying. ICMPv6 was said to implement the functions of DHCP as well: only in part. Router Advertisements provide prefix and default router, and SLAAC builds the address from them, but other parameters, the DNS servers above all, came only from DHCPv6 until Router Advertisements gained a DNS option (RDNSS: experimental in RFC 5006, 2007, then RFC 6106, now RFC 8106); DHCPv6 itself is a separate protocol over UDP. Duplicate Address Detection was listed among the functions that detect \enquote{malicious behaviour, anomalies}: it detects accidental duplicates, and gives no protection against a malicious node, which can answer every check and prevent others from getting an address (RFC 3756). And a Neighbor Solicitation does not ask for a MAC address \enquote{if you know it}: the sender knows the target's IPv6 address and asks for the MAC address that goes with it. Beyond the slides, on the reachability check: Neighbor Unreachability Detection keeps track of whether the neighbors in use, the default router above all, still answer, using hints from upper layers (such as TCP acknowledgements) or unicast Neighbor Solicitations, so that a host notices a dead router and switches to another one in its list.
+\end{remark}
 
 \begin{definition}[Neighbor Discovery Protocol]
 NDP is the set of ICMPv6 procedures by which a node manages the local link: the routing table identifies the next hop, NDP determines how to reach it on the link. A \emph{neighbor} is any node directly reachable on the same link, host or router. Five messages:
@@ -95,6 +120,8 @@ NDP is the set of ICMPv6 procedures by which a node manages the local link: the 
     \item \textbf{Redirect} (137): tells a host a better next hop.
 \end{itemize}
 \end{definition}
+
+The lecturer called NDP one of the most important protocols of IPv6. In his words, a neighbor is someone you can reach with direct delivery; a Router Solicitation is how a host asks whether there is a router that can act as its gateway, and a Router Advertisement is the router's answer, which can also be spontaneous; Redirect is used by gateways.
 
 \begin{table}[H]
 \centering
@@ -113,29 +140,36 @@ Redirect & Better next-hop indication & ICMP Redirect \\
 \end{tabular}
 \end{table}
 
-\paragraph{Address resolution without broadcast.} To find the MAC address of \texttt{2001:db8:1::20}, host \texttt{2001:db8:1::10} sends a Neighbor Solicitation not to everybody but to the \textbf{solicited-node multicast address}: the prefix \texttt{ff02::1:ff00:0/104} followed by the last 24 bits of the target address, here \texttt{ff02::1:ff00:20}. Only hosts whose address ends with those 24 bits belong to that group (in the example, only the target, not \texttt{2001:db8:1::30}). The target answers with a unicast Neighbor Advertisement containing its MAC address.
+\paragraph{Address resolution without broadcast.} To find the MAC address of \texttt{2001:db8:1::20}, host \texttt{2001:db8:1::10} sends a Neighbor Solicitation not to everybody but to the \textbf{solicited-node multicast address}: the prefix \texttt{ff02::1:ff00:0/104} followed by the last 24 bits of the target address, here \texttt{ff02::1:ff00:20}. Only hosts whose address ends with those 24 bits belong to that group (in the example, only the target, not \texttt{2001:db8:1::30}). The target answers with a unicast Neighbor Advertisement containing its MAC address. The lecturer's summary: instead of a generic layer-2 broadcast that everybody sees, the request goes to a specific subset of the hosts of the network, through an IPv6 address built on purpose; only the host whose address matches treats it as a request for itself and replies.
 
-\paragraph{Default router.} Routers send Router Advertisements periodically, and in response to Router Solicitations, announcing themselves as possible default routers. The host uses the Router Lifetime field to add, keep, or remove a router from its default router list, and configures the route \texttt{::/0}.
+\paragraph{Default router.} Routers send Router Advertisements periodically, and in response to Router Solicitations, announcing themselves as possible default routers. The host uses the Router Lifetime field to add, keep, or remove a router from its default router list, and configures the route \texttt{::/0}. So, as the lecturer remarked, a host does not need to be configured with its default router: the router itself keeps telling the network.
 
 \paragraph{Duplicate Address Detection (DAD).} Before using a new address, the host considers it \emph{tentative} and sends a Neighbor Solicitation with source \texttt{::} (the new address is not yet usable) and target the address to check. If a Neighbor Advertisement arrives (or, in some cases, a concurrent NS for the same address), the address is a duplicate and cannot be assigned.
 
 \paragraph{SLAAC.} Stateless Address Autoconfiguration (RFC 4862) is the standard IPv6 autoconfiguration mechanism, not a standalone protocol with its own packets. The host generates a link-local address and checks it with DAD; receives an IPv6 prefix via Router Advertisement; combines the prefix with an interface identifier to build its own address, checked with DAD too; and receives the default router via Router Advertisement. It is \emph{stateless}: no central server assigns addresses or keeps a lease table; the host keeps the information and lifetimes locally.
 
+The lecturer introduced it with \enquote{DHCP here doesn't exist}: a node that starts takes a number and checks whether it is already in use; if so, it generates a new one. (Precisely, RFC 4862: a duplicate address is simply not assigned, and if it is a link-local address derived from the MAC address, IP on that interface should be disabled until someone intervenes; only randomised identifiers, the stable opaque ones of RFC 7217 and the temporary ones of RFC 8981, are generated again.) It then receives the router's advertisement, configures the default router, and joins the router's prefix to the locally generated part to build its global address, which belongs to the router's network. He called it a mechanism permitted by IPv6 that does not exist in IPv4 (beyond the slides: IPv4 only has link-local self-assignment in \texttt{169.254.0.0/16}, RFC 3927, used when no DHCP server answers) and liked it because it is fully stateless: there is no server to install, configure and keep alive. The host manages itself; the network only needs a router.
+
 \paragraph{DHCPv6.} Runs over UDP like DHCP (server port 547, client 546), in two modes: \emph{stateful}, where the server assigns addresses and leases (the basic sequence, Solicit, Advertise, Request, Reply, mirrors IPv4 DHCP); and \emph{stateless}, assigning no addresses, only additional network parameters. Beyond the slides, one difference from IPv4: DHCPv6 has no default-gateway option. The host always learns its routers from Router Advertisements, whose M and O flags also tell it whether to use stateful or stateless DHCPv6.
 
-\paragraph{IPv6 host start-up.} (1) Generate a link-local address and run DAD; (2) obtain prefix, router, and parameters via Router Solicitation and Advertisement; (3) obtain the global address via SLAAC or DHCPv6; (4) to deliver, resolve the L2 address of the next hop via Neighbor Solicitation and Advertisement.
+\paragraph{IPv6 host start-up.} (1) Generate a link-local address and run DAD; (2) obtain prefix, router, and parameters via Router Solicitation and Advertisement; (3) obtain the global address via SLAAC or DHCPv6; (4) to deliver, resolve the L2 address of the next hop via Neighbor Solicitation and Advertisement. In class: without DHCPv6 no server is needed in the network for address configuration (DNS servers are still needed), only a gateway, \enquote{the big difference with respect to IPv4}.
+
+\begin{remark}[SLAAC, DHCPv6 and trust]
+The lecturer said that DHCPv6 exists but \enquote{shouldn't be used}, SLAAC being the preferred mechanism, and that the serverless design was chosen on purpose to avoid the vulnerability of the DHCP server. Both claims need qualifying. SLAAC is the default and is enough for many networks, but DHCPv6 is widely used in managed networks, where administrators want to control and log address assignment, and the two coexist: the M and O flags of Router Advertisements tell hosts whether to use DHCPv6 next to SLAAC. And SLAAC was designed for plug-and-play operation without servers (RFC 1971, 1996), not as a security measure. It does not remove the trust problem, it moves it: hosts believe any Router Advertisement, so a rogue router can play the part of a rogue DHCP server, as the lecturer himself pointed out a few minutes later (\cref{sec:net-attacks}).
+\end{remark}
 
 \begin{remark}[Same trust problems, new names]
-Beyond the slides. NDP inherits ARP's lack of authentication: forged Neighbor Advertisements allow the same man-in-the-middle as ARP spoofing, and a rogue \textbf{Router Advertisement} can make every host on the link adopt the attacker as default router, the IPv6 analogue of a rogue DHCP server. Switches mitigate it with \emph{RA Guard}, which drops Router Advertisements from host ports. A cryptographic fix exists (SEND, RFC 3971) but is rarely deployed. Since the interface identifier was originally derived from the MAC address, which made a device trackable across networks, hosts now use stable opaque identifiers (RFC 7217, recommended by RFC 8064) and temporary random addresses that change over time (RFC 8981). Finally, ICMPv6 cannot be blocked wholesale as ICMP sometimes is in IPv4: Neighbor Discovery runs on it, and Packet Too Big is indispensable because routers never fragment (RFC 4890 gives filtering recommendations).
+Beyond the slides. NDP inherits ARP's lack of authentication: forged Neighbor Advertisements allow the same man in the middle as ARP poisoning, and forged Router Advertisements the same as a rogue DHCP server; \cref{sec:net-attacks} treats both; RA Guard (RFC 6105) counters the latter, while against forged Neighbor Advertisements switches offer ND inspection and source address validation (SAVI, RFC 6620), the IPv6 counterparts of dynamic ARP inspection. A cryptographic fix exists (SEND, RFC 3971) but is rarely deployed. Since the interface identifier was originally derived from the MAC address, which made a device trackable across networks, hosts now use stable opaque identifiers (RFC 7217, recommended by RFC 8064) and temporary random addresses that change over time (RFC 8981). Finally, ICMPv6 cannot be blocked wholesale as ICMP sometimes is in IPv4: Neighbor Discovery runs on it, and Packet Too Big is indispensable because routers never fragment (RFC 4890 gives filtering recommendations).
 \end{remark}
 
 \begin{summary}
 \begin{itemize}
-    \item IPv6 (RFC 8200): 128-bit addresses, fixed 40-byte header (Version, Traffic Class, Flow Label, Payload Length, Next Header, Hop Limit, addresses), extension headers, no router fragmentation, no header checksum, not backward compatible; forwarding logic unchanged.
-    \item Notation: eight hex groups, leading zeros omitted, one \texttt{::}. Types: global unicast \texttt{2000::/3}, link-local \texttt{fe80::/10}, multicast \texttt{ff00::/8}, anycast (unicast format), \texttt{::}, \texttt{::1}; no broadcast.
+    \item IPv6 (RFC 8200): 128-bit addresses, fixed 40-byte header (Version, Traffic Class, Flow Label, Payload Length, Next Header, Hop Limit, addresses), extension headers, no router fragmentation, no header checksum, not backward compatible; forwarding logic unchanged (hop by hop, longest prefix match, end-to-end destination).
+    \item Notation: eight hex groups separated by colons, leading zeros omitted, one \texttt{::}. Types: global unicast \texttt{2000::/3}, link-local \texttt{fe80::/10}, multicast \texttt{ff00::/8}, anycast (unicast format), \texttt{::}, \texttt{::1}; no broadcast (superseded by multicast).
+    \item Anycast: one address on several interfaces, the routers deliver to the nearest; a matter of routing configuration, invisible in the packet.
     \item Typical split: /48 per organisation, /64 per subnet, 64-bit interface identifier.
     \item ICMPv6 for errors, diagnostics, and Neighbor Discovery (RS, RA, NS, NA, Redirect): address resolution via solicited-node multicast, router discovery, DAD.
-    \item Configuration: SLAAC (stateless, prefix from RA) or DHCPv6 (stateful or stateless).
+    \item Configuration: SLAAC (stateless, prefix and router from RA, no server) or DHCPv6 (stateful or stateless). Router Advertisements are unauthenticated, like DHCP.
 \end{itemize}
 \end{summary}
 
@@ -169,4 +203,11 @@ List the four steps of IPv6 host start-up and, for each, the message or mechanis
 \end{exercise}
 \begin{solution}
 (1) Link-local address generation plus DAD (Neighbor Solicitation from \texttt{::}). (2) Router discovery: Router Solicitation and Router Advertisement (prefix, default router, parameters). (3) Global address by SLAAC (prefix + interface identifier, checked with DAD) or by DHCPv6. (4) Before sending, resolution of the next hop's L2 address with Neighbor Solicitation and Neighbor Advertisement.
+\end{solution}
+
+\begin{exercise}
+A network has IPv6 routers but no DHCPv6 server. How does a host get a global address and a default route? Which single kind of message does it have to trust, and what can an attacker on the same link do with that?
+\end{exercise}
+\begin{solution}
+With SLAAC: it builds a link-local address and checks it with DAD, then receives Router Advertisements carrying the prefix and announcing the router; it joins the prefix and its interface identifier into a global address (checked with DAD again) and installs \texttt{::/0} via the advertising router. Everything rests on the Router Advertisement, which is not authenticated: an attacker on the link can send its own, announcing itself as default router (and possibly a prefix of its choice), and receive the hosts' IPv6 traffic, or announce a router lifetime of zero for the real router to cut them off. This is the IPv6 equivalent of a rogue DHCP server (\cref{sec:net-attacks}); RA Guard on the switches is the usual defence.
 \end{solution}

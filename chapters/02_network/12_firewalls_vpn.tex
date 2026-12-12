@@ -1,0 +1,427 @@
+% Source: Callegati/Cerroni, Unit4 slides (Packet filters and firewalls; Network virtualization;
+%         Virtual private networks), slides 1-57, uploaded to SharePoint on 11 Dec 2026 (written from
+%         the slides only: not covered in class as of 11 Dec).
+\section{Packet Filters, Firewalls and VPNs}
+\label{sec:net-firewalls-vpn}
+
+Written from the slides. How can we protect infrastructures and traffic from malicious attacks? The unit opens with the same picture as the attack deck, the four ways a third party can interfere with the information flowing from A to B (interruption, interception, modification, fabrication: \cref{sec:net-attacks,fig:passive-active}), and with the goals of system security, confidentiality, integrity and availability (\cref{sec:security-basics}). Two families of tools follow. \textbf{Firewalls} decide which traffic may enter or leave a network. \textbf{Virtual private networks} protect traffic that must cross networks nobody can trust. Between the two, the unit introduces network virtualisation, since a VPN is a particular overlay network built with tunnels.
+
+\subsection{Firewalls and packet filters}
+
+\begin{definition}[Firewall]
+A device placed between the \textbf{internal} network, to be protected, and the \textbf{external} network, where threats may come from (typically the Internet). It lets some packets through and blocks others, according to a policy. It can be co-located with the gateway, which all the traffic between the two networks crosses anyway.
+\end{definition}
+
+The slides distinguish three kinds of firewall by how far up the protocol stack they look at a packet (compared in \cref{tab:net-fw-types}): the packet filter stops at the IP layer, the stateful packet inspector reaches the transport layer and remembers connections (peeking into the application only for a few protocols, such as FTP), the application-layer gateway reaches the application and terminates the connections.
+
+\paragraph{Packet filter.} A packet filter forwards selectively, like a router that may refuse to forward. It takes its decisions on the fields of the IP header (\cref{sec:net-ipv4}): source address, destination address, and upper-layer protocol (the Protocol field). It compares them with \textbf{access control lists} (ACLs), whose rules specify an action:
+\begin{itemize}
+    \item \textbf{ACCEPT}: the packet is forwarded normally;
+    \item \textbf{DENY} (or \textbf{DROP}): the packet is blocked and silently discarded;
+    \item \textbf{REJECT}: the packet is blocked and an error message is sent to the source, an ICMP Destination Unreachable (\cref{tab:net-icmp}).
+\end{itemize}
+Some rules in Cisco syntax:
+\begin{minted}{text}
+deny   icmp any host 10.0.1.54
+permit tcp  host 10.0.0.37 host 10.1.1.230
+deny   icmp 10.0.0.0 0.0.0.255 host 10.0.0.254
+\end{minted}
+The first discards ICMP from any source to host \texttt{10.0.1.54} (for instance, to hide it from ping sweeps); the second lets any TCP traffic from \texttt{10.0.0.37} to \texttt{10.1.1.230} through; the third discards ICMP sent from the whole network \texttt{10.0.0.0/24} to \texttt{10.0.0.254}. Beyond the slides, how to read them: a rule is \emph{action, protocol, source, destination}, and an address range is given as an address and a \textbf{wildcard mask}, for a prefix the bitwise complement of the netmask (Cisco also accepts non-contiguous masks), in which a 0 bit must match and a 1 bit is \enquote{don't care}. So \texttt{10.0.0.0 0.0.0.255} is \texttt{10.0.0.0/24}; \texttt{host X} abbreviates \texttt{X 0.0.0.0} (exactly one address), and \texttt{any} abbreviates \texttt{0.0.0.0 255.255.255.255}.
+
+\paragraph{Using the transport layer.} A packet filter can also use more detailed ACLs, with information taken from the transport header: source and destination ports.
+\begin{minted}{text}
+deny   tcp 10.0.10.0 0.0.0.255 host 10.0.1.254 eq 80
+permit tcp host 10.0.0.37 host 10.1.1.230 eq 443
+\end{minted}
+The hosts of \texttt{10.0.10.0/24} cannot reach the web server (port 80) on \texttt{10.0.1.254}; host \texttt{10.0.0.37} may reach \texttt{10.1.1.230}, but only on port 443 (HTTPS). Beyond the slides: \texttt{eq} after the destination refers to the destination port; placed after the source, it would refer to the source port.
+
+A packet filter is, however, a \textbf{stateless} device: it checks packet by packet, without considering any correlation between successive packets. This makes it easy to attack, for instance with simple \textbf{IP spoofing}: a rule that trusts a source address accepts every packet carrying that address, whoever actually sent it. Beyond the slides, statelessness also makes replies awkward. If internal clients may open connections to web servers outside, the replies must come back in: TCP packets \emph{from} port 443 to any high port of any internal host. A stateless filter can only allow exactly that, and then any packet with source port 443 gets in, including those of an attacker who simply chooses 443 as source port to probe internal services. Cisco's \texttt{established} keyword narrows the rule to packets with the ACK or RST flag set, which blocks connection attempts from outside; but flags are as easy to forge as ports, so probes made of ACK packets still pass. Stateful inspection solves the problem.
+
+\paragraph{Default policy.} ACLs are normally read sequentially, and the first matching rule ends the lookup and is applied. (Like a routing table, but here the order is the one written by the administrator, not the prefix length, \cref{sec:net-forwarding}.) A packet filter can be configured with a \textbf{default policy}, applied when no rule matches:
+\begin{itemize}
+    \item \textbf{default accept}: all traffic may pass except what the ACL explicitly lists; the list ends with \texttt{permit ip any any};
+    \item \textbf{default deny} (recommended): all traffic is blocked except what the ACL explicitly lists; the list ends with \texttt{deny ip any any}.
+\end{itemize}
+Beyond the slides, why default deny is recommended: with it, a forgotten rule blocks some legitimate service, which users report at once; with default accept, a forgotten rule leaves a hole that nobody notices. Beyond the slides: on Cisco devices every ACL ends with an implicit \texttt{deny ip any any}, and since the first match wins, specific rules must come before general ones. If \texttt{deny ip 10.0.0.0 0.255.255.255 any} came first, a later \texttt{permit tcp host 10.0.0.37 host 10.1.1.230 eq 443} would never match.
+
+\begin{remark}[Drop or reject?]
+Beyond the slides. REJECT is friendlier: a legitimate client learns at once that the service is not available, instead of waiting for a timeout, which is why it is common inside an organisation. DROP gives a scanner less information (the port simply does not answer) and never sends traffic towards a source address that may have been forged, so it is the usual choice on the side facing the Internet. Terminology varies between products: Linux has both DROP and REJECT (the latter with an ICMP error or, for TCP, a reset), while Cisco's \texttt{deny} may by default answer with an ICMP \enquote{administratively prohibited} (type 3, code 13) unless ICMP unreachables are disabled on the interface.
+\end{remark}
+
+\begin{example}[The same policy on Linux]
+Beyond the slides. Linux filters packets in the kernel (Netfilter), configured with \texttt{iptables} or with its successor \texttt{nftables}. Rules are grouped in chains: \texttt{INPUT} for packets addressed to the firewall itself, \texttt{OUTPUT} for those it generates, \texttt{FORWARD} for those that cross it, which is what a network firewall filters. According to Callegati (lecture of 11 December), NAT and port forwarding with \texttt{iptables} will be configured in a lab with Cerroni. A default-deny policy with two of the rules above:
+\begin{minted}{bash}
+iptables -P FORWARD DROP        # default policy: deny
+iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -p tcp -s 10.0.0.37 -d 10.1.1.230 --dport 443 -j ACCEPT
+iptables -A FORWARD -p tcp -s 10.0.10.0/24 -d 10.0.1.254 --dport 80 \
+         -j REJECT --reject-with tcp-reset
+\end{minted}
+\texttt{-P} sets the chain's policy, \texttt{-A} appends a rule; rules are evaluated in order. The second line is the stateful part (next paragraph): packets belonging to connections already accepted pass without going through the rest of the list. Under a default deny the last rule does not change \emph{whether} the traffic is blocked, only \emph{how}: the client gets a TCP reset instead of silence.
+\end{example}
+
+\paragraph{Stateful packet inspection.} A \textbf{stateful packet inspector} (SPI) is similar to a packet filter, but able to remember the correlation between packets that belong to the same transport-layer connection:
+\begin{itemize}
+    \item it understands the TCP three-way handshake and stores the open connections in a \textbf{state table};
+    \item it allows connections to be opened depending on their direction (incoming or outgoing): for instance, internal hosts may open connections towards the outside and receive the replies, while nobody outside may open a connection towards the inside;
+    \item implementations may also follow the complex dynamics of a protocol, such as multi-connection dialogues. FTP is the classic case: the port of the data connection is announced inside the control connection (the same problem that FTP causes to NAT, \cref{sec:net-icmp-dhcp-nat}), and the firewall reads it to admit that single connection.
+\end{itemize}
+It is more secure than a plain packet filter. If only outgoing connections are allowed, it prevents port scanning from the external network towards the internal one. It can mitigate attacks based on connection opening, such as the SYN flood, for example with a \textbf{SYN proxy}; the state table itself, however, can become a target.
+
+Beyond the slides, the details. In a SYN flood the attacker sends many SYN segments, often from forged addresses, and never completes the handshake, filling the server's queue of half-open connections. A SYN proxy answers the SYN itself (typically with SYN cookies, which encode the connection parameters in the initial sequence number so that no state is kept) and opens the connection to the server only when the client completes the handshake. The state table, on the other hand, has a finite size: a flood of new connections, or of UDP flows, fills it, and then the firewall starts refusing legitimate connections (state exhaustion). Linux's connection tracking (\texttt{conntrack}) classifies packets as NEW, ESTABLISHED, RELATED (a connection or ICMP error linked to a tracked one, such as FTP data) or INVALID (FTP data is recognised as RELATED only if the FTP helper, \texttt{nf\_conntrack\_ftp}, is loaded and, since Linux 4.7, explicitly attached to the control connection); UDP and ICMP have no connections, so they are tracked as pseudo-connections that expire after a timeout.
+
+\paragraph{Application-layer gateway (proxy).} The most thorough firewall works at the application layer. An \textbf{application-layer gateway} (ALG), or proxy:
+\begin{itemize}
+    \item \textbf{terminates the connections}: client--proxy and proxy--server are two separate connections, so in the gateway the packet climbs the whole stack up to the application, and two independent transport stacks face the two networks;
+    \item on input, interprets a specific application protocol; depending on the configuration, it can block messages, or forward them, modifying them as needed, often to let them cross NAT or further firewalls.
+\end{itemize}
+It is clearly much less efficient, being more complex, and may become a bottleneck under very high traffic. In the slides' picture, a host H between the corporate network and the Internet runs one proxy per protocol (FTP, HTTP, SIP), each between the servers on one side and the clients on the other, all enforcing the same access policies. Beyond the slides: a \emph{forward} proxy mediates the connections of internal clients towards the outside (e.g.\ a web proxy filtering URLs), a \emph{reverse} proxy stands in front of internal servers (e.g.\ a web application firewall). Encryption limits what a proxy can see: with TLS it sees only ciphertext, unless it terminates TLS itself. For outgoing web traffic this means presenting to the clients certificates issued on the fly by a company CA installed on every client (\enquote{TLS interception}, \cref{sec:pki}), which has its own privacy and security costs.
+
+\begin{table}[H]
+\centering
+\caption{The three kinds of firewall.}
+\label{tab:net-fw-types}
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+ & Packet filter & Stateful inspector & Application gateway \\
+\midrule
+Looks at & IP header, optionally ports & IP and transport headers, connection state & The application protocol \\
+Memory & None: each packet alone & State table of open connections & Whole sessions (two connections) \\
+Strengths & Simple and fast, can run in routers at line rate & Admits replies only to existing connections; aware of direction; follows protocols such as FTP & Understands and can rewrite messages; per-application policy \\
+Weaknesses & Blind to context; fooled by spoofing; replies need wide rules & State table can be exhausted; sees application content only for the few protocols it has helpers for (e.g.\ FTP) & Slow, one proxy per protocol, possible bottleneck; TLS hides the content \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Where to put a firewall}
+
+\paragraph{Host protection.} A firewall is a software or hardware filter that protects against unwanted access from outside the network. It can simply be a program installed on one's own PC, sitting between the applications and the network to protect the computer from external attacks; this is typical of home broadband access (ADSL, FTTH). Beyond the slides: all common operating systems include one (Windows Defender Firewall, the macOS application firewall, front ends to nftables such as \texttt{ufw} or \texttt{firewalld} on Linux). A host firewall also protects a laptop from the other hosts of its own LAN, say on a café's Wi-Fi, which a firewall at the border of the network cannot do.
+
+\paragraph{Network protection.} Or the firewall can be a dedicated machine filtering all traffic to and from a local network. Then:
+\begin{itemize}
+    \item \emph{all} traffic between the local network and the Internet must be filtered by the firewall (beyond the slides: no back doors, such as a forgotten modem or an unmanaged Wi-Fi access point plugged into the LAN);
+    \item only authorised traffic may cross the firewall;
+    \item the network services considered necessary must still be available;
+    \item the firewall itself must be as immune as possible to attacks: a \textbf{hardened} system.
+\end{itemize}
+
+\paragraph{The demilitarised zone.} Packet filter and proxy can be combined (\cref{fig:net-dmz}). The internal LAN is connected through a packet filter to a separate segment, the \textbf{demilitarised zone} (DMZ), which hosts the proxy and the servers that must be reachable from the Internet; the DMZ reaches the Internet through the border router. Beyond the slides, the reasoning: the servers exposed to the Internet are the machines most likely to be compromised, and if one is, the attacker lands in the DMZ, still separated from the internal LAN by the packet filter. Typical rules: from the Internet, only the published services in the DMZ are reachable; from the DMZ, no connection may be opened towards the internal LAN (or only a few, precisely listed); internal hosts reach the outside through the proxy in the DMZ. If the border router also filters, the layout has two filtering devices with the DMZ between them, a \emph{screened subnet}: an attacker must get through both. A cheaper variant uses a single firewall with three interfaces (internal, DMZ, external).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    host/.style={draw, rounded corners=2pt, fill=themeblue!10, minimum width=1.5cm, minimum height=0.55cm, font=\scriptsize, align=center},
+    dev/.style={draw, fill=themeorange!20, minimum width=1.4cm, minimum height=0.6cm, font=\scriptsize, align=center},
+    bus/.style={line width=1.2pt, themegray}]
+    \draw[bus] (0,0) -- (0,3.5);
+    \node[font=\scriptsize, above] at (0,3.5) {Internal LAN};
+    \foreach \y/\n in {0.5/1,1.7/2,2.9/3} {
+        \node[host] (h\n) at (-1.6,\y) {Host};
+        \draw (h\n) -- (0,\y);
+    }
+    \node[dev] (pf) at (2,1.7) {Packet\\filter};
+    \draw (0,1.7) -- (pf) -- (4,1.7);
+    \draw[bus] (4,0) -- (4,3.5);
+    \node[font=\scriptsize, above] at (4,3.5) {DMZ};
+    \node[host] (px) at (5.9,2.9) {Proxy};
+    \node[host] (srv) at (5.9,1.7) {Public servers};
+    \node[dev] (rt) at (5.9,0.5) {Border router};
+    \draw (4,2.9) -- (px);
+    \draw (4,1.7) -- (srv);
+    \draw (4,0.5) -- (rt);
+    \node[draw, ellipse, fill=themegray!10, font=\scriptsize, minimum width=1.8cm, minimum height=0.9cm] (inet) at (8.6,0.5) {Internet};
+    \draw (rt) -- (inet);
+\end{tikzpicture}
+\caption{Packet filter and proxy with a demilitarised zone, after the slides. The internal LAN reaches the DMZ only through the packet filter; the proxy and the public servers live in the DMZ, which reaches the Internet through the border router.}
+\label{fig:net-dmz}
+\end{figure}
+
+\subsection{Network virtualisation and overlays}
+
+\paragraph{Virtualisation.} Virtualisation creates \enquote{virtual} versions of computing, storage and network systems: the system runs as a software element, logically independent of the hardware it uses. Advantages: sharing of physical resources, decoupling of software design from hardware design, greater flexibility (mobility, scalability). Critical issues: isolation between distinct systems sharing the same hardware, security and privacy.
+
+\paragraph{Network virtualisation.} The starting point: a network infrastructure, especially a wide-area one, cannot easily be modified on demand, while the service requirements of users are increasingly complex. The goal is to build, on the existing infrastructure, topologies or functions different from the native ones. In general one speaks of \textbf{overlay networks}, logically superimposed on the physical infrastructure to provide functions different from those it normally provides. The slides' picture shows, at the bottom, physical network domains and access networks, each with its nodes and links; above them, the overlay network, whose nodes are connected by \emph{logical links}, each mapped onto a whole path through the physical domains; one of the nodes is marked as a service gateway.
+
+Technologies for network virtualisation:
+\begin{itemize}
+    \item Generic Routing Encapsulation (GRE), RFC 2784 (originally RFC 1701);
+    \item Virtual eXtensible Local Area Network (VXLAN), RFC 7348;
+    \item Virtual LAN (VLAN), IEEE 802.1Q (\cref{sec:net-vlan});
+    \item Virtual Private Network (VPN);
+    \item Virtual Private Wire Service (VPWS) and Virtual Private LAN Service (VPLS, RFC 4761 and 4762). Beyond the slides: these are services offered by operators over their own (typically MPLS) networks. VPWS emulates a point-to-point layer-2 circuit between two sites, VPLS a whole multipoint Ethernet LAN spanning many sites; the two RFCs define VPLS with BGP and with LDP signalling, respectively.
+\end{itemize}
+
+\paragraph{The IP network is already an overlay.} Interconnected switches implement a LAN, a single broadcast domain. Splitting its hosts into different IP networks determines different forwarding policies: direct delivery between hosts of the same IP network, indirect delivery through a gateway between hosts of different IP networks (\cref{sec:net-forwarding}). In the slides' example, hosts \texttt{192.168.10.1} and \texttt{.10.2} of \texttt{192.168.10.0/24} and hosts \texttt{192.168.20.1} and \texttt{.20.2} of \texttt{192.168.20.0/24} are all attached to the same LAN, yet form two logical networks that talk only through a router.
+
+\subsection{GRE tunnels}
+
+\begin{definition}[GRE, RFC 2784]
+\textbf{Generic Routing Encapsulation} is a protocol for encapsulating generic packets over IP: the packet to be carried follows a GRE header, which follows an IP header. In particular it allows \textbf{IP over IP} encapsulation: an \emph{outer} IP header carries the packet across the transport network between the two ends of the tunnel, while the \emph{inner} IP header is the one of the tunnel's users.
+\end{definition}
+
+The GRE header contains:
+\begin{itemize}
+    \item \textbf{Version}: 0;
+    \item \textbf{Protocol Type}: the protocol encapsulated in the tunnel (beyond the slides: an EtherType, e.g.\ \texttt{0x0800} for IPv4, \texttt{0x86DD} for IPv6, \texttt{0x6558} for whole Ethernet frames);
+    \item optional fields for other functions: a \textbf{checksum} (the Internet checksum, to check data correctness); a \textbf{key}, which identifies an individual traffic flow within the tunnel (RFC 2890), and which RFC 1701 suggested as a weak form of authentication, but it travels in clear, so it gives no real security; a \textbf{sequence number}, added at the source to record the sending order of the packets in the tunnel, so that the destination can deliver them in the correct order; and the \textbf{routing} field, which listed the routers the packet should traverse, setting the routing policy of the tunnel (RFC 1701 only, deprecated by RFC 2784).
+\end{itemize}
+
+\begin{remark}[Which GRE header?]
+The header drawn in the slides, with the flags C, R, K, S, s, the Recur and Offset fields and the Routing field, is the original one of RFC 1701, although the previous slide's title cites RFC 2784. RFC 2784 simplified it to a C flag, reserved bits, the version and the protocol type, plus an optional checksum; RFC 2890 then put the key and the sequence number back (\cref{fig:net-gre-header}). Beyond the slides: GRE is IP protocol 47, and the minimum overhead of IPv4-over-GRE is 24 bytes (20 of outer IP header and 4 of GRE), so a tunnel over a 1500-byte path carries inner packets of at most 1476 bytes. GRE offers neither confidentiality nor authentication; when they are needed, GRE runs inside IPsec (\enquote{GRE over IPsec}), a common combination because GRE can carry the multicast packets of routing protocols, which a plain IPsec tunnel originally could not.
+\end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.42cm, y=0.62cm,
+    fl/.style={draw, font=\scriptsize, align=center, inner sep=0pt, anchor=south west}]
+    \foreach \b in {0,8,16,24,31} \node[font=\tiny, text=themegray] at (\b+0.5,4.35) {\b};
+    \newcommand{\grefld}[4]{\node[fl, minimum width=#3*0.42cm, minimum height=0.62cm] at (#1,#2) {#4};}
+    \grefld{0}{3}{1}{C}
+    \grefld{1}{3}{1}{}
+    \grefld{2}{3}{1}{K}
+    \grefld{3}{3}{1}{S}
+    \grefld{4}{3}{9}{Reserved0}
+    \grefld{13}{3}{3}{Ver}
+    \grefld{16}{3}{16}{Protocol Type}
+    \grefld{0}{2}{16}{Checksum (optional)}
+    \grefld{16}{2}{16}{Reserved1 (optional)}
+    \grefld{0}{1}{32}{Key (optional)}
+    \grefld{0}{0}{32}{Sequence Number (optional)}
+\end{tikzpicture}
+\caption{The GRE header of RFC 2784 with the extensions of RFC 2890, 32 bits per row. The flags C, K and S say whether the checksum (with Reserved1), the key and the sequence number are present; the basic header is the first row only, 4 bytes.}
+\label{fig:net-gre-header}
+\end{figure}
+
+\paragraph{Using GRE: an overlay at the routing level.} With IP over IP, routers joined by GRE tunnels form a logical topology on top of the physical one. In the slides' picture two OSPF domains are stacked: OSPF (\cref{sec:net-routing}) runs on the physical network, among the physical routers and links, and a separate OSPF domain runs on the logical network, whose links are the GRE tunnels. When a physical link fails, the physical domain computes new paths and the tunnel packets follow them; the domain on the logical network does not see the change at all, because its tunnels still connect the same endpoints and its topology is unchanged.
+
+\subsection{Layer-2 overlays and VXLAN}
+
+\paragraph{The problem.} Suppose we want remote hosts to believe they belong to the same IP network. In the slides' example, hosts \texttt{192.168.1.3/24} and \texttt{192.168.1.4/24} are on a LAN behind router 1, and host \texttt{192.168.1.5/24} on another LAN behind router 2, with the Internet in between. By its netmask, \texttt{.3} believes that \texttt{.5} is on its own network, so it attempts direct delivery, which is impossible: ARP cannot work across different broadcast domains (the request never leaves the first LAN, \cref{subsec:net-arp}), and the routers cannot see the \enquote{split} network, since for both of them \texttt{192.168.1.0/24} is directly connected. Direct delivery becomes possible with a \textbf{layer-2 tunnel} between the two routers (Ethernet over GRE, or VXLAN), which creates an overlay topology in which the two LANs form a single broadcast domain, and so a single IP network. Beyond the slides, why one would want this: for instance, to move a virtual machine from one data centre to another without changing its address.
+
+\begin{definition}[VXLAN, RFC 7348]
+\textbf{Virtual eXtensible LAN} is a highly scalable, distributed layer-2 overlay network, designed to isolate the traffic of different tenants in cloud computing environments. Layer-2 frames are encapsulated in UDP packets (destination port \textbf{4789}):
+\begin{itemize}
+    \item tunnels are stateless, between \textbf{VXLAN Tunnel End Points} (VTEPs);
+    \item each isolated layer-2 segment is identified by a 24-bit \textbf{VXLAN Network Identifier} (VNI), so about 16 million segments are available, against the 4094 VLAN IDs of 802.1Q (\cref{sec:net-vlan}).
+\end{itemize}
+\end{definition}
+
+The encapsulated frame (\cref{fig:net-vxlan-frame}) carries an outer Ethernet header, an outer IP header and an outer UDP header (source port, destination port, length, checksum), then the 8-byte VXLAN header with the VNI, then the original Ethernet frame: destination and source MAC, optional 802.1Q tag, EtherType, payload. Beyond the slides: the VXLAN header has a flags byte (the I flag says that the VNI is valid), 24 reserved bits, the 24-bit VNI and 8 more reserved bits; the inner frame travels without its FCS, the outer frame has its own; the outer UDP source port is normally a hash of the inner headers, so that routers balancing traffic over equal-cost paths spread different flows over different paths while keeping each flow on one.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    blk/.style={draw, minimum height=1.15cm, font=\scriptsize, align=center, inner sep=1pt, anchor=west}]
+    \node[blk, minimum width=1.7cm, fill=themegreen!15] (eth) at (0,0) {Outer\\Ethernet\\14};
+    \node[blk, minimum width=1.7cm, fill=themeorange!15] (ip) at (eth.east) {Outer\\IPv4\\20};
+    \node[blk, minimum width=1.8cm, fill=themeorange!30] (udp) at (ip.east) {Outer UDP\\8\\(port 4789)};
+    \node[blk, minimum width=1.5cm, fill=themeblue!25] (vx) at (udp.east) {VXLAN\\8\\(VNI)};
+    \node[blk, minimum width=1.9cm, fill=themeblue!8] (ieth) at (vx.east) {Inner\\Ethernet\\header 14};
+    \node[blk, minimum width=2.4cm, fill=themeblue!8] (pl) at (ieth.east) {Inner payload\\(e.g.\ an IP\\packet)};
+    \node[blk, minimum width=0.9cm, fill=themegreen!15] (fcs) at (pl.east) {FCS\\4};
+    \draw[decorate, decoration={brace, amplitude=5pt}] (eth.north west) -- node[above=6pt, font=\scriptsize] {encapsulation: 50 bytes} (vx.north east);
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}] (ieth.south west) -- node[below=6pt, font=\scriptsize] {original frame, without its FCS} (pl.south east);
+\end{tikzpicture}
+\caption{A VXLAN-encapsulated frame over IPv4, sizes in bytes. An outer 802.1Q tag adds 4 bytes, an outer IPv6 header 20 more.}
+\label{fig:net-vxlan-frame}
+\end{figure}
+
+\begin{example}[ARP across a VXLAN tunnel]
+A single IP network, \texttt{192.168.1.0/24}, extended over the global network: hosts \texttt{.1} and \texttt{.2} are attached to one switch implementing the LAN, hosts \texttt{.3} and \texttt{.4} to another, far away, and the two switches are joined by a VXLAN tunnel, which carries Ethernet frames across the IP interconnection network. Host \texttt{.3} broadcasts an ARP request, \enquote{who has \texttt{192.168.1.1}? Tell \texttt{192.168.1.3}}. Its switch floods it on its ports, so \texttt{.4} receives it, and into the tunnel, where it travels encapsulated (VXLAN header plus ARP request) inside a UDP/IP packet addressed to the other end. The remote switch decapsulates it and floods it to \texttt{.1} and \texttt{.2}; \texttt{.1} recognises its address and answers, and the reply crosses the tunnel back. The hosts see one ordinary LAN and know nothing of the tunnel.
+\end{example}
+
+Beyond the slides: how does a VTEP know where to send broadcasts, unknown unicasts and multicasts? RFC 7348 maps each VNI to an IP multicast group of the underlying network; in practice many deployments send a copy to every remote VTEP of the segment (\emph{ingress replication}), or use a control plane (BGP EVPN) that distributes the MAC and IP addresses behind each VTEP and can answer ARP requests locally. Without a control plane, VTEPs learn which remote VTEP each MAC address sits behind from the frames they decapsulate, just as a learning switch does (\cref{sec:net-lan}).
+
+\begin{remark}[Overlays and security]
+Beyond the slides. Neither GRE nor VXLAN authenticates or encrypts anything: whoever can send UDP packets to port 4789 of a VTEP can inject frames into any segment, choosing the VNI. The underlying network must therefore filter this traffic, and links outside one's control need encryption (IPsec, or MACsec at layer 2). Moreover, an overlay that extends a LAN across sites also extends its broadcast domain, and with it the local attacks that rely on it, such as ARP poisoning (\cref{sec:net-attacks}).
+\end{remark}
+
+\subsection{Virtual private networks}
+
+Medium and large companies and organisations usually need to interconnect, securely, sites that are spread over the territory and far apart. The traditional solution is dedicated lines leased from operators: \textbf{private networks}, which imply dedicated purchase and management costs. The alternative is an overlay network over public networks: a \textbf{virtual private network} (VPN), a point-to-point flow of authenticated packets, with encrypted content, encapsulated in ordinary packets. Several technologies and tunnelling protocols are available:
+\begin{itemize}
+    \item layer 2: L2TP (usually over IPsec; beyond the slides, because L2TP itself does not encrypt); PPTP is obsolete and insecure;
+    \item layer 3: IPsec; TLS-based or more modern solutions such as OpenVPN and WireGuard.
+\end{itemize}
+Beyond the slides: PPTP's usual authentication, MS-CHAPv2, was shown in 2012 to reduce to cracking a single DES key, which takes about a day on dedicated hardware. OpenVPN uses TLS to authenticate the peers and agree on keys, and can carry either IP packets (\texttt{tun} mode) or Ethernet frames (\texttt{tap} mode), over UDP or TCP. WireGuard (in the Linux kernel since 2020) is a layer-3 VPN over UDP with a small code base and a fixed set of modern algorithms (Curve25519 for key agreement, ChaCha20-Poly1305 for authenticated encryption), with no negotiation at all.
+
+The goals of a private network:
+\begin{itemize}
+    \item \textbf{confidentiality}: the information cannot be read by everyone;
+    \item \textbf{authorisation}: defines the subset of those allowed to read the data;
+    \item \textbf{authentication}: verifies who is reading the data;
+    \item \textbf{integrity and data origin}: guarantee that the data are not modified, and where they come from.
+\end{itemize}
+The cryptographic tools behind them are those of the first chapter: symmetric encryption (\cref{sec:symmetric}), MACs (\cref{sec:base-mechanisms}), key exchange (\cref{sec:key-distribution}) and certificates (\cref{sec:pki}). In the slides' comparison, the two LANs of a real private network exchange their packets (data and IP header) unchanged over a dedicated data link; in the VPN, the same packets cross the Internet inside an IPsec tunnel between the two routers: encrypted, with IPsec headers, and inside a new IP packet.
+
+\paragraph{Roadwarrior.} A VPN server is configured on a network, and all clients connect to that server from anywhere on the Internet through secure point-to-point tunnels: a \textbf{star} topology, which behaves as a network of secure communications centred on the VPN server. In the slides' picture, remote users reach the VPN server through virtual tunnels over the public network (protocols PPTP, L2TP, IPsec, OpenVPN), and the server then uses direct delivery on the private network to reach the internal servers. The problem: with many co-located hosts, for instance a whole branch office, the roadwarrior approach is inefficient, since $N$ hosts require $N$ tunnels.
+
+\paragraph{Network-to-network VPN.} An encrypted tunnel over the public network is created between two LANs, or two IP networks. Packets are encrypted on the public network, and the real addressing can be hidden there. VPN servers are normally co-located with the network gateways: the hosts deliver their packets to their gateway as usual (indirect delivery on the private network) and know nothing of the tunnel, which the gateways, also acting as VPN servers, build with IPsec.
+
+\begin{remark}[A VPN extends trust]
+Beyond the slides. A VPN protects packets in transit, nothing else: a roadwarrior whose laptop is compromised brings the attacker inside the network, with the privileges of a local host. This is one of the motivations of the \emph{zero trust} approach, in which no trust derives from network location alone and every access is decided per session (\cref{sec:vulnerabilities-defence}).
+\end{remark}
+
+\subsection{IPsec}
+
+The IPsec documents, in their current versions:
+\begin{itemize}
+    \item RFC 4301, Security Architecture for IP (obsoletes RFC 2401);
+    \item RFC 4302, Authentication Header, AH (obsoletes RFC 2402);
+    \item RFC 4303, Encapsulating Security Payload, ESP (obsoletes RFC 2406);
+    \item RFC 7296, Internet Key Exchange, IKEv2 (as the slides put it, it replaces RFC 2408 and 2409; precisely, those were first obsoleted by IKEv2's original specification, RFC 4306, and RFC 7296 obsoletes RFC 5996).
+\end{itemize}
+
+\begin{definition}[Security association]
+A \textbf{security association} (SA) is a \emph{unidirectional} relationship between a sender and a receiver, identified by the \textbf{Security Parameters Index} (SPI), the IP destination address, and the security protocol identifier (AH or ESP). An SA works in one of two modes: \textbf{transport mode} or \textbf{tunnel mode}.
+\end{definition}
+Beyond the slides: a bidirectional channel needs two SAs, one per direction. The SAs in use are kept in a Security Association Database; a Security Policy Database decides, packet by packet, whether traffic must be protected (and with which SA), may bypass IPsec, or must be discarded, so IPsec includes a filtering function of its own. Under RFC 4301 the receiver can usually find the SA from the SPI alone.
+
+\paragraph{Protocols.} IPsec uses three protocols:
+\begin{itemize}
+    \item \textbf{IKE} (Internet Key Exchange): peer authentication, and negotiation of cryptographic algorithms and keys. It runs over UDP, with source and destination port 500, or 4500 when NAT traversal is used;
+    \item \textbf{AH} (Authentication Header, IP protocol 51): authentication of the packets sent in the VPN, guaranteeing data integrity and authenticity, and the identity of the sender;
+    \item \textbf{ESP} (Encapsulating Security Payload, IP protocol 50): integrity and authentication of the payload, plus confidentiality through encryption.
+\end{itemize}
+
+\paragraph{IKE.} The negotiation has two phases:
+\begin{enumerate}
+    \item \emph{preliminary negotiation} (phase 1 in IKEv1; \texttt{IKE\_SA\_INIT} in IKEv2): one of the two VPN nodes (the initiator) contacts the other, and the two agree on the security parameters for this phase;
+    \item \emph{connection negotiation} (phase 2 in IKEv1; \texttt{IKE\_AUTH} and \texttt{CREATE\_CHILD\_SA} in IKEv2): the two nodes agree on the security parameters and the communication mode, and the cryptographic keys are generated and renewed.
+\end{enumerate}
+
+\begin{remark}[Where the authentication happens]
+The mapping of the two phases onto IKEv2 deserves a precision. In IKEv2, \texttt{IKE\_SA\_INIT} negotiates the algorithms and runs a Diffie--Hellman exchange (\cref{sec:key-distribution}), producing an encrypted channel, the IKE SA, but still between unauthenticated peers. The peers authenticate each other only in \texttt{IKE\_AUTH}, with signatures and certificates (\cref{sec:pki}) or a pre-shared key, and the same exchange creates the first SA for the data (a \emph{child} SA); \texttt{CREATE\_CHILD\_SA} creates further child SAs and renews keys. In IKEv1, instead, phase 1 (main or aggressive mode) does both the Diffie--Hellman exchange and the authentication, and phase 2 (quick mode) negotiates the IPsec SAs.
+\end{remark}
+
+\paragraph{ESP in transport and tunnel mode.} In \textbf{transport mode} the original IP header is kept: ESP inserts its header after it and appends a trailer to the payload; payload and trailer are encrypted with the keys agreed through IKE, and the IP header is updated (beyond the slides: the Protocol field becomes 50 and the length grows). Application data and transport header are encrypted; the IP header is not. In \textbf{tunnel mode} the whole original packet, IP header included, gets the ESP header and trailer and is encrypted, and a \textbf{new IP header} is generated in front: application data, transport header and original IP header are all encrypted (\cref{fig:net-esp-modes}). Beyond the slides, the fields: the ESP header holds the 32-bit SPI and a 32-bit sequence number (against replay); the trailer holds the padding (0--255 bytes, to fill the cipher's block), the pad length and a Next Header field that names what was encrypted (e.g.\ TCP, or IP in tunnel mode); when integrity is used, an Integrity Check Value (ICV) follows, computed over ESP header, payload and trailer, but never over the outer IP header. In the slides' diagrams (49--50) the second box labelled \enquote{encryption}, which covers ESP header, data and trailer and leaves the header readable, is this integrity computation, not a second encryption.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    blk/.style={draw, minimum height=0.6cm, font=\scriptsize, inner sep=1pt, anchor=west},
+    enc/.style={blk, fill=themeorange!25},
+    esp/.style={blk, fill=themeblue!15},
+    lbl/.style={font=\scriptsize, anchor=east}]
+    \node[lbl] at (-0.2,0) {Original};
+    \node[blk, minimum width=1.1cm] (o1) at (0,0) {IP};
+    \node[blk, minimum width=1.1cm] (o2) at (o1.east) {TCP};
+    \node[blk, minimum width=2.4cm] (o3) at (o2.east) {Data};
+    \node[lbl] at (-0.2,-2) {Transport mode};
+    \node[blk, minimum width=1.1cm] (t1) at (0,-2) {IP};
+    \node[esp, minimum width=1.3cm] (t2) at (t1.east) {ESP hdr};
+    \node[enc, minimum width=1.1cm] (t3) at (t2.east) {TCP};
+    \node[enc, minimum width=2.4cm] (t4) at (t3.east) {Data};
+    \node[enc, minimum width=1.75cm] (t5) at (t4.east) {ESP trailer};
+    \node[esp, minimum width=1.0cm] (t6) at (t5.east) {ICV};
+    \draw[decorate, decoration={brace, amplitude=4pt}] (t2.north west) -- node[above=5pt, font=\scriptsize] {integrity (ICV)} (t5.north east);
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (t3.south west) -- node[below=5pt, font=\scriptsize] {encrypted} (t5.south east);
+    \node[lbl] at (-0.2,-4.3) {Tunnel mode};
+    \node[blk, minimum width=1.3cm, fill=themegray!15] (u1) at (0,-4.3) {New IP};
+    \node[esp, minimum width=1.3cm] (u2) at (u1.east) {ESP hdr};
+    \node[enc, minimum width=1.1cm] (u3) at (u2.east) {IP};
+    \node[enc, minimum width=1.1cm] (u4) at (u3.east) {TCP};
+    \node[enc, minimum width=2.4cm] (u5) at (u4.east) {Data};
+    \node[enc, minimum width=1.75cm] (u6) at (u5.east) {ESP trailer};
+    \node[esp, minimum width=1.0cm] (u7) at (u6.east) {ICV};
+    \draw[decorate, decoration={brace, amplitude=4pt}] (u2.north west) -- node[above=5pt, font=\scriptsize] {integrity (ICV)} (u6.north east);
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (u3.south west) -- node[below=5pt, font=\scriptsize] {encrypted} (u6.south east);
+\end{tikzpicture}
+\caption{ESP in transport and tunnel mode, with integrity. Shaded orange: the encrypted part. The IP header in front of ESP is never encrypted nor covered by the ICV.}
+\label{fig:net-esp-modes}
+\end{figure}
+
+\paragraph{Authentication Header.} AH provides integrity and authentication, but no confidentiality. In transport mode it is inserted between the original IP header and the transport header, and authenticates the whole packet \emph{except the mutable fields} of the IP header; in tunnel mode it follows a new IP header and authenticates the whole inner packet, and the new header too, except its mutable fields. Beyond the slides: the mutable fields are those that routers legitimately change on the way (in IPv4: DSCP/ECN, flags, fragment offset, TTL and header checksum), which the receiver cannot predict, so they are set to zero when computing the ICV; the addresses, instead, are covered.
+
+\begin{remark}[AH, ESP and NAT]
+Beyond the slides. Because AH authenticates the IP addresses, any NAT on the path, which rewrites them, makes every packet fail the check: AH and NAT are incompatible. ESP does not protect the outer header, so in tunnel mode a rewritten address is harmless (in transport mode the encrypted TCP or UDP checksum still covers the original addresses, through the pseudo-header, and needs the fix-ups of RFC 3948), but NAPT also needs port numbers to tell hosts apart (\cref{sec:net-icmp-dhcp-nat}) and ESP has none. NAT traversal solves this: IKE detects the presence of a NAT during its first exchange and moves to UDP port 4500, and ESP packets are then encapsulated in UDP (RFC 3948), giving the NAT ports to translate. Since ESP with integrity already protects everything that matters except the outer header, whose protection has little value, AH is rarely used today; the current algorithm requirements for ESP (RFC 8221) make AES-GCM, an authenticated encryption mode (\cref{subsec:ae}), mandatory to implement and recommend authenticated encryption in general. IKEv1 itself is deprecated (RFC 9395, 2023): new deployments use IKEv2.
+\end{remark}
+
+\paragraph{Combinations of security associations.} Hosts and gateways can be combined in different ways; in the slides' four cases, an asterisk marks the systems that implement IPsec (\cref{tab:net-sa-cases}).
+
+\begin{table}[H]
+\centering
+\caption{Combinations of security associations, after the slides (the four cases go back to RFC 2401).}
+\label{tab:net-sa-cases}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Case & Configuration & Use \\
+\midrule
+1 & End-to-end: two hosts, each in its local intranet, protect their traffic across the routers and the Internet with one or more SAs between them; the network takes no part. & Security between two IPsec-capable hosts. \\
+2 & Gateway-to-gateway: a tunnel SA between two security gateways; the hosts implement nothing. & Network-to-network VPN. \\
+3 & Case 2 plus case 1: the gateways' tunnel SA carries one or two further SAs between the hosts. & End-to-end protection inside a site-to-site VPN. \\
+4 & A remote host reaches the organisation's security gateway across the Internet with a tunnel SA, and may add one or two SAs with the internal host. & Roadwarrior. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{What each kind of SA protects (from the slides).}
+\label{tab:net-sa-types}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & Transport mode SA & Tunnel mode SA \\
+\midrule
+AH & Authenticates the IP payload and selected portions of the IP header & Authenticates the entire inner IP packet plus selected portions of the outer IP header \\
+ESP & Encrypts the IP payload & Encrypts the inner IP packet \\
+ESP with authentication & Encrypts and authenticates the IP payload, but not the IP header & Encrypts and authenticates the inner IP packet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The middle row, ESP without authentication, is allowed by RFC 4303 but discouraged: encryption alone does not stop an attacker from modifying ciphertext, and some modes (CBC) then let the changes reach the plaintext in a controlled way. In practice ESP is always used with integrity, today mostly through an authenticated encryption algorithm.
+
+\begin{summary}
+\begin{itemize}
+    \item Firewall: between the internal and the external network, often co-located with the gateway. Packet filter: IP header (and ports), ACLs read in order, first match wins; ACCEPT, DROP (silent), REJECT (ICMP error); stateless, fooled by spoofing. Default deny is recommended.
+    \item Stateful inspection: state table of connections, direction-aware, follows protocols such as FTP; blocks scans from outside, can mitigate SYN floods (SYN proxy), but its state table can be exhausted. Application gateway (proxy): terminates the connections and understands one protocol; thorough but slow.
+    \item Host firewall vs network firewall (all traffic through it, hardened). DMZ: public servers and proxy in a separate segment, behind the border router and in front of a packet filter protecting the internal LAN.
+    \item Overlays build topologies or functions different from the physical ones. GRE (RFC 2784, IP protocol 47): IP over IP; key in clear, no security of its own; logical routing domains survive physical changes. VXLAN (RFC 7348): Ethernet in UDP port 4789 between VTEPs, 24-bit VNI, 50 bytes of overhead; extends one IP network (and one broadcast domain) across sites.
+    \item VPN: authenticated, encrypted packets in ordinary packets over a public network; roadwarrior (star of client tunnels) or network-to-network (tunnel between gateways). L2TP/IPsec, IPsec, OpenVPN, WireGuard; PPTP is broken.
+    \item IPsec: unidirectional SAs (SPI, destination, protocol); IKE (UDP 500/4500) authenticates the peers and agrees keys; AH (51) integrity only, incompatible with NAT; ESP (50) confidentiality and integrity. Transport mode protects the payload, tunnel mode the whole packet behind a new IP header.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+A company uses \texttt{10.0.0.0/16} internally. Its web server \texttt{10.0.1.10} must be reachable from the Internet over HTTP and HTTPS, and over SSH only from a partner's network \texttt{198.51.100.0/24}; everything else entering the company must be blocked. Write a Cisco-style ACL for the traffic entering from the Internet, with a default-deny policy, assuming that the filter sees the internal addresses (e.g.\ it sits behind the NAT that publishes the server). What happens to the replies to connections opened by internal clients?
+\end{exercise}
+\begin{solution}
+\begin{minted}{text}
+permit tcp any host 10.0.1.10 eq 80
+permit tcp any host 10.0.1.10 eq 443
+permit tcp 198.51.100.0 0.0.0.255 host 10.0.1.10 eq 22
+deny   ip any any
+\end{minted}
+The three permits do not overlap, so their order does not matter; the deny must come last, since a rule after it would never be reached. On a Cisco device the last line repeats the implicit deny, but makes the policy explicit (and can log). The replies of the web server go out in the other direction and are not affected by this list. The replies to connections opened by internal clients, instead, enter from the Internet and are blocked by the final deny: a stateless filter needs an extra rule such as \texttt{permit tcp any 10.0.0.0 0.0.255.255 established} (weak, since flags can be forged), while a stateful firewall admits them through its state table. Note that \texttt{established} covers TCP only: under this list, UDP replies (DNS answers, for instance) and ICMP errors are dropped too, including \enquote{fragmentation needed}, which breaks path MTU discovery. If \texttt{10.0.0.0/16} is a private network behind a NAT, the rules must name the addresses the filter actually sees: an inbound ACL on a Cisco router's outside interface is checked before the outside-to-inside translation, so there it would name the server's public address.
+\end{solution}
+
+\begin{exercise}
+Internal hosts may open TCP connections to port 443 anywhere. Which inbound rule does a stateless packet filter need for this to work, and how can an attacker exploit it? How does a stateful firewall avoid the problem?
+\end{exercise}
+\begin{solution}
+The replies arrive from source port 443 to the client's ephemeral port, which is not known in advance, so the filter must accept inbound TCP from source port 443 to any high port of any internal host. An attacker can then reach any internal service listening on a high port, simply by sending from source port 443. Restricting the rule to packets with ACK set blocks connection openings, but ACK packets can still be used to probe the network. A stateful firewall records each outbound connection (addresses, ports, protocol) when the SYN leaves and accepts an inbound packet only if it belongs to an entry of its state table, in a state consistent with the TCP handshake; an unsolicited packet from port 443 matches nothing and is dropped.
+\end{solution}
+
+\begin{exercise}
+Two sites of a company, \texttt{10.1.0.0/16} and \texttt{10.2.0.0/16}, are connected across the Internet by two IPsec gateways with public addresses. Which IPsec protocol and mode should the gateways use, and why? What can an observer on the Internet still see?
+\end{exercise}
+\begin{solution}
+ESP (with integrity) in tunnel mode. The SA endpoints are the gateways, not the hosts, and the hosts' addresses are private, so not routable on the Internet: the original packet must travel inside a new IP packet between the gateways' public addresses, and only tunnel mode adds that header. ESP rather than AH because confidentiality is needed (and AH would not survive a NAT on the way). The observer sees the gateways' addresses, protocol 50 (or UDP 4500 with NAT traversal), the SPI and sequence numbers, packet sizes and timing; not the internal addresses, ports, or content. This is case 2 of \cref{tab:net-sa-cases}.
+\end{solution}
+
+\begin{exercise}
+A host sends a full-size IP packet of 1500 bytes to a host on the same IP network at another site, across a VXLAN tunnel over IPv4. How large is the outer IP packet? What MTU does the underlying network need, and what happens if it is only 1500?
+\end{exercise}
+\begin{solution}
+The inner Ethernet frame without its FCS is $14 + 1500 = 1514$ bytes; adding the VXLAN header (8), the UDP header (8) and the outer IPv4 header (20) gives an outer IP packet of $1514 + 36 = 1550$ bytes. On the wire the outer Ethernet header (14) and an FCS are added; since the inner FCS is not carried, the frame grows by 50 bytes in all. The underlay must therefore carry IP packets of at least 1550 bytes; data centres typically configure 1600 or jumbo frames of 9000. With an MTU of 1500 the packet does not fit: RFC 7348 forbids VTEPs to fragment VXLAN packets, and lets the receiving VTEP discard fragments, so large frames are simply lost (small ones pass, a confusing symptom). The fix is a larger underlay MTU, or an MTU of 1450 on the hosts.
+\end{solution}
+
+\begin{exercise}
+An employee at home, behind the NAPT of a home router, wants an IPsec connection to the company's gateway. Why would AH not work, and how does ESP get through?
+\end{exercise}
+\begin{solution}
+The NAPT rewrites the source address of the outgoing packets. AH's integrity check covers the immutable fields of the IP header, the addresses included, so at the gateway the check fails and every packet is discarded. In addition, NAPT tells hosts apart by port numbers, and neither AH nor ESP has ports. ESP does not authenticate the outer IP header, so the rewriting itself is harmless; for the ports, IKE detects during its first exchange that a NAT is present and both sides switch to NAT traversal: IKE moves to UDP port 4500 and ESP packets are encapsulated in UDP on the same port (RFC 3948), so the NAPT has a port to translate (periodic keepalives keep its mapping alive). Since this is a roadwarrior, the employee's host uses a tunnel-mode SA to the gateway (case 4 of \cref{tab:net-sa-cases}).
+\end{solution}
