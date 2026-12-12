@@ -7,13 +7,6 @@ Symmetric encryption only works if the two parties share the same key and nobody
 
 This section covers three problems in turn: distributing symmetric keys with a trusted third party, distributing symmetric keys with public-key techniques (including Diffie--Hellman), and distributing public keys, which leads to certificates.
 
-\tikzset{
-    kdparty/.style={draw, rounded corners, fill=themeblue!10, minimum width=1.8cm, minimum height=0.7cm, font=\small\bfseries},
-    kdevil/.style={kdparty, fill=red!15},
-    kdmsg/.style={-{Stealth}, thick},
-    kdlab/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
-}
-
 \subsection{Distributing symmetric keys}
 
 For two parties $A$ and $B$ there are four ways to obtain a shared key:
@@ -25,8 +18,11 @@ For two parties $A$ and $B$ there are four ways to obtain a shared key:
 \end{enumerate}
 Options 1 and 2 are manual. They are reasonable between two devices that are physically connected (link encryption), but impossible end to end between thousands of users who have never met. Option 3 is a chain: if an attacker ever learns one key, every following key is revealed, since each one travels encrypted under its predecessor. Option 4 is the practical one, and the third party is called a \emph{key distribution centre}.
 
-\paragraph{Number of keys.} If every pair of $N$ endpoints needs its own key, the total is $N(N-1)/2$ (\cref{sec:crypto-intro}); the slide plots it on a log scale, and it grows quadratically:
-\begin{center}
+\paragraph{Number of keys.} If every pair of $N$ endpoints needs its own key, the total is $N(N-1)/2$ (\cref{sec:crypto-intro}). The slide plots it on a log scale; it grows quadratically, while a KDC needs one key per endpoint (\cref{tab:key-count}).
+\begin{table}[H]
+\centering
+\caption{Keys to distribute by hand for $N$ endpoints: one per pair without a KDC, one per endpoint with it.}
+\label{tab:key-count}
 \begin{tabular}{@{}rrr@{}}
 \toprule
 Endpoints $N$ & Pairwise keys $N(N-1)/2$ & Master keys with a KDC \\
@@ -36,7 +32,7 @@ $10{,}000$  & $\approx 5 \times 10^{7}$ & $10{,}000$ \\
 $100{,}000$ & $\approx 5 \times 10^{9}$ & $100{,}000$ \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 The count matters most when encryption is done end to end at the application level: a network with hundreds of hosts may have thousands of users and processes, each pair needing a key.
 
 \subsection{The key distribution centre}
@@ -55,21 +51,30 @@ Master keys still have to be distributed somehow, but the scale of the problem d
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \node[kdparty] (K) at (0,0)  {KDC};
-    \node[kdparty] (A) at (6,0)  {$A$ (initiator)};
-    \node[kdparty] (B) at (12,0) {$B$ (responder)};
-    \foreach \n/\x in {K/0, A/6, B/12} \draw[themegray!60, dashed] (\n.south) -- (\x,-7.2);
-    \draw[kdmsg] (6,-1.1) -- node[kdlab, above] {(1) $ID_A \concat ID_B \concat N_1$} (0,-1.1);
-    \draw[kdmsg] (0,-2.5) -- node[kdlab, above, align=center]
-        {(2) $\Enc_{K_a}(K_s \concat ID_A \concat ID_B \concat N_1)$\\ $\concat\ \Enc_{K_b}(K_s \concat ID_A)$} (6,-2.5);
-    \draw[kdmsg] (6,-3.9) -- node[kdlab, above] {(3) $\Enc_{K_b}(K_s \concat ID_A)$} (12,-3.9);
-    \draw[kdmsg] (12,-5.1) -- node[kdlab, above] {(4) $\Enc_{K_s}(N_2)$} (6,-5.1);
-    \draw[kdmsg] (6,-6.3) -- node[kdlab, above] {(5) $\Enc_{K_s}(f(N_2))$} (12,-6.3);
-    \draw[decorate, decoration={brace, amplitude=5pt}, themegray] (-0.5,-0.8) -- node[left=6pt, font=\footnotesize, align=right] {key\\distribution} (-0.5,-4.2);
-    \draw[decorate, decoration={brace, mirror, amplitude=5pt}, themegray] (12.5,-4.8) -- node[right=6pt, font=\footnotesize, align=left] {authen-\\tication} (12.5,-6.6);
+\begin{tikzpicture}
+    \def\ticket{\textcolor{themeviolet}{\Enc_{K_b}(K_s \concat ID_A)}}
+    \node[party] (K) at (0,0)    {KDC};
+    \node[party] (A) at (5.7,0)  {$A$ (initiator)};
+    \node[party] (B) at (11.4,0) {$B$ (responder)};
+    \node[note, above=0pt of K] {knows $K_a$ and $K_b$};
+    \node[note, above=0pt of A] {knows $K_a$};
+    \node[note, above=0pt of B] {knows $K_b$};
+    % one shaded band per phase
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\what in {-0.6/-4.5/key distribution, -4.8/-7.15/authentication} {
+            \fill[themegray!7, rounded corners=3pt] (-1.2,\top) rectangle (14.7,\bot);
+            \node[note, anchor=east] at (14.6,{(\top+\bot)/2}) {\what};
+        }
+    \end{scope}
+    \foreach \n in {K, A, B} \draw[lifeline] (\n.south) -- ++(0,-6.9);
+    \draw[msg] (5.7,-1.25) -- node[lbl, above] {(1) $ID_A \concat ID_B \concat N_1$} (0,-1.25);
+    \draw[msg] (0,-2.85) -- node[lbl, above]
+        {(2) $\Enc_{K_a}(K_s \concat ID_A \concat ID_B \concat N_1)$\\$\concat\ \ticket$} (5.7,-2.85);
+    \draw[msg] (5.7,-4.1) -- node[lbl, above] {(3) $\ticket$} (11.4,-4.1);
+    \draw[msg] (11.4,-5.55) -- node[lbl, above] {(4) $\Enc_{K_s}(N_2)$} (5.7,-5.55);
+    \draw[msg] (5.7,-6.75) -- node[lbl, above] {(5) $\Enc_{K_s}(f(N_2))$} (11.4,-6.75);
 \end{tikzpicture}
-\caption{Key distribution with a KDC. $K_a$ and $K_b$ are the master keys of $A$ and $B$, $K_s$ the session key, $N_1$ and $N_2$ nonces.}
+\caption{Key distribution with a KDC. $K_a$ and $K_b$ are the master keys of $A$ and $B$, $K_s$ the session key, $N_1$ and $N_2$ nonces. The ticket (violet) is built by the KDC and forwarded by $A$, who cannot read it.}
 \label{fig:kdc}
 \end{figure}
 
@@ -146,13 +151,30 @@ The code follows \cref{fig:kdc} line by line: Alice checks her identity, Bob's i
 
 \subsection{Distributing symmetric keys with public-key cryptography}
 
-Public-key encryption is slow and works on small blocks, so one of its most important uses is to \textbf{encrypt secret keys for distribution} (hybrid encryption, \cref{sec:rsa-practice}). The simplest scheme, proposed by Merkle, needs no KDC and no keys set up in advance:
+Public-key encryption is slow and works on small blocks, so one of its most important uses is to \textbf{encrypt secret keys for distribution} (hybrid encryption, \cref{sec:rsa-practice}). The simplest scheme, proposed by Merkle and drawn on the slide, needs no KDC and no keys set up in advance:
 \begin{enumerate}
-    \item $A$ generates a fresh key pair and sends $B$ its public key and identity: $PU_a \concat ID_A$.
+    \item $A$ generates a fresh key pair, public key $PU_a$ and private key $PR_a$, and sends $B$ the public key and its identity: $PU_a \concat ID_A$.
     \item $B$ generates a session key $K_s$ and sends it back encrypted: $\Enc_{PU_a}(K_s)$.
     \item $A$ decrypts with $PR_a$. Both now share $K_s$, and $A$ discards the key pair.
 \end{enumerate}
-No key exists before the exchange and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \emph{active} attacker, however, the scheme fails. Darth intercepts message 1 and sends $B$ his own $PU_d \concat ID_A$; $B$ replies with $\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a private key, and Darth reads everything. The scheme only resists passive attacks.
+No key exists before the exchange and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \emph{active} attacker, however, the scheme fails (\cref{fig:merkle-mitm}). Darth intercepts message 1 and sends $B$ his own public key in $A$'s name, $PU_d \concat ID_A$; $B$ replies with $\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a private key, and Darth reads everything. The scheme only resists passive attacks.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[party] (A) at (0,0)   {$A$};
+    \node[party=red] (D) at (5.5,0) {Darth};
+    \node[party] (B) at (11,0)  {$B$};
+    \foreach \n in {A, D, B} \draw[lifeline] (\n.south) -- ++(0,-4.75);
+    \draw[msg] (0,-1.1) -- node[lbl, above] {(1) $PU_a \concat ID_A$, meant for $B$} (5.5,-1.1);
+    \draw[flow bad] (5.5,-2.0) -- node[lbl, above] {$PU_d \concat ID_A$} (11,-2.0);
+    \draw[msg] (11,-2.9) -- node[lbl, above] {(2) $\Enc_{PU_d}(K_s)$} (5.5,-2.9);
+    \node[data=red, font=\footnotesize] at (5.5,-3.6) {decrypts with $PR_d$: knows $K_s$};
+    \draw[flow bad] (5.5,-4.6) -- node[lbl, above] {$\Enc_{PU_a}(K_s)$} (0,-4.6);
+\end{tikzpicture}
+\caption{Man in the middle on Merkle's scheme. Darth replaces $A$'s public key with his own (red arrows are his messages), so $B$ encrypts the session key for Darth; $A$ and $B$ notice nothing.}
+\label{fig:merkle-mitm}
+\end{figure}
 
 \subsection{Diffie--Hellman key exchange}
 
@@ -177,19 +199,20 @@ Let $q$ be a large prime and $a$ a \textbf{primitive root} modulo $q$, i.e.\ a n
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \node[kdparty] (A) at (0,0) {Alice};
-    \node[kdparty] (B) at (10,0) {Bob};
-    \node[font=\footnotesize, align=center] at (5,0.15) {public: $q$, $a$};
-    \node[font=\footnotesize, align=center, below=0.35cm of A] (sa) {secret $x_A$\\$y_A = a^{x_A} \bmod q$};
-    \node[font=\footnotesize, align=center, below=0.35cm of B] (sb) {secret $x_B$\\$y_B = a^{x_B} \bmod q$};
-    \draw[kdmsg] (1.6,-1.0) -- node[kdlab, above] {$y_A$} (8.4,-1.0);
-    \draw[kdmsg] (8.4,-1.6) -- node[kdlab, below] {$y_B$} (1.6,-1.6);
-    \node[font=\footnotesize, align=center, below=1.0cm of sa] {$K = y_B^{\,x_A} \bmod q$};
-    \node[font=\footnotesize, align=center, below=1.0cm of sb] {$K = y_A^{\,x_B} \bmod q$};
-    \node[font=\footnotesize\itshape, text=themegray] at (5,-2.6) {the attacker sees $q, a, y_A, y_B$, not $x_A, x_B, K$};
+\begin{tikzpicture}[secret/.style={data=orange, font=\footnotesize}]
+    \node[party] (A) at (0,0) {Alice};
+    \node[party] (B) at (9,0) {Bob};
+    \node[data=muted, font=\footnotesize] at (4.5,0) {public: prime $q$, primitive root $a$};
+    \foreach \n in {A, B} \draw[lifeline] (\n.south) -- ++(0,-4.3);
+    \node[secret] at (0,-1.05) {picks secret $x_A$};
+    \node[secret] at (9,-1.05) {picks secret $x_B$};
+    \draw[msg] (0,-2.1) -- node[lbl, above] {$y_A = a^{x_A} \bmod q$} (9,-2.1);
+    \draw[msg] (9,-3.0) -- node[lbl, above] {$y_B = a^{x_B} \bmod q$} (0,-3.0);
+    \node[secret] at (0,-4.0) {$K = y_B^{\,x_A} \bmod q$};
+    \node[secret] at (9,-4.0) {$K = y_A^{\,x_B} \bmod q$};
+    \node[note] at (4.5,-4.0) {the same value, $a^{x_A x_B} \bmod q$};
 \end{tikzpicture}
-\caption{Diffie--Hellman key exchange.}
+\caption{Diffie--Hellman key exchange. Only $y_A$ and $y_B$ cross the channel: an eavesdropper sees $q$, $a$, $y_A$ and $y_B$, but none of the values in orange.}
 \label{fig:dh}
 \end{figure}
 
@@ -205,7 +228,7 @@ An eavesdropper sees 353, 3, 40 and 248. To get the key it must find $x_A$ with 
 \end{example}
 
 \begin{remark}[Why a primitive root]
-If $a$ is not a primitive root, its powers cycle through only a subset of the values, and the key is confined to that subset. For instance $2^k \bmod 23$ takes only 11 of the 22 possible values, while $5^k \bmod 23$ takes all of them. A smaller set of possible keys is easier to search; in real deployments the parameters are standardised groups chosen to avoid such small subgroups.
+If $a$ is not a primitive root, its powers cycle through only a subset of the values, and the key is confined to that subset. For instance $2^k \bmod 23$ takes only 11 of the 22 possible values, while $5^k \bmod 23$ takes all of them. A smaller set of possible keys is easier to search. Beyond the slides: real deployments use standardised groups (RFC 3526, RFC 7919) whose prime has the form $q = 2r + 1$ with $r$ also prime, so that the powers of any $a$ other than $1$ and $q-1$ take at least half of the values.
 
 The example worked in class, with $q = 7$: the powers of 2 are $2, 4, 1, 2, 4, 1, \dots$ (since $2^3 = 8 \equiv 1$), so 3, 5 and 6 are never reached and every key $K = 2^{m} \bmod 7$ is one of only three values. The powers of 3 are $3, 2, 6, 4, 5, 1$: all of $1, \dots, 6$, so 3 is a primitive root modulo 7. The same periodicity explains why the secrets are taken smaller than $q$: $a^{x}$ and $a^{x + (q-1)}$ are equal, so a larger exponent adds no new keys.
 \end{remark}
@@ -218,7 +241,7 @@ The security of DH rests on the discrete logarithm: an attacker who could comput
 A key exchange has \textbf{forward secrecy} (or perfect forward secrecy) if the compromise of long-term keys does not compromise past session keys.
 \end{definition}
 
-\emph{Ephemeral} DH, with fresh secrets for every session that are erased afterwards, gives forward secrecy: an attacker who records today's traffic and steals a server's long-term key next year still cannot recompute old session keys, because the secrets $x_A, x_B$ no longer exist. Transporting a session key encrypted with a long-term RSA key (as in older TLS versions) does not: the stolen private key decrypts every recorded session. This is why TLS~1.3 allows only ephemeral (EC)DH, and it is the property missing in WPA-Personal (\cref{tab:wifi}).
+\emph{Ephemeral} DH, with fresh secrets for every session that are erased afterwards, gives forward secrecy: an attacker who records today's traffic and steals a server's long-term key next year still cannot recompute old session keys, because the secrets $x_A, x_B$ no longer exist. Transporting a session key encrypted with a long-term RSA key (as in older TLS versions) does not: the stolen private key decrypts every recorded session. This is why TLS~1.3 dropped RSA key transport and static DH (its certificate-based handshake always uses ephemeral (EC)DH), and it is the property missing in the personal mode of WPA and WPA2, where whoever learns the pre-shared key can decrypt recorded traffic (\cref{tab:wifi}).
 
 \paragraph{DH in practice.} Today DH is mostly used on elliptic curves (ECDH), typically X25519, with 32-byte keys. The raw shared secret is not used directly as a key: it goes through a key derivation function such as HKDF, which turns it into uniformly random keys of the required length.
 
@@ -245,29 +268,40 @@ Both lines print \texttt{True} (the shared secret is 32 bytes). Because of the q
 
 \subsection{The man-in-the-middle attack}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth]
-    \node[kdparty] (A) at (0,0) {Alice};
-    \node[kdevil] (D) at (6,0) {Darth};
-    \node[kdparty] (B) at (12,0) {Bob};
-    \draw[kdmsg] (A.north east) to[bend left=18] node[kdlab, above] {$y_A$ (intercepted)} (D.north west);
-    \draw[kdmsg] (D.south west) to[bend left=18] node[kdlab, below] {$y_D$, pretending to be Bob} (A.south east);
-    \draw[kdmsg] (D.north east) to[bend left=18] node[kdlab, above] {$y_D$, pretending to be Alice} (B.north west);
-    \draw[kdmsg] (B.south west) to[bend left=18] node[kdlab, below] {$y_B$ (intercepted)} (D.south east);
-    \node[font=\footnotesize, align=center] at (3,-1.75) {$K_1 = y_D^{\,x_A} = y_A^{\,x_D}$};
-    \node[font=\footnotesize, align=center] at (9,-1.75) {$K_2 = y_D^{\,x_B} = y_B^{\,x_D}$};
-\end{tikzpicture}
-\caption{Man in the middle on Diffie--Hellman: Darth shares $K_1$ with Alice and $K_2$ with Bob.}
-\label{fig:dh-mitm}
-\end{figure}
-
 Diffie--Hellman as described resists eavesdropping, but not an active attacker who can intercept and replace messages (\cref{fig:dh-mitm}). Darth picks his own secret $x_D$ and computes $y_D = a^{x_D} \bmod q$.
 \begin{enumerate}
     \item He intercepts $y_A$ and sends $y_D$ to Bob in Alice's name; he intercepts $y_B$ and sends $y_D$ to Alice in Bob's name.
     \item Alice computes $K_1 = y_D^{\,x_A}$, believing it is shared with Bob; Darth computes the same $K_1 = y_A^{\,x_D}$. Bob computes $K_2 = y_D^{\,x_B}$, and Darth the same $K_2 = y_B^{\,x_D}$.
     \item From now on, Darth decrypts each message from Alice with $K_1$, reads or modifies it, re-encrypts it with $K_2$, and forwards it to Bob, and vice versa. Neither party notices anything.
 \end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[secret/.style={data=#1, font=\footnotesize}, secret/.default=orange]
+    \node[party] (A) at (0,0)   {Alice};
+    \node[party=red] (D) at (5.5,0) {Darth};
+    \node[party] (B) at (11,0)  {Bob};
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\what in {-0.6/-5.45/key exchange, -5.75/-7.75/every later\\message} {
+            \fill[themegray!7, rounded corners=3pt] (-1.3,\top) rectangle (14.2,\bot);
+            \node[note, anchor=east] at (14.1,{(\top+\bot)/2}) {\what};
+        }
+    \end{scope}
+    \foreach \n in {A, D, B} \draw[lifeline] (\n.south) -- ++(0,-7.3);
+    \draw[msg] (0,-1.15) -- node[lbl, above] {$y_A$, meant for Bob} (5.5,-1.15);
+    \draw[flow bad] (5.5,-2.0) -- node[lbl, above] {$y_D$, as if from Alice} (11,-2.0);
+    \draw[msg] (11,-2.85) -- node[lbl, above] {$y_B$, meant for Alice} (5.5,-2.85);
+    \draw[flow bad] (5.5,-3.7) -- node[lbl, above] {$y_D$, as if from Bob} (0,-3.7);
+    \node[secret] at (0,-4.8) {$K_1 = y_D^{\,x_A}$};
+    \node[secret=red] at (5.5,-4.8) {$K_1 = y_A^{\,x_D}$,\quad $K_2 = y_B^{\,x_D}$};
+    \node[secret] at (11,-4.8) {$K_2 = y_D^{\,x_B}$};
+    \draw[msg] (0,-6.4) -- node[lbl, above] {$\Enc_{K_1}(m)$} (5.5,-6.4);
+    \node[secret=red] at (5.5,-7.1) {reads or alters $m$};
+    \draw[flow bad] (5.5,-6.4) -- node[lbl, above] {$\Enc_{K_2}(m')$} (11,-6.4);
+\end{tikzpicture}
+\caption{Man in the middle on Diffie--Hellman. Darth (red) answers each side with his own $y_D$ and ends up sharing $K_1$ with Alice and $K_2$ with Bob, so every later message passes through him in the clear.}
+\label{fig:dh-mitm}
+\end{figure}
 
 \begin{example}[The attack on the slides' numbers]
 With $q = 353$, $a = 3$, $x_A = 97$, $x_B = 233$ (\cref{ex:dh}), Darth chooses $x_D = 59$, so $y_D = 3^{59} \bmod 353 = 239$. Alice computes $239^{97} \bmod 353 = 278$, Darth computes $40^{59} \bmod 353 = 278$: that is $K_1$. Bob computes $239^{233} \bmod 353 = 142$, Darth computes $248^{59} \bmod 353 = 142$: that is $K_2$. Alice and Bob end up with different keys (278 and 142) and both are known to Darth.
@@ -277,12 +311,26 @@ With $q = 353$, $a = 3$, $x_A = 97$, $x_B = 233$ (\cref{ex:dh}), Darth chooses $
 Merkle's scheme and Diffie--Hellman fail in the same way. The mathematics is sound; the attack works only because \textbf{nothing proves who sent the public value}. The same holds whether keys are generated fresh for each communication or published in a directory, if access to the directory is not authenticated. The fix is to authenticate the public values: Alice and Bob sign their DH values with long-term signature keys, and verify each other's signature with a public key they trust. That moves the problem to distributing \emph{public} keys reliably, which is the job of a trusted authority and, ultimately, of certificates.
 \end{remark}
 
-\paragraph{The three methods compared} (as summarised in class). A \textbf{KDC} needs a trusted third party and master keys agreed in advance, but then the exchange itself resists a man in the middle. \textbf{Public-key transport} and \textbf{Diffie--Hellman} need nothing agreed in advance, but they suffer from the man in the middle. As the lecturer put it, a public key carries no information about its owner: it is just a number, and whoever sends it can claim to be Bob. All three should renew session keys frequently.
+\paragraph{The three methods compared} (as summarised in class, \cref{tab:kd-methods}). As the lecturer put it, a public key carries no information about its owner: it is just a number, and whoever sends it can claim to be Bob. All three methods should renew session keys frequently.
 
+\begin{table}[H]
+\centering
+\caption{Three ways of agreeing on a session key.}
+\label{tab:kd-methods}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Method & Needed in advance & Man in the middle \\
+\midrule
+KDC & A trusted third party, and a master key shared with it by every entity & Fails: he cannot forge messages encrypted under the master keys \\
+Public-key transport & Nothing & Succeeds, unless the public key is authenticated \\
+Diffie--Hellman & Nothing secret (only the public $q$ and $a$) & Succeeds, unless the public values are authenticated \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Distributing public keys}
 
-Public keys are not secret, but they must be \emph{authentic}: using a forged public key is exactly the man-in-the-middle attack above. Virtually all proposed techniques fall into four schemes.
+Public keys are not secret, but they must be \emph{authentic}: using a forged public key is exactly the man-in-the-middle attack above. Virtually all proposed techniques fall into four schemes (compared in \cref{tab:pk-distribution}).
 
 \paragraph{Public announcement.} Any participant sends its public key to the others or broadcasts it to the community (appended to e-mails, posted on a website or a mailing list). Convenient, but anyone can forge such an announcement: a user can pretend to be $A$ and publish a key in $A$'s name. Until $A$ notices and warns everybody, the forger reads all messages encrypted for $A$ and can sign in $A$'s name.
 
@@ -322,7 +370,7 @@ Certificates & From anyone, signed once by the authority & Trust in the authorit
     \item Hierarchical KDCs (local and global) limit master-key distribution and the damage of a compromised KDC. Session keys: per connection, or per period or number of transactions.
     \item Public-key encryption distributes symmetric keys (hybrid encryption), and Diffie--Hellman establishes one: $K = a^{x_A x_B} \bmod q$, secure as long as discrete logarithms are hard (not against quantum computers).
     \item Ephemeral DH gives forward secrecy; TLS~1.3 uses only ephemeral (EC)DH, now often hybrid with ML-KEM.
-    \item Without authentication of the exchanged public values, both Merkle's scheme and DH fall to a man in the middle. Public keys can be announced, kept in a directory, served by an authority, or bound to names by certificates.
+    \item Without authentication of the exchanged public values, both Merkle's scheme and DH fall to a man in the middle; a KDC resists it but needs a trusted third party and master keys. Public keys can be announced, kept in a directory, served by an authority, or bound to names by certificates.
 \end{itemize}
 \end{summary}
 
