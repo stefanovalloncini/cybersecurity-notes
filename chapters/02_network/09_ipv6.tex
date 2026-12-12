@@ -22,20 +22,22 @@ The lecturer called this last point \enquote{the very important thing}: \enquote
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=0.42cm, y=0.62cm,
-    fl/.style={draw, font=\scriptsize, align=center, inner sep=0pt, anchor=south west}]
-    \foreach \b in {0,8,16,24,31} \node[font=\tiny, text=themegray] at (\b+0.5,6.35) {\b};
-    \node[fl, minimum width=4*0.42cm, minimum height=0.62cm] at (0,5) {Version};
-    \node[fl, minimum width=8*0.42cm, minimum height=0.62cm] at (4,5) {Traffic Class};
-    \node[fl, minimum width=20*0.42cm, minimum height=0.62cm] at (12,5) {Flow Label};
-    \node[fl, minimum width=16*0.42cm, minimum height=0.62cm] at (0,4) {Payload Length};
-    \node[fl, minimum width=8*0.42cm, minimum height=0.62cm] at (16,4) {Next Header};
-    \node[fl, minimum width=8*0.42cm, minimum height=0.62cm] at (24,4) {Hop Limit};
-    \node[fl, minimum width=32*0.42cm, minimum height=1.24cm] at (0,2) {Source Address (16 bytes)};
-    \node[fl, minimum width=32*0.42cm, minimum height=1.24cm] at (0,0) {Destination Address (16 bytes)};
-    \draw[decorate, decoration={brace, amplitude=4pt}, themegray] (32.3,6) -- node[right=5pt, font=\scriptsize] {40 bytes} (32.3,0);
+\begin{tikzpicture}
+    \bitruler[0,4,12,16,24,31]
+    \bitfield{0}{0}{4}{Version}
+    \bitfield{4}{0}{8}{Traffic Class}
+    \bitfield[violet]{12}{0}{20}{Flow Label}
+    \bitfield{0}{1}{16}{Payload Length}
+    \bitfield{16}{1}{8}{Next Header}
+    \bitfield{24}{1}{8}{Hop Limit}
+    % the addresses are four rows each: \bitfield draws single rows, so they are plain field nodes
+    \node[field=strong, anchor=north west, minimum width=32\bitunit, minimum height=4\bitrowht]
+        at (0,-2\bitrowht) {Source Address (128 bits)};
+    \node[field=strong, anchor=north west, minimum width=32\bitunit, minimum height=4\bitrowht]
+        at (0,-6\bitrowht) {Destination Address (128 bits)};
+    \draw[brace] ($(32\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {40 bytes} ($(32\bitunit,-10\bitrowht)+(4pt,0)$);
 \end{tikzpicture}
-\caption{The IPv6 header (the address rows are shortened: each address takes four 32-bit rows).}
+\caption{The IPv6 header, 32 bits per row and to scale: the two addresses take 32 of its 40 bytes. The Flow Label (in violet) is the only field with no counterpart in the IPv4 header (\cref{fig:net-ipv4-header}).}
 \label{fig:net-ipv6-header}
 \end{figure}
 
@@ -43,11 +45,13 @@ The lecturer called this last point \enquote{the very important thing}: \enquote
     \item \textbf{Version} (4 bits): 6.
     \item \textbf{Traffic Class} (8 bits): the type of service, when the network differentiates traffic classes with different quality requirements.
     \item \textbf{Flow Label} (20 bits): identifies the flow the packet belongs to, so that routers can handle packets of the same flow consistently.
-    \item \textbf{Payload Length} (16 bits): size of the payload in bytes.
+    \item \textbf{Payload Length} (16 bits): size in bytes of everything after the fixed header, extension headers included.
     \item \textbf{Next Header} (8 bits): the type of the header that follows: a transport protocol (e.g.\ TCP, UDP) or an IPv6 extension header.
     \item \textbf{Hop Limit} (8 bits): decremented by one by each router, which discards the packet when it reaches 0 (the IPv4 TTL).
 \end{itemize}
 Compared with IPv4 (\cref{fig:net-ipv4-header}), the header length, the fragmentation fields (Identification, Flags, Offset: moved to a Fragment extension header, which only the source inserts and only the destination processes), the header checksum, and the options (replaced by extension headers) are gone. Type of Service became Traffic Class, Protocol became Next Header, TTL became Hop Limit, and Total Length became Payload Length, which no longer counts the 40-byte fixed header. The Flow Label is the only new field. A fixed header without checksum is what makes fast hardware processing easier (\cref{sec:net-icmp-dhcp-nat}).
+
+Beyond the slides: the extension headers form a chain. Each header says in its Next Header field what follows it: 6 for TCP, 17 for UDP, 58 for ICMPv6, or another extension header (0 Hop-by-Hop Options, 43 Routing, 44 Fragment, 50 and 51 for the IPsec headers ESP and AH, 60 Destination Options). A fragment of a TCP segment is thus an IPv6 header with Next Header 44, a Fragment header with Next Header 6, then the piece of the segment. Routers read the fixed header and, when present, the Hop-by-Hop Options; the rest of the chain is for the node the packet is addressed to.
 
 In class the field-by-field slide was skipped in favour of the side-by-side comparison. The IPv6 header, the lecturer observed, is made mostly of the two large addresses plus a few other things, while the IPv4 header carried much more information for additional functions, fragmentation first of all: it was decided that IPv4's fragmentation along the way should not be used any more, and if a packet must be fragmented, the source itself does it. Of the few remaining fields he pointed out the version, which tells IPv6 apart from IPv4; the traffic class, similar to the old type of service; and the flow label, which carries into the header the concept of flow seen earlier (\cref{sec:net-addressing}), a more modern idea absent from the IPv4 header, which can be used to link a set of packets together logically. The TTL survives as Hop Limit, with exactly the same logic.
 
@@ -88,7 +92,7 @@ In class: global unicast addresses are the equivalent of IPv4 public addresses, 
 The lecturer explained the absence of broadcast as a security choice: broadcast is a possible threat, since sending to everyone discloses information with no control over who sees it (the theme of \cref{sec:net-attacks}). The standards give a different reason: broadcast's function is \enquote{superseded by multicast addresses} (RFC 4291), which reach only the nodes concerned instead of interrupting every host on the link, as the solicited-node address below shows. Less exposure is at most a side benefit, and a partial one: the all-nodes group \texttt{ff02::1} still reaches every host on the link, and Router Advertisements are sent to it.
 \end{remark}
 
-The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface. A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \textbf{interface identifier}; /64 is the most typical case, not a universal rule for every link. In class: \enquote{by far the most typical case}, though not universal.
+The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface. A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \textbf{interface identifier}: here \texttt{2001:db8:1234}, \texttt{5678} and \texttt{::42} (that is, \texttt{0000:0000:0000:0042}). The /64 is, in the lecturer's words, \enquote{by far the most typical case}, not a universal rule for every link.
 
 \paragraph{Anycast.} A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no general prefix for anycast and the packet has no field saying \enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \enquote{which node} but \enquote{any reachable instance of a service}. (Beyond the slides, a few specific anycast addresses are defined, such as the Subnet-Router anycast address: a subnet's prefix with an all-zero interface identifier, which reaches one of the routers of that subnet.)
 
@@ -102,7 +106,7 @@ In class anycast was called \enquote{strictly forbidden} in IPv4 and non-existen
 
 \subsection{ICMPv6 and Neighbor Discovery}
 
-\textbf{ICMPv6} (RFC 4443) handles errors (Destination Unreachable, Packet Too Big, Time Exceeded, Parameter Problem) and diagnostics (Echo Request and Reply, the basis of \texttt{ping}). Packet Too Big replaces the IPv4 \enquote{fragmentation needed}, since routers no longer fragment. ICMPv6 is also used for \textbf{Neighbor Discovery} between nodes on the same link (RFC 4861).
+\textbf{ICMPv6} (RFC 4443) handles errors (Destination Unreachable, Packet Too Big, Time Exceeded, Parameter Problem: types 1 to 4) and diagnostics (Echo Request and Reply, types 128 and 129, the basis of \texttt{ping}). Packet Too Big replaces the IPv4 \enquote{fragmentation needed}, since routers no longer fragment: it tells the source the MTU of the link that refused the packet (beyond the slides: every IPv6 link must carry packets of at least 1280 bytes). ICMPv6 is also used for \textbf{Neighbor Discovery} between nodes on the same link (RFC 4861).
 
 After the break the lecturer started from a point made with ICMP (\cref{sec:net-icmp-dhcp-nat}): whatever IPv4 does with its ancillary protocols must be done by someone in IPv6 too. ICMPv6 is the control protocol: its errors and diagnostics are very similar to those of IPv4, and it also takes over the job of ARP, router discovery (asking which gateways lead out of the network), the check that an address is not duplicated, and a neighbor reachability check, which he presented as missing in IPv4, where reachability is checked with ping and redirects exist: similar functions with another methodology.
 
@@ -150,9 +154,33 @@ Redirect & Better next-hop indication & ICMP Redirect \\
 
 The lecturer introduced it with \enquote{DHCP here doesn't exist}: a node that starts takes a number and checks whether it is already in use; if so, it generates a new one. (Precisely, RFC 4862: a duplicate address is simply not assigned, and if it is a link-local address derived from the MAC address, IP on that interface should be disabled until someone intervenes; only randomised identifiers, the stable opaque ones of RFC 7217 and the temporary ones of RFC 8981, are generated again.) It then receives the router's advertisement, configures the default router, and joins the router's prefix to the locally generated part to build its global address, which belongs to the router's network. He called it a mechanism permitted by IPv6 that does not exist in IPv4 (beyond the slides: IPv4 only has link-local self-assignment in \texttt{169.254.0.0/16}, RFC 3927, used when no DHCP server answers) and liked it because it is fully stateless: there is no server to install, configure and keep alive. The host manages itself; the network only needs a router.
 
+\begin{example}[Interface identifier from the MAC address]
+Beyond the slides. The classic way to obtain the 64-bit interface identifier is the \emph{modified EUI-64} format (RFC 4291): split the 48-bit MAC address into two halves, insert \texttt{ff:fe} between them, and invert the seventh bit of the first byte (the universal/local bit). For \texttt{00:1a:2b:3c:4d:5e}: with \texttt{ff:fe} in the middle it becomes \texttt{00:1a:2b:ff:fe:3c:4d:5e}; the first byte \texttt{00} becomes \texttt{02}; the identifier is \texttt{021a:2bff:fe3c:4d5e}. The link-local address is then \texttt{fe80::21a:2bff:fe3c:4d5e} and, with the prefix \texttt{2001:db8:1::/64}, the global one is \texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e} (a single zero group is not shortened to \texttt{::}). Such an identifier follows the device from network to network, which is why current systems prefer random ones (see the last remark of this section).
+\end{example}
+
 \paragraph{DHCPv6.} Runs over UDP like DHCP (server port 547, client 546), in two modes: \emph{stateful}, where the server assigns addresses and leases (the basic sequence, Solicit, Advertise, Request, Reply, mirrors IPv4 DHCP); and \emph{stateless}, assigning no addresses, only additional network parameters. Beyond the slides, one difference from IPv4: DHCPv6 has no default-gateway option. The host always learns its routers from Router Advertisements, whose M and O flags also tell it whether to use stateful or stateless DHCPv6.
 
-\paragraph{IPv6 host start-up.} (1) Generate a link-local address and run DAD; (2) obtain prefix, router, and parameters via Router Solicitation and Advertisement; (3) obtain the global address via SLAAC or DHCPv6; (4) to deliver, resolve the L2 address of the next hop via Neighbor Solicitation and Advertisement. In class: without DHCPv6 no server is needed in the network for address configuration (DNS servers are still needed), only a gateway, \enquote{the big difference with respect to IPv4}.
+\paragraph{IPv6 host start-up.} The four steps, drawn in \cref{fig:net-ipv6-slaac} with the addresses of the example above: (1) generate a link-local address and run DAD; (2) obtain prefix, router, and parameters via Router Solicitation and Advertisement; (3) obtain the global address via SLAAC or DHCPv6; (4) to deliver, resolve the L2 address of the next hop via Neighbor Solicitation and Advertisement. In class: without DHCPv6 no server is needed in the network for address configuration (DNS servers are still needed), only a gateway, \enquote{the big difference with respect to IPv4}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[party] (h) at (0,0)    {New host};
+    \node[party=muted] (o) at (8.8,0)  {Other nodes};
+    \node[party] (r) at (13.4,0) {Router};
+    \foreach \n in {h, o, r} \draw[lifeline] (\n.south) -- ++(0,-6.3);
+    \draw[msg] (0,-1.2) -- node[lbl, above] {(a) NS for DAD, target \texttt{fe80::21a:2bff:fe3c:4d5e}} (8.8,-1.2);
+    \node[note, below] at (4.4,-1.2) {from {\upshape\ttfamily ::} to the solicited-node group {\upshape\ttfamily ff02::1:ff3c:4d5e}\\nobody answers: the link-local address is unique};
+    \draw[msg] (0,-3.1) -- node[lbl, above] {(b) Router Solicitation, to \texttt{ff02::2} (all routers)} (13.4,-3.1);
+    \draw[msg] (13.4,-4.1) -- node[lbl, above] {(c) Router Advertisement, to \texttt{ff02::1} (all nodes): prefix \texttt{2001:db8:1::/64}} (0,-4.1);
+    \node[dot] at (8.8,-4.1) {};
+    \node[note, below] at (6.7,-4.1) {default route {\upshape\ttfamily ::/0} via the source of the advertisement};
+    \draw[msg] (0,-5.45) -- node[lbl, above] {(d) NS for DAD, target \texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e}} (8.8,-5.45);
+    \node[note, below] at (4.4,-5.45) {nobody answers: the global address is assigned};
+\end{tikzpicture}
+\caption{Start-up of an IPv6 host with SLAAC (steps 1 to 3 of the text). The host checks its link-local address (a), asks for the routers (b), learns the prefix and the default router from the advertisement (c), and checks the global address it has built from the prefix (d). No server is involved.}
+\label{fig:net-ipv6-slaac}
+\end{figure}
 
 \begin{remark}[SLAAC, DHCPv6 and trust]
 The lecturer said that DHCPv6 exists but \enquote{shouldn't be used}, SLAAC being the preferred mechanism, and that the serverless design was chosen on purpose to avoid the vulnerability of the DHCP server. Both claims need qualifying. SLAAC is the default and is enough for many networks, but DHCPv6 is widely used in managed networks, where administrators want to control and log address assignment, and the two coexist: the M and O flags of Router Advertisements tell hosts whether to use DHCPv6 next to SLAAC. And SLAAC was designed for plug-and-play operation without servers (RFC 1971, 1996), not as a security measure. It does not remove the trust problem, it moves it: hosts believe any Router Advertisement, so a rogue router can play the part of a rogue DHCP server, as the lecturer himself pointed out a few minutes later (\cref{sec:net-attacks}).

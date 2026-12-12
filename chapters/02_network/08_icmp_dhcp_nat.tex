@@ -48,11 +48,72 @@ Timestamp / Reply & 13 / 14 & The request carries the originate time; the reply 
 
 \paragraph{The other messages.} Time Exceeded with code 0 is the router's answer to a TTL that was 1 on arrival and reached 0, after which the packet must not be forwarded any more. Code 1 comes from a destination reassembling a fragmented datagram: a timer starts with the first fragment, and if it expires before all fragments have arrived, the host discards what it has and tells the source. With a Redirect, a router tells a host that it is not the right gateway for a destination, and which one is. Echo and Echo Reply implement ping: testing reachability is the basic management task. In Cerroni's labs, after building and configuring an infrastructure, the first step is to check reachability, because if everything is configured correctly, reachability must be guaranteed; if it does not work, something was done wrong. The Timestamp messages are less popular and seldom used.
 
-\paragraph{Ping.} \texttt{ping DEST} checks whether DEST is reachable from the source: the source sends an ICMP Echo Request, and DEST, if reachable, answers with an Echo Reply. The output shows the size of the reply, DEST's address, the sequence number (on Unix/Linux), the TTL of the reply, the round-trip time (RTT), and statistics: lost packets, minimum, maximum and average RTT. The Windows options in the slides: \texttt{-n N} packets (one per second), \texttt{-l M} bytes per packet, \texttt{-t} until Ctrl-C, \texttt{-a} resolve the address to a name, \texttt{-f} set DF, \texttt{-i T} set the TTL, \texttt{-w} timeout in ms (\texttt{ping /?} for help). Beyond the slides: Linux \texttt{ping} runs until stopped by default and uses \texttt{-c} for the count, \texttt{-s} for the size, \texttt{-t} for the TTL, \texttt{-M do} to set DF, and \texttt{-W} for the timeout (in seconds).
+\paragraph{Ping.} \texttt{ping DEST} checks whether DEST is reachable from the source: the source sends an ICMP Echo Request, and DEST, if reachable, answers with an Echo Reply. For each reply the output shows its size, DEST's address, the sequence number (on Unix/Linux), the TTL of the reply and the round-trip time (RTT); at the end come the statistics: lost packets, minimum, average and maximum RTT. An illustrative run on Linux:
+\begin{minted}{text}
+$ ping -c 3 203.0.113.9
+PING 203.0.113.9 (203.0.113.9) 56(84) bytes of data.
+64 bytes from 203.0.113.9: icmp_seq=1 ttl=56 time=11.8 ms
+64 bytes from 203.0.113.9: icmp_seq=2 ttl=56 time=11.5 ms
+64 bytes from 203.0.113.9: icmp_seq=3 ttl=56 time=12.1 ms
 
-Nobody in class admitted to never having used ping. The lecturer noted that its options (packet size, number of packets, how often to send them) make it possible to build management applications that test the network continuously. In the output, the sequence numbers show whether all packets arrived, and the TTL, decremented on the way, shows how many gateways were crossed. Beyond the slides: the initial TTL depends on the sender's operating system (typically 64 on Linux and macOS, 128 on Windows), so the number of hops is the difference between it and the received value.
+--- 203.0.113.9 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 11.534/11.811/12.087/0.226 ms
+\end{minted}
+The 56 bytes of test data become 64 with the 8-byte ICMP header and 84 with the 20-byte IP header. \Cref{tab:net-ping} lists the options.
 
-\paragraph{Traceroute.} \texttt{tracert DEST} (Windows) shows the path followed from the source to DEST. The source sends Echo Requests with TTL increasing from 1 to 30 (by default). Each router decrements the TTL; the one that sees it reach 0 discards the packet and returns ICMP Time Exceeded, revealing its address. The probe with TTL $= k$ thus reveals the $k$-th hop, until DEST itself answers. The output lists, for each TTL, the DNS name and IP address of the node and the RTT. Linux \texttt{traceroute} uses UDP probes instead (beyond the slides: to unlikely high ports, so that the destination answers with Port Unreachable); for the principle, the lecturer said, it makes no difference.
+\begin{table}[H]
+\centering
+\caption{Options of \texttt{ping}. The Windows column is the slides' (\texttt{ping /?} for help); the Linux equivalents are added here.}
+\label{tab:net-ping}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Purpose & Windows & Linux \\
+\midrule
+Number of packets, one per second & \texttt{-n N} (default 4) & \texttt{-c N} (default: until Ctrl-C) \\
+Bytes of data in each packet & \texttt{-l M} (default 32) & \texttt{-s M} (default 56) \\
+Run until stopped with Ctrl-C & \texttt{-t} & the default \\
+Set the TTL to \texttt{T} & \texttt{-i T} & \texttt{-t T} \\
+Set the DF bit & \texttt{-f} & \texttt{-M do} \\
+Timeout for a reply & \texttt{-w} (milliseconds) & \texttt{-W} (seconds) \\
+Resolve the address into a DNS name & \texttt{-a} & \texttt{-H} (recent versions) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nobody in class admitted to never having used ping. The lecturer noted that its options (packet size, number of packets, how often to send them) make it possible to build management applications that test the network continuously. In the output, the sequence numbers show whether all packets arrived, and the TTL, decremented on the way, shows how many gateways were crossed. Beyond the slides: the TTL shown is that of the reply, which starts from the initial value of the replying host's operating system (typically 64 on Linux and macOS, 128 on Windows); the difference counts the routers on the way back, $64 - 56 = 8$ in the run above.
+
+\paragraph{Traceroute.} \texttt{tracert DEST} (Windows) shows the path followed from the source to DEST (\cref{fig:net-traceroute}). The source sends Echo Requests with TTL increasing from 1 to 30 (by default). Each router decrements the TTL; the one that sees it reach 0 discards the packet and returns ICMP Time Exceeded, revealing its address. The probe with TTL $= k$ thus reveals the $k$-th hop, until DEST itself answers. The output lists, for each TTL, the DNS name and IP address of the node and the RTT. Linux \texttt{traceroute} uses UDP probes instead; for the principle, the lecturer said, it makes no difference. Beyond the slides: the UDP probes go to high ports where no application is expected to listen (from 33434 upwards), so that DEST answers with Port Unreachable; \texttt{traceroute -I} sends Echo Requests like Windows; and both tools send three probes per TTL, which is why each line of the output has three RTTs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[host]   (s)  at (0,0)    {Source};
+    \node[router] (r1) at (3.3,0)  {R1};
+    \node[router] (r2) at (6.6,0)  {R2};
+    \node[router] (r3) at (9.9,0)  {R3};
+    \node[host]   (d)  at (13.2,0) {DEST};
+    \draw[link] (s) -- (r1) -- (r2) -- (r3) -- (d);
+    \foreach \n in {s, r1, r2, r3, d} \draw[lifeline] (\n.south) -- (\n |- 0,-5.7);
+    % probe k dies at hop k: the TTL written on each hop is the one the packet leaves with
+    \foreach \k/\who in {1/R1, 2/R2, 3/R3, 4/DEST} {
+        \pgfmathsetmacro{\y}{0.3-1.3*\k}
+        \draw[msg] (0,\y) -- (3.3*\k,\y);
+        \foreach \j in {1,...,\k} {
+            \pgfmathtruncatemacro{\ttl}{\k-\j+1}
+            \node[lbl, above] at (3.3*\j-1.65,\y) {TTL $= \ttl$};
+        }
+        \draw[flow weak] (3.3*\k,\y-0.5) -- (0,\y-0.5);
+        \ifnum\k<4
+            \node[lbl on] at (3.3*\k-1.65,\y-0.5) {Time Exceeded};
+        \else
+            \node[lbl on] at (6.6,\y-0.5) {Echo Reply (\texttt{tracert}) or Port Unreachable (\texttt{traceroute})};
+        \fi
+    }
+\end{tikzpicture}
+\caption{Traceroute over three routers. Each probe starts with a TTL one higher than the previous one and dies one hop further; each Time Exceeded message comes from the router where the probe died and so reveals it, and the answer of DEST ends the search.}
+\label{fig:net-traceroute}
+\end{figure}
 
 The catch, in his words: traceroute forces the gateways to do something that is not their core business, and since they are supposed to reply, this can be exploited for denial of service. So nowadays, especially in the core network, this function is often disabled: the gateway discards the expired packet without sending Time Exceeded. Very often a traceroute shows a few hops and then nothing more: the network hides its real topology. Beyond the slides: more precisely, routers usually rate-limit or filter the ICMP messages they generate; a silent router appears as a line of timeouts, and the hops after it may still show up if they answer (as in the first exercise below).
 
@@ -62,21 +123,43 @@ Beyond the slides. ICMP is useful to attackers too: ping sweeps discover which h
 
 \subsection{DHCP}
 
-The initial configuration of an IP interface can be manual or automatic. \textbf{DHCP} (Dynamic Host Configuration Protocol, RFC 2131 and 2132) configures automatically and dynamically the IP address, netmask, broadcast address, host name, default gateway, and DNS server. It runs over UDP: server on port 67, client on port 68.
+The initial configuration of an IP interface can be manual or automatic. \textbf{DHCP} (Dynamic Host Configuration Protocol, RFC 2131 and 2132) configures automatically and dynamically the IP address, netmask, broadcast address, host name, default gateway, and DNS server. It runs over UDP, server on port 67 and client on port 68, in four messages (\cref{fig:net-dhcp}):
 \begin{enumerate}
     \item \textbf{DHCPDISCOVER}: when a host activates its interface it \emph{broadcasts} a request looking for a DHCP server (it has no address yet);
     \item \textbf{DHCPOFFER}: each DHCP server that hears it replies proposing an IP address;
     \item \textbf{DHCPREQUEST}: the host accepts one of the offers and requests the configuration, identifying the chosen server;
     \item \textbf{DHCPACK}: the chosen server replies with the configuration parameters.
 \end{enumerate}
-A detailed analysis, with examples and traffic captures, is on the course's Virtuale page. Beyond the slides: the address is granted for a limited time, a \emph{lease}, which the client renews periodically.
+A detailed analysis, with examples and traffic captures, is on the course's Virtuale page. Beyond the slides: the address is granted for a limited time, a \emph{lease}. At half the lease (timer T1) the client asks the server that granted it for an extension, with a unicast DHCPREQUEST; if no answer has come by 87.5\% of the lease (T2), it broadcasts the request to any server; when the lease expires it must stop using the address.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[party] (c) at (0,0)    {Client};
+    \node[party] (a) at (8.4,0)  {Server A};
+    \node[party] (b) at (13.4,0) {Server B};
+    \foreach \n in {c, a, b} \draw[lifeline] (\n.south) -- ++(0,-5.6);
+    % the two broadcasts reach every server: a dot where the frame is also received
+    \draw[msg] (0,-1.1) -- node[lbl, above, pos=0.313] {(1) DHCPDISCOVER, broadcast} (13.4,-1.1);
+    \node[note, below] at (4.2,-1.1) {from {\upshape\ttfamily 0.0.0.0:68} to {\upshape\ttfamily 255.255.255.255:67}};
+    \node[dot] at (8.4,-1.1) {};
+    \draw[msg] (8.4,-2.3) -- node[lbl, above] {(2) DHCPOFFER: \texttt{192.168.10.50}} (0,-2.3);
+    \draw[msg] (13.4,-3.0) -- node[lbl, above, pos=0.2] {(2) DHCPOFFER: \texttt{192.168.10.77}} (0,-3.0);
+    \draw[msg] (0,-4.0) -- node[lbl, above, pos=0.313] {(3) DHCPREQUEST, broadcast: \texttt{.50} from server A} (13.4,-4.0);
+    \node[dot] at (8.4,-4.0) {};
+    \node[note, anchor=north east, align=right] at (13.3,-4.1) {not chosen: {\upshape\ttfamily .77} returns to the pool};
+    \draw[msg] (8.4,-5.2) -- node[lbl, above] {(4) DHCPACK: address, netmask, gateway, DNS, lease} (0,-5.2);
+\end{tikzpicture}
+\caption{The four DHCP messages with two servers on the LAN. The client has no address yet, so it broadcasts; the REQUEST is broadcast too, and by naming server A it also tells server B that its offer was not taken.}
+\label{fig:net-dhcp}
+\end{figure}
 
 In class: an interface is correctly configured with address, netmask, broadcast address, default gateway and DNS server (the host name is not strictly needed). In the past all this was written by hand; nowadays you connect to a network and it works, because somebody else gives you the information, and that somebody is DHCP. Like ARP, DHCP builds on the broadcast capability of layer 2. The DISCOVER, sent in broadcast on the LAN, asks: \enquote{I would like my interface configured; is there anyone who can do that?} Every server able to do it answers with an OFFER (\enquote{yes, I'm here}), carrying the proposed address and, usually, the other parameters. The client chooses among the offers with some logic built into its software, which the user does not control, and sends a REQUEST naming the chosen server and offer, again in broadcast. Why in broadcast, if the client already knows the server? Because in this way it tells the chosen server that it accepts, and implicitly tells every other server that made an offer that its offer is declined. The chosen server confirms with an ACK, which restates the configuration; after it, the interface is fully configured and working in the IP network.
 
-What is worth remembering, the lecturer said, is that DHCP needs broadcast: without it, it could not be implemented. Broadcast, he recalled, is not a mandatory feature, but it is very useful and exploited for many tasks. Precisely: on LANs it is native (\cref{sec:net-lan}); it is missing only on some other layer-2 technologies, such as point-to-point links and ATM or Frame Relay networks.
+What is worth remembering, the lecturer said, is that DHCP needs broadcast: without it, it could not be implemented. Broadcast, he recalled, is not a mandatory feature, but it is very useful and exploited for many tasks. Precisely: on LANs it is native (\cref{sec:net-lan}); it is missing only on some other layer-2 technologies, such as point-to-point links and ATM or Frame Relay networks. Beyond the slides: a broadcast stops at the router, so a network without a DHCP server of its own needs a \emph{relay agent} on its router, which passes the clients' requests on to a server elsewhere, in unicast.
 
 \begin{remark}[Rogue DHCP servers]
-Beyond the slides. DHCP is not authenticated, and the client accepts the first suitable offer. A rogue server in the broadcast domain can answer faster than the legitimate one and assign itself as default gateway or DNS server, putting itself in the middle of the victim's traffic. Switches counter it with \emph{DHCP snooping}: server messages (offers, acknowledgements) are accepted only from ports towards trusted servers. An attacker can also exhaust the legitimate server's pool with requests from fake MAC addresses (\emph{DHCP starvation}), often to make room for a rogue server; the countermeasures are rate limits on DHCP requests from untrusted ports and snooping's check that the client hardware address in the request matches the frame's source MAC address (port security, a limit on the MAC addresses learned per port, helps only against tools that also change the frame's source address). The lecturer's own treatment of these attacks, later in the same lecture, is in \cref{sec:net-attacks}.
+Beyond the slides. DHCP is not authenticated, and a client typically takes the first suitable offer. A rogue server in the broadcast domain that answers before the legitimate one can name itself as default gateway or DNS server, and so put itself in the middle of the victim's traffic. Switches counter it with \emph{DHCP snooping}: server messages (offers, acknowledgements) are accepted only from the ports that lead to the trusted servers. The lecturer's own treatment of the attacks on DHCP, later in the same lecture, is in \cref{sec:net-attacks}, with the exhaustion of the server's pool (\emph{DHCP starvation}) and the defences against it.
 \end{remark}
 
 \subsection{Private addresses}
@@ -85,9 +168,9 @@ After the break the lecturer summed up: ICMP helps check the operation of IP, pi
 
 \paragraph{Who assigns addresses.} Addresses are managed hierarchically. ICANN, through its IANA function, allocates blocks to the five \textbf{Regional Internet Registries} (RIRs): ARIN (North America), RIPE NCC (Europe, the Middle East and Central Asia), APNIC (Asia-Pacific), LACNIC (Latin America and the Caribbean) and AFRINIC (Africa). RIRs allocate to National and Local Internet Registries (NIRs, LIRs), typically Internet service providers, which assign addresses to the end users. In class: more or less one RIR per continent, with RIPE NCC, the European one, as the example.
 
-\paragraph{Exhaustion.} The timeline in the slides: IPv4 standardised by RFC 791 (September 1981); the ROAD group (Routing and Addressing) created in November 1991; the first description of the exhaustion problem, RFC 1338 (June 1992); CIDR (RFC 1519, September 1993) and NAT (RFC 1631, May 1994) proposed as remedies; IPv6 proposed with RFC 1883 (the slides date it December 1996; it was published in December 1995). In January 2011 IANA allocated its last free /8 blocks. The RIRs then started using their last /8: APNIC in April 2011, RIPE NCC in September 2012, LACNIC in June 2014, ARIN in September 2014, AFRINIC in March 2017. In November 2019 RIPE NCC allocated its last /22; since then requests wait in a queue for recovered addresses.
+\paragraph{Exhaustion.} The timeline in the slides: IPv4 standardised by RFC 791 (September 1981); the first commercial ISP, The World (1989); the ROAD group (Routing and Addressing) created in November 1991; the first description of the exhaustion problem, RFC 1338 (June 1992); CIDR (RFC 1519, September 1993) and NAT (RFC 1631, May 1994) proposed as remedies; IPv6 proposed with RFC 1883 (the slides date it December 1996; it was published in December 1995). On 3 February 2011 IANA handed out its last five free /8 blocks, one to each RIR (the slides mark January 2011: on 31 January the last two ordinary /8s had gone to APNIC, which triggered this final distribution). The RIRs then came down to their own last /8, handed out under restrictive rules: APNIC in April 2011, RIPE NCC in September 2012, ARIN in April 2014, LACNIC in June 2014, AFRINIC in March 2017. (The slides give June 2014 for ARIN and September 2014 for LACNIC; ARIN's pool was completely empty in September 2015.) In November 2019 RIPE NCC allocated its last /22; since then requests wait in a queue for recovered addresses.
 
-The lecturer stressed that exhausted does not mean that all addresses are used: they are all \emph{allocated}, inside networks assigned to someone. As in the trivial numbering plan of \cref{ex:net-plan}, addresses allocated to a network but unused cannot be taken away, unless the numbering policy leaves spare blocks completely free; the same happened at the scale of the Internet. Since January 2011 the free pool at the top is empty, and whoever wants addresses today must ask and queue until somebody gives some back, or obtain them from someone who sub-leases them. He presented the chart in the slides as the waiting time, near zero up to January 2011 and long since (he said the figures were years; they are days). Precisely: it is the RIPE NCC waiting list for recovered addresses, which starts in November 2019, when RIPE NCC allocated its last /22. The queue stayed almost empty until late 2021, then the number of LIRs in it rose to about 1250 in early 2023 and has drifted down since, while the waiting time peaked at about 600 days in 2025; at the time of the screenshot (early 2026), 785 LIRs were in the queue, and the one at its head had been waiting 473 days, more than a year.
+The lecturer stressed that exhausted does not mean that all addresses are used: they are all \emph{allocated}, inside networks assigned to someone. As in the trivial numbering plan of \cref{ex:net-plan}, addresses allocated to a network but unused cannot be taken away, unless the numbering policy leaves spare blocks completely free; the same happened at the scale of the Internet. Since January 2011, he said (precisely, 3 February), the free pool at the top is empty, and whoever wants addresses today must ask and queue until somebody gives some back, or obtain them from someone who sub-leases them. He presented the chart in the slides as the waiting time, near zero up to January 2011 and long since (he said the figures were years; they are days). Precisely: it is the RIPE NCC waiting list for recovered addresses, which starts in November 2019, when RIPE NCC allocated its last /22. The queue stayed almost empty until late 2021, then the number of LIRs in it rose to about 1250 in early 2023 and has drifted down since, while the waiting time peaked at about 600 days in 2025; at the time of the screenshot (early 2026), 785 LIRs were in the queue, and the one at its head had been waiting 473 days, more than a year.
 
 IPv4 addresses are many, but not enough for today's Internet. How can IPv4 still be used?
 
@@ -109,35 +192,83 @@ Motivation: overcome the shortage of IP addresses, sharing one or a few public a
 \paragraph{Why a translation is needed.} The lecturer started from a plain gateway between a private network and the Internet. A packet with a private destination is stopped on the way out, since the Internet routers know no route to it. A packet to a public server can reach it, but the replies are addressed to the private source address, and they are stopped at the boundary of the server's network, since the routing information about private addresses is not present anywhere. So the gateway must do more than read its forwarding table: it must modify the packets. A NAT gateway has two IP protocol stacks, one on the private side and one on the public side, joined by a \textbf{mapping function} that translates the addresses.
 
 \begin{example}[Basic NAT and NAPT]
-A gateway with internal address \texttt{192.168.10.254} on \texttt{192.168.10.0/24} connects it to the public network \texttt{137.204.191.0/24}; the external server is \texttt{137.204.191.140}.
+A gateway with internal address \texttt{192.168.10.254} connects \texttt{192.168.10.0/24} to the public network \texttt{137.204.191.0/24}; the external server is \texttt{137.204.191.140}.
 \begin{itemize}
-    \item \textbf{Basic NAT} (static or dynamic) maps each internal address to a public address of the gateway: \texttt{192.168.10.1:3123} $\to$ \texttt{137.204.191.141:3123} towards port 80; \texttt{192.168.10.2:5039} $\to$ \texttt{137.204.191.142:5039} towards port 22. The number of simultaneous translations is limited by the number of public addresses available.
-    \item \textbf{NAPT} also translates ports, so a single public address suffices. In the example the second host happened to choose the same source port as the first. The gateway recognises replies by the public port they are addressed to, so each internal address and port needs its own public port, and it assigns a different one:
-    \begin{center}
-    \begin{tabular}{@{}l l l@{}}
-    Internal endpoint & Public endpoint & Server \\
-    \texttt{192.168.10.1:3123} & \texttt{137.204.191.141:3123} & \texttt{137.204.191.140:80} \\
-    \texttt{192.168.10.2:3123} & \texttt{137.204.191.141:4131} & \texttt{137.204.191.140:22} \\
-    \end{tabular}
-    \end{center}
+    \item \textbf{Basic NAT} (static or dynamic) maps each internal address to one of the gateway's public addresses and leaves the ports alone: \texttt{192.168.10.1:3123} $\to$ \texttt{137.204.191.141:3123} towards port 80; \texttt{192.168.10.2:5039} $\to$ \texttt{137.204.191.142:5039} towards port 22. The number of simultaneous translations is limited by the number of public addresses available.
+    \item \textbf{NAPT} also translates ports, so a single public address, \texttt{137.204.191.141}, suffices (\cref{fig:net-napt}). In the slide the second host happens to choose the same source port as the first, 3123. The gateway recognises replies by the public port they are addressed to, so each internal address and port needs its own public port: host 1 keeps 3123, host 2 gets 4131.
 \end{itemize}
 \end{example}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ep/.style={field=#1, font=\scriptsize\ttfamily, minimum width=3.3cm, minimum height=5.2mm},
+    ep/.default=plain,
+    tag/.style={field=muted, minimum width=7mm, minimum height=5.2mm},
+    addr/.style={lbl, font=\scriptsize\ttfamily}]
+    % #1 centre x, #2 y of the arrow, #3 tone of the source, #4 source, #5 tone of the destination, #6 destination
+    \newcommand{\naptpacket}[6]{%
+        \node[tag, anchor=south east] at (#1-1.3,#2) {src};
+        \node[ep=#3, anchor=south west] at (#1-1.3,#2) {#4};
+        \node[tag, anchor=north east] at (#1-1.3,#2) {dst};
+        \node[ep=#5, anchor=north west] at (#1-1.3,#2) {#6};}
+    \node[party, minimum height=10mm] (h) at (0,0) {Host 2\\[-2pt]{\scriptsize\ttfamily\mdseries 192.168.10.2}};
+    \node[party=strong, minimum height=10mm] (g) at (6.2,0) {NAPT gateway};
+    \node[party, minimum height=10mm] (v) at (12.4,0) {Server\\[-2pt]{\scriptsize\ttfamily\mdseries 137.204.191.140}};
+    \node[addr, left=1pt of g] {192.168.10.254};
+    \node[addr, right=1pt of g] {137.204.191.141};
+    \node[note] at (3.1,0.8) {private network {\upshape\ttfamily 192.168.10.0/24}};
+    \node[note] at (9.3,0.8) {public network};
+    \foreach \n in {h, v} \draw[lifeline] (\n.south) -- ++(0,-3.6);
+    \draw[lifeline] (g.south) -- (6.2,-4.65);
+    % outgoing packet: the gateway rewrites the source
+    \draw[msg] (0,-1.55) -- (6.2,-1.55);
+    \draw[msg] (6.2,-1.55) -- (12.4,-1.55);
+    \naptpacket{3.1}{-1.55}{plain}{192.168.10.2:3123}{plain}{137.204.191.140:22}
+    \naptpacket{9.3}{-1.55}{orange}{137.204.191.141:4131}{plain}{137.204.191.140:22}
+    % reply: the gateway rewrites the destination
+    \draw[msg] (12.4,-3.3) -- (6.2,-3.3);
+    \draw[msg] (6.2,-3.3) -- (0,-3.3);
+    \naptpacket{9.3}{-3.3}{plain}{137.204.191.140:22}{plain}{137.204.191.141:4131}
+    \naptpacket{3.1}{-3.3}{plain}{137.204.191.140:22}{orange}{192.168.10.2:3123}
+    \node[stepno] at (0.5,-1.27) {1};
+    \node[stepno] at (6.7,-1.27) {2};
+    \node[stepno] at (11.9,-3.02) {3};
+    \node[stepno] at (5.7,-3.02) {4};
+    % translation table
+    \node[heading, anchor=south] at (6.2,-5.35) {Translation table of the gateway};
+    \foreach \t/\x in {internal endpoint/2.9, public endpoint/6.2, remote endpoint/9.5}
+        \node[ep=muted, font=\scriptsize] at (\x,-5.62) {\t};
+    \foreach \a/\b/\c/\y in {192.168.10.1:3123/137.204.191.141:3123/137.204.191.140:80/-6.14,
+                             192.168.10.2:3123/137.204.191.141:4131/137.204.191.140:22/-6.66} {
+        \node[ep] at (2.9,\y) {\a};
+        \node[ep] at (6.2,\y)  {\b};
+        \node[ep] at (9.5,\y) {\c};
+    }
+\end{tikzpicture}
+\caption{NAPT with a single public address, with the numbers of the slides. On the way out (1, 2) the gateway replaces the source address and port with its own; on the way back (3, 4) it restores the destination. The rewritten fields are in orange, and both come from the second row of the table. The server only ever sees \texttt{137.204.191.141}. Host 1 (not drawn) already holds public port 3123, so host 2's port 3123 is mapped to 4131.}
+\label{fig:net-napt}
+\end{figure}
+
 In class: basic NAT lets the private addresses be used locally, perhaps simply because it is easier, with occasional connectivity outside; but it saves nothing, since two internal hosts need two public addresses. (Precisely, that holds for static NAT; dynamic NAT shares a pool, and saves addresses when fewer hosts are active at once than there are public addresses.) Real NATs today share one public address among all the internal hosts. If two clients happen to pick the same source port, translating only the address would produce two flows with the same public address and port, and nobody could tell which packets come from which host. So the gateway, when it detects the collision, also translates the port: this is NAPT, the device everybody uses all the time. Any number of private hosts can then reach the outside through one or a few public addresses, multiplexing their connections on them. Precisely: in the slide the two connections go to different server ports (80 and 22), so they would still differ as TCP connections, which are identified by both endpoints; the ambiguity is complete when both go to the same server port. A NAPT avoids it anyway by giving each internal endpoint its own public port.
 
-\paragraph{Direction of connections.} Connections typically go from the private to the public network: the NAT records the active mappings in a table and performs the reverse translation when replies arrive. Whether an internal host can be contacted from outside depends on the NAT type and configuration. With \textbf{port forwarding}, the NAT lets in packets destined to specific ports, translating them to a chosen internal host: e.g.\ \texttt{137.204.191.141:80} $\to$ \texttt{192.168.10.1:80} and \texttt{137.204.191.141:8080} $\to$ \texttt{192.168.10.2:8080}, so two internal servers are reachable through one public address.
+\paragraph{Direction of connections.} Connections typically go from the private to the public network: the NAT records the active mappings in a table and performs the reverse translation when replies arrive. Whether an internal host can be contacted from outside depends on the NAT type and configuration. With \textbf{port forwarding}, the NAT lets in packets destined to specific ports, translating them to a chosen internal host: e.g.\ \texttt{137.204.191.141:80} $\to$ \texttt{192.168.10.1:80} and \texttt{137.204.191.141:8080} $\to$ \texttt{192.168.10.2:8080}, so two internal servers are reachable through one public address. Beyond the slides: a mapping does not live for ever. It is removed when the TCP connection closes, or after a period of silence (for UDP, which has no end of connection, typically a minute or two), which is why applications that must stay reachable through a NAT send periodic keepalives. ICMP has no ports: for Echo messages the gateway uses the Identifier in their place.
 
 The lecturer called this very important for cybersecurity. The mapping function keeps track of the private addresses and ports and of the public ones they are translated to, and must translate in both directions: private to public on the way out, public to private on the way in, since the internal hosts keep their private addresses. But when? If the mapping is created only when an internal host sends something out, and the reverse translation is applied only to what comes back, NAT becomes a little shield for the private network. Nobody outside even knows that an internal host exists, and packets sent to it are blocked at the NAT; only when the host itself starts talking to the outside does it reveal itself, creating a mapping through which packets from outside can now reach it. Not fully true in general, he warned, since NAT implementations differ, but this is the concept.
+
+\begin{warning}[NAT is not a firewall]
+The shield is a by-product of address translation, not a filtering policy. A NAT does not inspect what crosses an existing mapping and puts no limit on outbound connections (malware calling its controller gets out); port forwarding opens a hole on purpose; and some implementations accept on an open mapping packets from any outside source. IPv6 networks, moreover, normally have no NAT at all: there the firewall is the only barrier (\cref{sec:net-firewalls-vpn}).
+\end{warning}
 
 To offer a service from inside, port forwarding is configured: for instance, a web server on \texttt{192.168.10.1} and a rule that translates requests to \texttt{137.204.191.141:80} into \texttt{192.168.10.1}, so the packets reach the hidden server. Some may have done this on their home router, to reach a service at home from outside: either the inside host calls out first, or port forwarding is needed. The lecturer said the name comes from keeping the port while changing the address. Precisely, the name means that traffic arriving at a public port is forwarded to an internal host, and the port can be translated too (public port 8080 to internal port 80, for example). He announced that Cerroni will show how to configure NAT and port forwarding with \texttt{iptables}, the tool typically used under Linux, in a later lab (\enquote{not tomorrow, but next Saturday}).
 
 The slides also show a real capture through a NAT, made, as the lecturer pointed out, with the predecessor of Wireshark. Inside, host \texttt{192.168.10.174}, port 3770, loads a page from the web server \texttt{137.204.24.12:80}; outside, the same packets carry the source \texttt{137.204.57.76:3770}: only the address was rewritten, the port was kept.
 
-\paragraph{NAT and applications.} NAT should be transparent to applications: it modifies the IP and TCP/UDP headers but not the payload. This is a problem whenever an application carries IP addresses in its data. FTP, for example, uses two parallel connections: a control connection (TCP port 21) for commands and a data connection for transfers, whose parameters are carried in the data of the first. A NAT that does not understand FTP leaves an internal address in the payload.
+\paragraph{NAT and applications.} NAT should be transparent to applications: it modifies the IP and TCP/UDP headers but not the payload. This is a problem whenever an application carries IP addresses in its data. FTP, for example, uses two parallel connections: a control connection (TCP port 21) for commands and a data connection for transfers, whose parameters are carried in the data of the first. A NAT that does not understand FTP leaves an internal address in the payload. Beyond the slides, concretely: in FTP's active mode the client of the example would send \texttt{PORT 192,168,10,1,12,51}, that is \enquote{open the data connection to \texttt{192.168.10.1}, port $12 \cdot 256 + 51 = 3123$}: an address the server cannot reach, and a port for which the gateway has no mapping.
 
 In the lecturer's words, NAT is not always a solution, sometimes it is a problem: outside, packets come from one address and port, inside the numbers are different, so an application relying on them can break. FTP, not much used any more but around for a long time, agrees on the control channel which port the data channel will use; if a NAT on the way changes it, the connection cannot happen. Voice over IP is built in a similar way: the control plane sets up the connection between the two terminals, and if addresses and ports change along the way, the configuration it computed is no longer correct and the call does not work. Beyond the slides: NAT devices often include application-level helpers that rewrite such payloads for known protocols (FTP, SIP), and VoIP applications discover their public address and port with techniques such as STUN and ICE.
 
-\paragraph{The problems.} Private networks and NAT (at the end user and \enquote{carrier grade}, i.e.\ at the provider) compromise the ideal transparency of the Internet and break the separation of functions between layers: a router works at the network layer, but if it also performs NAT or firewall functions it must process transport-layer headers too. Moreover, the variable-size IPv4 header makes fast hardware processing inefficient (a high-end router handles hundreds of Gbit/s, i.e.\ hundreds of millions of packets per second), and IPv4 fragmentation and header checksum computation slow it down further. Still, NAT and NAPT let private numbering and global connectivity coexist and have greatly reduced the need for public IPv4 addresses: thanks to them, IPv4 is still extremely widespread despite address exhaustion.
+\paragraph{The problems.} Private networks and NAT (at the end user and \enquote{carrier grade}, i.e.\ at the provider, which then numbers its customers from the shared range \texttt{100.64.0.0/10} of RFC 6598, beyond the slides) compromise the ideal transparency of the Internet and break the separation of functions between layers: a router works at the network layer, but if it also performs NAT or firewall functions it must process transport-layer headers too. Moreover, the variable-size IPv4 header makes fast hardware processing inefficient (a high-end router handles hundreds of Gbit/s, i.e.\ hundreds of millions of packets per second), and IPv4 fragmentation and header checksum computation slow it down further. Still, NAT and NAPT let private numbering and global connectivity coexist and have greatly reduced the need for public IPv4 addresses: thanks to them, IPv4 is still extremely widespread despite address exhaustion.
 
 The lecturer's key points: private numbering is used very often, and should be used whenever a network has no specific need to go outside. This also solves the planning problem of \cref{ex:net-plan}: if the hosts do not need the Internet, each site can get a whole /24 out of \texttt{10.0.0.0/8}, with numbers that will never run out. If they do need the Internet, a NAT must be provided somewhere.
 
@@ -145,9 +276,9 @@ The lecturer's key points: private numbering is used very often, and should be u
 \begin{itemize}
     \item ICMP (RFC 792), carried directly in IP, part of the control plane: errors (Destination Unreachable 3, Time Exceeded 11, Redirect 5) and information (Echo 8/0, Timestamp 13/14). Error messages go back to the source and quote the IP header and first 8 bytes of the offending datagram.
     \item Destination Unreachable codes 0--1 come from gateways (no route; host not answering), 2--3 from the destination (protocol or port not active), 4 when DF forbids fragmentation: the basis of path MTU discovery.
-    \item Ping: Echo Request/Reply, RTT and losses; the first check after configuring a network. Traceroute: increasing TTL, each router at TTL 0 answers Time Exceeded; many routers no longer answer, hiding the topology.
-    \item DHCP (UDP 67/68): DISCOVER (broadcast), OFFER, REQUEST (broadcast, so that the other servers know they were declined), ACK; configures address, netmask, gateway, DNS. Needs broadcast; unauthenticated.
-    \item IANA/ICANN, RIRs, LIRs; the IANA pool emptied in January 2011, and addresses are allocated, not all used. Private ranges (RFC 1918): \texttt{10/8}, \texttt{172.16/12}, \texttt{192.168/16}; never routed on the Internet, so reusable everywhere.
+    \item Ping: Echo Request/Reply, RTT and losses; the first check after configuring a network. Traceroute: probes with increasing TTL (Echo on Windows, UDP on Linux), each router at TTL 0 answers Time Exceeded; many routers no longer answer, hiding the topology.
+    \item DHCP (UDP 67/68): DISCOVER (broadcast), OFFER, REQUEST (broadcast, so that the other servers know they were declined), ACK; configures address, netmask, gateway, DNS, for the duration of a lease. Needs broadcast; unauthenticated.
+    \item IANA/ICANN, RIRs, LIRs; the IANA pool emptied in early 2011, and addresses are allocated, not all used. Private ranges (RFC 1918): \texttt{10/8}, \texttt{172.16/12}, \texttt{192.168/16}; never routed on the Internet, so reusable everywhere.
     \item NAT rewrites addresses, NAPT addresses and ports; mapping table in both directions; created by outgoing traffic, so internal hosts are hidden until they talk; port forwarding for inbound access. Saves IPv4 addresses, hides the internal network (not a firewall), but breaks transparency, layering, and applications carrying addresses (FTP, VoIP).
 \end{itemize}
 \end{summary}
