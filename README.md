@@ -56,7 +56,8 @@ To build a self-test version without solutions, uncomment `\showsolutionsfalse` 
 Corrections and suggestions are welcome via issues or pull requests.
 
 - Each module is a chapter in `chapters/`; larger modules are split into one file per topic in a subfolder.
-- Use the provided environments: `definition`, `theorem`/`proof`, `example`, `remark`, `exercise`/`solution`, `summary`.
+- Use the provided environments: `definition`, `theorem`/`proof`, `example`, `remark`, `warning`, `exercise`/`solution`, `summary`.
+- Draw figures with the shared TikZ styles of `styles/notes-tikz.sty` (boxes, arrows, colour roles, packet and header layouts), not with per-figure styles.
 - Write accented characters directly in UTF-8. Run `make install-hooks` to enable the pre-commit check.
 
 ## License

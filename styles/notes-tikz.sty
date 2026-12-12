@@ -1,0 +1,119 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notes-tikz}[2026/12/12 Shared TikZ styles for the figures]
+
+% One visual language for every figure in the notes. Figures should be built from the styles
+% below instead of defining their own boxes, colours and arrows.
+%
+% Colour roles (the same meaning everywhere):
+%   blue    default: components, processes, honest parties
+%   strong  the same, emphasised
+%   plain   raw data: plaintext, ciphertext, payload
+%   muted   passive or background elements, public parameters
+%   orange  secrets and keys, or the result a figure is about
+%   green   trusted, verified, allowed
+%   red     the attacker, and whatever is forged, compromised or blocked (nothing else is red)
+%   violet  free accent
+%   l7, l4, l3, l2, l1   protocol layers: application, transport, network, link, physical
+%
+% Every node style takes the role as its value: \node[block=red], \node[data=orange], \node[field=l3].
+% Without a value it uses its default role.
+
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.geometric,shapes.symbols,shapes.misc,fit,
+    backgrounds,decorations.pathreplacing,matrix}
+
+\newlength{\bitunit}  \setlength{\bitunit}{4.2mm}    % width of one bit in a header diagram
+\newlength{\bitrowht} \setlength{\bitrowht}{6.2mm}   % height of one 32-bit row
+
+\tikzset{
+    >={Stealth[length=5.5pt, width=4.2pt]},
+    % ---- colour roles ------------------------------------------------
+    tone/.is choice,
+    tone/blue/.style   = {draw=themeblue!55!black,   fill=themeblue!8},
+    tone/strong/.style = {draw=themeblue!55!black,   fill=themeblue!22},
+    tone/plain/.style  = {draw=black!65,             fill=white},
+    tone/muted/.style  = {draw=themegray!85,         fill=themegray!11},
+    tone/orange/.style = {draw=themeorange!85!black, fill=themeorange!16},
+    tone/green/.style  = {draw=themegreen!85!black,  fill=themegreen!12},
+    tone/red/.style    = {draw=themered!90!black,    fill=themered!10},
+    tone/violet/.style = {draw=themeviolet!80!black, fill=themeviolet!10},
+    tone/l7/.style     = {draw=black!65, fill=themeblue!20},
+    tone/l4/.style     = {draw=black!65, fill=themeviolet!16},
+    tone/l3/.style     = {draw=black!65, fill=themegreen!20},
+    tone/l2/.style     = {draw=black!65, fill=themeorange!24},
+    tone/l1/.style     = {draw=black!65, fill=themegray!14},
+    % ---- lines ---------------------------------------------------------
+    flow/.style        = {->, line width=0.6pt, draw=black!75},        % data or control flow, a message
+    flow weak/.style   = {flow, dashed, draw=themegray},               % replies, optional or logical steps
+    flow bad/.style    = {flow, draw=themered},                        % what the attacker does
+    wire/.style        = {line width=0.6pt, draw=black!75},            % a flow line without a tip
+    link/.style        = {line width=0.8pt, draw=themegray},           % a physical link between devices
+    bus/.style         = {line width=1.4pt, draw=themegray, line cap=round},   % a shared LAN segment
+    lifeline/.style    = {line width=0.4pt, draw=themegray!60, dashed},        % sequence diagrams
+    brace/.style       = {decorate, decoration={brace, amplitude=4pt}, line width=0.5pt, draw=themegray},
+    brace mirror/.style = {decorate, decoration={brace, mirror, amplitude=4pt}, line width=0.5pt, draw=themegray},
+    % ---- text ----------------------------------------------------------
+    lbl/.style         = {font=\footnotesize, inner sep=2pt, align=center},   % a label next to something
+    lbl on/.style      = {lbl, fill=white, inner sep=1.5pt},                  % a label sitting on a line
+    note/.style        = {font=\scriptsize\itshape, text=themegray, inner sep=2pt, align=center},
+    heading/.style     = {font=\footnotesize\bfseries, inner sep=2pt},        % title of a panel
+    stepno/.style      = {circle, fill=themeblue!85!black, text=white, font=\scriptsize\bfseries,
+                          inner sep=0pt, minimum size=4.2mm},                 % a numbered step
+    % ---- boxes ---------------------------------------------------------
+    % block: a component, a phase, a concept
+    block/.style       = {tone=#1, rectangle, rounded corners=2pt, line width=0.5pt, font=\small,
+                          align=center, minimum height=7mm, inner xsep=6pt, inner ysep=3pt},
+    block/.default     = blue,
+    % data: a piece of data (sharp corners); op: an operation applied to data (rounded)
+    data/.style        = {tone=#1, rectangle, line width=0.5pt, font=\small, align=center,
+                          minimum width=10mm, minimum height=6mm, inner sep=2.5pt},
+    data/.default      = plain,
+    op/.style          = {tone=#1, rectangle, rounded corners=2pt, line width=0.5pt, font=\small,
+                          align=center, minimum width=10mm, minimum height=6mm, inner sep=2.5pt},
+    op/.default        = strong,
+    xor/.style         = {circle, draw=black!75, line width=0.5pt, fill=white, inner sep=0pt, minimum size=4mm,
+        path picture={\draw[line width=0.5pt, black!75]
+            (path picture bounding box.north) -- (path picture bounding box.south)
+            (path picture bounding box.west) -- (path picture bounding box.east);}},
+    dot/.style         = {circle, fill=black!75, inner sep=0pt, minimum size=2.4pt},   % a branch point
+    % panel: a frame around a group (use with fit); zone: a shaded area behind a group
+    panel/.style       = {draw=themegray!55, line width=0.4pt, dashed, rounded corners=3pt, inner sep=6pt},
+    zone/.style        = {tone=#1, draw opacity=0.45, line width=0.4pt, rounded corners=4pt, inner sep=7pt},
+    zone/.default      = muted,
+    % ---- sequence diagrams -----------------------------------------------
+    party/.style       = {block=#1, font=\small\bfseries, minimum width=18mm},
+    party/.default     = blue,
+    msg/.style         = {flow},
+    % ---- packets and headers -----------------------------------------------
+    % field: one cell of a packet; adjacent cells share their border
+    field/.style       = {tone=#1, draw=black!65, rectangle, line width=0.5pt, outer sep=0pt,
+                          font=\scriptsize, align=center, inner sep=1pt, minimum height=6mm},
+    field/.default     = plain,
+    % ---- networks ----------------------------------------------------------
+    host/.style        = {block=#1, font=\footnotesize, minimum width=13mm, minimum height=6mm, inner xsep=4pt},
+    host/.default      = blue,
+    switch/.style      = {block=#1, font=\footnotesize, minimum width=13mm, minimum height=6mm, inner xsep=4pt},
+    switch/.default    = l2,
+    router/.style      = {tone=#1, circle, line width=0.5pt, font=\footnotesize, align=center,
+                          inner sep=1pt, minimum size=8.5mm},
+    router/.default    = l3,
+    netcloud/.style    = {tone=#1, cloud, cloud puffs=11, cloud puff arc=120, aspect=2.2, line width=0.5pt,
+                          font=\footnotesize, align=center, inner sep=0.5pt},
+    netcloud/.default  = muted,
+    vertex/.style      = {tone=#1, circle, line width=0.5pt, font=\footnotesize\bfseries,
+                          inner sep=0pt, minimum size=5.5mm},                 % a node of a graph
+    vertex/.default    = blue,
+}
+
+% Header diagrams, 32 bits per row. Row 0 is the top row.
+%   \bitruler[<bit positions>]                 the numbers above the first row
+%   \bitfield[<tone>]{<first bit>}{<row>}{<width in bits>}{<text>}
+\newcommand{\bitruler}[1][0,8,16,24,31]{%
+    \foreach \notes@b in {#1}
+        \node[font=\tiny, text=themegray, anchor=south, inner sep=1.5pt]
+            at (\notes@b\bitunit+0.5\bitunit, 0) {\notes@b};}
+\newcommand{\bitfield}[5][plain]{%
+    \node[field=#1, anchor=north west, minimum width=#4\bitunit, minimum height=\bitrowht]
+        at (#2\bitunit, -#3\bitrowht) {#5};}
+
+\endinput
