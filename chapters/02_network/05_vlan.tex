@@ -1,6 +1,7 @@
 % Source: Callegati/Cerroni, Unit2 slides (LAN technologies), slides 30-48 (written from the slides only;
 %         announced in class on 28 Nov for the lecture of Friday 4 Dec, which instead started from
 %         the network layer, saying the data link layer had been dealt with; not covered as of 4 Dec).
+%         Added beyond the slides: STP costs, port states and timers, the size of a tagged frame.
 \section{Redundant Switches and VLANs}
 \label{sec:net-vlan}
 
@@ -17,11 +18,11 @@ Redundant links between switches improve reliability, but create \textbf{loops}.
 With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW1, which floods it on both links; SW2 floods each copy back on the other link, and the two copies keep circling in opposite directions, delivering a new copy to B at every turn.
 
 \begin{definition}[Spanning Tree Protocol]
-STP (IEEE 802.1D; today Rapid STP, 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree}. Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):
+STP (IEEE 802.1D; today Rapid STP, 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree} (\cref{fig:net-stp}). Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):
 \begin{enumerate}
-    \item they elect the \textbf{root bridge}: the switch with the lowest Bridge ID (priority, then MAC address);
-    \item each other switch keeps as \textbf{root port} the port with the lowest-cost path to the root;
-    \item on each link, one \textbf{designated port} forwards traffic;
+    \item they elect the \textbf{root bridge}: the switch with the lowest Bridge ID, a configurable priority followed by the switch's MAC address (the priority decides, the MAC address breaks ties);
+    \item each other switch keeps as \textbf{root port} its port with the lowest-cost path to the root;
+    \item on each link, one \textbf{designated port} forwards traffic: the one at the end closer to the root (so every port of the root is designated);
     \item all other ports are \textbf{blocked}: they carry no data frames.
 \end{enumerate}
 If a link or switch fails, blocked ports are re-enabled (in seconds with RSTP).
@@ -29,21 +30,27 @@ If a link or switch fails, blocked ports are re-enabled (in seconds with RSTP).
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    sw/.style={draw, rounded corners, fill=themeblue!10, minimum width=1.4cm, minimum height=0.7cm, font=\small},
-    pt/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt}]
-    \node[sw] (s1) at (0,2.2) {SW1};
-    \node[font=\scriptsize, above=1pt of s1] {root bridge (lowest ID)};
-    \node[sw] (s2) at (-2.6,0) {SW2};
-    \node[sw] (s3) at (2.6,0) {SW3};
-    \draw[thick] (s1) -- (s2) node[pt, pos=0.15] {D} node[pt, pos=0.85] {R};
-    \draw[thick] (s1) -- (s3) node[pt, pos=0.15] {D} node[pt, pos=0.85] {R};
-    \draw[thick, dashed, themegray] (s2) -- (s3) node[pt, pos=0.12] {D} node[pt, pos=0.88, text=red] {$\times$};
-    \node[font=\scriptsize, align=center, text=themegray] at (0,-0.6) {SW2--SW3: blocked, kept as backup};
+\begin{tikzpicture}[pt/.style={lbl on, font=\footnotesize\bfseries}]
+    \node[switch] (s1) at (0,2.6) {SW1};
+    \node[switch] (s2) at (-3.8,0) {SW2};
+    \node[switch] (s3) at (3.8,0) {SW3};
+    \node[lbl, above=1pt of s1] {priority 4096: root bridge};
+    \node[lbl, left=2pt of s2, align=right] {priority 32768\\MAC \texttt{\dots:02}};
+    \node[lbl, right=2pt of s3, align=left] {priority 32768\\MAC \texttt{\dots:03}};
+    \draw[link] (s1) -- node[pt, pos=0.2] {D} node[pt, pos=0.8] {R} (s2);
+    \draw[link] (s1) -- node[pt, pos=0.2] {D} node[pt, pos=0.8] {R} (s3);
+    \draw[link, dashed] (s2) -- node[pt, pos=0.1] {D} node[pt, pos=0.9, text=themered] {\large$\boldsymbol{\times}$}
+        node[note, below=3pt] {no data frames: kept as backup} (s3);
 \end{tikzpicture}
-\caption{STP on a triangle of switches: R = root port, D = designated port, $\times$ = blocked port. The SW2--SW3 link is activated only if SW1--SW2 or SW1--SW3 fails.}
+\caption{STP on a triangle of switches: R = root port, D = designated port, $\times$ = blocked port. SW1 has the lowest priority and becomes the root. SW2 and SW3 are equally far from it, so the lower Bridge ID wins their link: SW2 (same priority, lower MAC address) has the designated port, SW3's port is blocked. Frames between SW2 and SW3 travel through SW1; the direct link is activated only if SW1--SW2 or SW1--SW3 fails.}
 \label{fig:net-stp}
 \end{figure}
+
+\begin{remark}[Costs, states and timers]
+Beyond the slides. The cost of a path is the sum of the costs of its links (the faster the link, the lower its cost); ties are broken by the lower Bridge ID, as on the SW2--SW3 link of \cref{fig:net-stp}. The default priority is the same on every switch (32768), so unless the administrator lowers it on the intended root, the switch with the lowest MAC address wins, which may be the oldest and slowest one.
+
+A port does not jump from blocked to forwarding, because even a short-lived loop starts a storm. In classic STP it first spends 15\,s \emph{listening} (it only exchanges BPDUs) and 15\,s \emph{learning} (it also fills the MAC table). The root sends a BPDU every 2\,s, and a switch that hears none for 20\,s considers the path lost: after a failure, part of the LAN can stay cut off for 30 to 50 seconds. RSTP replaces the timers with a handshake between neighbouring switches and keeps a ready replacement for the root port (the \emph{alternate} port), so it usually recovers within a second or two; ports declared as connected to hosts (\emph{edge} ports) forward at once.
+\end{remark}
 
 \begin{remark}[STP is not authenticated]
 BPDUs are not authenticated: a rogue device can send BPDUs claiming to be the root (with a lower Bridge ID) and pull traffic through itself, or force continuous recomputations. The countermeasures named in the slides are \textbf{BPDU guard} and \textbf{root guard}. Beyond the slides: BPDU guard shuts down an access port (where only hosts should be) as soon as it receives a BPDU; root guard lets a port take part in STP but never accepts a root bridge through it.
@@ -73,29 +80,89 @@ Static VLANs are the usual choice. Beyond the slides, a security note: dynamic V
 \paragraph{VLANs across switches.} When a LAN is built with several switches, the same VLANs must exist on all of them, and a frame crossing the link between two switches must say which VLAN it belongs to.
 
 \begin{definition}[IEEE 802.1Q tag]
-A 4-byte \textbf{tag} inserted in the Ethernet header (after the source address), so that the same VLANs can be used on several interconnected switches:
+A 4-byte \textbf{tag} inserted in the Ethernet header, between the source address and the type field (\cref{fig:net-dot1q}), so that the same VLANs can be used on several interconnected switches:
 \begin{itemize}
     \item \textbf{TPID} (Tag Protocol Identifier), 16 bits, usually \texttt{0x8100}: it sits where the type field would be, so a receiver recognises a tagged frame;
     \item \textbf{PCP} (Priority Code Point, IEEE 802.1p), 3 bits: the frame's priority;
-    \item \textbf{DEI} (Drop Eligible Indicator), 1 bit: originally CFI, the MAC address format;
+    \item \textbf{DEI} (Drop Eligible Indicator), 1 bit: the frame may be dropped first under congestion. Originally CFI (Canonical Format Indicator), the MAC address format;
     \item \textbf{VID} (VLAN Identifier), 12 bits: the VLAN number, 1 to 4094 (0 and 4095 are reserved).
 \end{itemize}
 \end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[f/.style={field=#1, minimum height=9mm, anchor=west}, f/.default=l2]
+    \node[lbl, anchor=east] at (-0.2,0) {untagged};
+    \node[f, minimum width=1.9cm] (d0) at (0,0) {Destination\\6};
+    \node[f, minimum width=1.9cm] (s0) at (d0.east) {Source\\6};
+    \node[f, minimum width=1.4cm] (t0) at (s0.east) {Type\\2};
+    \node[f=plain, minimum width=2.8cm] (x0) at (t0.east) {Data + padding\\46--1500};
+    \node[f, minimum width=1.1cm] (c0) at (x0.east) {FCS\\4};
+    \node[lbl, anchor=east] at (-0.2,-1.9) {tagged};
+    \node[f, minimum width=1.9cm] (d1) at (0,-1.9) {Destination\\6};
+    \node[f, minimum width=1.9cm] (s1) at (d1.east) {Source\\6};
+    \node[f=strong, minimum width=1.6cm] (tp) at (s1.east) {TPID\\16 bits};
+    \node[f=strong, minimum width=0.9cm] (pc) at (tp.east) {PCP\\3};
+    \node[f=strong, minimum width=0.9cm] (de) at (pc.east) {DEI\\1};
+    \node[f=strong, minimum width=1.5cm] (vi) at (de.east) {VID\\12 bits};
+    \node[f, minimum width=1.4cm] (t1) at (vi.east) {Type\\2};
+    \node[f=plain, minimum width=2.8cm] (x1) at (t1.east) {Data + padding\\46--1500};
+    \node[f, minimum width=1.1cm] (c1) at (x1.east) {FCS\\4};
+    \draw[lifeline] (s0.south east) -- (tp.north west);
+    \draw[lifeline] (s0.south east) -- (vi.north east);
+    \draw[brace mirror] ($(tp.south west)+(0,-3pt)$) -- node[lbl, below=4pt] {802.1Q tag: 4 bytes, TPID = \texttt{0x8100}} ($(vi.south east)+(0,-3pt)$);
+    \node[note, below=3pt of c1] {recomputed};
+\end{tikzpicture}
+\caption{An Ethernet frame without and with the 802.1Q tag (sizes in bytes, in bits inside the tag). The tag takes the place of the type field, which moves 4 bytes to the right.}
+\label{fig:net-dot1q}
+\end{figure}
+
+Beyond the slides: the tag makes the largest frame 4 bytes longer, 1522 bytes instead of 1518, while the MTU stays 1500. Since the header changes, a switch that adds or removes the tag recomputes the FCS.
 
 \begin{definition}[Access and trunk ports]
 An \textbf{access} port belongs to a single VLAN and needs no tagging: the typical mode for ports connected to hosts, which are unaware of VLANs. A \textbf{trunk} port carries multiple VLANs, so 802.1Q tagging tells the VLAN of each frame: the typical mode for ports connected to other switches and to routers. A trunk can carry one \emph{untagged} VLAN (the \textbf{native VLAN}) and several tagged ones at the same time.
 \end{definition}
 
-\begin{remark}[VLAN hopping]
+In \cref{fig:net-vlan-trunk} a frame from A to C enters SW1 untagged on an access port of VLAN 10, crosses the trunk with a tag carrying VID 10, and leaves SW2 untagged on C's access port: the hosts never see the tag. A broadcast from A reaches C and R, not B or D.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[trunk/.style={link, line width=1.8pt}, ip/.style={lbl, font=\scriptsize\ttfamily}]
+    \node[switch] (s1) at (0,0) {SW1};
+    \node[switch] (s2) at (6.2,0) {SW2};
+    \node[router] (r) at (11.2,0) {R};
+    \node[host=blue] (a) at (-1.7,1.7) {A};
+    \node[host=violet] (b) at (1.7,1.7) {B};
+    \node[host=blue] (c) at (4.5,1.7) {C};
+    \node[host=violet] (d) at (7.9,1.7) {D};
+    \node[ip, above=0pt of a] {192.168.10.1};
+    \node[ip, above=0pt of b] {192.168.20.1};
+    \node[ip, above=0pt of c] {192.168.10.2};
+    \node[ip, above=0pt of d] {192.168.20.2};
+    \draw[link] (a) -- node[lbl on] {10} (s1);
+    \draw[link] (b) -- node[lbl on] {20} (s1);
+    \draw[link] (c) -- node[lbl on] {10} (s2);
+    \draw[link] (d) -- node[lbl on] {20} (s2);
+    \draw[trunk] (s1) -- node[lbl, above] {trunk} node[note, below] {tagged: VID 10, VID 20} (s2);
+    \draw[trunk] (s2) -- node[lbl, above] {trunk} node[note, below] {tagged: VID 10, VID 20} (r);
+    \node[ip, above=1pt of r, align=left] {eth0.10: 192.168.10.254\\eth0.20: 192.168.20.254};
+    \node[note] at (0,1.7) {access links:\\untagged};
+    \node[note] at (6.2,1.7) {access links:\\untagged};
+\end{tikzpicture}
+\caption{Two VLANs on two switches: VLAN 10 (A, C) and VLAN 20 (B, D), with the number on each access link giving the VLAN of the port. On the trunks every frame carries the tag of its VLAN. Router R has one sub-interface per VLAN on a single physical port.}
+\label{fig:net-vlan-trunk}
+\end{figure}
+
+\begin{warning}[VLAN hopping]
 From the slides: a misconfigured native VLAN enables \textbf{VLAN hopping} by \emph{double tagging}. Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \emph{switch spoofing}, has the attacker's port negotiate itself into a trunk (Cisco's DTP); against it, disable trunk negotiation on access ports.
-\end{remark}
+\end{warning}
 
 \subsection{Inter-VLAN routing}
 
 Different VLANs are different IP networks, so traffic between them must go through a router.
 \begin{itemize}
     \item In principle the router has one interface dedicated to each VLAN, connected to an access port of that VLAN. This is inefficient and does not scale: $n$ VLANs need $n$ router interfaces and $n$ switch ports.
-    \item More efficient and scalable: \textbf{virtual interfaces} (sub-interfaces). A single physical interface supporting 802.1Q is connected to a trunk port, and $n$ virtual interfaces are configured on it, each using the VLAN ID of its VLAN and an IP address in that VLAN's network. The logical topology is the same as with $n$ physical interfaces. (Beyond the slides, this set-up is often called \enquote{router on a stick}.)
+    \item More efficient and scalable: \textbf{virtual interfaces} (sub-interfaces). A single physical interface supporting 802.1Q is connected to a trunk port, and $n$ virtual interfaces are configured on it, each using the VLAN ID of its VLAN and an IP address in that VLAN's network, which the hosts of the VLAN use as default gateway (R in \cref{fig:net-vlan-trunk}). The logical topology is the same as with $n$ physical interfaces. (Beyond the slides, this set-up is often called \enquote{router on a stick}; on Linux the sub-interfaces are by convention named after the VLAN ID, as in \texttt{eth0.10}.)
 \end{itemize}
 
 \begin{example}[Two switches, three networks]

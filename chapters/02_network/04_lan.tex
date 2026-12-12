@@ -4,7 +4,8 @@
 %         Written from the slides only: the Ethernet dates and CSMA/CD, the frame fields (5-7), the
 %         I/G multicast bit, Wi-Fi (18-26: 802.11 service sets and addressing, bridging to 802.3),
 %         the filtering/aging/MAC-flooding details of the learning switch, the cabling standards and
-%         the switch-module example.
+%         the switch-module example. Added beyond the slides: how CSMA/CD works and why the frame
+%         has a minimum size, the cabling names, the U/L bit.
 \section{Local Area Networks}
 \label{sec:net-lan}
 
@@ -23,7 +24,9 @@ Other technologies are used locally but are not general-purpose LANs: Bluetooth 
 
 Ethernet was born at Xerox PARC in 1973 (published in 1976). A consortium of Digital Equipment Corporation, Intel and Xerox published the DIX Ethernet standard in 1980, which became IEEE~802.3 in 1983. It was originally a \textbf{shared bus} with a collision management protocol, CSMA/CD.
 
-\paragraph{From coaxial cable to twisted pair.} The historical cabling types, all at 10\,Mbit/s, show how the network card became integrated:
+\paragraph{CSMA/CD.} The slides only name it. Beyond the slides, how it works: on a shared cable one station at a time can transmit, and nobody hands out the turns. With \emph{Carrier Sense Multiple Access with Collision Detection} a station listens first and transmits only when the cable is silent. Two stations may still start at almost the same instant: their signals overlap and both frames are lost, a \textbf{collision}. A station keeps listening while it transmits, so it notices the collision, stops, and tries again after a random wait, drawn from a range that doubles at every new collision of the same frame. The stations whose transmissions can collide form a \textbf{collision domain}: on a bus, all of them. Detection only works if the sender is still transmitting when the collision comes back from the far end of the cable, so a frame must last at least one round trip of the largest allowed network: this is where the minimum frame size of 64 bytes (512 bits) comes from. On today's full-duplex links between a card and a switch there is nothing to collide with, and CSMA/CD is switched off.
+
+\paragraph{From coaxial cable to twisted pair.} The historical cabling types, all at 10\,Mbit/s, show how the network card became integrated. (Beyond the slides, the names read: 10\,Mbit/s, \emph{baseband} signalling, then the maximum segment length in hundreds of metres, 500 and about 200, or T for twisted pair.)
 \begin{itemize}
     \item \textbf{10Base5} (\enquote{thick Ethernet}): a thick, rigid coaxial cable, usually yellow, with no plugs. A station was attached with a clamp that pierced the cable to reach the conductor, and a transceiver cable linked it to the card inside the computer. The lecturer described it as an extension of the card's internal bus, since the interface was built in two or three pieces (technically, an AUI cable to an external transceiver, the MAU, clamped on the coaxial cable);
     \item \textbf{10Base2} (\enquote{thin Ethernet}): thin coaxial cable with BNC connectors, like a TV antenna plug. Still a bus, closed at both ends by \emph{terminators} so that the signal does not bounce back;
@@ -33,51 +36,81 @@ Ethernet was born at Xerox PARC in 1973 (published in 1976). A consortium of Dig
 \paragraph{The frame.} The fields of the frame, in transmission order (written from the slides; \cref{fig:net-eth-frame}):
 \begin{itemize}
     \item \textbf{preamble}: 7 bytes \texttt{10101010}, used by the receiver to synchronise on the bit timing;
-    \item \textbf{start frame delimiter} (SFD): \texttt{10101011}, marks the start of the frame;
+    \item \textbf{start frame delimiter} (SFD): 1 byte, \texttt{10101011}, marks the start of the frame;
     \item \textbf{destination} and \textbf{source address}: 6 bytes each;
-    \item \textbf{length/type}: in IEEE 802.3, the length of the data field ($\le 1500$); in Ethernet (DIX), the type of payload ($\ge$ \texttt{0x0600}, e.g.\ \texttt{0x0800} = IPv4). The two uses can coexist because the ranges do not overlap;
+    \item \textbf{length/type}: 2 bytes. In IEEE 802.3, the length of the data field ($\le 1500$); in Ethernet (DIX), the type of payload ($\ge$ \texttt{0x0600}, e.g.\ \texttt{0x0800} = IPv4). The two uses can coexist because the ranges do not overlap: \texttt{0x0600} is 1536, more than any valid length;
     \item \textbf{data}: 46--1500 bytes, the layer-3 packet (in 802.3, an LLC header and data); zero \textbf{padding} is added when the data are shorter than 46 bytes, so that the frame is at least 64 bytes;
-    \item \textbf{frame check sequence} (FCS): a CRC-32 to detect transmission errors.
+    \item \textbf{frame check sequence} (FCS): 4 bytes, a CRC-32 to detect transmission errors.
 \end{itemize}
-From destination address to FCS, a frame is 64 to 1518 bytes.
+The size of a frame is counted from the destination address to the FCS, without preamble and SFD: from $14 + 46 + 4 = 64$ to $14 + 1500 + 4 = 1518$ bytes.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    f/.style={draw, minimum height=0.7cm, font=\scriptsize, align=center, inner sep=1pt}]
-    \node[f, fill=themegray!15, minimum width=1.7cm] (p) at (0,0) {Preamble\\7};
-    \node[f, fill=themegray!15, minimum width=0.9cm, right=0pt of p] (s) {SFD\\1};
-    \node[f, fill=themeorange!25, minimum width=1.7cm, right=0pt of s] (d) {Dest.\ addr.\\6};
-    \node[f, fill=themeorange!25, minimum width=1.7cm, right=0pt of d] (a) {Src.\ addr.\\6};
-    \node[f, fill=themeorange!25, minimum width=1.4cm, right=0pt of a] (t) {Type/Len.\\2};
-    \node[f, fill=white, minimum width=3.4cm, right=0pt of t] (x) {Data + pad\\46--1500};
-    \node[f, fill=themeorange!25, minimum width=1.1cm, right=0pt of x] (c) {FCS\\4};
-    \draw[decorate, decoration={brace, mirror, amplitude=4pt}, themegray] (d.south west) -- node[below=5pt, font=\scriptsize] {64--1518 bytes} (c.south east);
+\begin{tikzpicture}[f/.style={field=#1, minimum height=9mm, anchor=west}, f/.default=l2]
+    \node[f=l1, minimum width=1.8cm] (p) at (0,0) {Preamble\\7};
+    \node[f=l1, minimum width=1.0cm] (s) at (p.east) {SFD\\1};
+    \node[f, minimum width=2.1cm] (d) at (s.east) {Destination\\6};
+    \node[f, minimum width=2.1cm] (a) at (d.east) {Source\\6};
+    \node[f, minimum width=2.1cm] (t) at (a.east) {Length/Type\\2};
+    \node[f=plain, minimum width=3.8cm] (x) at (t.east) {Data + padding\\46--1500};
+    \node[f, minimum width=1.2cm] (c) at (x.east) {FCS\\4};
+    \draw[brace] ($(d.north west)+(0,3pt)$) -- node[lbl, above=4pt] {header: 14 bytes} ($(t.north east)+(0,3pt)$);
+    \draw[brace mirror] ($(p.south west)+(0,-3pt)$) -- node[note, below=4pt] {synchronisation, not counted} ($(s.south east)+(0,-3pt)$);
+    \draw[brace mirror] ($(d.south west)+(0,-3pt)$) -- node[lbl, below=4pt] {frame: 64--1518 bytes} ($(c.south east)+(0,-3pt)$);
 \end{tikzpicture}
-\caption{The Ethernet frame (sizes in bytes).}
+\caption{The Ethernet frame (sizes in bytes). The data field is what the layers above see: its maximum, 1500 bytes, is the MTU of \cref{sec:net-ipv4}.}
 \label{fig:net-eth-frame}
 \end{figure}
 
 \subsection{MAC addresses}
 
 \begin{definition}[MAC address]
-A 48-bit (6-byte) address of the network card, written in hexadecimal (\texttt{00-60-b0-78-e8-fd}). The first three bytes identify the manufacturer, the last three are assigned by the manufacturer to each card. It is meant to be globally unique (unless locally administered). Types:
+A 48-bit (6-byte) address of the network card, written in hexadecimal (\texttt{00-60-b0-78-e8-fd}). The first three bytes identify the manufacturer, the last three are assigned by the manufacturer to each card (\cref{fig:net-mac}). It is meant to be globally unique (unless locally administered). Types:
 \begin{itemize}
-    \item \textbf{unicast}, e.g.\ \texttt{00-60-b0-78-e8-fd};
-    \item \textbf{multicast}: the least significant bit of the first byte, which is the first bit transmitted (the I/G bit), is 1;
-    \item \textbf{broadcast}: \texttt{ff-ff-ff-ff-ff-ff}, all ones.
+    \item \textbf{unicast}, e.g.\ \texttt{00-60-b0-78-e8-fd}: one card;
+    \item \textbf{multicast}: a group of cards. The least significant bit of the first byte (the I/G bit, individual/group) is 1. Each byte is sent least significant bit first, so this is the first bit on the wire;
+    \item \textbf{broadcast}: \texttt{ff-ff-ff-ff-ff-ff}, all ones, every card of the LAN.
 \end{itemize}
 \end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    by/.style={field=#1, minimum width=1.5cm, minimum height=7mm, font=\footnotesize\ttfamily, anchor=west},
+    bt/.style={field=#1, minimum width=0.7cm, font=\footnotesize\ttfamily, anchor=west}]
+    \node[by=strong] (b1) at (0,0) {00};
+    \node[by=strong] (b2) at (b1.east) {60};
+    \node[by=strong] (b3) at (b2.east) {b0};
+    \node[by] (b4) at (b3.east) {78};
+    \node[by] (b5) at (b4.east) {e8};
+    \node[by] (b6) at (b5.east) {fd};
+    \draw[brace] ($(b1.north west)+(0,3pt)$) -- node[lbl, above=4pt] {manufacturer code, 3 bytes} ($(b3.north east)+(0,3pt)$);
+    \draw[brace] ($(b4.north west)+(0,3pt)$) -- node[lbl, above=4pt] {card number, 3 bytes} ($(b6.north east)+(0,3pt)$);
+    % the first byte, bit by bit
+    \foreach \i in {0,...,5} \node[bt] (t\i) at (\i*0.7,-1.5) {0};
+    \node[bt=orange] (ul) at (4.2,-1.5) {0};
+    \node[bt=orange] (ig) at (4.9,-1.5) {0};
+    \draw[lifeline] (b1.south west) -- (t0.north west);
+    \draw[lifeline] (b1.south east) -- (ig.north east);
+    \node[note, anchor=south west, inner xsep=0pt] at (t0.north east) {first byte, bit by bit};
+    \node[lbl, anchor=west, align=left] (igl) at (6.3,-1.5) {I/G bit: 0 = one card (unicast),\\1 = a group (multicast)};
+    \node[lbl, anchor=west, align=left] (ull) at (6.3,-2.5) {U/L bit: 0 = set by the manufacturer,\\1 = locally administered};
+    \draw[wire] (ig.east) -- (igl.west);
+    \draw[wire] (ul.south) |- (ull.west);
+\end{tikzpicture}
+\caption{A MAC address. The two least significant bits of the first byte are flags: I/G tells a group address from an individual one, U/L tells whether the address was set locally instead of by the manufacturer.}
+\label{fig:net-mac}
+\end{figure}
 
 Wireshark shows the manufacturer's name next to each MAC address, because it reads the first three bytes as the manufacturer code; online lookup services do the same.
 
 \paragraph{Hard-wired in theory.} The lecturer explained why the MAC address, although logically hard-wired, is in practice stored in a memory that can be rewritten. The chip maker writes its own code and a serial number into the chip, but the chip ends up in a computer built by someone else, and in his account the convention is that the manufacturer code is that of whoever produces the final product, so the code must be changed along the way and the memory cannot be strictly read-only. (In practice the prefix belongs to whoever programs the address: many laptops of other brands carry adapters with Intel's prefix.)
 
-\begin{remark}[MAC spoofing]
+\begin{warning}[MAC spoofing: an address is not a credential]
 If the address can be rewritten, two cards can be given the same address, or a card can impersonate another: \textbf{MAC spoofing}. In the past the MAC address was often used as an identification or even authentication code (the lecturer's image: a tattoo on your arm, which works until someone prints the same tattoo). Wi-Fi networks whose only protection was a filter on MAC addresses could be entered simply by copying an authorised address. Spoofing in general (rewriting addresses) was announced for the following lectures.
 
-Beyond the slides: spoofing does not even require rewriting the card's memory, since the operating system can override the address in software (on Linux, \texttt{ip link set dev eth0 address \dots}). The second least significant bit of the first byte (the U/L bit) marks \emph{locally administered} addresses; modern phones and laptops use random locally administered addresses on Wi-Fi, different for each network, precisely so that the MAC address cannot be used to track them.
-\end{remark}
+Beyond the slides: an authorised address is easy to find, since MAC addresses travel unencrypted in every Wi-Fi frame, and spoofing does not even require rewriting the card's memory: the operating system can override the address in software (on Linux, \texttt{ip link set dev eth0 address \dots}). Such addresses should have the U/L bit set (\cref{fig:net-mac}), which marks them as \emph{locally administered}, though nothing enforces it. Modern phones and laptops use random locally administered addresses on Wi-Fi, different for each network, so that the MAC address cannot be used to track them.
+\end{warning}
 
 \subsection{Broadcast and the broadcast domain}
 
@@ -101,7 +134,7 @@ In class this was described as \enquote{hacking} the card. Beyond the slides: no
 
 Modern LANs have a central box, a network node built on purpose, with a cable from each computer's card. At first the box mimicked the old shared cable: whatever entered one port went out of all the others, so that broadcasting was preserved.
 \begin{itemize}
-    \item A \textbf{hub} emulates a bus: a single collision domain, and the throughput is shared, equal to the speed of a single port. With 10\,Mbit/s links the hub handles 10\,Mbit/s in total: one communication at a time.
+    \item A \textbf{hub} emulates a bus: all its ports are a single collision domain, and the throughput is shared, equal to the speed of a single port. With 10\,Mbit/s links the hub handles 10\,Mbit/s in total: one communication at a time.
     \item A \textbf{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}. Beyond the slides: the figures assume one-way, half-duplex exchanges. Switch ports normally work in full duplex, so each pair can send in both directions at once, and the same four ports can carry up to 40\,Mbit/s in and 40\,Mbit/s out.
 \end{itemize}
 Once people accepted that a LAN needs a box, the question was: why keep broadcasting everything just because it was so before? The move from hubs to switches, in the late 1990s, required switches to read MAC addresses and made LANs much faster. The lecturer considers it one of the real reasons for Ethernet's lasting success: had it stayed bound to the hub, something else would have replaced it.
@@ -129,7 +162,7 @@ Frame & What the switch does & Table after \\
 \midrule
 A $\to$ C & Learns A on port 1; C unknown, so floods on ports 2, 3, 4 & A:1 \\
 C $\to$ A & Learns C on port 3; A known, so forwards only on port 1 & A:1, C:3 \\
-B $\to$ broadcast & Learns B on port 2; broadcast is always flooded (ports 1, 3, 4) & A:1, C:3, B:2 \\
+B $\to$ broadcast & Learns B on port 2; a broadcast is always flooded (1, 3, 4) & A:1, C:3, B:2 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -149,7 +182,29 @@ Buildings are cabled according to standards (EIA/TIA 568, ISO 11801), based on u
     \item the cabinet also hosts the \emph{active} devices (switches, routers), e.g.\ a switch with three modules of 24 Fast Ethernet ports and one module with two fibre ports;
     \item \textbf{vertical cabling}: interconnects cabinets (usually across floors, though the name holds even on one floor), often over fibre.
 \end{itemize}
-Connectivity is made with \textbf{patch cords}, short cables with two RJ45 plugs that connect a patch-panel socket (i.e.\ a wall socket) to a switch port. The switch and the patch panel should have a comparable number of ports, otherwise there are cables with nowhere to go or unused ports.
+Connectivity is made with \textbf{patch cords}, short cables with two RJ45 plugs that connect a patch-panel socket (i.e.\ a wall socket) to a switch port (\cref{fig:net-cabling}). The switch and the patch panel should have a comparable number of ports, otherwise there are cables with nowhere to go or unused ports.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[host] (pc) at (0,0) {PC};
+    \node[block=muted, font=\footnotesize] (ws) at (1.9,0) {wall\\socket};
+    \node[block=muted, font=\footnotesize] (pp) at (6.7,0) {patch\\panel};
+    \node[switch] (sw) at (10.0,0) {Switch};
+    \node[switch] (sw2) at (14.2,0) {Switch};
+    \draw[link] (pc) -- (ws);
+    \draw[link] (ws) -- node[lbl, above] {horizontal cabling} node[note, below] {UTP, in the walls} (pp);
+    \draw[link] (pp) -- node[lbl, above] {patch cord} (sw);
+    \draw[link] (sw) -- node[lbl, above] {vertical cabling} node[note, below] {often fibre} (sw2);
+    \begin{scope}[on background layer]
+        \node[zone, fit=(pc)(ws), label={[heading]above:Office}] {};
+        \node[zone, fit=(pp)(sw), label={[heading]above:Network cabinet}] {};
+        \node[zone, fit=(sw2), label={[heading]above:Other cabinet}] {};
+    \end{scope}
+\end{tikzpicture}
+\caption{Structured cabling from the desk to the switch. Only the patch cord decides whether a wall socket is connected, and to which switch port: the rest is fixed.}
+\label{fig:net-cabling}
+\end{figure}
 
 \begin{remark}[Cabinets and wall sockets: two security lessons]
 Physical security is not part of the module, but an unguarded cabinet lets anyone tamper with the network: cabinets are normally locked and placed in dedicated rooms. In the historic building where the class meets (built around ninety years ago, when nobody thought of networks, and protected, so walls cannot be broken), the cabling runs in suspended ducts, visible in the corridors, and walking around you can see the cabinets.
