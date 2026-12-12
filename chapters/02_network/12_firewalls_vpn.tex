@@ -26,7 +26,9 @@ deny   icmp any host 10.0.1.54
 permit tcp  host 10.0.0.37 host 10.1.1.230
 deny   icmp 10.0.0.0 0.0.0.255 host 10.0.0.254
 \end{minted}
-The first discards ICMP from any source to host \texttt{10.0.1.54} (for instance, to hide it from ping sweeps); the second lets any TCP traffic from \texttt{10.0.0.37} to \texttt{10.1.1.230} through; the third discards ICMP sent from the whole network \texttt{10.0.0.0/24} to \texttt{10.0.0.254}. Beyond the slides, how to read them: a rule is \emph{action, protocol, source, destination}, and an address range is given as an address and a \textbf{wildcard mask}, for a prefix the bitwise complement of the netmask (Cisco also accepts non-contiguous masks), in which a 0 bit must match and a 1 bit is \enquote{don't care}. So \texttt{10.0.0.0 0.0.0.255} is \texttt{10.0.0.0/24}; \texttt{host X} abbreviates \texttt{X 0.0.0.0} (exactly one address), and \texttt{any} abbreviates \texttt{0.0.0.0 255.255.255.255}.
+The first discards ICMP from any source to host \texttt{10.0.1.54} (for instance, to hide it from ping sweeps); the second lets any TCP traffic from \texttt{10.0.0.37} to \texttt{10.1.1.230} through; the third discards ICMP sent from the whole network \texttt{10.0.0.0/24} to \texttt{10.0.0.254} (an address of that same network, so presumably the filter's own interface: the hosts of the LAN cannot ping their gateway).
+
+Beyond the slides, how to read them. A rule is \emph{action, protocol, source, destination}. A range of addresses is written as an address followed by a \textbf{wildcard mask}, in which a 0 bit means \enquote{must match} and a 1 bit \enquote{don't care}: for a prefix it is the bitwise complement of the netmask, so \texttt{10.0.0.0 0.0.0.255} is \texttt{10.0.0.0/24}. \texttt{host X} abbreviates \texttt{X 0.0.0.0} (exactly one address), and \texttt{any} abbreviates \texttt{0.0.0.0 255.255.255.255}. On a real device every line starts with \texttt{access-list} and the number of the list, and the list is then attached to an interface for one \textbf{direction} (\texttt{ip access-group 101 in} or \texttt{out}): a rule sees only the packets that cross that interface that way, so \enquote{source} and \enquote{destination} must be written from the point of view of those packets.
 
 \paragraph{Using the transport layer.} A packet filter can also use more detailed ACLs, with information taken from the transport header: source and destination ports.
 \begin{minted}{text}
@@ -42,10 +44,10 @@ A packet filter is, however, a \textbf{stateless} device: it checks packet by pa
     \item \textbf{default accept}: all traffic may pass except what the ACL explicitly lists; the list ends with \texttt{permit ip any any};
     \item \textbf{default deny} (recommended): all traffic is blocked except what the ACL explicitly lists; the list ends with \texttt{deny ip any any}.
 \end{itemize}
-Beyond the slides, why default deny is recommended: with it, a forgotten rule blocks some legitimate service, which users report at once; with default accept, a forgotten rule leaves a hole that nobody notices. Beyond the slides: on Cisco devices every ACL ends with an implicit \texttt{deny ip any any}, and since the first match wins, specific rules must come before general ones. If \texttt{deny ip 10.0.0.0 0.255.255.255 any} came first, a later \texttt{permit tcp host 10.0.0.37 host 10.1.1.230 eq 443} would never match.
+Beyond the slides, why default deny is recommended: with it, a forgotten rule blocks some legitimate service, which users report at once; with default accept, a forgotten rule leaves a hole that nobody notices. On Cisco devices every ACL ends with an implicit \texttt{deny ip any any}. Since the first match wins, specific rules must come before general ones: if \texttt{deny ip 10.0.0.0 0.255.255.255 any} came first, a later \texttt{permit tcp host 10.0.0.37 host 10.1.1.230 eq 443} would never match.
 
 \begin{remark}[Drop or reject?]
-Beyond the slides. REJECT is friendlier: a legitimate client learns at once that the service is not available, instead of waiting for a timeout, which is why it is common inside an organisation. DROP gives a scanner less information (the port simply does not answer) and never sends traffic towards a source address that may have been forged, so it is the usual choice on the side facing the Internet. Terminology varies between products: Linux has both DROP and REJECT (the latter with an ICMP error or, for TCP, a reset), while Cisco's \texttt{deny} may by default answer with an ICMP \enquote{administratively prohibited} (type 3, code 13) unless ICMP unreachables are disabled on the interface.
+Beyond the slides. REJECT is friendlier: a legitimate client learns at once that the service is not available, instead of waiting for a timeout, which is why it is common inside an organisation. DROP gives a scanner less information (the port simply does not answer) and never sends traffic towards a source address that may have been forged, so it is the usual choice on the side facing the Internet. Terminology varies between products: Linux has both DROP and REJECT (the latter answers with an ICMP port unreachable by default and, if asked, with a reset for TCP), while Cisco's \texttt{deny} may by default answer with an ICMP \enquote{administratively prohibited} (type 3, code 13) unless ICMP unreachables are disabled on the interface.
 \end{remark}
 
 \begin{example}[The same policy on Linux]
@@ -68,7 +70,7 @@ iptables -A FORWARD -p tcp -s 10.0.10.0/24 -d 10.0.1.254 --dport 80 \
 \end{itemize}
 It is more secure than a plain packet filter. If only outgoing connections are allowed, it prevents port scanning from the external network towards the internal one. It can mitigate attacks based on connection opening, such as the SYN flood, for example with a \textbf{SYN proxy}; the state table itself, however, can become a target.
 
-Beyond the slides, the details. In a SYN flood the attacker sends many SYN segments, often from forged addresses, and never completes the handshake, filling the server's queue of half-open connections. A SYN proxy answers the SYN itself (typically with SYN cookies, which encode the connection parameters in the initial sequence number so that no state is kept) and opens the connection to the server only when the client completes the handshake. The state table, on the other hand, has a finite size: a flood of new connections, or of UDP flows, fills it, and then the firewall starts refusing legitimate connections (state exhaustion). Linux's connection tracking (\texttt{conntrack}) classifies packets as NEW, ESTABLISHED, RELATED (a connection or ICMP error linked to a tracked one, such as FTP data) or INVALID (FTP data is recognised as RELATED only if the FTP helper, \texttt{nf\_conntrack\_ftp}, is loaded and, since Linux 4.7, explicitly attached to the control connection); UDP and ICMP have no connections, so they are tracked as pseudo-connections that expire after a timeout.
+Beyond the slides, the details. In a SYN flood the attacker sends many SYN segments, often from forged addresses, and never completes the handshake, filling the server's queue of half-open connections. A SYN proxy answers the SYN itself (typically with SYN cookies, which encode the connection parameters in the initial sequence number so that no state is kept) and opens the connection to the server only when the client completes the handshake. The state table, on the other hand, has a finite size: a flood of new connections, or of UDP flows, fills it, and then the firewall starts refusing legitimate connections (state exhaustion). Linux's connection tracking (\texttt{conntrack}) classifies packets as NEW, ESTABLISHED, RELATED (a connection or ICMP error linked to a tracked one, such as FTP data) or INVALID. UDP and ICMP have no connections, so they are tracked as pseudo-connections that expire after a timeout. An FTP data connection is recognised as RELATED only if the FTP helper (\texttt{nf\_conntrack\_ftp}) is loaded and, since Linux 4.7, explicitly attached to the control connection.
 
 \paragraph{Application-layer gateway (proxy).} The most thorough firewall works at the application layer. An \textbf{application-layer gateway} (ALG), or proxy:
 \begin{itemize}
@@ -95,7 +97,7 @@ Weaknesses & Blind to context; fooled by spoofing; replies need wide rules & Sta
 
 \subsection{Where to put a firewall}
 
-\paragraph{Host protection.} A firewall is a software or hardware filter that protects against unwanted access from outside the network. It can simply be a program installed on one's own PC, sitting between the applications and the network to protect the computer from external attacks; this is typical of home broadband access (ADSL, FTTH). Beyond the slides: all common operating systems include one (Windows Defender Firewall, the macOS application firewall, front ends to nftables such as \texttt{ufw} or \texttt{firewalld} on Linux). A host firewall also protects a laptop from the other hosts of its own LAN, say on a café's Wi-Fi, which a firewall at the border of the network cannot do.
+\paragraph{Host protection.} A firewall is a software or hardware filter that protects against unwanted access from outside the network. It can simply be a program installed on one's own PC, sitting between the applications and the network to protect the computer from external attacks; this is typical of home broadband access (ADSL, FTTH). Beyond the slides: all common operating systems include one (Windows Defender Firewall, the macOS application firewall, front ends to Netfilter such as \texttt{ufw} or \texttt{firewalld} on Linux). A host firewall also protects a laptop from the other hosts of its own LAN, say on a café's Wi-Fi, which a firewall at the border of the network cannot do.
 
 \paragraph{Network protection.} Or the firewall can be a dedicated machine filtering all traffic to and from a local network. Then:
 \begin{itemize}
@@ -109,28 +111,31 @@ Weaknesses & Blind to context; fooled by spoofing; replies need wide rules & Sta
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    host/.style={draw, rounded corners=2pt, fill=themeblue!10, minimum width=1.5cm, minimum height=0.55cm, font=\scriptsize, align=center},
-    dev/.style={draw, fill=themeorange!20, minimum width=1.4cm, minimum height=0.6cm, font=\scriptsize, align=center},
-    bus/.style={line width=1.2pt, themegray}]
-    \draw[bus] (0,0) -- (0,3.5);
-    \node[font=\scriptsize, above] at (0,3.5) {Internal LAN};
-    \foreach \y/\n in {0.5/1,1.7/2,2.9/3} {
-        \node[host] (h\n) at (-1.6,\y) {Host};
-        \draw (h\n) -- (0,\y);
+\begin{tikzpicture}
+    % internal LAN
+    \draw[bus] (0,0.1) coordinate (lanb) -- (0,3.3) coordinate (lant);
+    \foreach \y/\n in {0.5/1, 1.7/2, 2.9/3} {
+        \node[host] (h\n) at (-1.9,\y) {Host};
+        \draw[link] (h\n) -- (0,\y);
     }
-    \node[dev] (pf) at (2,1.7) {Packet\\filter};
-    \draw (0,1.7) -- (pf) -- (4,1.7);
-    \draw[bus] (4,0) -- (4,3.5);
-    \node[font=\scriptsize, above] at (4,3.5) {DMZ};
-    \node[host] (px) at (5.9,2.9) {Proxy};
-    \node[host] (srv) at (5.9,1.7) {Public servers};
-    \node[dev] (rt) at (5.9,0.5) {Border router};
-    \draw (4,2.9) -- (px);
-    \draw (4,1.7) -- (srv);
-    \draw (4,0.5) -- (rt);
-    \node[draw, ellipse, fill=themegray!10, font=\scriptsize, minimum width=1.8cm, minimum height=0.9cm] (inet) at (8.6,0.5) {Internet};
-    \draw (rt) -- (inet);
+    % packet filter between the LAN and the DMZ
+    \node[block=orange, font=\footnotesize] (pf) at (2.3,1.7) {Packet\\filter};
+    \draw[link] (0,1.7) -- (pf) -- (4.6,1.7);
+    % DMZ
+    \draw[bus] (4.6,0.1) coordinate (dmzb) -- (4.6,3.3) coordinate (dmzt);
+    \node[host] (px)  at (6.7,2.9) {Proxy};
+    \node[host] (srv) at (6.7,1.7) {Public servers};
+    \node[router] (rt) at (6.7,0.5) {R};
+    \node[lbl, below=1pt of rt] {border router};
+    \draw[link] (4.6,2.9) -- (px);
+    \draw[link] (4.6,1.7) -- (srv);
+    \draw[link] (4.6,0.5) -- (rt);
+    \node[netcloud] (inet) at (10.2,0.5) {Internet};
+    \draw[link] (rt) -- (inet);
+    \begin{scope}[on background layer]
+        \node[zone=green, fit={(h1.west |- 0,-0.45) (0,3.45)}, inner xsep=9pt, inner ysep=0pt, label={[heading]above:Internal LAN}] {};
+        \node[zone=orange, fit={(4.6,-0.45) (srv.east |- 0,3.45)}, inner xsep=9pt, inner ysep=0pt, label={[heading]above:DMZ}] {};
+    \end{scope}
 \end{tikzpicture}
 \caption{Packet filter and proxy with a demilitarised zone, after the slides. The internal LAN reaches the DMZ only through the packet filter; the proxy and the public servers live in the DMZ, which reaches the Internet through the border router.}
 \label{fig:net-dmz}
@@ -172,23 +177,23 @@ The header drawn in the slides, with the flags C, R, K, S, s, the Recur and Offs
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=0.42cm, y=0.62cm,
-    fl/.style={draw, font=\scriptsize, align=center, inner sep=0pt, anchor=south west}]
-    \foreach \b in {0,8,16,24,31} \node[font=\tiny, text=themegray] at (\b+0.5,4.35) {\b};
-    \newcommand{\grefld}[4]{\node[fl, minimum width=#3*0.42cm, minimum height=0.62cm] at (#1,#2) {#4};}
-    \grefld{0}{3}{1}{C}
-    \grefld{1}{3}{1}{}
-    \grefld{2}{3}{1}{K}
-    \grefld{3}{3}{1}{S}
-    \grefld{4}{3}{9}{Reserved0}
-    \grefld{13}{3}{3}{Ver}
-    \grefld{16}{3}{16}{Protocol Type}
-    \grefld{0}{2}{16}{Checksum (optional)}
-    \grefld{16}{2}{16}{Reserved1 (optional)}
-    \grefld{0}{1}{32}{Key (optional)}
-    \grefld{0}{0}{32}{Sequence Number (optional)}
+\begin{tikzpicture}
+    \bitruler[0,1,2,3,4,13,16,31]
+    \bitfield[strong]{0}{0}{1}{C}
+    \bitfield{1}{0}{1}{}
+    \bitfield[strong]{2}{0}{1}{K}
+    \bitfield[strong]{3}{0}{1}{S}
+    \bitfield{4}{0}{9}{Reserved0}
+    \bitfield{13}{0}{3}{Ver}
+    \bitfield{16}{0}{16}{Protocol Type}
+    \bitfield[muted]{0}{1}{16}{Checksum (if C = 1)}
+    \bitfield[muted]{16}{1}{16}{Reserved1 (if C = 1)}
+    \bitfield[muted]{0}{2}{32}{Key (if K = 1)}
+    \bitfield[muted]{0}{3}{32}{Sequence Number (if S = 1)}
+    \draw[brace] ($(32\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {4 bytes} ($(32\bitunit,-1\bitrowht)+(4pt,1pt)$);
+    \draw[brace] ($(32\bitunit,-1\bitrowht)+(4pt,-1pt)$) -- node[lbl, right=5pt] {optional} ($(32\bitunit,-4\bitrowht)+(4pt,0)$);
 \end{tikzpicture}
-\caption{The GRE header of RFC 2784 with the extensions of RFC 2890, 32 bits per row. The flags C, K and S say whether the checksum (with Reserved1), the key and the sequence number are present; the basic header is the first row only, 4 bytes.}
+\caption{The GRE header of RFC 2784 with the extensions of RFC 2890, 32 bits per row. The basic header is the first row. Each of the flags C, K and S announces one optional 4-byte row: the checksum (with Reserved1), the key and the sequence number, so the header is between 4 and 16 bytes long.}
 \label{fig:net-gre-header}
 \end{figure}
 
@@ -210,19 +215,18 @@ The encapsulated frame (\cref{fig:net-vxlan-frame}) carries an outer Ethernet he
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    blk/.style={draw, minimum height=1.15cm, font=\scriptsize, align=center, inner sep=1pt, anchor=west}]
-    \node[blk, minimum width=1.7cm, fill=themegreen!15] (eth) at (0,0) {Outer\\Ethernet\\14};
-    \node[blk, minimum width=1.7cm, fill=themeorange!15] (ip) at (eth.east) {Outer\\IPv4\\20};
-    \node[blk, minimum width=1.8cm, fill=themeorange!30] (udp) at (ip.east) {Outer UDP\\8\\(port 4789)};
-    \node[blk, minimum width=1.5cm, fill=themeblue!25] (vx) at (udp.east) {VXLAN\\8\\(VNI)};
-    \node[blk, minimum width=1.9cm, fill=themeblue!8] (ieth) at (vx.east) {Inner\\Ethernet\\header 14};
-    \node[blk, minimum width=2.4cm, fill=themeblue!8] (pl) at (ieth.east) {Inner payload\\(e.g.\ an IP\\packet)};
-    \node[blk, minimum width=0.9cm, fill=themegreen!15] (fcs) at (pl.east) {FCS\\4};
-    \draw[decorate, decoration={brace, amplitude=5pt}] (eth.north west) -- node[above=6pt, font=\scriptsize] {encapsulation: 50 bytes} (vx.north east);
-    \draw[decorate, decoration={brace, amplitude=5pt, mirror}] (ieth.south west) -- node[below=6pt, font=\scriptsize] {original frame, without its FCS} (pl.south east);
+\begin{tikzpicture}[hd/.style={field=#1, minimum height=12mm, anchor=west}]
+    \node[hd=l2, minimum width=1.8cm] (eth) at (0,0) {Outer\\Ethernet\\14};
+    \node[hd=l3, minimum width=1.8cm] (ip) at (eth.east) {Outer\\IPv4\\20};
+    \node[hd=l4, minimum width=2.1cm] (udp) at (ip.east) {Outer UDP\\dst port 4789\\8};
+    \node[hd=l7, minimum width=1.8cm] (vx) at (udp.east) {VXLAN\\24-bit VNI\\8};
+    \node[hd=l2, minimum width=1.8cm] (ieth) at (vx.east) {Inner\\Ethernet\\14};
+    \node[hd=plain, minimum width=3.2cm] (pl) at (ieth.east) {Inner payload\\(e.g.\ an IP packet)\\46--1500};
+    \node[hd=l2, minimum width=1.2cm] (fcs) at (pl.east) {Outer\\FCS\\4};
+    \draw[brace] ($(eth.north west)+(0,3pt)$) -- node[lbl, above=5pt] {VXLAN encapsulation: 50 bytes} ($(vx.north east)+(0,3pt)$);
+    \draw[brace mirror] ($(ieth.south west)+(0,-3pt)$) -- node[lbl, below=5pt] {the original frame, without its FCS} ($(pl.south east)+(0,-3pt)$);
 \end{tikzpicture}
-\caption{A VXLAN-encapsulated frame over IPv4, sizes in bytes. An outer 802.1Q tag adds 4 bytes, an outer IPv6 header 20 more.}
+\caption{A VXLAN-encapsulated frame over IPv4, sizes in bytes, with the colours of the layers (\cref{fig:net-encapsulation}): a whole layer-2 frame travels as the payload of a UDP datagram. An outer 802.1Q tag adds 4 bytes, an outer IPv6 header 20 more.}
 \label{fig:net-vxlan-frame}
 \end{figure}
 
@@ -232,9 +236,9 @@ A single IP network, \texttt{192.168.1.0/24}, extended over the global network: 
 
 Beyond the slides: how does a VTEP know where to send broadcasts, unknown unicasts and multicasts? RFC 7348 maps each VNI to an IP multicast group of the underlying network; in practice many deployments send a copy to every remote VTEP of the segment (\emph{ingress replication}), or use a control plane (BGP EVPN) that distributes the MAC and IP addresses behind each VTEP and can answer ARP requests locally. Without a control plane, VTEPs learn which remote VTEP each MAC address sits behind from the frames they decapsulate, just as a learning switch does (\cref{sec:net-lan}).
 
-\begin{remark}[Overlays and security]
+\begin{warning}[A tunnel is not a VPN]
 Beyond the slides. Neither GRE nor VXLAN authenticates or encrypts anything: whoever can send UDP packets to port 4789 of a VTEP can inject frames into any segment, choosing the VNI. The underlying network must therefore filter this traffic, and links outside one's control need encryption (IPsec, or MACsec at layer 2). Moreover, an overlay that extends a LAN across sites also extends its broadcast domain, and with it the local attacks that rely on it, such as ARP poisoning (\cref{sec:net-attacks}).
-\end{remark}
+\end{warning}
 
 \subsection{Virtual private networks}
 
@@ -258,6 +262,56 @@ The cryptographic tools behind them are those of the first chapter: symmetric en
 
 \paragraph{Network-to-network VPN.} An encrypted tunnel over the public network is created between two LANs, or two IP networks. Packets are encrypted on the public network, and the real addressing can be hidden there. VPN servers are normally co-located with the network gateways: the hosts deliver their packets to their gateway as usual (indirect delivery on the private network) and know nothing of the tunnel, which the gateways, also acting as VPN servers, build with IPsec.
 
+\Cref{fig:net-vpn-tunnel} follows one packet (the addresses are an example, beyond the slides). Host A sends it to host B with the private addresses of the two sites. Gateway A encrypts the whole packet and puts it inside a new one, addressed from its own public address to gateway B's: the routers of the Internet see only this outer header. Gateway B checks and decrypts the content and delivers the original packet, unchanged, on its LAN.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    c/.style={field=#1, anchor=west, minimum height=8mm},
+    ad/.style={lbl, font=\scriptsize\ttfamily}]
+    \node[host] (ha) at (0.9,0) {Host A};
+    \node[router] (ga) at (3.6,0) {GW\textsubscript{A}};
+    \node[netcloud] (inet) at (7.4,0) {Internet};
+    \node[router] (gb) at (11.2,0) {GW\textsubscript{B}};
+    \node[host] (hb) at (13.9,0) {Host B};
+    \draw[link] (ha) -- (ga) -- (inet) -- (gb) -- (hb);
+    \node[ad, below=1pt of ha] (haa) {10.1.0.5};
+    \node[ad, below=1pt of ga] (gaa) {192.0.2.1};
+    \node[ad, below=1pt of gb] (gba) {203.0.113.1};
+    \node[ad, below=1pt of hb] (hba) {10.2.0.7};
+    \draw[flow weak, <->] (ga.north east) to[bend left=22] node[lbl, above] {IPsec tunnel (ESP, tunnel mode)} (gb.north west);
+    \node[stepno] at (2.3,0.3) {1};
+    \node[stepno] at (7.4,0.75) {2};
+    \node[stepno] at (12.5,0.3) {3};
+    \begin{scope}[on background layer]
+        \node[zone=green, fit=(ha)(haa)(ga)(gaa), inner sep=6pt, label={[heading]above:Site A, 10.1.0.0/16}] {};
+        \node[zone=green, fit=(hb)(hba)(gb)(gba), inner sep=6pt, label={[heading]above:Site B, 10.2.0.0/16}] {};
+    \end{scope}
+    % the packet at the three points
+    \node[stepno] at (0.25,-1.9) {1};
+    \node[c=l3, minimum width=2.7cm] (a1) at (0.6,-1.9) {IP\\10.1.0.5 $\to$ 10.2.0.7};
+    \node[c=l4, minimum width=0.8cm] (a2) at (a1.east) {TCP};
+    \node[c=l7, minimum width=0.9cm] (a3) at (a2.east) {Data};
+    \node[stepno] at (9.75,-1.9) {3};
+    \node[c=l3, minimum width=2.7cm] (b1) at (10.1,-1.9) {IP\\10.1.0.5 $\to$ 10.2.0.7};
+    \node[c=l4, minimum width=0.8cm] (b2) at (b1.east) {TCP};
+    \node[c=l7, minimum width=0.9cm] (b3) at (b2.east) {Data};
+    \node[stepno] at (1.25,-3.4) {2};
+    \node[c=l3, minimum width=3.5cm] (t1) at (1.6,-3.4) {New IP\\192.0.2.1 $\to$ 203.0.113.1};
+    \node[c=muted, minimum width=0.9cm] (t2) at (t1.east) {ESP};
+    \node[c=orange, minimum width=2.7cm] (t3) at (t2.east) {IP\\10.1.0.5 $\to$ 10.2.0.7};
+    \node[c=orange, minimum width=0.8cm] (t4) at (t3.east) {TCP};
+    \node[c=orange, minimum width=0.9cm] (t5) at (t4.east) {Data};
+    \node[c=orange, minimum width=1.0cm] (t6) at (t5.east) {ESP\\trailer};
+    \node[c=muted, minimum width=0.8cm] (t7) at (t6.east) {ICV};
+    \draw[brace mirror] ($(t2.south west)+(0,-3pt)$) -- node[lbl, below=5pt] {authenticated} ($(t6.south east)+(0,-3pt)$);
+    \node[c=orange, minimum width=0.6cm, minimum height=4mm] (lg) at (12.7,-3.4) {};
+    \node[lbl, right=2pt of lg] {encrypted};
+\end{tikzpicture}
+\caption{A network-to-network VPN with IPsec. Inside the sites (1, 3) the packet carries the private addresses of the two hosts. On the Internet (2) it travels encrypted inside a new packet between the public addresses of the gateways: an observer sees neither the inner addresses nor the content.}
+\label{fig:net-vpn-tunnel}
+\end{figure}
+
 \begin{remark}[A VPN extends trust]
 Beyond the slides. A VPN protects packets in transit, nothing else: a roadwarrior whose laptop is compromised brings the attacker inside the network, with the privileges of a local host. This is one of the motivations of the \emph{zero trust} approach, in which no trust derives from network location alone and every access is decided per session (\cref{sec:vulnerabilities-defence}).
 \end{remark}
@@ -275,7 +329,7 @@ The IPsec documents, in their current versions:
 \begin{definition}[Security association]
 A \textbf{security association} (SA) is a \emph{unidirectional} relationship between a sender and a receiver, identified by the \textbf{Security Parameters Index} (SPI), the IP destination address, and the security protocol identifier (AH or ESP). An SA works in one of two modes: \textbf{transport mode} or \textbf{tunnel mode}.
 \end{definition}
-Beyond the slides: a bidirectional channel needs two SAs, one per direction. The SAs in use are kept in a Security Association Database; a Security Policy Database decides, packet by packet, whether traffic must be protected (and with which SA), may bypass IPsec, or must be discarded, so IPsec includes a filtering function of its own. Under RFC 4301 the receiver can usually find the SA from the SPI alone.
+Beyond the slides: a bidirectional channel needs two SAs, one per direction. The SAs in use, each with its keys, algorithms, sequence counter and lifetime, are kept in the \textbf{Security Association Database} (SAD). The \textbf{Security Policy Database} (SPD) decides, packet by packet, from addresses, protocol and ports, whether traffic must be protected (and with which SA), may bypass IPsec, or must be discarded, so IPsec includes a filtering function of its own. Under RFC 4301 the receiver can usually find the SA from the SPI alone.
 
 \paragraph{Protocols.} IPsec uses three protocols:
 \begin{itemize}
@@ -296,42 +350,52 @@ The mapping of the two phases onto IKEv2 deserves a precision. In IKEv2, \texttt
 
 \paragraph{ESP in transport and tunnel mode.} In \textbf{transport mode} the original IP header is kept: ESP inserts its header after it and appends a trailer to the payload; payload and trailer are encrypted with the keys agreed through IKE, and the IP header is updated (beyond the slides: the Protocol field becomes 50 and the length grows). Application data and transport header are encrypted; the IP header is not. In \textbf{tunnel mode} the whole original packet, IP header included, gets the ESP header and trailer and is encrypted, and a \textbf{new IP header} is generated in front: application data, transport header and original IP header are all encrypted (\cref{fig:net-esp-modes}). Beyond the slides, the fields: the ESP header holds the 32-bit SPI and a 32-bit sequence number (against replay); the trailer holds the padding (0--255 bytes, to fill the cipher's block), the pad length and a Next Header field that names what was encrypted (e.g.\ TCP, or IP in tunnel mode); when integrity is used, an Integrity Check Value (ICV) follows, computed over ESP header, payload and trailer, but never over the outer IP header. In the slides' diagrams (49--50) the second box labelled \enquote{encryption}, which covers ESP header, data and trailer and leaves the header readable, is this integrity computation, not a second encryption.
 
+\paragraph{Authentication Header.} AH provides integrity and authentication, but no confidentiality. In transport mode it is inserted between the original IP header and the transport header, and authenticates the whole packet \emph{except the mutable fields} of the IP header; in tunnel mode it follows a new IP header and authenticates the whole inner packet, and the new header too, except its mutable fields. Beyond the slides: the mutable fields are those that routers legitimately change on the way (in IPv4: DSCP/ECN, flags, fragment offset, TTL and header checksum), which the receiver cannot predict, so they are set to zero when computing the ICV; the addresses, instead, are covered. \Cref{fig:net-esp-modes} compares the four cases.
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-    blk/.style={draw, minimum height=0.6cm, font=\scriptsize, inner sep=1pt, anchor=west},
-    enc/.style={blk, fill=themeorange!25},
-    esp/.style={blk, fill=themeblue!15},
-    lbl/.style={font=\scriptsize, anchor=east}]
-    \node[lbl] at (-0.2,0) {Original};
-    \node[blk, minimum width=1.1cm] (o1) at (0,0) {IP};
-    \node[blk, minimum width=1.1cm] (o2) at (o1.east) {TCP};
-    \node[blk, minimum width=2.4cm] (o3) at (o2.east) {Data};
-    \node[lbl] at (-0.2,-2) {Transport mode};
-    \node[blk, minimum width=1.1cm] (t1) at (0,-2) {IP};
-    \node[esp, minimum width=1.3cm] (t2) at (t1.east) {ESP hdr};
-    \node[enc, minimum width=1.1cm] (t3) at (t2.east) {TCP};
-    \node[enc, minimum width=2.4cm] (t4) at (t3.east) {Data};
-    \node[enc, minimum width=1.75cm] (t5) at (t4.east) {ESP trailer};
-    \node[esp, minimum width=1.0cm] (t6) at (t5.east) {ICV};
-    \draw[decorate, decoration={brace, amplitude=4pt}] (t2.north west) -- node[above=5pt, font=\scriptsize] {integrity (ICV)} (t5.north east);
-    \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (t3.south west) -- node[below=5pt, font=\scriptsize] {encrypted} (t5.south east);
-    \node[lbl] at (-0.2,-4.3) {Tunnel mode};
-    \node[blk, minimum width=1.3cm, fill=themegray!15] (u1) at (0,-4.3) {New IP};
-    \node[esp, minimum width=1.3cm] (u2) at (u1.east) {ESP hdr};
-    \node[enc, minimum width=1.1cm] (u3) at (u2.east) {IP};
-    \node[enc, minimum width=1.1cm] (u4) at (u3.east) {TCP};
-    \node[enc, minimum width=2.4cm] (u5) at (u4.east) {Data};
-    \node[enc, minimum width=1.75cm] (u6) at (u5.east) {ESP trailer};
-    \node[esp, minimum width=1.0cm] (u7) at (u6.east) {ICV};
-    \draw[decorate, decoration={brace, amplitude=4pt}] (u2.north west) -- node[above=5pt, font=\scriptsize] {integrity (ICV)} (u6.north east);
-    \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (u3.south west) -- node[below=5pt, font=\scriptsize] {encrypted} (u6.south east);
+    c/.style={field=#1, anchor=west, minimum width=1.3cm},
+    rl/.style={lbl, anchor=east},
+    au/.style={lbl, below=5pt}]
+    % every row is aligned on the TCP segment, which starts at x = 3.9
+    \newcommand{\payload}[3]{%
+        \node[c=#2, minimum width=1.1cm] (tcp) at (3.9,#1) {TCP};
+        \node[c=#3, minimum width=2.4cm] (dat) at (5.0,#1) {Data};}
+    \newcommand{\esptail}[1]{%
+        \node[c=orange, minimum width=1.8cm] (trl) at (7.4,#1) {ESP trailer};
+        \node[c=muted, minimum width=1.0cm] (icv) at (9.2,#1) {ICV};}
+    \node[rl] at (-0.3,0) {Original packet};
+    \node[c=l3] at (2.6,0) {IP};
+    \payload{0}{l4}{l7}
+    \node[c=orange, minimum width=0.6cm, minimum height=4mm] (lg) at (8.3,0) {};
+    \node[lbl, right=2pt of lg] {encrypted};
+    \node[rl] at (-0.3,-1.45) {ESP, transport mode};
+    \node[c=l3] at (1.3,-1.45) {IP};
+    \node[c=muted] (eh) at (2.6,-1.45) {ESP hdr};
+    \payload{-1.45}{orange}{orange} \esptail{-1.45}
+    \draw[brace mirror] ($(eh.south west)+(0,-3pt)$) -- node[au] {authenticated} ($(trl.south east)+(0,-3pt)$);
+    \node[rl] at (-0.3,-2.9) {ESP, tunnel mode};
+    \node[c=l3] at (0,-2.9) {New IP};
+    \node[c=muted] (eh) at (1.3,-2.9) {ESP hdr};
+    \node[c=orange] at (2.6,-2.9) {IP};
+    \payload{-2.9}{orange}{orange} \esptail{-2.9}
+    \draw[brace mirror] ($(eh.south west)+(0,-3pt)$) -- node[au] {authenticated} ($(trl.south east)+(0,-3pt)$);
+    \node[rl] at (-0.3,-4.35) {AH, transport mode};
+    \node[c=l3] (ip) at (1.3,-4.35) {IP};
+    \node[c=muted] at (2.6,-4.35) {AH};
+    \payload{-4.35}{l4}{l7}
+    \draw[brace mirror] ($(ip.south west)+(0,-3pt)$) -- node[au] {authenticated, except the mutable fields of the IP header} ($(dat.south east)+(0,-3pt)$);
+    \node[rl] at (-0.3,-5.8) {AH, tunnel mode};
+    \node[c=l3] (ip) at (0,-5.8) {New IP};
+    \node[c=muted] at (1.3,-5.8) {AH};
+    \node[c=l3] at (2.6,-5.8) {IP};
+    \payload{-5.8}{l4}{l7}
+    \draw[brace mirror] ($(ip.south west)+(0,-3pt)$) -- node[au] {authenticated, except the mutable fields of the new IP header} ($(dat.south east)+(0,-3pt)$);
 \end{tikzpicture}
-\caption{ESP in transport and tunnel mode, with integrity. Shaded orange: the encrypted part. The IP header in front of ESP is never encrypted nor covered by the ICV.}
+\caption{ESP (with integrity) and AH in transport and tunnel mode. Orange cells are encrypted, a brace marks what the ICV authenticates (in AH the ICV is inside the AH header). ESP hides the content but never covers the IP header in front of it; AH hides nothing but covers that header too.}
 \label{fig:net-esp-modes}
 \end{figure}
-
-\paragraph{Authentication Header.} AH provides integrity and authentication, but no confidentiality. In transport mode it is inserted between the original IP header and the transport header, and authenticates the whole packet \emph{except the mutable fields} of the IP header; in tunnel mode it follows a new IP header and authenticates the whole inner packet, and the new header too, except its mutable fields. Beyond the slides: the mutable fields are those that routers legitimately change on the way (in IPv4: DSCP/ECN, flags, fragment offset, TTL and header checksum), which the receiver cannot predict, so they are set to zero when computing the ICV; the addresses, instead, are covered.
 
 \begin{remark}[AH, ESP and NAT]
 Beyond the slides. Because AH authenticates the IP addresses, any NAT on the path, which rewrites them, makes every packet fail the check: AH and NAT are incompatible. ESP does not protect the outer header, so in tunnel mode a rewritten address is harmless (in transport mode the encrypted TCP or UDP checksum still covers the original addresses, through the pseudo-header, and needs the fix-ups of RFC 3948), but NAPT also needs port numbers to tell hosts apart (\cref{sec:net-icmp-dhcp-nat}) and ESP has none. NAT traversal solves this: IKE detects the presence of a NAT during its first exchange and moves to UDP port 4500, and ESP packets are then encapsulated in UDP (RFC 3948), giving the NAT ports to translate. Since ESP with integrity already protects everything that matters except the outer header, whose protection has little value, AH is rarely used today; the current algorithm requirements for ESP (RFC 8221) make AES-GCM, an authenticated encryption mode (\cref{subsec:ae}), mandatory to implement and recommend authenticated encryption in general. IKEv1 itself is deprecated (RFC 9395, 2023): new deployments use IKEv2.
@@ -370,7 +434,9 @@ ESP with authentication & Encrypts and authenticates the IP payload, but not the
 \end{tabularx}
 \end{table}
 
-The middle row, ESP without authentication, is allowed by RFC 4303 but discouraged: encryption alone does not stop an attacker from modifying ciphertext, and some modes (CBC) then let the changes reach the plaintext in a controlled way. In practice ESP is always used with integrity, today mostly through an authenticated encryption algorithm.
+\begin{warning}[Encryption without integrity]
+The middle row, ESP without authentication, is allowed by RFC 4303 but must be avoided: encryption alone does not stop an attacker from modifying the ciphertext, and some modes (CBC) then let the changes reach the plaintext in a controlled way. In practice ESP is always used with integrity, today mostly through an authenticated encryption algorithm.
+\end{warning}
 
 \begin{summary}
 \begin{itemize}
