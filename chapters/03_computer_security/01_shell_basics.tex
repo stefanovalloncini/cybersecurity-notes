@@ -28,9 +28,14 @@ ls -ls *.sh
 \end{minted}
 Lines starting with \texttt{\#} are comments. The first line, the \emph{shebang} \texttt{\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\texttt{chmod +x hello.sh}, then \texttt{./hello.sh}). In class the scripts were run by naming the shell instead (\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \texttt{*.sh} is already an \emph{expansion}: the shell replaces it with the names of all files ending in \texttt{.sh} before \texttt{ls} runs (\cref{sec:shell-expansions}).
 
-\begin{remark}[\texttt{sh} is not always bash]
-Beyond the slides. The slides and the lecture also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash}, a minimal POSIX shell. Substrings \texttt{\$\{v:0:7\}} and \texttt{source} are bash features and fail there with an error. Brace expansion is worse: dash leaves the braces as they are, so \texttt{mkdir -p docs/\{2030,2031\}} silently creates a single directory literally called \texttt{\{2030,2031\}}. Run bash scripts with \texttt{bash}, or make them executable with a \texttt{\#!/bin/bash} shebang. Also, the \texttt{/bin/bash} of macOS is the old version 3.2; a few details below differ from bash~4 and~5, and are pointed out where they matter.
-\end{remark}
+\begin{warning}[\texttt{sh} is not always bash]
+Beyond the slides. The slides and the lecture also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash}, a minimal POSIX shell that lacks several bash features used in this chapter:
+\begin{itemize}
+    \item substrings \texttt{\$\{v:0:7\}} (\enquote{Bad substitution}) and \texttt{source} (\enquote{not found}) are errors, and after a failed \texttt{source} the script simply carries on with the next line, without the variables it was supposed to load;
+    \item brace expansion fails without any message: dash leaves the braces as they are, so \texttt{mkdir -p docs/\{2030,2031\}} creates a single directory literally called \texttt{\{2030,2031\}}.
+\end{itemize}
+Run bash scripts with \texttt{bash}, or make them executable with a \texttt{\#!/bin/bash} shebang. Also, the \texttt{/bin/bash} of macOS is the old version 3.2; a few details below differ from bash~4 and~5, and are pointed out where they matter.
+\end{warning}
 
 \subsection{Command-line structure}
 
@@ -54,7 +59,7 @@ Beyond the slides: \texttt{type -a} \emph{name} tells which kind a command is, a
 
 \paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \textbf{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class, the options were shown to change the output of \texttt{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du}, whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: as the lecturer said, they are looked up in the documentation.
 
-\paragraph{Help and manual.} \texttt{help} documents the bash built-ins (\texttt{help -s cd} prints a one-line synopsis such as \texttt{cd [-L|-P] [dir]}); \texttt{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}.
+\paragraph{Help and manual.} \texttt{help} documents the bash built-ins: \texttt{help -s cd} prints a one-line synopsis (\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \texttt{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \texttt{-{}-help}.
 
 \begin{remark}[Copying commands from the slides]
 In the PDF of the slides many options are typeset with an en dash instead of a hyphen (\enquote{\texttt{ls –l}}, \enquote{\texttt{grep –i}}). Copied into a terminal, the en dash is not an option marker: \texttt{ls} looks for a file called \enquote{–l} and fails. Retype the hyphens.
@@ -72,7 +77,9 @@ NAME = 8        # NAME: command not found
 $NAME=8         # Angelo=8: command not found
 echo $NAME      # Angelo   (unchanged)
 \end{minted}
-The class went through this example line by line. \texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above: the shell first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist.
+The class went through this example line by line. \texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above. A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist (the result of an expansion is never read again as an assignment).
+
+For the same reason a value that contains spaces must be quoted, as in the exercise below: \mintinline{bash}{MSG="Hello World"}. Without the quotes, \texttt{MSG=Hello World} is the command \texttt{World}, run with \texttt{MSG=Hello} in its environment: \enquote{World: command not found}, and \texttt{MSG} stays unset.
 
 \begin{summary}
 \begin{itemize}
@@ -80,7 +87,8 @@ The class went through this example line by line. \texttt{NAME = 8} is not an as
     \item A command line is split into tokens; the first word is the command, the rest are arguments; arguments starting with \texttt{-} are options, and can be grouped.
     \item Processing order: tokenization, expansions, redirections, execution.
     \item Commands are built-ins, external programs, functions, or aliases. Documentation: \texttt{help} for built-ins, \texttt{man} for programs.
-    \item Variables: \texttt{NAME=value} with no spaces and no \texttt{\$}; \texttt{\$NAME} reads the value. Expansion happens before the command is looked up.
+    \item Variables: \texttt{NAME=value} with no spaces and no \texttt{\$}, the value quoted if it contains spaces; \texttt{\$NAME} reads the value. Expansion happens before the command is looked up.
+    \item \texttt{sh} may be a different shell (dash on Debian and Ubuntu): run bash scripts with \texttt{bash}.
 \end{itemize}
 \end{summary}
 

@@ -18,7 +18,19 @@ The arguments of a script are available as numbered variables, the \textbf{posit
 \end{itemize}
 
 \begin{remark}[\texttt{\$@} versus \texttt{\$*}]
-The slides describe both as \enquote{all arguments}, and unquoted they are indeed the same. Quoted, they differ. \texttt{"\$@"} expands to each argument as a separate word, exactly as it was passed, while \texttt{"\$*"} joins all the arguments into a single word. With the arguments \texttt{"one two"} and \texttt{three}, \texttt{for a in "\$@"} loops twice (\texttt{one two}, then \texttt{three}) and \texttt{for a in "\$*"} once. To pass the arguments on to another command unchanged, use \texttt{"\$@"}.
+The slides describe both as \enquote{all arguments}, and unquoted they are indeed the same: the arguments, split again into words. Quoted, they differ. \texttt{"\$@"} expands to each argument as a separate word, exactly as it was passed, while \texttt{"\$*"} joins all the arguments into a single word, separated by spaces. With the two arguments \texttt{"one two"} and \texttt{three}:
+\begin{center}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Loop} & \textbf{Iterations} & \textbf{Values of \texttt{a}} \\
+\midrule
+\texttt{for a in \$@} or \texttt{\$*} & 3 & \texttt{one}, \texttt{two}, \texttt{three} \\
+\texttt{for a in "\$@"} & 2 & \texttt{one two}, \texttt{three} \\
+\texttt{for a in "\$*"} & 1 & \texttt{one two three} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Only \texttt{"\$@"} preserves the arguments: use it to loop over them or to pass them on to another command.
 \end{remark}
 
 \paragraph{In class: Exercise 9.} The script of \cref{ex:shell-hellop} prints information about itself and its arguments. The owner of the file is not available directly, so it comes from \texttt{stat} through command substitution. The lecturer first printed the whole output of \texttt{stat} and thought of cutting it with \texttt{cut}, then found in the manual the option that prints the owner alone, which is simpler. The labels raised the quoting issue of \cref{sec:shell-expansions}: in the string \texttt{"Total number of arguments (\$\#)"} the shell expands \texttt{\$\#} to the number, so to print the characters \texttt{\$\#} the dollar must be escaped, \texttt{\textbackslash\$\#}.
@@ -42,19 +54,21 @@ Beyond the slides: \texttt{source} runs whatever the file contains, with the pri
 
 \subsection{Conditions}
 
-\textbf{\texttt{if}} chooses what to execute based on the \textbf{exit status} of a command. Every command returns one when it ends, and the shell stores the status of the last command in \texttt{\$?}: \texttt{0} means \textbf{success}, anything else failure, \texttt{1} being a general error. Unlike most languages, then, \enquote{true} is 0. The block starts with \texttt{if} and ends with \texttt{fi}, with \texttt{then} and an optional \texttt{else}:
+\textbf{\texttt{if}} chooses what to execute based on the \textbf{exit status} of a command. Every command returns one when it ends, and the shell stores the status of the last command in \texttt{\$?}: \texttt{0} means \textbf{success}, anything else failure, \texttt{1} being a general error. Unlike most languages, then, \enquote{true} is 0. The block starts with \texttt{if} and ends with \texttt{fi}, with \texttt{then} and an optional \texttt{else}, as in the script above. Beyond the slides, any command can be the condition, not only a test:
 \begin{minted}{bash}
-if [ $(ls | wc -l) -lt $MAX ]
-then
-    echo "OK"
-else
-    echo "$MSG"
-fi
+grep -q "^root:" /etc/passwd     # -q prints nothing: only the exit status matters
+echo $?                          # 0 (a line matches; 1 = no match, 2 = error)
+if grep -q "^root:" /etc/passwd; then echo "root exists"; fi
+[ 3 -lt 5 ]; echo $?             # 0: [ is a command too, and succeeds when the test holds
 \end{minted}
 The condition is usually evaluated by the \textbf{\texttt{test}} command, which has two forms: \texttt{test \$a -lt \$b} and \texttt{[ \$a -lt \$b ]}. As the lecturer explained, the keywords are tokens like the others (\cref{sec:shell-expansions}): the shell recognises \texttt{if} as an opening keyword, expects a command to test, and then the \texttt{then} and \texttt{else} parts.
 
 \begin{remark}[Exit status values]
 In class the general error was first given as $-1$, then corrected to 1. Exit statuses are numbers from 0 to 255: \texttt{exit -1} actually returns 255, and \texttt{exit 300} returns 44 (the value modulo 256). Beyond the slides, some values have a conventional meaning: 2 misuse of a built-in, 126 command found but not executable, 127 command not found, $128+n$ terminated by signal $n$ (130 for Ctrl-C, signal 2). A script should exit with distinct non-zero values for distinct errors, as Exercise 10 asks.
+\end{remark}
+
+\begin{remark}[The status of a pipeline, and \texttt{set -e}]
+Beyond the slides. The exit status of a pipeline is that of its \emph{last} command: \texttt{ls /nonexistent | wc -l} returns 0 although \texttt{ls} failed. \texttt{set -o pipefail} makes a pipeline fail when any of its commands fails. By default a script also carries on after a command has failed. \texttt{set -e} at the top makes it stop at the first failure, with exceptions that are easy to forget: a command tested by \texttt{if}, \texttt{while}, \texttt{\&\&} or \texttt{||} does not stop the script, and neither does anything inside a function called in such a test. It is a safety net, not a replacement for checking the commands that matter.
 \end{remark}
 
 \paragraph{Brackets, spaces and semicolons.} \texttt{[} is a built-in command, not punctuation: \texttt{type -a [} shows that it is both a built-in and a program (\texttt{/bin/[} or \texttt{/usr/bin/[}). Its last argument must be \texttt{]}. Hence two rules:
@@ -68,7 +82,7 @@ if [ $A -lt $B ]; then echo "$A < $B"; else echo "$A >= $B"; fi    # correct
 
 \begin{table}[H]
 \centering
-\caption{Operators of \texttt{test}. Numbers are compared with \texttt{-lt}, \texttt{-gt} and the like, because \texttt{<} and \texttt{>} would be redirections.}
+\caption{Shell operators, after the slides: the arithmetic ones work inside \texttt{\$((\dots))}, the others are arguments of \texttt{test}. Numbers are compared with \texttt{-lt}, \texttt{-gt} and the like, because \texttt{<} and \texttt{>} would be redirections.}
 \label{tab:shell-test}
 \begin{tabularx}{\textwidth}{@{}l X@{}}
 \toprule
@@ -85,9 +99,16 @@ File comparison & \texttt{f1 -nt f2}: \texttt{f1} is newer than \texttt{f2}; \te
 
 The slides list \texttt{-D} for sockets; the operator is \texttt{-S} (\texttt{-D} does not exist and gives \texttt{unary operator expected}). The file tests are what scripts use to check their input: whether the file given as a parameter exists, whether it is a directory, whether it is writable. The lecturer compared them to matching the output of \texttt{ls -l} with \texttt{grep} as in \cref{ex:shell-ex4}, but they answer a different question: \texttt{-r}, \texttt{-w} and \texttt{-x} tell whether the user \emph{running the test} can read, write or execute the file, not which permission bits are set for owner, group and others (for that, use \texttt{find -perm} or \texttt{stat}). \texttt{-nt} and \texttt{-ot} tell whether something changed, for instance whether a newer version of a file exists.
 
-\begin{remark}[Writing robust tests]
-Beyond the slides. Quote the variables inside \texttt{[ ]}. With an empty \texttt{x}, \texttt{[ -n \$x ]} becomes \texttt{[ -n ]}, which is \emph{true} (a one-argument test checks only that the argument is not empty, and \texttt{-n} is not empty), while \texttt{[ -n "\$x" ]} is correctly false. POSIX marks \texttt{-a} and \texttt{-o} as obsolescent, because they are ambiguous with some arguments; combine separate tests with the shell's operators instead: \texttt{[ -d "\$S" ] \&\& [ -d "\$D" ]}. Bash also has the keyword \texttt{[[ \dots ]]}, which does not split words, accepts \texttt{\&\&} and \texttt{||} inside, and matches glob patterns with \texttt{==}.
-\end{remark}
+\begin{warning}[Unquoted variables in \texttt{[ ]}]
+Beyond the slides. \texttt{[} is an ordinary command, so its arguments go through word splitting like any others, and a test on an unquoted variable can give the wrong answer without any message:
+\begin{itemize}
+    \item with an empty \texttt{x}, \texttt{[ -n \$x ]} becomes \texttt{[ -n ]}, which is \emph{true} (a one-argument test checks only that the argument is not empty, and \texttt{-n} is not empty), while \texttt{[ -n "\$x" ]} is correctly false;
+    \item with \texttt{x="a b"}, \texttt{[ \$x = "a b" ]} fails with \enquote{too many arguments}, and with an empty \texttt{x} with \enquote{unary operator expected}. Both count as false, so an \texttt{if} silently takes the \texttt{else} branch.
+\end{itemize}
+Quote every variable inside \texttt{[ ]}. POSIX deprecates \texttt{-a} and \texttt{-o}, because they are ambiguous with some arguments; combine separate tests with the shell's operators instead: \texttt{[ -d "\$S" ] \&\& [ -d "\$D" ]}.
+
+Bash also has the keyword \texttt{[[ \dots ]]}. Being part of the syntax and not a command, it does not split words (\texttt{[[ -n \$x ]]} is safe), accepts \texttt{\&\&} and \texttt{||} inside, and matches glob patterns with \texttt{==}. Two cautions: it does not exist in \texttt{sh}, and inside it \texttt{<} and \texttt{>} compare \emph{strings}, so \texttt{[[ 2 < 10 ]]} is false. Numbers are compared with \texttt{-lt} and the like there too.
+\end{warning}
 
 \paragraph{\texttt{case}.} Several alternatives on one value are handled by \texttt{case}. Each alternative is a pattern followed by \texttt{)}, is closed by \texttt{;;}, and \texttt{*} catches everything else:
 \begin{minted}{bash}
@@ -141,14 +162,25 @@ done
 Beyond the slides. If the directory contains no \texttt{.txt} file, bash leaves \texttt{*.txt} unexpanded (\cref{sec:shell-expansions}), and the loop runs once with \texttt{f} set to the literal string \texttt{*.txt}. Guard the body with \texttt{[ -e "\$f" ] || continue}, or set \texttt{shopt -s nullglob}, which makes a pattern with no match expand to nothing.
 \end{remark}
 
+\begin{remark}[Reading a file line by line]
+Beyond the slides. A log is processed one line at a time with \texttt{while read}. The input must be redirected into the loop, not piped: with a pipe the loop runs in a subshell (\cref{sec:shell-redirections}) and the variables it sets are lost.
+\begin{minted}{bash}
+n=0
+cat auth.log | while read -r line; do n=$((n+1)); done
+echo $n                                             # 0: the loop counted in a subshell
+while read -r line; do n=$((n+1)); done < auth.log
+echo $n                                             # the number of lines
+\end{minted}
+\end{remark}
+
 As a final consideration, the lecturer noted that a chatbot can write these scripts for you. The point of the lecture is to know what each piece does, since the scripts you will write for computer and network security are the ones whose details matter. The slides close with the classic book on the subject \cite{newham2005bash}, and announce that processes and permissions come in the next lessons.
 
 \begin{summary}
 \begin{itemize}
     \item \texttt{\$0} script name, \texttt{\$1}\dots\ arguments, \texttt{\$\#} their number, \texttt{"\$@"} all of them as separate words, \texttt{"\$*"} as one word.
     \item \texttt{source file} runs a file in the current shell, e.g.\ to load configuration variables.
-    \item \texttt{if}/\texttt{then}/\texttt{else}/\texttt{fi} tests an exit status: 0 is success. \texttt{\$?} holds the status of the last command.
-    \item \texttt{test} or \texttt{[ \dots ]}, with spaces inside the brackets and \texttt{;} before \texttt{then} on the same line. Numbers: \texttt{-eq -ne -lt -le -gt -ge}; strings: \texttt{= != -z -n}; files: \texttt{-e -f -d -L -S -r -w -x -nt -ot}.
+    \item \texttt{if}/\texttt{then}/\texttt{else}/\texttt{fi} tests the exit status of a command: 0 is success. \texttt{\$?} holds the status of the last command; for a pipeline it is that of its last command.
+    \item \texttt{test} or \texttt{[ \dots ]}, with spaces inside the brackets, quotes around the variables, and \texttt{;} before \texttt{then} on the same line. Numbers: \texttt{-eq -ne -lt -le -gt -ge}; strings: \texttt{= != -z -n}; files: \texttt{-e -f -d -L -S -r -w -x -nt -ot}.
     \item \texttt{case \dots\ in pattern ) \dots ;; esac} for multiple alternatives.
     \item \texttt{for}/\texttt{while}/\texttt{until} with \texttt{do}/\texttt{done}; \texttt{for} over \texttt{\$(seq n)} or over a pathname pattern.
 \end{itemize}
@@ -209,7 +241,7 @@ fi
 cp "$SRC"/*."$EXT" "$DST/tmp/" 2>/dev/null
 echo "Files in $DST/tmp: $(ls "$DST/tmp" | wc -l | tr -d ' ')"
 \end{minted}
-The class solved a simplified version, and the lecturer gave the arguments names (here \texttt{EXT}, \texttt{SRC}, \texttt{DST}) instead of repeating \texttt{\$1}, \texttt{\$2}, \texttt{\$3}, which is only a convention but makes the script readable. A student pointed out that \enquote{does not exist} should also cover a path that exists but is a regular file. \texttt{[ ! -d \dots ]} handles both, since \texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \texttt{/dev/null}, as suggested in class. The test \texttt{\$\# -lt 3} accepts extra arguments; \texttt{-ne 3} would require exactly three. In class the lecturer mentioned both options: one test combining the two checks, or two separate \texttt{if}s with a different message for the source and the destination.
+The class solved a simplified version, and the lecturer gave the arguments names (here \texttt{EXT}, \texttt{SRC}, \texttt{DST}) instead of repeating \texttt{\$1}, \texttt{\$2}, \texttt{\$3}, which is only a convention but makes the script readable. A student pointed out that \enquote{does not exist} should also cover a path that exists but is a regular file. \texttt{[ ! -d \dots ]} handles both, since \texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \texttt{/dev/null}, as suggested in class (\texttt{mkdir -p "\$DST/tmp"} would do the test and the creation in one step). \texttt{tr -d ' '} removes the spaces with which macOS \texttt{wc} pads the count; GNU \texttt{wc} prints the bare number. The test \texttt{\$\# -lt 3} accepts extra arguments; \texttt{-ne 3} would require exactly three. In class the lecturer mentioned both options: one test combining the two checks, or two separate \texttt{if}s with a different message for the source and the destination.
 \end{solution}
 
 \begin{exercise}
@@ -231,5 +263,5 @@ for f in *.txt; do
     fi
 done
 \end{minted}
-The loop is a \texttt{for} over a pathname expansion; the word comes from the first parameter. \texttt{-F} makes \texttt{grep} search for the string literally (without it, a dot in the word would match any character), and \texttt{--} protects it from a word starting with \texttt{-}. \texttt{tr -d ' '} in Exercise 10 removes the spaces with which macOS \texttt{wc} pads the count. \texttt{md5} is the macOS command of the hint; Linux has \texttt{md5sum}, which reads standard input, hence \texttt{printf} without a trailing newline. Note that \texttt{grep -c} counts \emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \texttt{grep -oF -- "\$1" "\$f" | wc -l}. In class the lecturer described the hash as computed on the file's content; the slides say the name. For the content it is \texttt{md5sum "\$f"} (\texttt{md5 -q "\$f"} on macOS).
+The loop is a \texttt{for} over a pathname expansion; the word comes from the first parameter. \texttt{-F} makes \texttt{grep} search for the string literally (without it, a dot in the word would match any character), and \texttt{--} protects it from a word starting with \texttt{-}. \texttt{md5} is the macOS command of the hint; Linux has \texttt{md5sum}, which reads standard input, hence \texttt{printf} without a trailing newline. Note that \texttt{grep -c} counts \emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \texttt{grep -oF -- "\$1" "\$f" | wc -l}. In class the lecturer described the hash as computed on the file's content; the slides say the name. For the content it is \texttt{md5sum "\$f"} (\texttt{md5 -q "\$f"} on macOS).
 \end{solution}
