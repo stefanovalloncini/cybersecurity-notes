@@ -1,0 +1,430 @@
+% Source: Callegati/Cerroni, Unit5 slides (Internet routing); lecture of 11 Dec 2026, online
+%         (about 2:18-3:36, break 2:44-2:56): slides 2-11 and 13-27
+%         (2:18-3:14), 29-31 and back to 14 (3:15-3:20), BGP as policy routing on 33-35 (the session
+%         details on them not discussed), 36-38 with the AS_PATH example (3:20-3:28), a live RADb lookup
+%         of AS137 (3:29-3:31), slides 19/21 on default routes and the closing summary (3:31-3:36). From
+%         the slides only: IPv4 processing in a router (12), RIP (28), OSPF areas and router roles (32),
+%         BGP over TCP port 179, eBGP and iBGP (33-35), route selection (39) and routing security
+%         (40-50), which the lecturer announced
+%         for the start of the next lecture (Fri 18 Dec), before moving on to the transport layer.
+\section{Internet Routing}
+\label{sec:net-routing}
+
+The last part of the lecture of 11 December opened Unit 5, on Internet routing. The lecturer warned that there was no time to go into the details of a topic he finds quite interesting, but that some issues had to be clarified because they are very relevant to security, and because Cerroni's practical lessons would touch on them too. Until now the notes have assumed that every router's table is simply there (\cref{sec:net-forwarding}); this section is about where the table comes from.
+
+\subsection{Routing and forwarding}
+
+IP has three functions: addressing, fragmentation (in IPv4), and routing and forwarding, which determine how datagrams reach their destination from the source.
+\begin{itemize}
+    \item \textbf{Forwarding} uses the information in the header, primarily the destination IP address, to send each datagram on its way: the table lookup of \cref{sec:net-forwarding}.
+    \item \textbf{Routing} determines the forwarding decisions made by routers: it builds the tables.
+\end{itemize}
+In the lecturer's words, forwarding is the action and routing is the \emph{why} of that action. Routing is not specific to IP or to any network-layer protocol: every network in history, the telephone network included, has had to decide how to go from one place to another, i.e.\ to choose the \textbf{end-to-end path}, and has adopted its own solution.
+
+\begin{definition}[Routing algorithm]
+Routing is \textbf{path selection}; in IP, path selection means choosing, for each set of destinations (a prefix), the next router to which a packet is sent: the \textbf{next hop}. A \textbf{routing algorithm} is the method used to select it. Its design objectives are:
+\begin{itemize}
+    \item \textbf{simplicity}: low computational complexity;
+    \item \textbf{robustness}: adaptability to changes (faults, new nodes);
+    \item \textbf{stability}: consistent routing decisions;
+    \item \textbf{efficiency}: effective use of the available resources.
+\end{itemize}
+\end{definition}
+The lecturer stressed that these principles conflict with one another: a network as good as possible, reliable, adaptable and efficient, but computed quickly. Routing algorithms must try to satisfy all the constraints at once, and that is what makes them very difficult to design.
+
+\paragraph{Table-based routing.} Switching nodes may take their decisions from locally stored information, typically organised in tables. There are algorithms \emph{without} tables, based on other concepts, which were not discussed (beyond the slides: \emph{flooding}, for instance, sends every packet on every link except the one it came from). Conventional IP forwarding is table-based: the packets enter from the input links, a forwarding function reads the forwarding table, and the packets leave on the output links.
+
+\paragraph{Store-and-forward.} The scenario considered is the one typical of IP routers:
+\begin{enumerate}
+    \item the incoming packet is checked and buffered: the \emph{entire} packet is received before it is retransmitted, so the router knows it is complete and correct;
+    \item the header information is extracted (the destination address; QoS fields may affect the treatment);
+    \item the destination address is looked up in the forwarding table, which maps the destination prefix to the next hop and the output interface, possibly choosing among equal-cost paths;
+    \item the packet is queued on the selected output interface, waiting its turn if other packets are being sent, and transmitted.
+\end{enumerate}
+First store, then process, then forward. Beyond the slides: the alternative is \emph{cut-through} switching, used by some Ethernet switches, which starts transmitting as soon as the destination address has been read, before the frame has fully arrived.
+
+\subsection{Shortest-path routing}
+
+The Internet follows the \textbf{shortest-path} principle. Each link is assigned a length, or \textbf{cost}: a numerical weight that contributes to the total cost of a path. The routing algorithm looks for the minimum-cost path between source and destination. Shortest-path algorithms include \textbf{Bellman-Ford} and \textbf{Dijkstra}.
+
+The computation can be:
+\begin{itemize}
+    \item \textbf{centralised}: one node computes the routes for all nodes. In class: this is how the old telephone networks worked, and it is dangerous, because it is a single point of failure: if the computer calculating the paths goes crazy, the whole network is jeopardised;
+    \item \textbf{distributed}: each node computes its own routes. A fault then affects only a small part of the network, but the nodes must share the information the computation needs (the link lengths), and different nodes may end up computing with different data. Distributed computation can be \textbf{synchronous}, all nodes executing the same step at the same time, or \textbf{asynchronous}, at different times.
+\end{itemize}
+The network is a living object: nodes appear and disappear, links fail. Making sure that everybody knows exactly the same things at the same time is, the lecturer said, almost impossible, so synchronous computation of optimal routes cannot really be implemented. Real networks compute asynchronously, which brings a number of issues, some shown below (\cref{ex:net-count-inf}).
+
+\paragraph{Representing the network.} The topology is described by a \textbf{directed graph}: end systems and routers are vertices, links are edges, and the direction of an edge is the direction of transmission. Each edge $(i,j)$ has a real-valued weight $w(i,j)$, the link cost, which may be the geographic distance, the link delay, the inverse of the capacity, an economic cost, or a combination of these. In networks weights are usually positive, and if there is no edge from $i$ to $j$ one defines $w(i,j) = \infty$. The cost of an end-to-end path is the sum of the costs of its links. In an undirected graph each link can be crossed both ways with the same cost.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\scriptsize,
+    v/.style={circle, draw, fill=themeorange!25, minimum size=0.55cm, inner sep=0pt, font=\scriptsize\bfseries},
+    e/.style={->, thick}, u/.style={thick},
+    w/.style={fill=white, inner sep=1pt}]
+    \begin{scope}
+        \node[font=\footnotesize\bfseries] at (1.6,3.4) {Directed};
+        \node[v] (1) at (1.4,2.6) {1}; \node[v] (2) at (3.2,2.6) {2};
+        \node[v] (7) at (0,1.8) {7};   \node[v] (3) at (2.6,1.4) {3};
+        \node[v] (6) at (0,0.2) {6};   \node[v] (4) at (2.6,0.2) {4};
+        \node[v] (5) at (2.6,-1.1) {5};
+        \draw[e] (7) to[bend left=35] node[w] {2} (1);
+        \draw[e] (1) to[bend left=35] node[w] {4} (7);
+        \draw[e] (1) -- node[w] {1} (2);
+        \draw[e] (1) -- node[w] {6} (3);
+        \draw[e] (2) -- node[w] {3} (3);
+        \draw[e] (7) -- node[w] {3} (6);
+        \draw[e] (3) -- node[w] {2} (6);
+        \draw[e] (4) -- node[w] {3} (3);
+        \draw[e] (4) -- node[w] {1} (6);
+        \draw[e] (6) to[bend right=35] node[w] {4} (4);
+        \draw[e] (4) -- node[w] {5} (5);
+    \end{scope}
+    \begin{scope}[xshift=6.5cm]
+        \node[font=\footnotesize\bfseries] at (1.6,3.4) {Undirected};
+        \node[v] (1) at (1.4,2.6) {1}; \node[v] (2) at (3.2,2.6) {2};
+        \node[v] (7) at (0,1.8) {7};   \node[v] (3) at (2.6,1.4) {3};
+        \node[v] (6) at (0,0.2) {6};   \node[v] (4) at (2.6,0.2) {4};
+        \node[v] (5) at (2.6,-1.1) {5};
+        \draw[u] (1) -- node[w] {2} (7);
+        \draw[u] (1) -- node[w] {1} (2);
+        \draw[u] (1) -- node[w] {6} (3);
+        \draw[u] (2) -- node[w] {3} (3);
+        \draw[u] (7) -- node[w] {3} (6);
+        \draw[u] (3) -- node[w] {2} (6);
+        \draw[u] (3) -- node[w] {3} (4);
+        \draw[u] (6) -- node[w] {1} (4);
+        \draw[u] (4) -- node[w] {5} (5);
+    \end{scope}
+\end{tikzpicture}
+\caption{The weighted graphs of slide 9. Left: $w(1,7) = 4$, $w(7,1) = 2$, $w(1,2) = 1$, $w(2,1) = \infty$. Right: $w(1,7) = w(7,1) = 2$, $w(1,6) = \infty$.}
+\label{fig:net-graphs}
+\end{figure}
+
+In the directed graph there is a link from 7 to 6 but none from 6 to 7, and the two links between 1 and 7 have different costs in the two directions. Between 7 and 3 there is no link at all: its length is infinite.
+
+\begin{example}[From node 2 to node 6]
+\label{ex:net-paths}
+In class, on the undirected graph: from 2 to 6 one can go 2--1--7--6 (cost $1 + 2 + 3 = 6$), 2--3--6 ($3 + 2 = 5$), 2--3--4--6 ($3 + 3 + 1 = 7$), 2--3--1--7--6 ($3 + 6 + 2 + 3 = 14$), and so on. Just by checking, the best is 2--3--6, with cost 5. On a small graph this is easy by hand; what requires real algorithms is that with many nodes and links the number of alternatives explodes. The lecturer recalled that these are classic problems of operational research, which has plenty of theory and algorithms for them; the real difficulty is applying them effectively to a network whose links fail and whose nodes come and go.
+
+Beyond the slides, \textbf{Dijkstra's algorithm} from node 2 settles one node at a time, always the unsettled node with the smallest tentative distance, and updates the distances of its neighbours (\cref{tab:net-dijkstra}).
+\end{example}
+
+\begin{table}[H]
+\centering
+\caption{Dijkstra's algorithm from node 2 on the undirected graph of \cref{fig:net-graphs}: tentative distances after each node is settled (-- once a node is settled).}
+\label{tab:net-dijkstra}
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+Settled (distance) & 1 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+2 (0) & 1 & 3 & $\infty$ & $\infty$ & $\infty$ & $\infty$ \\
+1 (1) & -- & 3 & $\infty$ & $\infty$ & $\infty$ & 3 \\
+3 (3) & -- & -- & 6 & $\infty$ & 5 & 3 \\
+7 (3) & -- & -- & 6 & $\infty$ & 5 & -- \\
+6 (5) & -- & -- & 6 & $\infty$ & -- & -- \\
+4 (6) & -- & -- & -- & 11 & -- & -- \\
+5 (11) & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The result is a shortest-path tree rooted at 2: nodes 1 and 7 are reached through next hop 1, nodes 3, 4, 5 and 6 through next hop 3. Node 4 has two equal-cost paths (2--3--4 and 2--3--6--4, both 6), which happen to share the next hop. Only the next hop goes into node 2's table: what happens after it is the next router's decision.
+
+\subsection{Routers}
+
+\paragraph{Router classification.}
+\begin{itemize}
+    \item \textbf{SOHO} (small office, home office) routers typically integrate an Ethernet switch, Wi-Fi and Internet access;
+    \item \textbf{access routers} provide access services in ISP networks: they aggregate many subscriber connections, with access technologies such as Ethernet, PPPoE, DSL and fibre;
+    \item \textbf{enterprise} or \textbf{campus routers} interconnect LANs and connect them to other networks, with high-speed Ethernet interfaces;
+    \item \textbf{backbone routers} operate in core networks and at inter-domain interconnections, with high-capacity interfaces (often tens or hundreds of Gbit/s) and carrier-grade reliability and resilience.
+\end{itemize}
+The lecturer's point: \enquote{router} is the name used for any Internet node, but it means very different things. The Wi-Fi router at home has nothing to do with a backbone router: it is a simple device made to take very easy choices (everything goes either to the inside or to the outside). Going down the list, the devices become more and more powerful, designed to handle not only many user packets (the data plane) but also much information about how to forward them correctly.
+
+\paragraph{What a router does.}
+\begin{itemize}
+    \item \textbf{Transmission}: sending bits over the outgoing links (and receiving them); without it a device is certainly not a router.
+    \item \textbf{Switching}: transferring packets from input to output ports. Logically simple once the decision is taken, but with many interfaces at very high speed the number of packets to move becomes very large, and the lecturer called it extremely challenging to implement in electronics.
+    \item \textbf{Forwarding} (data plane): IP processing, i.e.\ the forwarding-table lookup and the header update (in IPv4 the TTL and the checksum), for every single packet.
+    \item \textbf{Routing} (control plane): running routing protocols (IGPs and BGP, below), processing routing information, computing routes and maintaining the routing information base.
+\end{itemize}
+The slides also show IPv4 processing inside a router (not discussed in class): after header processing, a datagram for a local IP destination goes to reassembly and then to the upper-layer and control protocols (TCP, UDP, ICMP, OSPF, \dots); one for a remote destination goes to forwarding and, if needed, fragmentation, then down to layer 2. Errors produce ICMP messages (\cref{sec:net-icmp-dhcp-nat}).
+
+\paragraph{RIB and FIB.} A router keeps two different tables:
+\begin{itemize}
+    \item the \textbf{routing table}, or \textbf{Routing Information Base} (RIB), contains connected, static and dynamically learned routes; entries may include the destination prefix, the next hop, the route source and a metric. In class: the RIB is the router's knowledge, all the prefixes it knows with the related gateways, as many paths as it knows;
+    \item the \textbf{forwarding table}, or \textbf{Forwarding Information Base} (FIB), is derived from selected RIB entries, includes the resolved next hop and output interface, is used to forward datagrams, and is optimised for fast lookup (longest prefix match). The examples of \cref{sec:net-forwarding} were all FIBs.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\scriptsize,
+    b/.style={draw, rounded corners, align=center, minimum height=0.6cm},
+    a/.style={->, thick}]
+    \node[b, fill=themeblue!8, minimum width=5.2cm] (in) at (0,3) {Routing protocols from neighbours\\(IS-IS, OSPF, RIP, BGP peers)};
+    \node[b, fill=themegray!15, minimum width=3.4cm] (loc) at (5.4,3) {Connected, static,\\aggregate routes};
+    \node[b, fill=themeblue!20, minimum width=5.2cm] (imp) at (0,1.8) {Import policies};
+    \node[b, fill=themeorange!30, minimum width=9.7cm, minimum height=0.7cm] (rib) at (2.25,0.6) {\textbf{RIB} (Routing Information Base)};
+    \node[b, fill=themeblue!20, minimum width=5.2cm] (exp) at (0,-0.6) {Export policies};
+    \node[b, fill=themeorange!12, minimum width=3.4cm] (sel) at (5.4,-0.6) {Route selection};
+    \node[b, fill=themeblue!8, minimum width=5.2cm] (out) at (0,-1.8) {Routing protocols to neighbours};
+    \node[b, fill=themegreen!25, minimum width=3.4cm] (fib) at (5.4,-1.8) {\textbf{FIB} (Forwarding\\Information Base)};
+    \draw[a] (in) -- (imp);
+    \draw[a] (imp) -- (imp |- rib.north);
+    \draw[a] (loc) -- (loc |- rib.north);
+    \draw[a] (sel |- rib.south) -- (sel);
+    \draw[a] (sel) -- (fib);
+    \draw[a] (sel) -- (exp);
+    \draw[a] (exp) -- (out);
+\end{tikzpicture}
+\caption{From routing information to forwarding (after slide 14).}
+\label{fig:net-rib-fib}
+\end{figure}
+
+How the router goes from the RIB to the FIB depends on its \textbf{route selection} process, which is a matter of the router itself: not all routers have the same. In class: for a given prefix the RIB may hold 10, 15, 20 possible paths, while the FIB needs one; typically the router compares their lengths and keeps the shortest. The router imports information from other routers to complete its RIB, and can tell its peers what it knows (export).
+
+Why \emph{policies}? Because what a router takes from the others and what it tells them is not necessarily everything: it may depend on trust, on reachability, on agreements. Routes received through the protocols are filtered before entering the RIB: a router may decide never to accept anything about a certain network (\enquote{why? nobody knows, but that network you don't want}, as the lecturer put it). The same holds for what it tells: a router connected to a network with private numbers must not propagate them (\cref{sec:net-icmp-dhcp-nat}), so its selection process makes sure that information never goes out. The lecturer asked to keep this picture well in mind, because in its simplicity it is the whole process that keeps the Internet alive: routers import information from their peers, distil from it what they really use to send packets to the next hop, and decide what to tell around. And all this getting and telling is a possible source of disruption: if somebody tells a router something wrong, or it propagates wrong information, things go wrong not just for that router but for everybody.
+
+\paragraph{Sources of routes.}
+\begin{itemize}
+    \item \textbf{Connected routes}: derived automatically from the active IP interfaces, when the router starts.
+    \item \textbf{Static routes}: configured manually, with the destination prefix and the next hop or output interface. In small networks they are all that is needed.
+    \item \textbf{Dynamic routes}: learned through routing protocols such as RIP, OSPF and BGP.
+    \item The \textbf{default route} \texttt{0.0.0.0/0}, static or learned, used when no more specific prefix matches.
+\end{itemize}
+The lecturer's example was the home router: its interfaces tell it the internal network and the external one towards the Internet, and that is all it needs. Its forwarding table is the local network on the inside and everything else on the outside: the local network plus a default. A default makes sense only where there is a clear one, which is not the case in most of the network (below).
+
+\paragraph{Shortest-path routing in IP.} At startup, routers know only their own interface configuration, static or dynamic (e.g.\ via DHCP, where applicable); connected routes populate the initial routing table. To learn routes to remote destinations they need two things: \textbf{routing protocols}, to exchange reachability or topology information with other routers, and \textbf{routing algorithms}, to select routes and determine the next hops. Sometimes, as will be seen, the two are mixed together. The key concept, in the lecturer's words: the task of the routers is the minimum-cost end-to-end path, and to compute the next hop they need reachability information. Apparently simple, but quite complicated with large networks and many alternatives.
+
+\subsection{Autonomous systems}
+
+The Internet is a network of networks: local networks connected by routers through a complicated mesh of links. Must every router know every IP network? Is the Internet just a flat architecture of interconnected networks? The answer is no.
+
+\begin{definition}[Autonomous system]
+The Internet is organised into \textbf{autonomous systems} (ASes). An AS is a group of IP networks and routers under a common administration, which operates with a coherent internal routing strategy and advertises the reachability of its IP prefixes to other ASes. Externally, it presents a clearly defined routing policy to the rest of the Internet.
+\end{definition}
+In class: an AS is an area with a consistent policy to manage routing; it may have sub-areas managed separately. Leaving out the peripheral parts and keeping only the routers, the Internet becomes a simplified topology of ASes, whose routers are connected internally, to routers of the same AS, and externally, to routers of other ASes (slide 22). The general rule:
+\begin{itemize}
+    \item routers \emph{inside} an AS talk to each other with \textbf{Interior Gateway Protocols} (IGPs);
+    \item routers of \emph{different} ASes talk with \textbf{Exterior Gateway Protocols} (EGPs).
+\end{itemize}
+A route crossing several ASes, e.g.\ from AS1 to AS2 through AS5, is an \textbf{inter-domain} route; a route between two routers of the same AS is an \textbf{intra-domain} (internal) route. Two ASes may also be connected directly, with no intermediary: \textbf{peering} (on slide 23, AS2 and AS4). This distinction matters because the goals of interior and exterior protocols are different, as the rest of this section shows.
+
+\paragraph{Why defaults are not enough.} Near the end of the lecture the lecturer came back to the picture of the network of networks (slides 19 and 21). For correct delivery, every router must know all the networks in the picture, or have a default. A router at the edge with a single way out has an obvious default; but a router connected to three other gateways has no obvious default: some destinations are better reached one way, others another way. With mixed connectivity a router needs lists of networks: these networks that way, those the other way, and perhaps the rest by default. The more central the router, the more complete its information must be; for the routers in the middle (AS5 in the slides), a default is impossible to define. Beyond the slides: the routers of the large transit providers carry no default route at all and know every advertised prefix, the so-called \emph{default-free zone}, with on the order of a million IPv4 prefixes today. The goal of routing protocols is thus to put the same prefixes, aggregated where possible because nearby numbers lie in the same direction (\cref{sec:net-forwarding}), into the tables of all routers.
+
+\subsection{Distance vector and RIP}
+
+Interior protocols follow two approaches, each with a representative protocol: \textbf{distance vector}, implemented in RIP, and \textbf{link state}, implemented in OSPF. The lecturer said the two ideas have been implemented in other protocols too, but these are the ones that survived.
+
+\begin{remark}[Not only RIP and OSPF]
+Beyond the slides. Other IGPs are in use: \textbf{IS-IS}, a link-state protocol that appears in slide 14 and is widely used in large provider backbones, and Cisco's EIGRP, an advanced distance-vector protocol. RIP survives mostly in small or legacy networks.
+\end{remark}
+
+\begin{definition}[Distance vector]
+Based on the distributed \textbf{Bellman-Ford} algorithm. A router's \textbf{distance vector} is the list of the destination prefixes it knows with their estimated costs. Each router knows the cost of its directly connected links, and advertises its estimated distance to the known prefixes to its \textbf{neighbours} (the routers it is connected to); the neighbours use these advertisements to update their own routes: if a neighbour at distance $c$ reaches prefix $P$ at distance $d$, then $P$ is reachable through it at distance $c + d$, and the router keeps the best such option. RIP sends periodic updates, plus triggered updates after changes.
+\end{definition}
+In class: when a router starts it sees its interfaces, gets the direct routes (distance 1, or 0, depending on the configuration), and compiles a distance vector from them. Each router then sends its vector to its neighbours; a router learns the networks behind its neighbour, then tells its other neighbours, and so on, so that knowledge spreads iteratively. The protocol is extremely simple: a message containing the distance vector, sent periodically, and that is it. But it has a very big issue.
+
+\begin{example}[Count to infinity]
+\label{ex:net-count-inf}
+Three routers in a row, A--B--C, links of cost 1. Initially $D(A,B) = 1$, $D(B,C) = 1$ and $D(A,C) = 2$ (A reaches C through B: $1 + 1$).
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, r/.style={circle, draw, fill=themeblue!15, minimum size=0.55cm, inner sep=0pt, font=\scriptsize\bfseries}]
+    \node[r] (a) at (0,0) {A}; \node[r] (b) at (2,0) {B}; \node[r] (c) at (4,0) {C};
+    \draw[thick] (a) -- node[above] {1} (b);
+    \draw[thick] (b) -- node[above] {1} (c);
+    \node[text=red, font=\large\bfseries] at (3,0) {$\times$};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+    \item The link B--C fails: B sets $D(B,C) = \infty$.
+    \item Before B informs A, A sends its periodic update with its old estimate $D(A,C) = 2$.
+    \item B reasons: \enquote{I cannot reach C any more, but A can, at distance 2; worse than my old 1, but better than infinity}. It sets $D(B,C) = 1 + 2 = 3$ and chooses A as next hop to C. A still uses B as next hop to C, so packets for C now bounce between A and B.
+    \item B advertises $D(B,C) = 3$; A, whose next hop to C is B, updates its estimate to $1 + 3 = 4$, without changing the next hop.
+    \item A advertises 4, B goes to 5, and so on: at every exchange the distance grows, but the next hops never change.
+\end{enumerate}
+The process repeats until the metric reaches infinity or the loop is broken.
+\end{example}
+
+The lecturer stressed how bad this failure is: all those packets bouncing between A and B congest the A--B link, so even the legitimate traffic from A to B is disrupted. And it is not an exotic case. \textbf{Routing loops} and slow convergence happen in distance-vector routing because each router mistakenly believes that the other offers the best next hop; packets loop until the routing state changes or their TTL expires. The cause:
+\begin{itemize}
+    \item a distance vector reports a \emph{metric}, not the complete path to the destination;
+    \item updates are asynchronous and may contain stale information;
+    \item so a router can accept an outdated route from its neighbour.
+\end{itemize}
+The protocol gives each router a limited view of reality: the view of its neighbours. When A says \enquote{distance 2}, it does not know the link is gone; B, receiving that view, gets a wrong perception of the network and takes a wrong decision. If A said \enquote{I reach C at distance 2 \emph{through you}}, B would know the route was useless. In the lecturer's words, here is a clear weakness: these protocols are prone to very disruptive attacks, since somebody who starts announcing a wrong distance makes the whole system take decisions that may be completely crazy.
+
+In class the lecturer considered the obvious objection, that B will sooner or later send its own distance vector to A, and answered \enquote{no}: that update does not say that C is unreachable, it says that B reaches C at distance 3, so A raises its estimate to 4 but keeps B as next hop, and nothing changes. The counting does not literally go on for ever, though, and the slide on RIP (28, not shown in class) lists the usual mitigations.
+
+\begin{definition}[RIP]
+The \textbf{Routing Information Protocol} version 2 (RFC 2453) advertises IPv4 prefixes and their \textbf{hop-count} metrics to neighbours. Metrics from 1 to 15 hops are reachable; \textbf{16 represents infinity} (unreachable). Periodic advertisements, plus triggered updates after changes. Loop mitigation: \textbf{split horizon}, \textbf{poisoned reverse} and triggered updates reduce the risk of loops. Limitation: slow convergence and a small network diameter make RIP mainly useful for teaching and simple networks.
+\end{definition}
+Beyond the slides, how the mitigations work. With \emph{split horizon}, a router never advertises a route back on the interface through which it learned it: A learned its route to C from B, so it does not tell B about C, and B never receives A's stale 2. With \emph{poisoned reverse}, A does tell B about C, but with metric 16, which actively prevents B from using A. \emph{Triggered updates} send the bad news immediately instead of waiting for the next periodic update (every 30 seconds in RIP). Infinity at 16 bounds the counting: the loop ends when the metric reaches 16. Split horizon does not prevent every loop, however: with three or more routers in a cycle, the stale route can come back through a third router.
+
+\subsection{Link state and OSPF}
+
+Since distance-vector protocols were the oldest, their problems were discovered first, and the solution was, in the lecturer's words, \enquote{don't tell the distance, tell the shape}: routers do not tell each other how far they are from the destinations, but how the network is built, so that when something changes everybody realises it.
+
+\begin{definition}[Link state]
+Each router builds a representation of the topology within the \textbf{flooding scope}. A link-state protocol lets routers:
+\begin{enumerate}
+    \item \textbf{discover} their neighbouring routers (e.g.\ with OSPF Hello packets);
+    \item \textbf{learn} the state and cost of their local links (configured, or derived from interface properties);
+    \item originate link-state information (LSPs, or in OSPF \textbf{LSAs}, link-state advertisements) describing their neighbours, local links and costs, and \textbf{flood} it throughout the scope. An advertisement typically carries the originator's identifier, a \textbf{sequence number} and age information;
+    \item build a \textbf{link-state database} (LSDB) from the received information, and \textbf{compute} their own routes with \textbf{Dijkstra's algorithm}, which gives a shortest-path tree rooted at the local router.
+\end{enumerate}
+\end{definition}
+In class: every router says \enquote{I am connected to this, this and this; this costs zero, this costs three}, and sends it, in a sort of broadcast, to all the routers of the autonomous system, not only to its neighbours. Everybody receives the picture of everybody else, puts them together, and obtains the whole graph of the network, on which it runs a shortest-path algorithm. It is as if every node performed the centralised computation by itself. It is more complex: more information to send, a more difficult protocol, the extra phase of sending everything to everybody. The flooded packets must be numbered, so that an old packet still travelling in the network and arriving late cannot overwrite the knowledge a router acquired from a newer update. But done correctly, link state is much more reliable and effective than distance vector.
+
+\begin{remark}[Flooding scope]
+A precision on \enquote{all the routers of the autonomous system}: in OSPF the flooding scope of most LSAs is an \emph{area}, not the whole AS, which is exactly why OSPF is divided into areas (below).
+\end{remark}
+
+\begin{definition}[OSPF]
+\textbf{Open Shortest Path First} (OSPFv2, RFC 2328) is a link-state IGP for IPv4: each router runs SPF over the topology of its area. Written from the slides:
+\begin{itemize}
+    \item \textbf{area 0} is the backbone and connects the other areas; the hierarchical design limits the scope of flooding and of the SPF computation;
+    \item an \textbf{Area Border Router} (ABR) connects several areas and advertises inter-area reachability;
+    \item an \textbf{Autonomous System Boundary Router} (ASBR) injects routes learned from outside the OSPF routing domain;
+    \item a \textbf{Designated Router} (DR) coordinates adjacency and flooding on eligible multi-access networks (e.g.\ an Ethernet segment with many routers).
+\end{itemize}
+\end{definition}
+
+\paragraph{Coexistence.} Inside an AS there may be OSPF, RIP or both. Going back to the RIB picture (\cref{fig:net-rib-fib}), the lecturer noted that the IGPs both provide information and receive what the router has learned, and that the policies decide what is taken and what is given. A router may decide that RIP is not safe and never import its information, yet still export routes over RIP to neighbours that can do nothing else. Any combination is possible; what is expected in the end is that all the routers inside the AS converge to a state in which they know the prefixes of the AS and the shortest way to reach them. That is the goal of the IGPs: shortest path first, applied effectively inside that area of the network.
+
+\subsection{BGP}
+
+What happens on the links between ASes? Do they still compute shortest paths? The answer is no. ASes are large organisations, companies, countries, with different purposes when they think about connectivity. The lecturer's first example: if AS5 and AS4 are at war with AS2, they do not want their traffic to cross the enemy's territory. A more realistic one: ASes are often companies selling Internet connectivity, bound by commercial agreements, so for one of them reaching another may be better through a third party that costs less. Between ASes the problem is therefore to be consistent with one's own policies; if they conflict with the shortest path, \enquote{who cares? I will do the longest path}. Inside an AS the logic is mathematical, optimisation, because nobody wants to waste their own resources; between ASes it is different.
+
+\begin{definition}[BGP]
+The \textbf{Border Gateway Protocol} is the exterior protocol of the Internet. BGP-4 is specified in RFC 4271 (and later updates); it replaced the historical Exterior Gateway Protocol, so \enquote{EGP} is both the name of the class and of that old protocol. BGP routers exchange routing information over \textbf{TCP port 179}, in \textbf{BGP sessions}: TCP provides reliable, ordered delivery, while BGP handles its own protocol state and error notifications. Sessions are \textbf{external} (eBGP), between peers in different ASes, or \textbf{internal} (iBGP), between peers in the same AS. BGP advertises reachability to classless prefixes (CIDR). It requires memory and processing resources to maintain the routing state.
+\end{definition}
+
+\paragraph{AS\_PATH and loop prevention.} BGP uses the \texttt{AS\_PATH} attribute: a \textbf{path-vector} approach, which extends the distance-vector idea by advertising, instead of a distance, the list of ASes the route advertisement has traversed. This is exactly the information whose absence caused count to infinity. A BGP speaker checks whether its own AS appears in a received \texttt{AS\_PATH}; if it does, the route is normally rejected, preventing an AS-level loop. When advertising a selected route to an external peer, the speaker prepends its own AS; iBGP does not add the local AS. Policies can then use the path information, not a single distance metric.
+
+\begin{example}[Path-vector exchange]
+\label{ex:net-aspath}
+In the example on slide 37, AS3 contains the networks \texttt{151.16.0.0/16}, \texttt{151.17.0.0/16} and \texttt{151.18.0.0/15}, which it summarises as \texttt{151.16.0.0/14} (the four /16 from 151.16 to 151.19). The advertisements (newest AS first in the path):
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+Prefix & From $\to$ to & \texttt{AS\_PATH} & Effect \\
+\midrule
+\texttt{151.16.0.0/14} & AS3 $\to$ AS5 & AS3 & AS5 learns the prefix. \\
+\texttt{151.16.0.0/14} & AS5 $\to$ AS1, AS2, AS4 & AS5 AS3 & AS5 prepends itself and passes it on. \\
+\texttt{151.16.0.0/14} & AS1 $\to$ AS5 & AS1 AS5 AS3 & AS5 finds itself in the path: loop, rejected. \\
+\texttt{151.16.0.0/14} & AS2 $\to$ AS4 & AS2 AS5 AS3 & AS4 now has two paths to AS3. \\
+\texttt{80.128.0.0/12} & AS2 $\to$ AS4 & AS2 & \\
+\texttt{211.47.64.0/21} & AS4 $\to$ AS2 & AS4 & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+In class: AS3 says only which networks it contains (\enquote{I can do this}), with no lengths and no gateways. AS5, forwarding the information, adds: these networks can be reached through AS5 first and AS3 last; is it fine for you to cross AS5? When the route comes back to AS5 from AS1, the router of AS5 sees its own AS in the list: using it would just bring the traffic back to itself, so it discards it. After a while every router knows a list of paths: destinations and the ASes to cross to get there. Then each decides whether those ASes are friends or enemies. AS4, for instance, may prefer to reach AS3 through AS2, a longer path than the direct one through AS5, because AS2 is a good friend with good agreements. Choices are based not on link lengths but on agreements; then the export and import policies decide what is taken and what is given.
+\end{example}
+
+\paragraph{Routing policies.} Export policies control which routes are advertised to each neighbour and with which attributes; import policies filter or modify received routes, e.g.\ based on prefixes, \texttt{AS\_PATH} or communities. ASes need no common cost metric: route selection is policy-based, and policies can implement commercial and engineering objectives.
+
+\paragraph{Route selection.} From the slides (not discussed in class): BGP is policy-based, not a shortest-path IGP, and may receive several routes to the same prefix from different peers. In order of importance: a higher \texttt{LOCAL\_PREF} (local preference, set within the AS) generally wins; then a shorter \texttt{AS\_PATH} is commonly preferred, but it is not the only criterion; other criteria include \texttt{ORIGIN}, \texttt{MED} (where comparable), eBGP over iBGP and the IGP cost to the next hop. A selected route is advertised only if the local export policy permits it.
+
+\begin{example}[AS137 in RADb]
+\label{ex:net-radb}
+In class the lecturer queried RADb, a public database of autonomous systems and their routing policies, for AS137: the AS of the GARR consortium, which connects the research institutions in Italy, and to which the University of Bologna's network is connected. Besides its name and contacts, the record lists from which ASes AS137 imports destinations: only three, AS20965, AS1299 and AS174. The lecturer stressed that this is not the list of ASes it is connected to, but the ones from which it learns where the networks are; the export list contains exactly the same three. There are huge numbers of ASes, but three relationships are enough to provide all possible destinations. Beyond the slides: AS20965 is GÉANT, the pan-European research and education network, while AS1299 (Arelion, formerly Telia Carrier) and AS174 (Cogent) are global transit providers.
+\end{example}
+
+\begin{remark}[What an IRR record says]
+Beyond the slides. RADb is one of the \emph{Internet Routing Registries} (IRRs): its \texttt{aut-num} objects contain the policy that the operator \emph{declares}, written in the RPSL language (e.g.\ \texttt{import: from AS20965 accept ANY}). It is useful documentation and is used to build route filters, but it is maintained by the operator and may be incomplete or out of date: it does not necessarily list every BGP session. What is actually announced on the Internet is seen through BGP looking glasses and route collectors.
+\end{remark}
+
+\paragraph{Summary of the lecture.} Routing is a complex problem, and the Internet is too big to deal with it as a whole. It is divided into subsets, the ASes, each working on its own, coordinated by protocols designed for the purpose. Inside the ASes there can be different protocols, as long as they work correctly; between them there must be a single one, since everybody has to speak the same language. IGPs say: this destination is better reached through this gateway, because it costs less. BGP says: this set of networks is reachable through this AS, which knows how; you do not have to bother. What these protocols carry around is information about the reachability of networks, in packets that most of the time are not encrypted, can be seen by others, and could in principle be tampered with by attackers. The lecturer announced that the next lecture would open with the big issues behind these mechanisms, with examples of what happened when things went wrong.
+
+\subsection{Routing security}
+
+Written from the slides (40-50), to be discussed at the start of the next lecture. Routing protocols exchange control-plane information that routers use to select paths and populate their forwarding tables. If that information is false or unavailable, a router may make wrong forwarding decisions even while functioning perfectly normally.
+
+\paragraph{Requirements.} Authenticity of the peers, integrity and freshness of the updates, availability of the routing service. But \textbf{trust is not correctness}: an authenticated router can still advertise incorrect or unauthorised routes.
+
+\paragraph{Attack objectives.}
+\begin{itemize}
+    \item \textbf{Traffic redirection}: divert packets through a chosen network, for interception or traffic analysis.
+    \item \textbf{Blackholing}: attract or remove routes so that packets are discarded or cannot reach their destination.
+    \item \textbf{Routing loops and suboptimal paths}: disrupt delivery, increase latency, consume link capacity.
+    \item \textbf{Routing instability}: force repeated changes in the routing state and exhaust control-plane resources.
+\end{itemize}
+
+\paragraph{Attacks on IGPs.} In a \textbf{distance-vector} protocol such as RIP, routers learn reachability and metrics from their neighbours, so a rogue or compromised router advertising incorrect reachability or hop counts redirects traffic, discards it or sends it along inefficient paths, and the incorrect information spreads to other routers. Protection: authenticate updates, run routing only on trusted interfaces, filter unexpected routes. In a \textbf{link-state} protocol such as OSPF, a compromised router can advertise an incorrect topology or incorrect link costs, so the others compute their routes on a misleading map and traffic may be diverted or disrupted. Protection: authenticate protocol messages, restrict adjacencies, monitor the topology and unexpected LSA changes.
+
+\paragraph{BGP prefix hijacking.} A network advertises a prefix it is not authorised to originate. If the false route is selected, traffic is diverted to the hijacker's AS; a \emph{more specific} accepted prefix attracts traffic regardless of path preferences, through longest prefix match. The outcome is blackholing, or interception if the hijacker forwards the traffic onwards to its real destination. The YouTube incident of 24 February 2008 (source: RIPE NCC) is the classic case, already told in \cref{sec:net-forwarding}: Pakistan Telecom advertised a /24 within YouTube's /22, an upstream provider propagated it globally, and YouTube was unreachable from much of the Internet for about two hours. The lesson in the slides: prefix filtering and route origin validation can reduce the risk of unauthorised announcements.
+
+\paragraph{Route leaks.} A route is propagated beyond its intended routing policy: e.g.\ a customer AS learns a route from provider A and re-exports it to provider B. The origin may be perfectly valid, but the export policy is violated; traffic can shift to an unintended transit network, causing congestion or loss of reachability. Leaks can be accidental or deliberate, and origin validation alone does not prevent them.
+
+\paragraph{Path manipulation.} A malicious AS misrepresents the advertised \texttt{AS\_PATH} to influence route selection, so traffic may traverse unexpected networks or become unreachable. Protection: AS-path filters and policies. Origin validation does not validate the full path; \textbf{BGPsec} addresses path authorisation.
+
+\paragraph{Control-plane DoS.} Attacks on routing sessions disrupt communication between neighbours, so routes may be withdrawn; excessive updates or route advertisements consume processing time and memory, delaying convergence and possibly exhausting resources. The effect is loss of reachability, unstable paths and widespread service disruption. Protection: protect the routing sessions, filter control-plane traffic, limit resource usage, monitor update rates.
+
+\paragraph{Protecting routing protocols.}
+\begin{itemize}
+    \item Authenticate peers and protocol messages, restricting who may participate in routing; authentication alone cannot ensure route correctness.
+    \item Validate and filter routing information: prefix and AS-path filters, export policies, and BGP origin validation (\textbf{RPKI/ROV}).
+    \item Protect availability: control-plane policing, prefix limits, redundant paths.
+    \item Monitor routing behaviour: unusual origins, topology changes, route leaks, session failures, instability.
+\end{itemize}
+
+\begin{remark}[RPKI, ROV and BGPsec]
+Beyond the slides. In the \emph{Resource Public Key Infrastructure} (RPKI), the holder of an address block signs a \emph{Route Origin Authorisation} (ROA): \enquote{AS $X$ may originate prefix $P$, up to length $L$}. \emph{Route Origin Validation} (ROV) checks each received route against the ROAs and classifies it as valid, invalid (wrong origin AS, or more specific than allowed) or not found; routers that enforce ROV drop invalid routes. It stops simple hijacks, but an attacker can forge a path that ends with the legitimate origin AS, which ROV accepts: that is path manipulation, which BGPsec (RFC 8205) addresses by having every AS sign the path, though it is hardly deployed. Session-level protections are separate: TCP MD5 signatures (RFC 2385) or TCP-AO (RFC 5925) on BGP sessions, and keyed authentication in OSPF and RIPv2.
+\end{remark}
+
+\begin{example}[Facebook, 4 October 2021]
+An operational failure, not an attack (source: Meta Engineering, 5 October 2021). A maintenance command disabled Facebook's global backbone, and a safety check that should have stopped it failed. Facebook's DNS sites, isolated from the data centres, withdrew their BGP advertisements, so the authoritative DNS servers became unreachable: Facebook, Instagram and WhatsApp were inaccessible, and the internal tools needed for recovery were affected too (beyond the slides: for about six hours). The lesson: loss of routing reachability can disrupt an entire service ecosystem, even without an attack.
+\end{example}
+
+\begin{summary}
+\begin{itemize}
+    \item Forwarding is the per-packet action (data plane); routing computes the tables (control plane). Routing = choosing the next hop for each prefix; goals (simplicity, robustness, stability, efficiency) conflict.
+    \item Store-and-forward: receive the whole packet, look up the destination, queue on the output interface.
+    \item Shortest-path routing on a weighted graph (missing link = $\infty$); Bellman-Ford and Dijkstra; distributed and asynchronous in practice.
+    \item Routers range from SOHO to backbone; functions: transmission, switching, forwarding, routing. RIB (all known routes, from connected, static and dynamic sources, filtered by import policies) $\to$ route selection $\to$ FIB (best route per prefix, fast LPM lookup); export policies decide what is told to peers.
+    \item The Internet is divided into autonomous systems: IGPs inside, one EGP (BGP) between. Defaults work only at the edges.
+    \item Distance vector (RIP, hop count, 16 = $\infty$): simple, but reports metrics without paths, hence count to infinity and loops; split horizon, poisoned reverse, triggered updates mitigate.
+    \item Link state (OSPF, areas): flood the topology with sequence numbers, every router runs Dijkstra on the whole map.
+    \item BGP (TCP 179, eBGP/iBGP): policy-based path vector; \texttt{AS\_PATH} detects loops; selection by local preference, then path length and other criteria.
+    \item Routing information is mostly unauthenticated and trusted: hijacks, leaks, path manipulation, DoS. Defences: authentication, filtering, RPKI/ROV, BGPsec, monitoring.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+In \cref{ex:net-count-inf}, using RIP: (a) give the next exchanges after B has set $D(B,C) = 3$; (b) when does the counting stop? (c) Show how poisoned reverse avoids the problem in this topology.
+\end{exercise}
+\begin{solution}
+(a) B advertises 3; A's next hop to C is B, so A sets $D(A,C) = 1 + 3 = 4$. A advertises 4; B, whose next hop is now A, sets 5; then A 6, B 7, and so on: each advertisement is one higher than the previous one, so each router's estimate grows by 2 per round, while packets for C bounce between A and B until their TTL expires. (b) When the metric reaches 16, RIP's infinity: both routers then declare C unreachable. That takes about fourteen updates, several minutes if only the 30-second periodic updates are sent. (c) Since A's route to C goes through B, A advertises C to B with metric 16. When B--C fails, B finds no usable alternative, marks C unreachable at once, and its triggered update tells A, which marks C unreachable too.
+\end{solution}
+
+\begin{exercise}
+Run Dijkstra's algorithm from node 7 on the undirected graph of \cref{fig:net-graphs}. Give the cost and the next hop for every destination.
+\end{exercise}
+\begin{solution}
+Settle 7 (0): $d(1) = 2$, $d(6) = 3$. Settle 1 (2): $d(2) = 3$, $d(3) = 8$. Settle 2 (3): $d(3) = \min(8, 3 + 3) = 6$. Settle 6 (3): $d(3) = \min(6, 3 + 2) = 5$, $d(4) = 4$. Settle 4 (4): $d(5) = 9$ ($d(3)$ stays 5). Settle 3 (5), then 5 (9). Result: 1 at cost 2 and 2 at cost 3 via next hop 1; 6 at 3, 4 at 4 (7--6--4), 3 at 5 (7--6--3) and 5 at 9 (7--6--4--5) via next hop 6.
+\end{solution}
+
+\begin{exercise}
+In \cref{ex:net-aspath}: (a) what does the router of AS5 do with the advertisement of \texttt{151.16.0.0/14} with \texttt{AS\_PATH} AS1 AS5 AS3, and why? (b) AS4 receives the prefix with AS\_PATH AS5 AS3 and AS2 AS5 AS3. Which one does it use? (c) If AS4 advertises its choice to AS5, what happens?
+\end{exercise}
+\begin{solution}
+(a) It finds its own AS in the path, so accepting the route would send traffic for AS3 out to AS1 only to come back through AS5: a loop. It rejects it. (b) It depends on AS4's policy. Its import policy can set a higher \texttt{LOCAL\_PREF} on routes from AS2 (e.g.\ a cheaper peering link), and then it uses the longer path through AS2; with equal local preference, the shorter \texttt{AS\_PATH} (through AS5 directly) is normally preferred. (c) AS4 prepends itself (AS4 AS5 AS3, or AS4 AS2 AS5 AS3), so AS5 finds itself in the path and rejects it; AS4's export policy might also simply not advertise it to AS5.
+\end{solution}
+
+\begin{exercise}
+What is the difference between a router's RIB and its FIB, and where do import and export policies act? Give an export policy that every border router should apply.
+\end{exercise}
+\begin{solution}
+The RIB holds everything the router knows: connected, static and aggregate routes, and the routes learned from each routing protocol that passed the import policies, possibly several for the same prefix, with their sources and metrics. Route selection picks the best route per prefix, resolves its next hop and output interface, and installs it in the FIB, the structure actually used for the per-packet longest-prefix-match lookup. Import policies filter or modify routes received from peers before they enter the RIB; export policies decide which selected routes are advertised to each peer, and with which attributes. For example, never export private (RFC 1918) prefixes; and towards peers and upstream providers, export only the AS's own prefixes and its customers' (towards its customers, a transit AS exports its full table).
+\end{solution}
+
+\begin{exercise}
+AS3 originates \texttt{151.16.0.0/14}. (a) AS X starts announcing \texttt{151.18.0.0/16}: where does traffic for \texttt{151.18.1.1} and for \texttt{151.17.1.1} go? (b) What if AS X announces \texttt{151.16.0.0/14} instead? (c) How does ROV help, given a ROA for \texttt{151.16.0.0/14}, maximum length 14, origin AS3, and what does it not stop?
+\end{exercise}
+\begin{solution}
+(a) Every router that accepts the /16 sends \texttt{151.18.1.1} to AS X, whatever the path lengths or policies, because longest prefix match prefers the more specific route; \texttt{151.17.1.1} matches only the /14 and still goes to AS3. (b) The two announcements of the same prefix compete in BGP route selection: ASes for which AS X's route is preferred (shorter \texttt{AS\_PATH}, or local preference) send their traffic there, the others keep going to AS3; the hijack is partial. (c) Both announcements are ROV-invalid (wrong origin AS, and in (a) also longer than the maximum length), so routers enforcing ROV drop them. ROV does not stop AS X from announcing the same /14 with a forged path ending in AS3 (\enquote{AS X AS3}): the origin looks valid. The same trick on the /16 of (a) is still ROV-invalid, because it is longer than the ROA's maximum length (14): a tight maximum length is what blocks such forged-origin sub-prefix hijacks (RFC 9319). That is path manipulation, addressed by BGPsec; and it does not stop route leaks, whose origin is genuine.
+\end{solution}
