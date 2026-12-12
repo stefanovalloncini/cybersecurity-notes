@@ -31,25 +31,23 @@ IPv4 addresses are 32 bits, written in dotted decimal notation (\cref{sec:net-ad
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=0.42cm, y=0.62cm,
-    fl/.style={draw, font=\scriptsize, align=center, inner sep=0pt, anchor=south west}]
-    \foreach \b in {0,8,16,24,31} \node[font=\tiny, text=themegray] at (\b+0.5,6.35) {\b};
-    \newcommand{\netfld}[4]{\node[fl, minimum width=#3*0.42cm, minimum height=0.62cm] at (#1,#2) {#4};}
-    \netfld{0}{5}{4}{Version}
-    \netfld{4}{5}{4}{IHL}
-    \netfld{8}{5}{8}{Type of Service}
-    \netfld{16}{5}{16}{Total Length}
-    \netfld{0}{4}{16}{Identification}
-    \netfld{16}{4}{3}{Flags}
-    \netfld{19}{4}{13}{Fragment Offset}
-    \netfld{0}{3}{8}{TTL}
-    \netfld{8}{3}{8}{Protocol}
-    \netfld{16}{3}{16}{Header Checksum}
-    \netfld{0}{2}{32}{Source Address}
-    \netfld{0}{1}{32}{Destination Address}
-    \netfld{0}{0}{24}{Options (variable)}
-    \netfld{24}{0}{8}{Padding}
-    \draw[decorate, decoration={brace, amplitude=4pt}, themegray] (32.3,6) -- node[right=5pt, font=\scriptsize] {20 bytes} (32.3,1);
+\begin{tikzpicture}
+    \bitruler
+    \bitfield{0}{0}{4}{Version}
+    \bitfield{4}{0}{4}{IHL}
+    \bitfield{8}{0}{8}{Type of Service}
+    \bitfield{16}{0}{16}{Total Length}
+    \bitfield[orange]{0}{1}{16}{Identification}
+    \bitfield[orange]{16}{1}{3}{Flags}
+    \bitfield[orange]{19}{1}{13}{Fragment Offset}
+    \bitfield{0}{2}{8}{TTL}
+    \bitfield{8}{2}{8}{Protocol}
+    \bitfield{16}{2}{16}{Header Checksum}
+    \bitfield[strong]{0}{3}{32}{Source Address}
+    \bitfield[strong]{0}{4}{32}{Destination Address}
+    \bitfield[muted]{0}{5}{24}{Options (variable)}
+    \bitfield[muted]{24}{5}{8}{Padding}
+    \draw[brace] ($(32\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 bytes} ($(32\bitunit,-5\bitrowht)+(4pt,0)$);
 \end{tikzpicture}
 \caption{The IPv4 header, 32 bits per row. The header is followed by the user data.}
 \label{fig:net-ipv4-header}
@@ -64,7 +62,7 @@ The fields (the protocol control information, PCI):
     \item \textbf{Identification}: a value that associates the fragments of the same datagram. In class: 16 bits chosen at random whenever a datagram is created, a sort of name of the datagram, copied into all its fragments (see the remark below).
     \item \textbf{Flags}: bit 0 always 0; bit 1 \textbf{DF} (Don't Fragment: 0 = fragmentation allowed, 1 = not allowed); bit 2 \textbf{MF} (More Fragments: 0 = last fragment, 1 = more follow).
     \item \textbf{Fragment Offset}: position of this fragment in the original datagram, as a distance from the start in units of 64 bits (8 bytes).
-    \item \textbf{TTL} (Time To Live): the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram. The lecturer's example: starting from 10, the TTL becomes 9 at the first node, then 8, 7, \dots; a datagram that never reaches its destination, because of some error, is killed instead of travelling forever.
+    \item \textbf{TTL} (Time To Live): the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram. The lecturer's example: starting from 10, the TTL becomes 9 at the first node, then 8, 7, \dots; a datagram that never reaches its destination, because of some error, is killed instead of travelling forever (and the node that kills it tells the source with an ICMP Time Exceeded message, \cref{sec:net-icmp-dhcp-nat}).
     \item \textbf{Protocol}: the higher-layer protocol of the payload (beyond the slides: 1 = ICMP, 6 = TCP, 17 = UDP).
     \item \textbf{Header Checksum}: error check on the header only, recomputed by every node, since the TTL changes. The header is what must be correct: an error in the address bits would send the datagram where it is not supposed to go.
     \item \textbf{Source} and \textbf{Destination Address}.
@@ -96,24 +94,82 @@ The datagram's data are virtually divided into 8-byte blocks, numbered from 0; e
 \paragraph{Reassembly.} IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received. Fragments of the same datagram share \emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete. Asked in class how a receiver knows it has everything, the lecturer summed up the roles: the identification says which pieces belong together, the offsets give their order, and MF says which piece is the last; with the Total Length of each piece the count is complete. (Precisely: a fragment's Total Length is the length of that fragment only. The size of the original data becomes known when the last fragment arrives: its offset times 8, plus its data length; add one header for the size of the original datagram.)
 
 \begin{example}[Offset computation, worked in class]
-A datagram with a 20-byte header and 80 bytes of data (offset 0) reaches node X, whose outgoing link has an MTU of 64 bytes (512 bits). At most $64 - 20 = 44$ data bytes fit, rounded down to a multiple of 8: 40. Node X sends two fragments of $20 + 40 = 60$ bytes, with offsets 0 and $40/8 = 5$.
+A datagram with a 20-byte header and 80 bytes of data (offset 0) reaches node X, whose outgoing link has an MTU of 64 bytes (512 bits). At most $64 - 20 = 44$ data bytes fit, rounded down to a multiple of 8: 40. Node X sends two fragments of $20 + 40 = 60$ bytes, with offsets 0 and $40/8 = 5$; the first has MF = 1, the second MF = 0 (\cref{fig:net-frag-example}).
 
-The first fragment then reaches node Y, whose MTU is 38 bytes (304 bits): at most 18 data bytes, rounded down to 16. Its 40 data bytes become three fragments with 16, 16 and 8 data bytes (36, 36 and 28 bytes in total), with offsets 0, 2 and 4. The offsets remain relative to the \emph{original} datagram.
+The first fragment then reaches node Y, whose MTU is 38 bytes (304 bits): at most 18 data bytes, rounded down to 16. Its 40 data bytes become three fragments with 16, 16 and 8 data bytes (36, 36 and 28 bytes in total), with offsets 0, 2 and 4. The offsets remain relative to the \emph{original} datagram, and all three pieces have MF = 1, because the data of the original datagram end in the fragment with offset 5, not here.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    hd/.style={field=l3, minimum width=1.4cm, anchor=west},
+    bk/.style={field, minimum width=0.62cm, anchor=west},
+    row/.style={lbl, anchor=east, align=right},
+    info/.style={lbl, anchor=north}]
+    % \fragrow{x}{y}{first block}{last block}: a header followed by the data blocks
+    \newcommand{\fragrow}[4]{%
+        \node[hd] at (#1,#2) {IP header};
+        \foreach \b in {#3,...,#4} \node[bk] at ({#1+1.4+(\b-#3)*0.62},#2) {\b};}
+    \node[row] at (-0.3,0) {from the source};
+    \fragrow{0}{0}{0}{9}
+    \draw[brace] (0,0.4) -- node[lbl, above=4pt] {20 bytes} (1.4,0.4);
+    \draw[brace] (1.4,0.4) -- node[lbl, above=4pt] {80 bytes of data = 10 blocks of 8 bytes} (7.6,0.4);
+    \node[lbl, anchor=west] at (7.8,0) {offset 0, MF = 0};
+    \node[row] at (-0.3,-1.5) {after node X\\(MTU 64)};
+    \fragrow{0}{-1.5}{0}{4}
+    \fragrow{5.3}{-1.5}{5}{9}
+    \node[info] at (2.25,-1.85) {60 bytes, offset 0, MF = 1};
+    \node[info] at (7.55,-1.85) {60 bytes, offset 5, MF = 0};
+    \node[row] at (-0.3,-3.3) {first fragment\\after node Y\\(MTU 38)};
+    \fragrow{0}{-3.3}{0}{1}
+    \fragrow{3.24}{-3.3}{2}{3}
+    \fragrow{6.48}{-3.3}{4}{4}
+    \node[info, align=center] at (1.32,-3.65) {36 bytes\\offset 0, MF = 1};
+    \node[info, align=center] at (4.56,-3.65) {36 bytes\\offset 2, MF = 1};
+    \node[info, align=center] at (7.49,-3.65) {28 bytes\\offset 4, MF = 1};
+\end{tikzpicture}
+\caption{The worked example, with the number of each 8-byte block written inside it. Every fragment gets a copy of the header, and its offset is the number of its first block, always counted on the original datagram. Only the fragment that carries the last block has MF = 0.}
+\label{fig:net-frag-example}
+\end{figure}
 
 \begin{example}[A more realistic case]
 A host on an open Wi-Fi network (MTU 2304 bytes) sends a datagram of $20 + 2284$ bytes, i.e.\ 285.5 blocks of data: offset 0, MF = 0.
 \begin{itemize}
-    \item Router X forwards it on Ethernet (MTU 1500): fragment 1 carries 1480 bytes (185 blocks), offset 0, MF = 1; fragment 2 carries the remaining 804 bytes (100.5 blocks), offset 185, MF = 0. Total lengths $1500 + 824 = 2324 = 2304 + 20$: one extra header.
-    \item In the figure the two fragments then take different paths. Router Y sends fragment 1 into a VXLAN tunnel (MTU 1450), splitting it into 1424 bytes (178 blocks), offset 0, MF = 1, and 56 bytes (7 blocks), offset 178, MF = 1. Router Z forwards fragment 2 on another Ethernet link (MTU 1500), unchanged (offset 185, MF = 0).
+    \item Router X forwards it on Ethernet (MTU 1500): fragment 1 carries 1480 bytes (185 blocks), offset 0, MF = 1; fragment 2 carries the remaining 804 bytes (100.5 blocks), offset 185, MF = 0.
+    \item In the slides' figure the two fragments then take different paths. Router Y sends fragment 1 into a VXLAN tunnel (MTU 1450): at most 1430 data bytes fit, rounded down to 1424 (178 blocks), offset 0, MF = 1; the remaining 56 bytes (7 blocks) follow with offset 178, MF = 1. Router Z forwards fragment 2 on another Ethernet link (MTU 1500), unchanged (offset 185, MF = 0).
 \end{itemize}
-Note that the 56-byte piece keeps MF = 1 even though it is the last piece of fragment 1: only the piece that ends the \emph{original} datagram has MF = 0. The captures in the slides follow a simpler path, three links of MTU 2304, 1500 and 1450, with the destination \texttt{172.16.8.5} on the last one: all three fragments (total lengths 1444, 76 and 824, i.e.\ $2344 = 2304 + 20 + 20$) arrive there, and the receiver reassembles 2284 bytes. The reply in the opposite direction is fragmented differently, because the MTUs are met in the opposite order: its source is on the 1450-byte link and fragments it at once into 1424 data bytes (total 1444, offset 0, MF = 1) and 860 (total 880, offset 178, MF = 0), which then cross the 1500 and 2304 links unchanged, arriving with TTL 62 after two routers.
+Note that the 56-byte piece keeps MF = 1 even though it is the last piece of fragment 1: only the piece that ends the \emph{original} datagram has MF = 0.
+
+The captures in the slides follow a simpler path: three links in a row, of MTU 2304, 1500 and 1450, with the destination \texttt{172.16.8.5} on the last one. Each datagram is listed as (Total Length, offset, MF):
+\begin{center}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+MTU of the link & Datagrams captured on it & Sum of the lengths \\
+\midrule
+2304 & $(2304, 0, 0)$ & 2304 \\
+1500 & $(1500, 0, 1)$, $(824, 185, 0)$ & $2324 = 2304 + 20$ \\
+1450 & $(1444, 0, 1)$, $(76, 178, 1)$, $(824, 185, 0)$ & $2344 = 2304 + 20 + 20$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every split costs one more 20-byte header, and the receiver reassembles 2284 bytes of data. The reply in the opposite direction is fragmented differently, because the MTUs are met in the opposite order: its source is on the 1450-byte link and fragments it at once into $(1444, 0, 1)$ and $(880, 178, 0)$, i.e.\ 1424 and 860 data bytes, which then cross the 1500 and 2304 links unchanged, arriving with TTL 62 after two routers.
 \end{example}
 
 \begin{remark}[Fragmentation and security]
 The lecturer's reason for spending an hour on fragmentation: most \emph{tunnelling} technologies add a header or other information to every packet, which changes its size and often requires fragmentation (the VXLAN link of the realistic example is one). That hurts performance, and so it is a subtle way to change the behaviour of a network; Cerroni will return to it later in the module. What to remember is that the problem exists.
 
-Beyond the slides. Fragments are a classic tool for attacks and evasion. Fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \emph{Teardrop} attack). Overlapping fragments with inconsistent content are used to evade firewalls and intrusion detection systems, which may reassemble differently from the target host. Tiny fragments can split the TCP header across two fragments: the ports are always in the first one, but the flags (SYN, ACK) end up in the second, where a filter that inspects only the first fragment does not see them (RFC 1858). Holding incomplete datagrams also consumes the receiver's memory. Modern systems drop overlapping fragments, and IPv6 forbids them. The Identification field has a security history of its own: RFC 791 does not ask for randomness, only for a value unique to that source, destination and protocol while the datagram may still be in the network, and many older stacks simply incremented a global counter for every datagram they sent. Anyone could then probe a host twice and learn from the difference how many datagrams it had sent in between, the basis of the \emph{idle scan}, a port scan bounced off an idle third host so that the target never sees the attacker's address. Modern stacks randomise the value or keep a separate counter per destination, closer to the lecturer's description. Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}), relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
+Beyond the slides. Fragments are a classic tool for attacks and evasion:
+\begin{itemize}
+    \item fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \emph{Teardrop} attack);
+    \item overlapping fragments with inconsistent content are used to evade firewalls and intrusion detection systems, which may reassemble differently from the target host;
+    \item tiny fragments can split the TCP header across two fragments: the ports are always in the first one, but the flags (SYN, ACK) end up in the second, where a filter that inspects only the first fragment does not see them (RFC 1858);
+    \item holding incomplete datagrams consumes the receiver's memory.
+\end{itemize}
+Modern systems drop overlapping fragments, and IPv6 forbids them.
+
+The Identification field has a security history of its own. RFC 791 does not ask for randomness, only for a value unique to that source, destination and protocol while the datagram may still be in the network, and many older stacks simply incremented a global counter for every datagram they sent. Anyone could then probe a host twice and learn from the difference how many datagrams it had sent in between, the basis of the \emph{idle scan}, a port scan bounced off an idle third host so that the target never sees the attacker's address. Modern stacks randomise the value or keep a separate counter per destination, closer to the lecturer's description.
+
+Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}), relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
 \end{remark}
 
 \begin{summary}
