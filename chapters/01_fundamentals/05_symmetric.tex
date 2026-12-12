@@ -6,16 +6,6 @@
 
 In symmetric (secret-key) encryption the sender and the receiver share the \emph{same} key $K$: $C = \Enc_K(P)$ and $P = \Dec_K(C)$. The algorithms are public (Kerckhoffs' principle, \cref{sec:crypto-intro}); all the secrecy is in the key. This section follows the historical path: classical ciphers and why they fall to statistics, the one-time pad as the theoretical ideal, then the two practical families (stream and block ciphers), DES as the reference block cipher, brute force, the modes of operation, and authenticated encryption.
 
-% Shared TikZ styles for this section (prefixed to avoid clashes)
-\tikzset{
-    symbox/.style={draw, minimum width=1.2cm, minimum height=0.6cm, font=\small, inner sep=2pt},
-    symenc/.style={symbox, fill=gray!15, rounded corners=2pt},
-    symxor/.style={circle, draw, inner sep=0pt, minimum size=4mm,
-        path picture={\draw (path picture bounding box.north) -- (path picture bounding box.south)
-                             (path picture bounding box.west) -- (path picture bounding box.east);}},
-    symlab/.style={font=\small, inner sep=1pt},
-}
-
 % ------------------------------------------------------------------
 \subsection{Classical ciphers}
 
@@ -55,7 +45,14 @@ In the ciphertext from the slides (\texttt{UZQSOVUOHXMOPVGPOZPEVSGZWSZOPFPESXUDB
     \item \texttt{S}, \texttt{U}, \texttt{O}, \texttt{M}, \texttt{H}, \texttt{D} probably correspond to \texttt{a}, \texttt{o}, \texttt{i}, \texttt{n}, \texttt{s}, \texttt{h};
     \item the rarest, \texttt{A}, \texttt{B}, \texttt{G}, \texttt{Y}, \texttt{I}, \texttt{J}, probably correspond to \texttt{v}, \texttt{k}, \texttt{j}, \texttt{x}, \texttt{q}, \texttt{z}.
 \end{itemize}
-Digrams resolve the ambiguities: the most common pair in the ciphertext is \texttt{ZW}, so \texttt{Z}$=$\texttt{t}, \texttt{W}$=$\texttt{h}, hence \texttt{P}$=$\texttt{e} and \texttt{ZWP} is \texttt{the}. The rest follows by trial and error.
+Digrams resolve the ambiguities: \texttt{ZW} occurs three times (no pair occurs more often) and the most common English pair is \texttt{th}, so \texttt{Z}$=$\texttt{t} and \texttt{W}$=$\texttt{h}; then \texttt{P}$=$\texttt{e}, and the sequence \texttt{ZWP}, which appears in the text, is \texttt{the}. The rest follows by trial and error.
+
+Beyond the slides. The plaintext is
+\begin{center}
+\ttfamily\small it was disclosed yesterday that several informal but direct contacts\\
+have been made with political representatives of the viet cong in moscow
+\end{center}
+The guesses for \texttt{P}, \texttt{Z} and \texttt{S} were right; the six rare letters are in fact \texttt{b}, \texttt{f}, \texttt{y}, \texttt{p}, \texttt{u}, \texttt{g}. On 120 letters the single-letter counts are only a starting hint, and pairs and whole words do the rest.
 \end{example}
 
 For a Caesar cipher frequency analysis is even easier: plot the ciphertext letter histogram and slide it over the English one until the peaks align; the offset is the key. The lecturer stressed that this works better the \emph{longer} the ciphertext: a single word is hard to break statistically, but in a long text the frequency profile emerges clearly.
@@ -183,29 +180,57 @@ A stream cipher imitates the one-time pad: a short key is \enquote{expanded} int
 \end{enumerate}
 
 \begin{remark}[Why the period matters]
-A student asked what the period has to do with security. If the keystream has period $p$ (e.g.\ \texttt{0111 0111 0111\dots} has period 4) and the same plaintext fragment (say \texttt{hello}) appears at two positions that differ by a multiple of $p$, it is XORed with the same keystream bits and produces the \emph{same} ciphertext fragment: the attacker sees repetitions, exactly as with key reuse in the one-time pad. The longer the period, the less likely this alignment becomes. Practical generators have periods far longer than any message.
+A student asked what the period has to do with security. If the keystream repeats every $p$ bits (\texttt{0111 0111 0111\dots} has period 4), plaintext bits that are $p$ positions apart are XORed with the same keystream bits: $c_i \xor c_{i+p} = m_i \xor m_{i+p}$, the key reuse of the one-time pad inside a single message. The lecturer's picture: a word such as \texttt{hello} that occurs twice, at a distance that is a multiple of $p$, gives the same ciphertext fragment twice, and the attacker sees the repetition. Practical generators have periods far longer than any message.
 \end{remark}
 
 \begin{example}[WEP]
-\emph{Wired Equivalent Privacy}, the original (now deprecated) Wi-Fi security protocol, used the RC4 stream cipher. For every packet the sender picks an \textbf{initialisation vector} (IV), concatenates it with the shared key to form the seed, and XORs the PRNG output with the plaintext; the IV is sent \emph{in clear} with the ciphertext so the receiver can rebuild the same keystream.
-
-\begin{center}
-\begin{tikzpicture}[>=Stealth, node distance=5mm and 8mm]
-    \node[symbox] (iv) {IV};
-    \node[symbox, right=of iv] (k) {key $K$};
-    \node[symenc, below=6mm of $(iv)!0.5!(k)$] (seed) {seed $= \mathrm{IV} \concat K$};
-    \node[symenc, below=5mm of seed] (prng) {PRNG (RC4)};
-    \node[symxor, below=6mm of prng] (x) {};
-    \node[symbox, left=10mm of x] (p) {plaintext};
-    \node[symbox, right=10mm of x] (c) {$\mathrm{IV} \concat$ ciphertext};
-    \draw[->] (iv) -- (seed); \draw[->] (k) -- (seed);
-    \draw[->] (seed) -- (prng); \draw[->] (prng) -- node[symlab, right] {keystream} (x);
-    \draw[->] (p) -- (x); \draw[->] (x) -- (c);
-\end{tikzpicture}
-\end{center}
-
-The IV is only 24 bits, so all values are used up after $2^{24} \approx 16.7$ million packets (hours on a busy network), and some 802.11 cards reset it to 0 at every power cycle. With random IVs it is even worse: by the birthday paradox (\cref{sec:base-mechanisms}) a repeated IV is likely after only about $\sqrt{2^{24}} \approx 5000$ packets. A repeated IV means a repeated seed, hence a repeated keystream: the two-time pad problem above. WEP had a second, independent flaw: RC4 is weak when related keys ($\mathrm{IV} \concat K$ with a known, changing IV) are used, and from enough captured packets the attacker recovers $K$ itself (Fluhrer, Mantin, and Shamir, 2001; later refinements need only tens of thousands of packets, a few minutes of traffic).
+\emph{Wired Equivalent Privacy}, the original (now deprecated) Wi-Fi security protocol, used the RC4 stream cipher as in \cref{fig:wep}. For every packet the sender picks a 24-bit \textbf{initialisation vector} (IV), concatenates it with the shared key to form the seed, and XORs the RC4 output with the plaintext; the IV is sent \emph{in clear} with the ciphertext so that the receiver can rebuild the same keystream. The key is fixed, so the keystream of a packet depends only on its IV. Two flaws follow.
+\begin{itemize}
+    \item \textbf{The IV repeats.} With 24 bits all values are used up after $2^{24} \approx 16.7$ million packets (hours on a busy network), and some 802.11 cards reset the IV to 0 at every power cycle. With random IVs it is worse: by the birthday paradox (\cref{sec:base-mechanisms}) a repetition is likely after about $1.2\sqrt{2^{24}} \approx 5000$ packets. A repeated IV means a repeated seed, hence a repeated keystream: the two-time pad.
+    \item \textbf{RC4 leaks the key through related seeds.} The seeds $\mathrm{IV} \concat K$ of different packets share $K$ and start with a known IV. From enough captured packets the attacker recovers $K$ itself (Fluhrer, Mantin, and Shamir, 2001; later refinements need only tens of thousands of packets, a few minutes of traffic).
+\end{itemize}
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    % sender
+    \node[data=orange] (ks) at (0,0) {key $K$};
+    \node[data] (ss) at (3,0) {$\mathrm{IV} \concat K$};
+    \node[op] (rs) at (3,-1.25) {RC4};
+    \node[xor] (xs) at (3,-2.6) {};
+    \node[data] (ps) at (0,-2.6) {plaintext};
+    % what travels
+    \node[data=muted] (iv) at (6.6,0) {IV (24 bits)};
+    \node[data] (ct) at (6.6,-2.6) {ciphertext};
+    % receiver
+    \node[data] (sr) at (10.2,0) {$\mathrm{IV} \concat K$};
+    \node[data=orange] (kr) at (13.2,0) {key $K$};
+    \node[op] (rr) at (10.2,-1.25) {RC4};
+    \node[xor] (xr) at (10.2,-2.6) {};
+    \node[data] (pr) at (13.2,-2.6) {plaintext};
+    \begin{scope}[on background layer]
+        \node[zone, fit=(iv)(ct)] (air) {};
+    \end{scope}
+    \node[heading, above=2pt of air] {packet, in clear};
+    \node[heading] at (1.5,0.95) {sender};
+    \node[heading] at (11.7,0.95) {receiver};
+    \draw[flow] (ks) -- (ss);
+    \draw[flow] (iv) -- (ss);
+    \draw[flow] (iv) -- (sr);
+    \draw[flow] (kr) -- (sr);
+    \draw[flow] (ss) -- node[note, right] {seed} (rs);
+    \draw[flow] (sr) -- node[note, left] {seed} (rr);
+    \draw[flow] (rs) -- node[note, right] {keystream} (xs);
+    \draw[flow] (rr) -- node[note, left] {keystream} (xr);
+    \draw[flow] (ps) -- (xs);
+    \draw[flow] (xs) -- (ct);
+    \draw[flow] (ct) -- (xr);
+    \draw[flow] (xr) -- (pr);
+\end{tikzpicture}
+\caption{WEP as a stream cipher. Both sides seed RC4 with $\mathrm{IV} \concat K$ and obtain the same keystream; the only part of the seed that changes from packet to packet is the public 24-bit IV.}
+\label{fig:wep}
+\end{figure}
 
 \subsubsection{Block ciphers}
 
@@ -214,6 +239,8 @@ Encrypts a fixed-size block of $b$ bits as a whole into a ciphertext block of th
 \end{definition}
 
 A message longer than one block is split into blocks, and the last one is \textbf{padded} if needed (filled with extra bytes up to a multiple of the block size). Unlike stream ciphers, block ciphers do not simply XOR: each block goes through rounds of permutations, substitutions, and other operations. How consecutive blocks are combined is defined by the \emph{mode of operation} (\cref{subsec:modes}); some modes turn a block cipher into a stream cipher.
+
+Beyond the slides. The usual padding scheme is \textbf{PKCS\#7}: if $n$ bytes are missing to fill the last block, append $n$ bytes, each of value $n$. With 16-byte blocks the 14-byte message \texttt{attack at dawn} gets \texttt{02 02}. A message that already ends on a block boundary gets a whole extra block (sixteen bytes \texttt{10}), otherwise the receiver could not tell padding from data: it always reads the last byte and removes that many bytes.
 
 \begin{table}[H]
 \centering
@@ -280,23 +307,35 @@ In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table)
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \node[symbox, minimum width=2cm] (L) at (0,0) {$L_{i-1}$ (32)};
-    \node[symbox, minimum width=2cm] (R) at (5,0) {$R_{i-1}$ (32)};
-    \node[symxor] (x) at (0,-1.6) {};
-    \node[symenc, minimum width=2.2cm, align=center] (F) at (2.5,-1.6) {$F$\\[-1pt]\scriptsize E, $\xor K_i$, S-boxes, P};
-    \coordinate (j) at (5,-1.6);
-    \node[symlab] (k) at (2.5,-0.45) {$K_i$ (48)};
-    \draw[->] (k) -- (F);
-    \draw[->] (R) -- (j) -- (F.east);
-    \draw[->] (F.west) -- (x);
-    \draw[->] (L) -- (x);
-    \node[symbox, minimum width=2cm] (Li) at (0,-4) {$L_i$};
-    \node[symbox, minimum width=2cm] (Ri) at (5,-4) {$R_i$};
-    \draw[->] (x.south) -- (0,-2.4) -- (5,-3.3) -- (Ri.north);
-    \draw[->] (j) -- (5,-2.4) -- (0,-3.3) -- (Li.north);
+\begin{tikzpicture}[half/.style={data, minimum width=20mm}]
+    \node[half] (L) at (0,0) {$L_{i-1}$};
+    \node[half] (R) at (11,0) {$R_{i-1}$};
+    \node[data=orange] (K) at (6.9,0) {$K_i$};
+    % the round function, read from right to left
+    \node[dot] (j) at (11,-1.7) {};
+    \node[op] (E) at (9.0,-1.7) {expansion E};
+    \node[xor] (xk) at (6.9,-1.7) {};
+    \node[op] (S) at (4.9,-1.7) {S-boxes};
+    \node[op] (P) at (2.4,-1.7) {permutation P};
+    \node[xor] (x) at (0,-1.7) {};
+    \begin{scope}[on background layer]
+        \node[panel, fit=(E)(P), inner ysep=10pt] (F) {};
+    \end{scope}
+    \node[heading, anchor=south west] at (F.north west) {round function $F$};
+    \draw[flow] (R) -- (j) -- node[note, above] {32} (E);
+    \draw[flow] (E) -- node[note, above] {48} (xk);
+    \draw[flow] (K) -- node[note, right, pos=0.3] {48} (xk);
+    \draw[flow] (xk) -- node[note, above] {48} (S);
+    \draw[flow] (S) -- node[note, above] {32} (P);
+    \draw[flow] (P) -- node[note, above, pos=0.6] {32} (x);
+    \draw[flow] (L) -- node[note, left] {32} (x);
+    % the two halves swap
+    \node[half] (Li) at (0,-4.7) {$L_i = R_{i-1}$};
+    \node[half] (Ri) at (11,-4.7) {$R_i = L_{i-1} \xor F(R_{i-1}, K_i)$};
+    \draw[flow, rounded corners=4pt] (x) -- (0,-2.8) -- (4.4,-2.8) -- (6.6,-3.7) -- (11,-3.7) -- (Ri);
+    \draw[flow, rounded corners=4pt] (j) -- (11,-2.8) -- (6.6,-2.8) -- (4.4,-3.7) -- (0,-3.7) -- (Li);
 \end{tikzpicture}
-\caption{One Feistel round of DES. The halves swap at every round; the key schedule (not shown) derives the 48-bit $K_i$.}
+\caption{One Feistel round of DES (numbers are widths in bits). The right half goes through unchanged and becomes the new left half; the left half is XORed with $F(R_{i-1}, K_i)$ and becomes the new right half. Inside $F$, data flows from right to left.}
 \label{fig:feistel}
 \end{figure}
 
@@ -307,7 +346,7 @@ Decryption uses the \emph{same} circuit with the round keys in reverse order: fr
 \subsubsection{DES replacements}
 \begin{itemize}
     \item \textbf{DES} has been considered insecure since 1999 because of its short key: 56 bits can be brute-forced (dedicated hardware did it in days in 1998, and in under a day in 1999).
-    \item \textbf{Triple-DES} (3DES) applies DES three times (48 rounds in total) with 64-bit blocks. It is slow, and its small block size is a weakness on large volumes of data; NIST withdrew it in 2024.
+    \item \textbf{Triple-DES} (3DES) applies DES three times (48 rounds in total) with 64-bit blocks: $C = E_{K_3}(D_{K_2}(E_{K_1}(P)))$, with three keys of 56 bits (168 bits in all). It is slow, and its small block size is a weakness on large volumes of data; NIST withdrew it in 2024.
     \item \textbf{Blowfish} and \textbf{IDEA}: legacy ciphers with 64-bit blocks.
     \item \textbf{AES} (Advanced Encryption Standard): chosen by NIST through an open public competition (the Rijndael algorithm, standardised in 2001). Block of \textbf{128 bits}, keys of \textbf{128, 192, or 256 bits}. It is the current standard.
     \item \textbf{ChaCha20}: a modern stream cipher, very fast in software.
@@ -315,6 +354,15 @@ Decryption uses the \emph{same} circuit with the round keys in reverse order: fr
 
 \begin{remark}[Block size versus key size]
 In class it was said that AES-256 uses 256-bit blocks. That is not correct: AES \emph{always} has 128-bit blocks; the number in \enquote{AES-128/192/256} is the \emph{key} length (it also changes the number of rounds: 10, 12, or 14). Also note that a modern stream cipher such as ChaCha20 does not rely on the operating system's random generator to produce its keystream (another point suggested in class): the keystream is a deterministic function of the key and a nonce. Both stream and block ciphers need a random key, and both need a fresh nonce/IV.
+\end{remark}
+
+\begin{remark}[Beyond the slides: 3DES and AES in a little more detail]
+\leavevmode
+\begin{itemize}
+    \item The 168-bit key of 3DES gives only about 112 bits of security: a \emph{meet-in-the-middle} attack tabulates the first encryption for all $2^{56}$ values of $K_1$ and matches it against the other two steps undone for all $2^{112}$ pairs $(K_2, K_3)$. The same attack is why double DES was never used: it would cost about $2^{57}$ operations instead of $2^{112}$.
+    \item With 64-bit blocks, two ciphertext blocks under the same key are expected to collide after about $2^{32}$ blocks (32~GB, birthday paradox), and in CBC a collision reveals the XOR of two plaintext blocks. This is the Sweet32 attack (2016) on 3DES and Blowfish in TLS and VPNs. With 128-bit blocks the bound moves to $2^{64}$ blocks.
+    \item AES is not a Feistel network. Each round transforms the whole 128-bit block, seen as $4 \times 4$ bytes: a byte-wise S-box, a shift of the rows, a mixing of the columns, and an XOR with the round key. Every step is invertible, and decryption runs the inverse steps.
+\end{itemize}
 \end{remark}
 
 % ------------------------------------------------------------------
@@ -344,7 +392,7 @@ Key size & Number of keys & At $1$ decryption/µs & At $10^6$ decryptions/µs \\
 \end{table}
 
 \begin{example}[Brute force today]
-A \$250,000 cluster can test about 350 billion guesses per second, but it guesses \emph{password hashes}, a much easier problem than searching a key space (passwords are short and predictable). For AES-128, even at $10^{18}$ keys per second, the search takes about $3.4 \times 10^{38} / 10^{18} \approx 3.4 \times 10^{20}$~s, i.e.\ about $10^{13}$ years: roughly a thousand times the age of the universe.
+The slides quote a \$250,000 cluster that tests about 350 billion guesses per second (a 25-GPU machine shown in 2012, working on Windows NTLM hashes). It guesses \emph{password hashes}, a much easier problem than searching a key space: passwords are short and predictable. For AES-128, even at $10^{18}$ keys per second, the search takes about $3.4 \times 10^{38} / 10^{18} \approx 3.4 \times 10^{20}$~s, i.e.\ about $10^{13}$ years: roughly a thousand times the age of the universe.
 \end{example}
 
 \paragraph{Quantum computers.} The security of symmetric ciphers does not rest on a mathematical problem that a quantum algorithm can solve (unlike RSA, \cref{sec:asymmetric}); the best known attack remains a search over the keys. Grover's algorithm speeds up this search quadratically ($\sqrt{2^n} = 2^{n/2}$ steps), which \emph{halves the effective key length}: AES-128 offers about 64 bits of security against a quantum attacker, AES-256 about 128 bits. The countermeasure is simply to use longer keys: \textbf{AES-256 is considered quantum-safe}. No quantum computer today comes anywhere close to running such an attack.
@@ -372,17 +420,17 @@ Each block is encrypted independently with the same key. The name comes from the
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \foreach \i/\x in {1/0, 2/3, N/7.5} {
-        \node[symbox] (p\i) at (\x,0) {$P_{\i}$};
-        \node[symenc] (e\i) at (\x,-1.2) {$E_K$};
-        \node[symbox] (c\i) at (\x,-2.4) {$C_{\i}$};
-        \draw[->] (p\i) -- (e\i);
-        \draw[->] (e\i) -- (c\i);
+\begin{tikzpicture}
+    \foreach \i/\x/\tone/\tp/\tc in {1/0/orange/{P_1}/{C_1}, 2/3.2/plain/{P_2}/{C_2}, 3/6.4/orange/{P_3 = P_1}/{C_3 = C_1}} {
+        \node[data=\tone] (p\i) at (\x,0) {$\tp$};
+        \node[op] (e\i) at (\x,-1.1) {$E_K$};
+        \node[data=\tone] (c\i) at (\x,-2.2) {$\tc$};
+        \draw[flow] (p\i) -- (e\i);
+        \draw[flow] (e\i) -- (c\i);
     }
-    \node at (5.25,-1.2) {$\cdots$};
+    \node[lbl] at (8.2,-1.1) {$\cdots$};
 \end{tikzpicture}
-\caption{ECB encryption: every block is encrypted independently.}
+\caption{ECB encryption: every block is encrypted independently, so a repeated plaintext block (shaded) shows up as a repeated ciphertext block.}
 \label{fig:ecb}
 \end{figure}
 
@@ -399,21 +447,21 @@ The input to the cipher is the XOR of the current plaintext block and the \emph{
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \node[symbox] (iv) at (-1.6,-0.8) {IV};
+\begin{tikzpicture}
+    \node[data=muted] (iv) at (-1.8,-0.9) {IV};
     \foreach \i/\x in {1/0, 2/3.2, 3/6.4} {
-        \node[symbox] (p\i) at (\x,0) {$P_{\i}$};
-        \node[symxor] (x\i) at (\x,-0.8) {};
-        \node[symenc] (e\i) at (\x,-1.8) {$E_K$};
-        \node[symbox] (c\i) at (\x,-3) {$C_{\i}$};
-        \draw[->] (p\i) -- (x\i);
-        \draw[->] (x\i) -- (e\i);
-        \draw[->] (e\i) -- (c\i);
+        \node[data] (p\i) at (\x,0) {$P_{\i}$};
+        \node[xor] (x\i) at (\x,-0.9) {};
+        \node[op] (e\i) at (\x,-1.9) {$E_K$};
+        \node[data] (c\i) at (\x,-3.1) {$C_{\i}$};
+        \draw[flow] (p\i) -- (x\i);
+        \draw[flow] (x\i) -- (e\i);
+        \draw[flow] (e\i) -- (c\i);
     }
-    \draw[->] (iv) -- (x1);
-    \draw[->] (c1.east) -- ++(0.6,0) |- (x2.west);
-    \draw[->] (c2.east) -- ++(0.6,0) |- (x3.west);
-    \draw[->] (c3.east) -- ++(0.6,0) |- ++(0.6,2.2) node[right, symlab] {$\cdots$};
+    \draw[flow] (iv) -- (x1);
+    \draw[flow] (c1.east) -- ++(0.7,0) |- (x2.west);
+    \draw[flow] (c2.east) -- ++(0.7,0) |- (x3.west);
+    \draw[flow] (c3.east) -- ++(0.7,0) |- ++(0.7,2.2) node[right, lbl] {$\cdots$};
 \end{tikzpicture}
 \caption{CBC encryption: each ciphertext block is chained into the next.}
 \label{fig:cbc}
@@ -422,7 +470,7 @@ The input to the cipher is the XOR of the current plaintext block and the \emph{
 Chaining makes every ciphertext block depend on all previous plaintext blocks, so equal plaintext blocks inside a message produce different ciphertext blocks. The IV makes every \emph{message} different too: without it (or with a fixed IV) the same message would always encrypt to the same ciphertext.
 
 \begin{remark}[Requirements on the IV]
-The IV is \textbf{not secret}: it is sent in clear with the ciphertext (it cannot be encrypted, or the receiver could not decrypt it). It must be \textbf{random, used only once, and unpredictable}. Reusing an IV re-creates the ECB problem for messages that start the same way; a \emph{predictable} IV enables the BEAST attack.
+The IV is \textbf{not secret}: it is sent in clear in front of the ciphertext, because the receiver needs it to undo the XOR on the first block. (In class: \enquote{you cannot encrypt it, because how could you decrypt it otherwise}. The point is rather that it does not need to be hidden: it is used for one message and then discarded.) It must be \textbf{random, used only once, and unpredictable}. With a reused IV, two messages that start with the same blocks give the same first ciphertext blocks, the ECB problem again; a \emph{predictable} IV enables the BEAST attack.
 \end{remark}
 
 Properties: encryption is sequential (block $i$ needs $C_{i-1}$); decryption can be parallelised since all $C_{i-1}$ are known; padding is required.
@@ -430,14 +478,16 @@ Properties: encryption is sequential (block $i$ needs $C_{i-1}$); decryption can
 \paragraph{The BEAST attack (2011).} In TLS 1.0, IVs were not random: the IV of each record was the \emph{last ciphertext block of the previous record}. TLS splits data into records (a 1000-byte message may travel as ten 100-byte records), which logically form one long CBC chain. The attacker who sniffs the traffic therefore \emph{knows in advance} the IV that will be used for the next record. If the attacker can also inject chosen plaintext into the victim's stream (e.g.\ through JavaScript in the victim's browser), CBC with a predictable IV allows checking guesses about earlier blocks.
 
 \begin{example}[BEAST step by step]
-Bob encrypts with DES-CBC (8-byte blocks). Block~1 is \texttt{Dearest}, block~2 is the secret \texttt{Kimberly}. Dan sniffs $C_1 = \texttt{ed d7 a5 09 67 d9 89 26}$ and $C_2 = \texttt{f3 3c 02 a7 b8 fd 22 7d}$, so he knows that $C_2 = E_K(P_2 \xor C_1)$.
+Bob encrypts with DES-CBC (8-byte blocks). Block~1 is \texttt{Dearest} followed by a space, block~2 is the secret \texttt{Kimberly}. Dan sniffs $C_1 = \texttt{ed d7 a5 09 67 d9 89 26}$ and $C_2 = \texttt{f3 3c 02 a7 b8 fd 22 7d}$, so he knows that $C_2 = E_K(P_2 \xor C_1)$.
 
-Dan suspects that $P_2 = \texttt{Kimberly}$ (call his guess $G$). Simply injecting $G$ does not work: it would be XORed with a different chaining value and produce an unrelated block. But Dan knows the chaining value that will be used for his injected block (the last ciphertext block sent, say $R = \texttt{fe dc ba 98 76 54 32 10}$). He injects
+Dan suspects that $P_2 = \texttt{Kimberly} = \texttt{4b 69 6d 62 65 72 6c 79}$ (call his guess $G$). Simply injecting $G$ does not work: it would be XORed with a different chaining value and produce an unrelated block. But Dan knows the chaining value that will be used for his injected block (the last ciphertext block sent, say $R = \texttt{fe dc ba 98 76 54 32 10}$). He injects
 \[
     P^{*} = G \xor C_1 \xor R = \texttt{58 62 72 f3 74 ff d7 4f}.
 \]
-Bob's software computes $E_K(P^{*} \xor R) = E_K(G \xor C_1 \xor R \xor R) = E_K(G \xor C_1)$, because XORing $R$ twice cancels it. If the guess is right, $G \xor C_1 = P_2 \xor C_1$ and the output is exactly $C_2 = \texttt{f3 3c 02 a7\dots}$; otherwise it is unrelated. Dan never learns the key, but he can \emph{confirm} guesses about secret plaintext (e.g.\ a cookie, byte by byte).
+Bob's software computes $E_K(P^{*} \xor R) = E_K(G \xor C_1 \xor R \xor R) = E_K(G \xor C_1)$, because XORing $R$ twice cancels it. If the guess is right, $G \xor C_1 = P_2 \xor C_1$ and the output is exactly $C_2 = \texttt{f3 3c 02 a7\dots}$; otherwise it is unrelated. Dan never learns the key, but he can \emph{confirm} guesses about secret plaintext. (The numbers can be reproduced: the slides use the 8-byte DES key \texttt{password} and the IV \texttt{01 23 45 67 89 ab cd ef}.)
 \end{example}
+
+Beyond the slides. In the real attack the party that encrypts the injected blocks is the victim's browser, driven by the attacker's JavaScript, and the secret is a session cookie. Guessing a whole block at once would be hopeless ($2^{64}$ candidates for 8 unknown bytes), so the attacker pads the request until a block holds known bytes plus \emph{one} unknown byte of the cookie: at most 256 guesses reveal it, then the boundary is moved by one byte and the next byte is attacked.
 
 The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). The lecturer said not to memorise the byte-level details; what matters is the principle: \emph{a predictable IV lets the attacker make the server encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}.
 
@@ -468,21 +518,22 @@ The block cipher encrypts a counter that starts from a nonce and is incremented 
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth]
-    \foreach \i/\x/\c in {1/0/{$\mathit{ctr}$}, 2/3.6/{$\mathit{ctr}+1$}, 3/7.2/{$\mathit{ctr}+2$}} {
-        \node[symbox] (n\i) at (\x,0) {\c};
-        \node[symenc] (e\i) at (\x,-1.1) {$E_K$};
-        \node[symxor] (x\i) at (\x,-2.1) {};
-        \node[symbox, minimum width=0.8cm] (p\i) at (\x-1.2,-2.1) {$P_{\i}$};
-        \node[symbox] (c\i) at (\x,-3.1) {$C_{\i}$};
-        \draw[->] (n\i) -- (e\i);
-        \draw[->] (e\i) -- (x\i);
-        \draw[->] (p\i) -- (x\i);
-        \draw[->] (x\i) -- (c\i);
+\begin{tikzpicture}
+    \foreach \i/\x/\ctr in {1/0/{\mathit{ctr}_1}, 2/3.6/{\mathit{ctr}_1+1}, 3/7.2/{\mathit{ctr}_1+2}} {
+        \node[data=muted] (n\i) at (\x,0) {$\ctr$};
+        \node[op] (e\i) at (\x,-1.1) {$E_K$};
+        \node[xor] (x\i) at (\x,-2.2) {};
+        \node[data] (p\i) at (\x-1.4,-2.2) {$P_{\i}$};
+        \node[data] (c\i) at (\x,-3.3) {$C_{\i}$};
+        \draw[flow] (n\i) -- (e\i);
+        \draw[flow] (e\i) -- (x\i);
+        \draw[flow] (p\i) -- (x\i);
+        \draw[flow] (x\i) -- (c\i);
     }
-    \node at (9,-1.1) {$\cdots$};
+    \node[note, right=1pt] at (0,-1.68) {keystream};
+    \node[lbl] at (9.0,-1.1) {$\cdots$};
 \end{tikzpicture}
-\caption{CTR encryption: the encrypted counter is a keystream, and blocks are fully independent.}
+\caption{CTR encryption: the encrypted counters form a keystream that is XORed with the plaintext. No block depends on another, and the plaintext never enters the block cipher.}
 \label{fig:ctr}
 \end{figure}
 
@@ -505,17 +556,47 @@ Advantages listed on the slides:
 
 \subsubsection{Comparison and error propagation}
 
-What happens if one ciphertext bit is flipped, by noise or by an attacker?
+What happens if one ciphertext bit is flipped, by noise or by an attacker? The rule is the same in every mode: a changed bit that goes \emph{through the block cipher} garbles the whole output block (about half of its bits change, unpredictably), while a changed bit that is only \emph{XORed} flips exactly the same bit of the plaintext.
 \begin{itemize}
     \item \textbf{ECB}: only the corresponding plaintext block is garbled.
-    \item \textbf{CBC}: the corresponding plaintext block is garbled, and the \emph{same bit} flips in the next plaintext block (because $C_i$ is XORed into $P_{i+1}$). Block $i+2$ is correct again: the error is self-limiting.
+    \item \textbf{CBC}: the corresponding plaintext block is garbled, and the \emph{same bit} flips in the next plaintext block, because $C_i$ is XORed into $P_{i+1}$ (\cref{fig:cbc-flip}). Block $i+2$ is correct again: the error is self-limiting.
     \item \textbf{CFB}: the same bit flips in the corresponding block, and the next block is garbled (the corrupted ciphertext sits in the shift register). Then it recovers.
     \item \textbf{OFB, CTR}: only the same plaintext bit flips: \textbf{no propagation}.
 \end{itemize}
 No propagation suits noisy channels (e.g.\ satellite links), but it also lets an attacker flip \emph{chosen} plaintext bits without being noticed: a confidentiality-only mode gives no integrity.
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[data=muted] (iv) at (-1.8,-2.2) {IV};
+    \foreach \i/\x/\tone/\fl in {1/0/plain/flow, 2/3.2/red/flow bad, 3/6.4/plain/flow} {
+        \node[data=\tone] (c\i) at (\x,0) {$C_{\i}$};
+        \node[op] (d\i) at (\x,-1.1) {$D_K$};
+        \node[xor] (x\i) at (\x,-2.2) {};
+        \draw[\fl] (c\i) -- (d\i);
+        \draw[\fl] (d\i) -- (x\i);
+    }
+    \node[data] (p1) at (0,-3.3) {$P_1$};
+    \node[data=red] (p2) at (3.2,-3.3) {$P_2$};
+    \node[data=red] (p3) at (6.4,-3.3) {$P_3$};
+    \draw[flow] (x1) -- (p1);
+    \draw[flow bad] (x2) -- (p2);
+    \draw[flow bad] (x3) -- (p3);
+    \draw[flow] (iv) -- (x1);
+    \draw[flow] (c1.east) -- ++(0.7,0) |- (x2.west);
+    \draw[flow bad] (c2.east) -- ++(0.7,0) |- (x3.west);
+    \draw[flow] (c3.east) -- ++(0.7,0) |- ++(0.7,-2.2) node[right, lbl] {$\cdots$};
+    \node[lbl, above=1pt of c2] {one bit flipped};
+    \node[lbl, below=1pt of p1] {intact};
+    \node[lbl, below=1pt of p2] {garbled};
+    \node[lbl, below=1pt of p3] {same bit flipped};
+\end{tikzpicture}
+\caption{CBC decryption with one bit of $C_2$ flipped. The altered block passes through $D_K$ and garbles $P_2$; it is also XORed into the next block, where it flips exactly the same bit of $P_3$. From $P_4$ on, everything is intact.}
+\label{fig:cbc-flip}
+\end{figure}
+
 \begin{remark}
-In class the game was played at block level (\enquote{if $C_1$ is corrupted, can I still decrypt $C_2$?}), and a corrupted block was described as undecryptable in every mode. For CBC, CFB, OFB, and CTR, a single flipped bit in the \emph{XOR part} affects only that bit of the plaintext, as listed above; a whole block is garbled only where the corrupted bits pass through the block cipher. A \emph{lost} block (rather than a flipped bit) prevents decrypting the next block in CBC and CFB, but not in ECB, OFB, or CTR.
+In class the game was played at block level (\enquote{if $C_1$ is corrupted, can I still decrypt $C_2$?}), and a corrupted block was described as undecryptable in every mode. For CBC, CFB, OFB, and CTR, a single flipped bit in the \emph{XOR part} affects only that bit of the plaintext, as listed above; a whole block is garbled only where the corrupted bits pass through the block cipher. A \emph{lost} block (rather than a flipped bit) prevents decrypting the next block in CBC and CFB, which then recover on their own. ECB, OFB, and CTR lose only the missing block, provided the receiver knows where the gap is: if it does not, the OFB or CTR keystream is applied one block out of step and everything after the gap is garbled.
 \end{remark}
 
 \begin{table}[H]
@@ -559,15 +640,66 @@ The modes above protect \textbf{confidentiality only}: an attacker can modify th
 A scheme that encrypts and authenticates in one operation, providing confidentiality, integrity, and authenticity of the message. Decryption either returns the plaintext or \emph{rejects} a ciphertext that has been tampered with. AEAD (\emph{with associated data}) also authenticates data that is sent in clear, such as packet headers.
 \end{definition}
 
-The standard choices today are \textbf{AES-GCM} (CTR-mode encryption plus a polynomial MAC called GHASH) and \textbf{ChaCha20-Poly1305} (the ChaCha20 stream cipher plus the Poly1305 MAC). The generic idea is to combine a cipher with a MAC (\cref{sec:base-mechanisms}); the safe way to combine them is \emph{encrypt-then-MAC}: encrypt, then compute the MAC over the ciphertext, and check the MAC before decrypting.
+The standard choices today are \textbf{AES-GCM} (CTR-mode encryption plus a polynomial MAC called GHASH) and \textbf{ChaCha20-Poly1305} (the ChaCha20 stream cipher plus the Poly1305 MAC). The generic idea is to combine a cipher with a MAC (\cref{sec:base-mechanisms}); the safe way to combine them is \emph{encrypt-then-MAC} (\cref{fig:aead}): encrypt, then compute the MAC over the ciphertext, and check the MAC before decrypting.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    % sender
+    \node[data=orange] (ke) at (1.9,1.05) {$K_e$};
+    \node[data] (p) at (0,0) {$P$};
+    \node[op] (enc) at (1.9,0) {encrypt};
+    \node[data] (c) at (4.0,0) {$C$};
+    \node[data=orange] (km) at (2.3,-1.2) {$K_m$};
+    \node[op] (mac) at (4.0,-1.2) {MAC};
+    \node[data=violet] (t) at (4.0,-2.4) {$T$};
+    % channel
+    \node[block=red] (att) at (6.5,-1.2) {attacker};
+    % receiver
+    \node[data] (c2) at (9.0,0) {$C$};
+    \node[op] (mac2) at (9.0,-1.2) {MAC};
+    \node[data=orange] (km2) at (10.7,-1.2) {$K_m$};
+    \node[op] (cmp) at (9.0,-2.4) {equal?};
+    \node[data=red] (rej) at (9.0,-3.6) {reject};
+    \node[data=orange] (ke2) at (12.0,1.05) {$K_e$};
+    \node[op] (dec) at (12.0,0) {decrypt};
+    \node[data] (p2) at (14.0,0) {$P$};
+    \node[heading] at (2.0,1.9) {sender};
+    \node[heading] at (11.5,1.9) {receiver};
+    \draw[flow] (p) -- (enc);
+    \draw[flow] (ke) -- (enc);
+    \draw[flow] (enc) -- (c);
+    \draw[flow] (c) -- (mac);
+    \draw[flow] (km) -- (mac);
+    \draw[flow] (mac) -- (t);
+    \draw[flow] (c) -- (c2);
+    \draw[flow] (t) -- (cmp);
+    \draw[flow bad] (att) -- (6.5,-0.05);
+    \draw[flow bad] (att) -- (6.5,-2.35);
+    \draw[flow] (c2) -- (mac2);
+    \draw[flow] (km2) -- (mac2);
+    \draw[flow] (mac2) -- node[note, right] {$T'$} (cmp);
+    \draw[flow] (cmp) -- node[lbl, right] {no} (rej);
+    \draw[flow] (cmp) -| node[lbl, above, pos=0.25] {yes} (dec);
+    \draw[flow] (c2) -- (dec);
+    \draw[flow] (ke2) -- (dec);
+    \draw[flow] (dec) -- (p2);
+\end{tikzpicture}
+\caption{Encrypt-then-MAC. The tag $T$ is a MAC of the ciphertext; the receiver recomputes it and decrypts only if the two tags are equal, so whatever the attacker changes in $C$ or $T$ is rejected before anything is decrypted. AES-GCM and ChaCha20-Poly1305 work this way with a single key, and their tag also covers the nonce and the associated data.}
+\label{fig:aead}
+\end{figure}
 
 \begin{remark}
 In class it was said that these modes \enquote{use the HMAC seen before}. Encrypt-then-HMAC is indeed a valid generic construction, but GCM and ChaCha20-Poly1305 use dedicated, faster MACs (GHASH and Poly1305), not HMAC.
 \end{remark}
 
-\begin{remark}[Never reuse a nonce]
-With the same key, a nonce must never be reused. In AES-GCM, nonce reuse means keystream reuse (it is CTR underneath), which leaks the XOR of the plaintexts; it also leaks the authentication key, allowing the attacker to forge messages.
+\begin{remark}[Beyond the slides: the padding oracle]
+Checking the MAC \emph{before} decrypting matters, because without it CBC can be turned into a decryption service. Suppose a server reacts differently (an error message, or only a different response time) depending on whether a ciphertext it receives decrypts to valid PKCS\#7 padding. Since $P_i = D_K(C_i) \xor C_{i-1}$, the attacker sends $C_i$ preceded by a block of his own and tries the 256 values of its last byte: the one that the server accepts (normally the one that turns the last plaintext byte into \texttt{01}) reveals the last byte of $D_K(C_i)$, hence of $P_i$. Byte after byte, the whole message is decrypted without the key (Vaudenay, 2002; POODLE against SSL~3.0, 2014). With encrypt-then-MAC a modified ciphertext is rejected before its padding is ever examined.
 \end{remark}
+
+\begin{warning}[Never reuse a nonce]
+With the same key, a nonce must never be used twice. In AES-GCM, nonce reuse means keystream reuse (it is CTR underneath), which leaks the XOR of the plaintexts; it also reveals the authentication key, so the attacker can forge messages. Beyond the slides: GCM takes a 96-bit nonce. A message counter never repeats; with \emph{random} nonces NIST allows at most $2^{32}$ messages per key, to keep the probability of a collision negligible. One message can be at most about 64~GiB long, because the block counter inside the nonce block has 32 bits.
+\end{warning}
 
 \subsection{Symmetric cryptography today}
 
@@ -587,7 +719,7 @@ With the same key, a nonce must never be reused. In AES-GCM, nonce reuse means k
     \item DES: initial permutation, 16 Feistel rounds with 48-bit round keys, inverse permutation. Insecure since 1999 (56-bit key); replaced by AES.
     \item Grover halves effective key length: use AES-256 for quantum resistance.
     \item Modes: ECB leaks patterns; CBC chains blocks with a random, unpredictable IV (predictable IV $\Rightarrow$ BEAST); CFB, OFB, CTR turn a block cipher into a stream cipher; CTR is parallel with random access; nonces must never repeat.
-    \item Classical modes give confidentiality only; use authenticated encryption (AES-GCM, ChaCha20-Poly1305).
+    \item Classical modes give confidentiality only: a flipped ciphertext bit garbles a block where it goes through the cipher and flips the same plaintext bit where it is only XORed. Use authenticated encryption (AES-GCM, ChaCha20-Poly1305), which checks a MAC of the ciphertext before decrypting.
 \end{itemize}
 \end{summary}
 
@@ -618,14 +750,14 @@ $c_1 \xor c_2 = \texttt{01010111} = m_1 \xor m_2$, so $m_2 = \texttt{01010111} \
 Explain what \emph{perfect secrecy} means, and why it is not achieved by AES-128 used to encrypt a 1~MB file.
 \end{exercise}
 \begin{solution}
-Perfect secrecy means that observing the ciphertext does not change the probability of any plaintext: $\Pr[M=m \mid C=c] = \Pr[M=m]$, even for an attacker with unlimited computing power. It requires at least as many keys as messages. AES-128 has $2^{128}$ keys, far fewer than the $2^{8\,388\,608}$ possible 1~MB files: for a given ciphertext only $2^{128}$ plaintexts are possible, and typically only one of them is meaningful, so an unbounded attacker could find it by brute force. AES only offers computational secrecy: the search is infeasible in practice.
+Perfect secrecy means that observing the ciphertext does not change the probability of any plaintext: $\Pr[M=m \mid C=c] = \Pr[M=m]$, even for an attacker with unlimited computing power. It requires at least as many keys as messages. AES-128 has $2^{128}$ keys, far fewer than the $2^{8\,000\,000}$ possible 1~MB files: for a given ciphertext only $2^{128}$ plaintexts are possible, and typically only one of them is meaningful, so an unbounded attacker could find it by brute force. AES only offers computational secrecy: the search is infeasible in practice.
 \end{solution}
 
 \begin{exercise}
-For each scenario choose a mode of operation and justify: (a) encrypting a single random 128-bit AES key; (b) a noisy satellite link where bit errors are frequent; (c) a large encrypted disk image where any block must be readable directly, using many CPU cores; (d) why should ECB never be used for a bitmap image?
+For each scenario choose a mode of operation and justify: (a) encrypting a single random 128-bit AES key; (b) a noisy satellite link where bit errors are frequent; (c) a large encrypted archive, written once, where any block must be readable directly, using many CPU cores; (d) why should ECB never be used for a bitmap image?
 \end{exercise}
 \begin{solution}
-(a) ECB: the data is one block with no patterns, so ECB leaks nothing and needs no IV. (b) OFB or CTR: a flipped bit only flips the same plaintext bit, with no propagation (integrity must then be provided separately). (c) CTR: blocks are independent, so encryption and decryption are parallel and block $n$ can be decrypted directly from $\mathit{ctr}_1 + n - 1$. (d) In ECB identical blocks (e.g.\ areas of the same colour) give identical ciphertext blocks, so the shapes of the image remain visible (the ECB penguin).
+(a) ECB: the data is one block with no patterns, so ECB leaks nothing and needs no IV. (b) OFB or CTR: a flipped bit only flips the same plaintext bit, with no propagation (integrity must then be provided separately). (c) CTR: blocks are independent, so encryption and decryption are parallel and block $n$ can be decrypted directly from $\mathit{ctr}_1 + n - 1$. (\enquote{Written once} matters: rewriting a block in place under the same counter would reuse its keystream, which is why disk encryption uses a dedicated mode, XTS.) (d) In ECB identical blocks (e.g.\ areas of the same colour) give identical ciphertext blocks, so the shapes of the image remain visible (the ECB penguin).
 \end{solution}
 
 \begin{exercise}
@@ -646,5 +778,12 @@ CBC: $P_2 = D_K(C_2) \xor C_1$ is completely garbled, since the corrupted $C_2$ 
 Why was WEP's use of a 24-bit IV a security problem, and what is the general lesson about IVs and nonces?
 \end{exercise}
 \begin{solution}
-The seed is $\mathrm{IV} \concat K$ with a fixed $K$, so the keystream depends only on the IV. With 24 bits the IV repeats after $2^{24} \approx 16.7$ million packets (or immediately, on cards that reset it to 0), and every repetition reuses the same keystream: the XOR of two ciphertexts equals the XOR of the two plaintexts. Lesson: an IV or nonce can be public, but it must never repeat under the same key, and in CBC it must also be unpredictable (BEAST exploited a predictable IV in TLS 1.0).
+The seed is $\mathrm{IV} \concat K$ with a fixed $K$ (\cref{fig:wep}), so the keystream depends only on the IV. With 24 bits the IV repeats after $2^{24} \approx 16.7$ million packets (or immediately, on cards that reset it to 0), and every repetition reuses the same keystream: the XOR of two ciphertexts equals the XOR of the two plaintexts. Lesson: an IV or nonce can be public, but it must never repeat under the same key, and in CBC it must also be unpredictable (BEAST exploited a predictable IV in TLS 1.0).
+\end{solution}
+
+\begin{exercise}
+(a) What was the problem in TLS~1.0 that led to the BEAST attack, and how was it fixed? (b) Why must a CBC IV be unpredictable, while for CTR a nonce that is merely never reused is enough? (c) What does authenticated encryption add to CBC or CTR?
+\end{exercise}
+\begin{solution}
+(a) The IV of each record was the last ciphertext block of the previous record, so it was known in advance. An attacker able to inject plaintext could submit $G \xor C_{i-1} \xor \mathrm{IV}_{\text{next}}$, obtain $E_K(G \xor C_{i-1})$ and compare it with the intercepted $C_i$, confirming or discarding a guess $G$ for $P_i$. TLS~1.1 sends a fresh random IV with every record. (b) In CBC the IV is XORed with the plaintext \emph{before} the block cipher, so whoever knows it in advance and chooses the plaintext can cancel it and control the cipher's input. In CTR the counter itself is the cipher's input and the plaintext never enters the cipher: knowing the counter does not help to predict $E_K(\mathit{ctr})$, and the only danger is using the same counter, hence the same keystream, twice. (c) Integrity and authenticity: a tag computed over the ciphertext is verified before decryption, so neither the bit flipping of the CBC and CTR exercise above nor a padding oracle works any more: a modified message is rejected.
 \end{solution}
