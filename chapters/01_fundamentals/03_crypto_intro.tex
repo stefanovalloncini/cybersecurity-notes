@@ -28,11 +28,11 @@ Period & Milestone \\
 Antiquity & Scytale (Sparta, transposition: letters rearranged) and Caesar cipher (substitution: letters shifted), all by hand. \\
 9th century & Al-Kindi describes \emph{frequency analysis}, which breaks simple substitution ciphers. \\
 16th--19th century & Polyalphabetic ciphers (Vigenère), considered unbreakable for centuries and broken in the 19th century (Babbage, Kasiski). \\
-1920s--1940s & Electro-mechanical rotor machines (Enigma), broken at Bletchley Park. \\
+1920s--1940s & Electro-mechanical rotor machines (Enigma), broken first by Polish cryptanalysts (1932) and then, on a large scale, at Bletchley Park. \\
 1949 & Shannon's \emph{Communication Theory of Secrecy Systems} \cite{shannon1949} turns cryptography into a science. \\
 1970s & DES (1977), the first public standard cipher, and public-key cryptography (Diffie--Hellman and Merkle, 1976; RSA, 1977). \\
 2001 & AES becomes the symmetric standard. \\
-2024 & NIST publishes the first post-quantum standards. \\
+2024 & NIST publishes the first post-quantum standards (FIPS 203, 204, 205). \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -61,49 +61,6 @@ Keys get lost or leaked all the time; Kerckhoffs' principle is what makes this a
 
 \subsection{Passive and active attacks}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    pt/.style={circle, draw, fill=black!15, minimum size=0.55cm, inner sep=0pt},
-    panel/.style={draw, rounded corners, inner sep=6pt},
-    lab/.style={font=\footnotesize, align=center},
-    >=Stealth]
-    % normal flow
-    \node[pt] (a0) at (0,0) {};
-    \node[pt] (b0) at (2.2,0) {};
-    \draw[->, thick] (a0) -- (b0);
-    \node[lab, below=0.75cm] at (1.1,0) {(a) Normal flow};
-    % interception
-    \begin{scope}[xshift=3.6cm]
-        \node[pt] (a1) at (0,0) {};
-        \node[pt] (b1) at (2.2,0) {};
-        \node[pt, fill=red!35] (x1) at (1.1,-0.9) {};
-        \draw[->, thick] (a1) -- (b1);
-        \draw[->, thick, red!70!black] (1.1,0) -- (x1);
-        \node[lab, below=0.15cm of x1] {(b) Interception\\\textcolor{themeblue}{passive: confidentiality}};
-    \end{scope}
-    % modification
-    \begin{scope}[xshift=7.2cm]
-        \node[pt] (a2) at (0,0) {};
-        \node[pt] (b2) at (2.2,0) {};
-        \node[pt, fill=red!35] (x2) at (1.1,-0.9) {};
-        \draw[->, thick] (a2) -| (x2);
-        \draw[->, thick, red!70!black] (x2) |- (b2);
-        \node[lab, below=0.15cm of x2] {(c) Modification\\\textcolor{red!70!black}{active: integrity}};
-    \end{scope}
-    % fabrication
-    \begin{scope}[xshift=10.8cm]
-        \node[pt] (a3) at (0,0) {};
-        \node[pt] (b3) at (2.2,0) {};
-        \node[pt, fill=red!35] (x3) at (1.1,-0.9) {};
-        \draw[->, thick, red!70!black] (x3) |- (b3);
-        \node[lab, below=0.15cm of x3] {(d) Fabrication\\\textcolor{red!70!black}{active: authenticity}};
-    \end{scope}
-\end{tikzpicture}
-\caption{Attacks on a communication between a source (left) and a destination (right); the shaded node is the attacker.}
-\label{fig:passive-active}
-\end{figure}
-
 \begin{definition}[Passive and active attacks]
 \leavevmode
 \begin{itemize}
@@ -111,6 +68,45 @@ Keys get lost or leaked all the time; Kerckhoffs' principle is what makes this a
     \item An \textbf{active attack} interferes with the communication. The attacker either \emph{modifies} a message in transit (attack on \textbf{integrity}) or \emph{fabricates} a message in someone else's name (attack on \textbf{authenticity}).
 \end{itemize}
 \end{definition}
+
+\Cref{fig:passive-active} compares the normal flow with the three attacks.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[pt/.style={host=#1, minimum width=10.5mm}, pt/.default=blue]
+    % four panels with the same layout: Alice at (0,0), Bob at (2.1,0), the attacker X below
+    \foreach \i/\title/\kind/\risk in {
+        0/{(a) Normal flow}/{no attacker}/{},
+        1/{(b) Interception}/{passive attack on}/{confidentiality},
+        2/{(c) Modification}/{active attack on}/{integrity},
+        3/{(d) Fabrication}/{active attack on}/{authenticity}} {
+        \begin{scope}[shift={(\i*3.95,0)}]
+            \draw[panel] (-0.8,-2.8) rectangle (2.9,1.1);
+            \node[heading] at (1.05,0.75) {\title};
+            \node[lbl, anchor=base] at (1.05,-2.1) {\kind};
+            \node[lbl, anchor=base, font=\footnotesize\bfseries] at (1.05,-2.5) {\risk};
+            \node[pt] (b\i) at (2.1,0) {Bob};
+        \end{scope}
+    }
+    \foreach \i in {0,1,2} \node[pt] (a\i) at (\i*3.95,0) {Alice};
+    \node[pt=muted] (a3) at (3*3.95,0) {Alice};
+    \foreach \i in {1,2,3} \node[pt=red] (x\i) at (\i*3.95+1.05,-1.25) {$X$};
+    % (a)
+    \draw[flow] (a0) -- node[lbl, above] {$m$} (b0);
+    % (b) the message arrives; X gets a copy
+    \draw[flow] (a1) -- node[lbl, above, pos=0.25] {$m$} (b1);
+    \node[dot] (tap) at (x1 |- a1) {};
+    \draw[flow bad] (tap) -- node[lbl, left] {copy} (x1);
+    % (c) X replaces m with m'
+    \draw[flow] (a2.south) |- node[lbl, left, pos=0.25] {$m$} (x2.west);
+    \draw[flow bad] (x2.east) -| node[lbl, right, pos=0.75] {$m'$} (b2.south);
+    % (d) Alice sends nothing; X sends m' in her name
+    \draw[flow bad] (x3.east) -| node[lbl, right, pos=0.75] {$m'$} (b3.south);
+    \node[note, below=1pt of a3] {idle};
+\end{tikzpicture}
+\caption{Attacks on a communication between Alice and Bob; $X$ is the attacker. In (b) the message arrives intact and nobody notices the copy. In (c) Bob receives $m'$ instead of $m$. In (d) Alice sent nothing: $X$ sends $m'$ in her name.}
+\label{fig:passive-active}
+\end{figure}
 
 \begin{example}
 Sending a message over an open Wi-Fi network without encryption: the bits travel through the air and anyone in range can copy them. Copying does not consume the message, so the receiver gets it normally: a passive attack. A man-in-the-middle who changes the amount in a bank transfer, or who sends a letter signed with someone else's name, performs an active attack.
@@ -140,18 +136,31 @@ Sending a message over an open Wi-Fi network without encryption: the bits travel
 \end{itemize}
 \end{definition}
 
+\Cref{fig:comm-scenario} puts the terms together.
+
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-    box/.style={draw, rounded corners, fill=themeblue!8, minimum height=0.9cm, align=center, font=\small},
-    >=Stealth]
-    \node[box] (A) {Alice\\$\Enc_k : m \mapsto c$};
-    \node[box, right=3.4cm of A] (B) {Bob\\$\Dec_k : c \mapsto m$};
-    \draw[->, thick] (A) -- node[above, font=\footnotesize] {$c$} node[below, font=\footnotesize\itshape] {public channel} (B);
-    \node[box, fill=red!12, below=1.0cm] (X) at ($(A)!0.5!(B)$) {$X$ (cryptanalyst)};
-    \draw[->, dashed, red!70!black] ($(A)!0.5!(B)$) ++(0,-0.3) -- (X);
+\begin{tikzpicture}
+    \node[data] (m1) at (0,0) {$m$};
+    \node[op] (enc) at (1.9,0) {$\Enc$};
+    \node[op] (dec) at (8.9,0) {$\Dec$};
+    \node[data] (m2) at (10.8,0) {$m$};
+    \node[data=orange] (k1) at (1.9,1.15) {$k$};
+    \node[data=orange] (k2) at (8.9,1.15) {$k$};
+    \node[block=red] (x) at (5.4,-1.45) {cryptanalyst $X$};
+    \draw[flow] (m1) -- (enc);
+    \draw[flow] (k1) -- (enc);
+    \draw[flow] (enc) -- node[lbl, above] {$c = \Enc_k(m)$} node[note, below, pos=0.27] {public channel} (dec);
+    \draw[flow] (k2) -- (dec);
+    \draw[flow] (dec) -- (m2);
+    \node[dot] (tap) at (x |- enc) {};
+    \draw[flow bad] (tap) -- node[lbl, right] {$c$} (x);
+    \begin{scope}[on background layer]
+        \node[zone, fit=(m1)(enc)(k1), label={[heading]above:Alice}] {};
+        \node[zone, fit=(dec)(m2)(k2), label={[heading]above:Bob}] {};
+    \end{scope}
 \end{tikzpicture}
-\caption{The basic communication scenario.}
+\caption{The basic communication scenario. The endpoints are trusted, the channel is not: $X$ sees every ciphertext and knows $\Enc$ and $\Dec$, but not the key.}
 \label{fig:comm-scenario}
 \end{figure}
 
@@ -168,10 +177,12 @@ Sending a message over an open Wi-Fi network without encryption: the bits travel
 \begin{definition}[Symmetric and asymmetric cryptography]
 \leavevmode
 \begin{itemize}
-    \item \textbf{Symmetric} (secret-key, private-key) cryptography: the \emph{same} key is used to encrypt and to decrypt, so it must be shared by sender and receiver. Encryption and decryption are often the same (or very similar) function: XOR-based stream ciphers apply the identical operation in both directions, and Feistel ciphers such as DES decrypt with the same circuit, taking the round keys in reverse order (\cref{sec:symmetric}).
+    \item \textbf{Symmetric} (secret-key) cryptography: the \emph{same} key is used to encrypt and to decrypt, so it must be shared by sender and receiver. Encryption and decryption are often the same (or very similar) function: XOR-based stream ciphers apply the identical operation in both directions, and Feistel ciphers such as DES decrypt with the same circuit, taking the round keys in reverse order (\cref{sec:symmetric}).
     \item \textbf{Asymmetric} (public-key) cryptography: \emph{different} keys are used to encrypt and to decrypt, and the encryption and decryption functions are different.
 \end{itemize}
 \end{definition}
+
+The slides also call the symmetric family \enquote{private-key} cryptography. These notes avoid the term, because \enquote{private key} normally means the secret half of an asymmetric key pair.
 
 \subsection{Cryptanalysis and attack models}
 
@@ -193,15 +204,17 @@ Attack & What the cryptanalyst has (besides the algorithms) \\
 \midrule
 Brute force & Nothing but a ciphertext: tries every possible key. \\
 Ciphertext only & A collection of ciphertexts $c_1, \dots, c_n$. \\
-Known plaintext & Ciphertexts plus some pairs $(m_i, c_i)$ (e.g.\ standard headers, greetings, file formats). \\
+Known plaintext & Ciphertexts plus some pairs $(m_i, c_i)$, e.g.\ because messages start with standard headers, greetings or file-format markers. \\
 Chosen plaintext & Pairs $(m_i, c_i)$ where the $m_i$ are \emph{chosen by the attacker}, e.g.\ by tricking the sender or a server into encrypting messages of the attacker's choice. \\
-Chosen ciphertext & In addition, the decryptions of ciphertexts of the attacker's choice. \\
+Chosen ciphertext & In addition, the decryptions of ciphertexts of the attacker's choice, e.g.\ from a server that decrypts whatever it receives and reveals something about the result. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{remark}[Brute force]
-Brute force is always possible: knowing the algorithm and one ciphertext, the attacker enumerates all keys until the output \enquote{makes sense}. Strictly speaking it needs a way to recognise the right plaintext, which is why the slide's \enquote{nothing other than the algorithms} really means \enquote{nothing other than the algorithms and the ciphertext}. It cannot be prevented, only made \emph{infeasible}: keys are around 128--256 bits (symmetric) or 2048--4096 bits (RSA), and physical limits on time and computing power mean nobody can try $2^{128}$ keys. A large key space is \emph{necessary but not sufficient}: a cipher with a huge key space can still be broken by smarter attacks (e.g.\ frequency analysis against a monoalphabetic substitution, which has $26! \approx 2^{88}$ keys).
+Brute force is always possible: knowing the algorithm and one ciphertext, the attacker enumerates all keys until the output \enquote{makes sense}. Strictly speaking it needs a ciphertext and a way to recognise the right plaintext, so the slide's \enquote{nothing other than the algorithms} really means \enquote{nothing other than the algorithms and a ciphertext}. It cannot be prevented, only made \emph{infeasible} with a large key space: symmetric keys have 128 to 256 bits, and no realistic amount of time and computing power is enough to try $2^{128}$ keys (the numbers are in \cref{sec:symmetric}). RSA keys are much longer (2048 to 4096 bits) for another reason: the best attack on RSA is not key search but factoring, which is far faster (\cref{sec:asymmetric}).
+
+A large key space is \emph{necessary but not sufficient}: a cipher with a huge key space can still fall to a smarter attack. A monoalphabetic substitution has $26! \approx 2^{88}$ keys and is broken by frequency analysis.
 \end{remark}
 
 \subsection{Perfect and computational secrecy}
@@ -216,7 +229,7 @@ Can we build a \enquote{perfect} cipher, i.e.\ one whose confidentiality is alwa
 \end{itemize}
 \end{definition}
 
-Shannon (1949) proved that perfect secrecy is achievable, but only if the key is \textbf{truly random}, \textbf{at least as long as the message}, and \textbf{never reused}: the one-time pad (\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible, because a brute-force adversary can try keys until the text makes sense.
+Shannon (1949) proved that perfect secrecy is achievable, but only if the key is \textbf{truly random}, \textbf{at least as long as the message}, and \textbf{never reused}: the one-time pad (\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible. A ciphertext can decrypt to at most as many different plaintexts as there are keys; if the keys are fewer than the possible messages, the ciphertext rules some messages out, and that is information about the plaintext. An adversary with unlimited resources exploits it by brute force, trying keys until the text \enquote{makes sense}.
 
 \begin{remark}[What \enquote{perfect} means]
 The lecturer stressed this point: perfect secrecy does \emph{not} mean that brute force is impossible. You can still try every key, but with a one-time pad every plaintext of the right length comes out of some key, so all candidates are equally plausible and the ciphertext reveals nothing about which one was sent. The one-time pad is impractical: the key must be exchanged securely, it must be as long as all the traffic, and it must be truly random rather than pseudo-random, which needs a physical entropy source and is slow to produce in large quantities (\cref{sec:base-mechanisms}).
@@ -262,10 +275,37 @@ A function that is \emph{easy to compute}, \emph{hard to invert} in general, but
 \end{definition}
 
 \begin{example}[Metaphors and the classic instance]
-A padlock is easy to snap shut but hard to open without the key. A letterbox is easy to drop a letter into, but hard to take one out of unless you have the key. Mathematically: given two primes $p$ and $q$, computing $n = pq$ is easy; given only $n$, finding $p$ is hard, unless you already know $q$, in which case $p = n/q$. This is the basis of RSA (\cref{sec:asymmetric}).
+A padlock is easy to snap shut but hard to open without the key. A letterbox is easy to drop a letter into, but hard to take one out of unless you have the key. Mathematically: given two large primes $p$ and $q$, computing $n = pq$ is easy; given only $n$, finding $p$ is hard, unless you already know $q$, in which case $p = n/q$. This is the basis of RSA (\cref{sec:asymmetric}), where the function everyone can compute is $x \mapsto x^e \bmod n$ and the trapdoor that inverts it is the factorisation of $n$.
 \end{example}
 
-\paragraph{Number of keys.} Each receiver has one public key, which all $n-1$ potential senders use. For $n$ parties, $n$ key pairs ($n$ public plus $n$ private keys) suffice: $O(n)$ instead of $O(n^2)$.
+\paragraph{Number of keys.} Each receiver has one public key, which all $n-1$ potential senders use. For $n$ parties, $n$ key pairs ($n$ public plus $n$ private keys) suffice: $O(n)$ instead of $O(n^2)$ (\cref{fig:key-count}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    tag/.style={field=#1, minimum width=7mm, minimum height=4.2mm},
+    pair/.pic={\node[tag=muted, anchor=east] at (0,0) {pub}; \node[tag=orange, anchor=west] at (0,0) {priv};}]
+    % symmetric: one key for every pair of parties
+    \foreach \n/\a in {A/90, B/18, C/-54, D/-126, E/162}
+        \node[vertex] (s\n) at (\a:1.5) {\n};
+    \foreach \u/\v in {A/B, A/C, A/D, A/E, B/C, B/D, B/E, C/D, C/E, D/E}
+        \draw[wire, draw=themeorange!85!black] (s\u) -- (s\v);
+    \node[lbl] at (0,-2.1) {symmetric: one secret key per pair,\\$5 \cdot 4 / 2 = 10$ keys};
+    % asymmetric: one key pair for every party
+    \begin{scope}[xshift=8.4cm]
+        \foreach \n/\a in {A/90, B/18, C/-54, D/-126, E/162}
+            \node[vertex] (p\n) at (\a:1.5) {\n};
+        \pic at ($(pA)+(1.15,0)$) {pair};
+        \pic at ($(pB)+(1.15,0)$) {pair};
+        \pic at ($(pC)+(1.15,0)$) {pair};
+        \pic at ($(pD)+(-1.15,0)$) {pair};
+        \pic at ($(pE)+(-1.15,0)$) {pair};
+        \node[lbl] at (0,-2.1) {asymmetric: one key pair per party,\\$5$ pairs};
+    \end{scope}
+\end{tikzpicture}
+\caption{Keys needed by five parties. Each line on the left is a secret key shared by two parties, and a sixth party would add five more; on the right a newcomer adds one pair, and only the private halves are secret.}
+\label{fig:key-count}
+\end{figure}
 
 \begin{example}[Symmetric vs asymmetric key count]
 For $n = 1000$ employees, pairwise symmetric keys: $1000 \cdot 999 / 2 = 499{,}500$ keys. Public-key: $1000$ key pairs.
@@ -280,17 +320,22 @@ For $n = 1000$ employees, pairwise symmetric keys: $1000 \cdot 999 / 2 = 499{,}5
  & Symmetric & Asymmetric \\
 \midrule
 Keys & One shared secret key & Key pair: public + private \\
-Prior agreement & Needed (out-of-band) & Not needed \\
+Prior agreement & Needed, on a secret (out-of-band) channel & No secret to share; public keys must be \emph{authentic} \\
 Keys for $n$ parties & $n(n-1)/2$ & $n$ pairs \\
 Speed & Very fast & Much slower \\
 Basis & Substitutions, permutations, XOR & Hard mathematical problems (trapdoors) \\
+Equivalent key length & 128 bits & 3072 bits (RSA), 256 bits (ECC) \\
 Examples & AES, ChaCha20 & RSA, ECC \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{remark}
-In practice the two families are combined (\emph{hybrid encryption}): public-key cryptography is used to agree on or transport a fresh symmetric key, and the bulk data is then encrypted symmetrically for speed. TLS works this way.
+\leavevmode
+\begin{itemize}
+    \item In practice the two families are combined (\emph{hybrid encryption}): public-key cryptography is used to agree on or transport a fresh symmetric key, and the bulk data is then encrypted symmetrically for speed. TLS works this way.
+    \item Beyond the slides: a public key needs no secrecy, but Alice must be sure that the key she uses is really Bob's. If an active attacker can hand her his own public key in Bob's place, he reads everything she sends. Binding public keys to identities is the job of certificates (\cref{sec:pki}).
+\end{itemize}
 \end{remark}
 
 \subsection{Properties of modern cryptography}
@@ -309,10 +354,10 @@ Non-repudiation needs asymmetric cryptography. With a shared symmetric key (e.g.
 \subsection{The quantum threat: harvest now, decrypt later}
 
 \begin{itemize}
-    \item A large quantum computer running \textbf{Shor's algorithm} (1994) could factor integers and compute discrete logarithms efficiently, breaking today's public-key cryptography (RSA, Diffie--Hellman, ECC).
-    \item \textbf{Symmetric ciphers} are much less affected: Grover's algorithm only gives a quadratic speed-up on key search, so \emph{doubling the key length} (e.g.\ AES-128 $\to$ AES-256) restores the security level.
+    \item A large quantum computer running \textbf{Shor's algorithm} (1994) could factor integers and compute discrete logarithms efficiently, breaking today's public-key cryptography (RSA, Diffie--Hellman, ECC). Longer keys do not help.
+    \item \textbf{Symmetric ciphers} are much less affected: Grover's algorithm only gives a quadratic speed-up on key search (about $2^{k/2}$ steps for a $k$-bit key instead of $2^k$), so \emph{doubling the key length} (AES-128 $\to$ AES-256) restores the security level.
     \item \textbf{Harvest now, decrypt later}: adversaries are \emph{already} recording encrypted traffic, to decrypt it once a powerful enough quantum computer exists. The problem is not \enquote{in 20 years we will need to adapt}: data that must stay confidential for many years is at risk today.
-    \item No such machine exists today. The answer is \textbf{post-quantum cryptography} (first NIST standards in 2024), covered in \cref{sec:asymmetric}.
+    \item No such machine exists today. The answer is \textbf{post-quantum cryptography}: public-key algorithms for ordinary computers, based on problems that quantum computers are not known to solve. NIST published the first three standards in August 2024: ML-KEM (FIPS 203) for key establishment, ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for signatures (\cref{sec:asymmetric}). Its transition schedule, final since October 2026, deprecates RSA, Diffie--Hellman and ECC after 2030 and disallows them after 2035 \cite{nistir8547}.
 \end{itemize}
 
 \begin{remark}[AI and cryptanalysis]
@@ -328,7 +373,7 @@ The lecturer also noted that AI is being applied to the mathematical problems be
     \item Perfect secrecy (one-time pad) is possible but impractical; real ciphers offer computational secrecy.
     \item Symmetric: one shared key, fast, but needs prior key agreement and $n(n-1)/2$ keys. Asymmetric: key pair based on a one-way trapdoor function, $n$ pairs, no prior agreement.
     \item Modern goals: integrity, authentication, non-repudiation (digital signatures).
-    \item Shor breaks public-key crypto; symmetric crypto survives by doubling key lengths. Harvest now, decrypt later makes it urgent.
+    \item Shor breaks RSA, Diffie--Hellman and ECC; symmetric crypto survives by doubling key lengths (Grover). Harvest now, decrypt later makes the move to post-quantum algorithms (FIPS 203, 204, 205) urgent.
 \end{itemize}
 \end{summary}
 
@@ -366,7 +411,7 @@ Symmetric: $200 \cdot 199 / 2 = 19{,}900$ keys (each employee stores 199). Publi
 Distinguish perfect secrecy from computational secrecy. Why is a cipher with a 128-bit key used for a 1 MB file not perfectly secret, and why do we use it anyway?
 \end{exercise}
 \begin{solution}
-Perfect secrecy means the ciphertext reveals nothing about the plaintext even to an unbounded adversary; computational secrecy holds only against adversaries with limited resources. With a key much shorter than the message, an unbounded adversary could try all $2^{128}$ keys and recognise the one that yields a meaningful file, so perfect secrecy is impossible (Shannon). We use it because trying $2^{128}$ keys is far beyond any realistic resources, and a perfectly secret one-time pad would need a truly random, never-reused 1 MB key exchanged in advance.
+Perfect secrecy means the ciphertext reveals nothing about the plaintext even to an unbounded adversary; computational secrecy holds only against adversaries with limited resources. A 1 MB file has $2^{8{,}000{,}000}$ possible contents but the ciphertext can decrypt to at most $2^{128}$ of them, so it rules out almost all candidates; an unbounded adversary could try all $2^{128}$ keys and recognise the one that yields a meaningful file. Perfect secrecy is therefore impossible (Shannon). We use it because trying $2^{128}$ keys is far beyond any realistic resources, and a perfectly secret one-time pad would need a truly random, never-reused 1 MB key exchanged in advance.
 \end{solution}
 
 \begin{exercise}
