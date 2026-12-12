@@ -47,30 +47,45 @@ The mechanism, ARP accepting answers from anybody, even unrequested ones, was de
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth, font=\scriptsize,
-    nd/.style={draw, rounded corners, fill=themeblue!8, align=center, minimum width=1.7cm, minimum height=0.6cm},
-    bad/.style={draw, rounded corners, fill=red!12, align=center, minimum width=1.7cm, minimum height=0.6cm},
-    fl/.style={->, thick, themeblue},
-    cache/.style={align=center, text=themegray}]
-    \begin{scope}
-        \node[font=\footnotesize\bfseries] at (1.8,1.1) {Normal};
-        \node[nd] (h) at (0,0) {Host};
-        \node[nd] (g) at (3.6,0) {Gateway};
-        \draw[fl] (h) -- (g);
-        \node[cache] at (0,-0.85) {ARP cache:\\GW's IP $\to$ GW's MAC};
-    \end{scope}
-    \begin{scope}[xshift=6.6cm]
-        \node[font=\footnotesize\bfseries] at (1.8,1.1) {Poisoned};
-        \node[nd] (h2) at (0,0) {Host};
-        \node[nd] (g2) at (3.6,0) {Gateway};
-        \node[bad] (m) at (1.8,-1.3) {Intermediary};
-        \draw[dashed, themegray] (h2) -- (g2);
-        \draw[fl] (h2.south) |- (m.west);
-        \draw[fl] (m.east) -| node[pos=0.75, right, text=black] {relays} (g2.south);
-        \node[cache] at (0,-2.15) {ARP cache:\\GW's IP $\to$ intermediary's MAC};
+\begin{tikzpicture}[
+    cache/.style={data=#1, font=\scriptsize, minimum width=25mm, minimum height=9mm},
+    cache/.default=muted,
+    hf/.style={field=#1, minimum height=5.2mm}]
+    % ---- before ----
+    \node[heading] at (3.6,2.25) {Normal};
+    \node[cache] at (1.2,1.3) {ARP cache of H\\$\mathrm{IP_G} \to \mathrm{MAC_G}$};
+    \node[cache] at (6.0,1.3) {ARP cache of G\\$\mathrm{IP_H} \to \mathrm{MAC_H}$};
+    \node[host]     (h) at (1.2,0)    {Host H};
+    \node[router]   (g) at (6.0,0)    {G};
+    \node[host=red] (m) at (3.6,-1.5) {Attacker M};
+    \draw[flow, <->] (h) -- node[lbl, above] {frames to $\mathrm{MAC_G}$} (g);
+    \node[note, above=1pt of m] {on the same LAN};
+    \node[hf=l2, minimum width=20mm, anchor=east] (f1) at (2.75,-3.25) {dst $\mathrm{MAC_G}$};
+    \node[hf=l2, minimum width=20mm, anchor=west] (f2) at (2.75,-3.25) {src $\mathrm{MAC_H}$};
+    \node[hf=l3, minimum width=27mm, anchor=west] at (f2.east) {IP: H $\to$ server};
+    \node[note, anchor=south west] at (f1.north west) {frame sent by H};
+    % ---- after ----
+    \begin{scope}[xshift=7.9cm]
+        \node[heading] at (3.6,2.25) {Poisoned};
+        \node[cache=red] (ch) at (1.2,1.3) {ARP cache of H\\$\mathrm{IP_G} \to \mathrm{MAC_M}$};
+        \node[cache=red] (cg) at (6.0,1.3) {ARP cache of G\\$\mathrm{IP_H} \to \mathrm{MAC_M}$};
+        \node[host]     (h) at (1.2,0)    {Host H};
+        \node[router]   (g) at (6.0,0)    {G};
+        \node[host=red] (m) at (3.6,-1.5) {Attacker M};
+        \draw[flow bad, dashed] (m.north west) -- (ch.south east);
+        \draw[flow bad, dashed] (m.north east) -- (cg.south west);
+        \node[note, text=themered] at (3.6,0.2) {forged\\ARP replies};
+        \draw[flow bad, <->] (h.south) |- (m.west);
+        \draw[flow bad, <->] (m.east) -| (g.south);
+        \node[lbl] at (1.5,-2.05) {frames to $\mathrm{MAC_M}$};
+        \node[lbl] at (5.7,-2.05) {relayed to $\mathrm{MAC_G}$};
+        \node[hf=red, minimum width=20mm, anchor=east] (f1) at (2.75,-3.25) {dst $\mathrm{MAC_M}$};
+        \node[hf=l2, minimum width=20mm, anchor=west] (f2) at (2.75,-3.25) {src $\mathrm{MAC_H}$};
+        \node[hf=l3, minimum width=27mm, anchor=west] at (f2.east) {IP: H $\to$ server};
+        \node[note, anchor=south west] at (f1.north west) {frame sent by H};
     \end{scope}
 \end{tikzpicture}
-\caption{ARP poisoning. The host still addresses its packets to the gateway at the IP level, but the frames carry the intermediary's MAC address, which can read, alter, drop, or relay them.}
+\caption{ARP poisoning of host H and gateway G by an attacker M on the same LAN. The forged replies change one entry in each cache; from then on the frames between H and G carry M's MAC address as destination, and M relays them. The IP packet inside is untouched, still addressed to the server outside: only the layer-2 destination has changed.}
 \label{fig:net-arp-mitm}
 \end{figure}
 
@@ -105,7 +120,7 @@ A rogue IPv6 Router Advertisement can change a host's default router or other IP
 The slide's last line deserves an explanation (beyond the slides). Most operating systems enable IPv6 by default and, when they have a global IPv6 address and a destination has one too, prefer IPv6 (RFC 6724). So even on a network that runs only IPv4, an attacker can advertise a prefix of its choice and become the hosts' IPv6 default router; provided it relays that traffic onwards, connections to dual-stack destinations then flow through it over IPv6, while the IPv4 configuration, the IPv4 gateway and the ARP tables all look perfectly normal (RFC 6104 describes the rogue RA problem).
 
 \begin{remark}[Restricting who may answer]
-Beyond the slides. The switch-level defences were outlined with DHCP (\cref{sec:net-icmp-dhcp-nat}): \textbf{DHCP snooping} accepts server messages only from the ports towards trusted servers, and the bindings it records (MAC address, IP address, port) also feed dynamic ARP inspection; against starvation, \textbf{port security} (a limit on the MAC addresses learned per port) helps only when the tool changes the frame's source MAC address; many change only the client hardware address inside the DHCP message, which port security never sees, so the real defences are snooping's check that this address matches the frame's source and rate limits on DHCP requests from untrusted ports. The IPv6 counterpart is \textbf{RA Guard} (RFC 6105), which drops Router Advertisements arriving from host ports; on an IPv4-only network the same filter, or IPv6 disabled where it is not used, prevents the trick above.
+Beyond the slides. The switch-level defences were outlined with DHCP (\cref{sec:net-icmp-dhcp-nat}): \textbf{DHCP snooping} accepts server messages only from the ports towards trusted servers, and the bindings it records (MAC address, IP address, port) also feed dynamic ARP inspection; against starvation, \textbf{port security} (a limit on the MAC addresses learned per port) helps only when the tool changes the frame's source MAC address; some change only the client hardware address inside the DHCP message, which port security never sees, so the real defences are snooping's check that this address matches the frame's source and rate limits on DHCP requests from untrusted ports. The IPv6 counterpart is \textbf{RA Guard} (RFC 6105), which drops Router Advertisements arriving from host ports; on an IPv4-only network the same filter, or IPv6 disabled where it is not used, prevents the trick above.
 \end{remark}
 
 \subsection{Name resolution: attacks on DNS}
@@ -159,13 +174,35 @@ From the slides only (slides 16 and 17, not discussed in class).
 An IP packet carries a forged source address, if the sending network allows the packet to leave. The recipient may reply to that address. Goal: misdirect replies, or make traffic appear to originate from an uninvolved system.
 \end{definition}
 
-Nothing in forwarding checks the source: routers decide on the destination address alone (\cref{sec:net-forwarding}), so a packet with a forged source travels as well as a genuine one. The replies, however, go to the forged address, and the attacker does not see them. Beyond the slides: spoofing therefore suits one-way traffic, such as single UDP queries and floods, far better than TCP connections, whose handshake needs the replies. The remedy is to stop forged packets where they enter the Internet: with \textbf{ingress filtering} (BCP 38, RFC 2827) a provider drops packets coming from a customer network whose source address does not belong to that network; unicast reverse-path forwarding (BCP 84, RFC 3704) automates the check, accepting a packet only if the route back to its source goes through the interface it arrived on. Filtering protects the rest of the Internet more than the network that deploys it, which is one reason it is still not universal.
+Nothing in forwarding checks the source: routers decide on the destination address alone (\cref{sec:net-forwarding}), so a packet with a forged source travels as well as a genuine one. The replies, however, go to the forged address, and the attacker does not see them. Beyond the slides: spoofing therefore suits one-way traffic, such as single UDP queries and floods, far better than TCP connections, whose handshake needs the replies. The TCP attack that does use it is the SYN flood: only the first packet of each handshake is sent, and the server keeps a half-open connection for every forged source until its queue is full (SYN cookies, RFC 4987, let it keep no state until the handshake completes). The remedy is to stop forged packets where they enter the Internet: with \textbf{ingress filtering} (BCP 38, RFC 2827) a provider drops packets coming from a customer network whose source address does not belong to that network; unicast reverse-path forwarding (BCP 84, RFC 3704) automates the check, accepting a packet only if the route back to its source goes through the interface it arrived on. Filtering protects the rest of the Internet more than the network that deploys it, which is one reason it is still not universal.
 
 \begin{definition}[DNS reflection and amplification]
 DNS servers reply to a victim whose address was forged as the source of the queries, and their replies can be larger than the requests that prompted them. Goal: overwhelm the victim's link or service capacity, using traffic sent by third-party servers.
 \end{definition}
 
-The two effects multiply. Reflection hides the attacker and spreads the attack over many sources, all of them legitimate servers; amplification turns each byte sent by the attacker into several bytes at the victim. Beyond the slides: the amplification factor is the ratio between response and request size, and a query of a few tens of bytes can elicit a response of thousands (large records, signed zones), factors of several tens. Open resolvers, which answer anybody, are the usual reflectors. The victim alone can do little, since the traffic comes from many legitimate servers and fills its link before any local filter; the mitigations are upstream: ingress filtering in the networks where the attack originates, closing open resolvers, and rate-limiting responses on authoritative servers.
+The two effects multiply (\cref{fig:net-amplification}). Reflection hides the attacker and spreads the attack over many sources, all of them legitimate servers; amplification turns each byte sent by the attacker into several bytes at the victim. Beyond the slides: the amplification factor is the ratio between response and request size, and a query of a few tens of bytes can elicit a response of thousands (large records, signed zones), factors of several tens. Open resolvers, which answer anybody, are the usual reflectors. The victim alone can do little, since the traffic comes from many legitimate servers and fills its link before any local filter; the mitigations are upstream: ingress filtering in the networks where the attack originates, closing open resolvers, and rate-limiting responses on authoritative servers. The oldest attack of this family used ICMP and broadcast (\emph{smurf}): an Echo Request with the victim's address as source, sent to the broadcast address of a large network, made every host there reply to the victim; it faded once routers stopped forwarding packets addressed to a network's broadcast address (RFC 2644).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[pk/.style={field=#1, minimum width=21mm, minimum height=5.2mm}, pk/.default=plain]
+    \node[host=red] (a) at (0,0) {Attacker};
+    \foreach \y/\n in {1.25/1, 0/2, -1.25/3} \node[host] (r\n) at (6.4,\y) {Open resolver};
+    \node[host] (v) at (12.8,0) {Victim V};
+    \foreach \n in {1,2,3} {
+        \draw[flow bad] (a.east) -- (r\n.west);
+        \draw[flow, line width=1.8pt, -{Stealth[length=8pt, width=7pt]}] (r\n.east) -- (v.west);
+    }
+    \node[lbl] at (2.9,1.55) {queries of 60 bytes};
+    \node[lbl] at (9.9,1.55) {responses of 3000 bytes};
+    \node[pk=red, anchor=east] (q) at (3.2,-1.95) {src: V};
+    \node[pk, anchor=west] at (3.2,-1.95) {dst: resolver};
+    \node[pk, anchor=east] at (9.6,-1.95) {src: resolver};
+    \node[pk, anchor=west] at (9.6,-1.95) {dst: V};
+    \node[note, text=themered, anchor=north] at (q.south) {forged};
+\end{tikzpicture}
+\caption{DNS reflection and amplification. The attacker's queries carry the victim's address as source, so the resolvers answer the victim, and each answer is far larger than the query that caused it (here 50 times). The victim receives traffic only from legitimate servers.}
+\label{fig:net-amplification}
+\end{figure}
 
 \subsection{Why the network is so exposed}
 
