@@ -5,6 +5,8 @@
 
 The module opened with the basics of networking, which most students had already met in some form. The lecturer's aim was to fix a common vocabulary on which the rest of the module builds: the theory part (Callegati) is followed by a very practical part (Cerroni) in which the class builds and tests virtual network infrastructures, configured much as in real life.
 
+In its prevailing meaning today, communication is the sharing and exchange of information. The first slide reduces it to three blocks: an encoder and transmitter at the source, a transport in between, a receiver and decoder at the destination. The module is about the transport: moving information from one place to another.
+
 Why networking matters for security: when information moves from one place to another it is exposed to dangers, and as in computing, the real dangers usually hide in the bugs, misconfigurations, and unforeseen cases of the \emph{implementations} of a technology. The difference is that a network cannot be locked away. As the lecturer put it, a computer can in the end be made safe by putting it in a vault, but information that does not move is useless, so by default it cannot be locked in a vault. (The cryptography lectures of the Fundamentals module took the same view: endpoints trusted, channel untrusted, an attacker who can read, modify, and inject anything in transit, as in the Dolev--Yao model \cite{dolev1983}.)
 
 \subsection{Channels}
@@ -15,7 +17,7 @@ A \textbf{channel} is a logical or physical entity that transports individual in
 
 Channels are classified by direction and by connectivity:
 \begin{itemize}
-    \item \textbf{simplex} (one direction only) or \textbf{duplex} (both directions). In class, \emph{full duplex} was added for channels that carry both directions \emph{at the same time};
+    \item \textbf{simplex} (one direction only) or \textbf{duplex} (both directions). In class, \emph{full duplex} was added for channels that carry both directions \emph{at the same time} (beyond the slides: a duplex channel that carries one direction at a time, like a walkie-talkie, is \emph{half duplex});
     \item \textbf{point-to-point} (a node is connected to a single other node) or \textbf{point-to-multipoint} (a node communicates with many others). Point-to-multipoint includes \textbf{broadcast} (simultaneously to all nodes of the network or area) and \textbf{multicast} (simultaneously to a subset of them). For multicast there must be a way to say which subset, which is a problem in itself.
 \end{itemize}
 
@@ -40,11 +42,63 @@ A network is described geometrically by its \textbf{topology}: nodes (where the 
 Multiplexing means that different users have access to the \emph{same piece of infrastructure} at the same time. If everything works they stay separated, but if something goes wrong one user may be able to listen to another's communication. With physically separate cables an eavesdropper must physically reach the cable and tap it. The lecturer recalled that physical hacking of the telephone network, opening street cabinets and connecting wires, was a real practice not long ago; as a student he attended a seminar by a phone hacker. Someone particularly sensitive to security should therefore ask whether their channel travels together with others, and if so try to keep it separate.
 \end{remark}
 
-\paragraph{Topologies.} Building a topology is a trade-off between the number of links and resilience:
+\paragraph{Topologies.} Building a topology is a trade-off between the number of links and resilience (\cref{fig:net-topologies}):
 \begin{itemize}
-    \item \textbf{full mesh}: every node connected to every other. With $n$ nodes it needs $n(n-1)/2$ links (\enquote{roughly $n^2$} in class), but offers many alternative paths: if a link breaks, traffic goes another way;
-    \item \textbf{star}: every node connected to one central switching node. Only $n$ links, the cheapest possible, but the least resilient: if a link breaks, that node is cut off.
+    \item \textbf{full mesh}: every node connected to every other. With $n$ nodes it needs $n(n-1)/2$ links, one per pair (\enquote{roughly $n^2$} in class), but offers many alternative paths: if a link breaks, traffic goes another way;
+    \item \textbf{star}: every node connected to one central switching node. Only $n$ links for $n$ nodes around the centre, the cheapest possible, but the least resilient: if a link breaks, that node is cut off (and if the centre fails, everybody is).
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    term/.style={vertex=plain, minimum size=2.6mm},
+    sw/.style={vertex=blue, minimum size=4.4mm},
+    tr/.style={vertex=strong, minimum size=5.2mm},
+    trunk/.style={link, line width=1.6pt}]
+    % full mesh
+    \begin{scope}
+        \node[heading] at (0,2.1) {Full mesh, $n = 6$};
+        \foreach \i in {1,...,6} \node[sw] (m\i) at ({90+60*(\i-1)}:1.3) {};
+        \foreach \i/\j in {1/2,1/3,1/4,1/5,1/6,2/3,2/4,2/5,2/6,3/4,3/5,3/6,4/5,4/6,5/6} \draw[link] (m\i) -- (m\j);
+        \node[lbl] at (0,-2.05) {$6 \cdot 5/2 = 15$ links};
+    \end{scope}
+    % star
+    \begin{scope}[xshift=3.9cm]
+        \node[heading] at (0,2.1) {Star, $n = 6$};
+        \node[tr] (c) at (0,0) {};
+        \foreach \i in {1,...,6} {
+            \node[sw] (s\i) at ({90+60*(\i-1)}:1.3) {};
+            \draw[link] (c) -- (s\i);
+        }
+        \node[lbl] at (0,-2.05) {6 links};
+    \end{scope}
+    % hierarchical network
+    \begin{scope}[xshift=10.3cm]
+        \node[heading] at (0,2.1) {Hierarchical network};
+        \foreach \n/\x/\y in {1/-0.95/0.8, 2/0.95/0.8, 3/-0.95/-0.8, 4/0.95/-0.8} \node[tr] (t\n) at (\x,\y) {};
+        \foreach \i/\j in {1/2,1/3,1/4,2/3,2/4,3/4} \draw[trunk] (t\i) -- (t\j);
+        \foreach \n/\sx/\y/\t in {1/-1/0.85/1, 2/-1/-0.85/3, 3/1/0.85/2, 4/1/-0.85/4} {
+            \node[sw] (e\n) at (\sx*2.75,\y) {};
+            \draw[link] (e\n) -- (t\t);
+            \foreach \k/\dx/\dy in {a/1.05/0.55, b/1.3/0, c/1.05/-0.55} {
+                \node[term] (e\n\k) at ({\sx*(2.75+\dx)},{\y+\dy}) {};
+                \draw[link] (e\n) -- (e\n\k);
+            }
+        }
+        \begin{scope}[on background layer]
+            \node[zone, fit=(e1a) (e1b) (e2c) (e1) (e2)] (zl) {};
+            \node[zone, fit=(e3a) (e3b) (e4c) (e3) (e4)] (zr) {};
+            \node[zone=blue, fit=(t1) (t4)] (zt) {};
+        \end{scope}
+        \node[lbl] at (zl |- 0,-2.05) {access};
+        \node[lbl] at (zt |- 0,-2.05) {transit (backbone)};
+        \node[lbl] at (zr |- 0,-2.05) {access};
+    \end{scope}
+\end{tikzpicture}
+\caption{The two extreme topologies and how real networks combine them. A full mesh survives the loss of any link, at the price of a link per pair of nodes; a star has one link per node, and a broken link cuts that node off. A hierarchical network is star-like in the access part, where the terminals (small circles) are many, and meshed among the few transit nodes, whose links (thick) multiplex many channels.}
+\label{fig:net-topologies}
+\end{figure}
+
 Real networks are compromises driven by the assets. Near the terminals, where nodes are many, topologies are star-like to save links; in the transport part, where a few big nodes carry the traffic of many users, resilience matters more and topologies tend to full or partial mesh. Between Milan and Bologna there are several alternative routes, because \enquote{you don't want Milan to be cut off}. In Italy, many nodes lie along the two coasts and only a few links cross the Apennines, because laying cables there is physically hard.
 
 As an example of the fragility of the access part, the lecturer told how, while repaving his garden the summer before, the workers cut a large telephone cable that was not where it was supposed to be: the surrounding buildings were left without Internet access for a couple of days, because the star-shaped access network had no alternative path. Digging regularly cuts cables nobody remembered were there.
@@ -87,7 +141,7 @@ The telephone network gives a classic example of why sharing resources between c
 
 \subsection{Circuit switching and packet switching}
 
-The two traditional switching techniques map onto the two big networks of our era, the telephone network and the Internet, but they are logical concepts that could be applied either way.
+The two traditional switching techniques map onto the two big networks of our era, the telephone network and the Internet, but they are logical concepts that could be applied either way. The slides also name \textbf{message switching}, the technique of the telegraph network, next to packet switching; beyond the slides, it is the same idea applied to whole messages of any length, where packet switching cuts the information into blocks of bounded size. A circuit can carry analogue or digital information, messages and packets only digital.
 
 \paragraph{Circuit switching.} The network creates a dedicated end-to-end channel, the \textbf{circuit}, reserved for the exclusive use of the calling and called terminals for as long as they need it. The time frame is:
 \begin{enumerate}
@@ -99,9 +153,63 @@ The lecturer pointed out that network-to-user signalling is often forgotten: com
 
 \paragraph{Packet switching.} The network never builds anything for the users: it takes what they give it and tries to deliver. A \textbf{packet} is a block of information that carries in its \textbf{header} all the information needed to deliver it, so user data and signalling travel together. Packets share resources on an availability basis; in overload periods they queue in the nodes. It works like the postal service: you post a letter and lose track of it until it appears in the recipient's letterbox.
 
+\Cref{fig:net-switching} puts the two techniques on the same time axis. Beyond the slides, it also shows why packets are delayed even in an empty network: a node sends a packet on only after receiving all of it (\emph{store and forward}), so every hop adds the time needed to transmit the packet, plus the time spent in the queue when the outgoing link is busy.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    pt/.style={party, font=\footnotesize\bfseries, minimum width=11mm},
+    pkt/.style={tone=#1, line width=0.4pt, line join=round}, pkt/.default=blue]
+    % ---------------- circuit switching ----------------
+    \node[heading] at (2.55,0.75) {Circuit switching};
+    \foreach \x/\n/\t in {0/a/A, 1.7/b/node, 3.4/c/node, 5.1/d/B} \node[pt] (c\n) at (\x,0) {\t};
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\when in {-0.55/-2.7/set-up, -2.9/-4.95/communication, -5.15/-6.05/tear-down} {
+            \fill[themegray!7, rounded corners=3pt] (-2.45,\top) rectangle (5.65,\bot);
+            \node[note, anchor=west] at (-2.35,{(\top+\bot)/2}) {\when};
+        }
+    \end{scope}
+    \foreach \n in {a,b,c,d} \draw[lifeline] (c\n.south) -- (c\n |- 0,-6.2);
+    % set-up: the request is processed by every node, the answer comes back on the circuit
+    \draw[msg] (0,-0.85) -- (1.7,-1.0);
+    \draw[msg] (1.7,-1.25) -- node[lbl, above] {request} (3.4,-1.4);
+    \draw[msg] (3.4,-1.65) -- (5.1,-1.8);
+    \draw[msg] (5.1,-2.05) -- node[lbl, above, pos=0.5] {accept} (0,-2.5);
+    % communication: only the propagation delay
+    \draw[pkt] (0,-3.15) -- (5.1,-3.6) -- (5.1,-4.75) -- (0,-4.3) -- cycle;
+    \node[lbl] at (2.55,-3.95) {user data, as on a direct link};
+    % tear-down
+    \draw[msg] (0,-5.4) -- node[lbl, above, pos=0.5] {release} (5.1,-5.85);
+    % ---------------- packet switching ----------------
+    \begin{scope}[xshift=7.3cm]
+        \node[heading] at (2.55,0.75) {Packet switching};
+        \foreach \x/\n/\t in {0/a/A, 1.7/b/node, 3.4/c/node, 5.1/d/B} \node[pt] (p\n) at (\x,0) {\t};
+        \foreach \n in {a,b,c,d} \draw[lifeline] (p\n.south) -- (p\n |- 0,-6.2);
+        % packet \k on hop \h starts at time \s: L = 0.75 (transmission), p = 0.15 (propagation)
+        \foreach \k/\h/\s in {1/0/0.85, 2/0/1.6, 3/0/2.35, 1/1/1.85, 2/1/2.6, 3/1/3.35, 1/2/2.85, 2/2/3.6, 3/2/4.95} {
+            \draw[pkt] (1.7*\h,-\s) -- (1.7*\h+1.7,-\s-0.15) -- (1.7*\h+1.7,-\s-0.9) -- (1.7*\h,-\s-0.75) -- cycle;
+            \draw[pkt=strong] (1.7*\h,-\s) -- (1.7*\h+1.7,-\s-0.15) -- (1.7*\h+1.7,-\s-0.35) -- (1.7*\h,-\s-0.2) -- cycle;
+            \node[font=\scriptsize] at (1.7*\h+0.85,-\s-0.55) {\k};
+        }
+        % another user's packet keeps the last link busy: packet 3 waits
+        \draw[pkt=muted] (3.4,-4.37) -- (5.1,-4.52) -- (5.1,-4.93) -- (3.4,-4.78) -- cycle;
+        \draw[brace mirror] (3.3,-4.27) -- node[note, left=4pt] {waits in\\queue} (3.3,-4.93);
+    \end{scope}
+    \draw[flow, draw=themegray] (6.2,-0.75) -- node[note, pos=1, below] {time} (6.2,-2.3);
+    % legend
+    \node[pkt=strong, minimum width=5mm, minimum height=3mm, label={[lbl]right:header (signalling)}] at (1.7,-6.75) {};
+    \node[pkt, minimum width=5mm, minimum height=3mm, label={[lbl]right:user data}] at (5.7,-6.75) {};
+    \node[pkt=muted, minimum width=5mm, minimum height=3mm, label={[lbl]right:another user's packet}] at (8.3,-6.75) {};
+\end{tikzpicture}
+\caption{Time runs downwards; A and B are the terminals, with two switching nodes between them. Circuit switching pays a set-up delay once, while every node processes the request, and then the data cross the network with the propagation delay only. Packet switching starts at once, but every packet carries a header, is received completely by each node before being sent on, and waits when the link it needs is busy.}
+\label{fig:net-switching}
+\end{figure}
+
 \begin{example}[Three sheets, one or three envelopes]
 A letter written on three sheets can be posted in one envelope or in three. In one envelope, the sheets share their fate: all lost or all delivered, all fast or all slow. In three envelopes, one may be lost and two arrive, one may arrive at once and the others later. Splitting information into packets brings exactly these quality-of-service problems, which someone must handle (whether a missing sheet matters depends on what was written on it).
 \end{example}
+
+The slides compare the two techniques through two kinds of transparency, which they do not define. A network is \textbf{time transparent} if it delivers the information with the timing the source gave it, i.e.\ with a constant delay, and \textbf{semantically transparent} if it delivers it without errors. \Cref{tab:net-switching} collects the pros and cons from the slides and from the lecturer's comments.
 
 \begin{table}[H]
 \centering
@@ -111,8 +219,12 @@ A letter written on three sheets can be posted in one envelope or in three. In o
 \toprule
  & Circuit switching & Packet switching \\
 \midrule
-Pros & Dedicated resource: reliable and isolated from other users. Time transparency (only propagation delay). Signalling limited to set-up and tear-down. & Links used only when there are data. Services with different speeds can coexist. Easier to process the data, e.g.\ to code them against transmission errors (semantic transparency). \\
-Cons & An idle source wastes the channel. Capacity fixed by the circuit technology: a circuit built for voice cannot carry video. & Queuing causes delays, so time transparency is not guaranteed; congestion when traffic exceeds capacity. Less control. \\
+Resources & Dedicated to one call: reliable and isolated from other users, but wasted while the source is idle. & Shared: a link is used only when there are data to send. \\
+Delay & Set-up time at the start, then the propagation delay only: time transparency. & No set-up, but queuing in the nodes: time transparency is not guaranteed, and there is congestion when traffic exceeds capacity. \\
+Signalling & Only at set-up and tear-down. & In every packet (the header). \\
+Capacity & Fixed by the circuit technology: a circuit built for voice cannot carry video. & Services with different speeds coexist. \\
+Data processing & Once the circuit is set up, the network does not touch what flows in it. & The data are easy to process before sending, e.g.\ to code them against transmission errors (semantic transparency). \\
+Control & Each circuit is established and controlled individually. & Less control: the packets of all users travel mixed together. \\
 Business model & Pay per circuit (flat or usage based). & Pay per data (bulk or usage based), like mobile tariffs selling gigabytes per month. \\
 \bottomrule
 \end{tabularx}
@@ -130,7 +242,7 @@ Fifty years ago the answer to \enquote{what networks do we have?} would have bee
     \item Multiplexing puts several users on the same infrastructure: a risk of one listening to another.
     \item Goals: dynamic reconfiguration and acceptable QoS. End-to-end path (geometry) $\ne$ end-to-end channel (logical carrier).
     \item Four functions: transmission, switching, signalling, management. Three planes: user, control, management; control is the most complex.
-    \item Circuit switching: reserved resources, set-up delay, stable quality, pay per circuit. Packet switching: shared resources, queuing, flexibility, pay per data.
+    \item Circuit switching: reserved resources, set-up delay and then propagation delay only (time transparency), stable quality, pay per circuit. Packet switching: shared resources, a header in every packet, store and forward, queuing, flexibility, pay per data.
 \end{itemize}
 \end{summary}
 
