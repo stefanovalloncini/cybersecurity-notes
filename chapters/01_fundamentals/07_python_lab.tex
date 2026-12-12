@@ -3,7 +3,7 @@
 \section{Hands-on: Cryptography in Python}
 \label{sec:crypto-lab}
 
-At the end of the lecture of 14 November the lecturer showed how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: on 20 November he said the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of what was shown, tested with Python~3.9+ and the \texttt{cryptography} package (\texttt{pip install cryptography}). Two rules apply to all of it:
+At the end of the lecture of 14 November the lecturer showed how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: on 20 November he said the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of what was shown; every listing was run with Python~3.9 and 3.14 and version~51 of the \texttt{cryptography} package (\texttt{pip install cryptography}), without deprecation warnings. Two rules apply to all of it:
 \begin{itemize}
     \item use \textbf{well-reviewed libraries} and their high-level interfaces; never implement the primitives yourself;
     \item every function works on \textbf{bytes}, not strings: write \mintinline{python}{b"..."} or call \mintinline{python}{"...".encode()}.
@@ -49,7 +49,7 @@ h = hashlib.sha256()                           # hash a file in 64 KiB chunks
 with open("test.txt", "rb") as f:
     for chunk in iter(lambda: f.read(65536), b""):
         h.update(chunk)
-print(h.hexdigest())
+print(h.hexdigest())      # Python 3.11+: hashlib.file_digest(f, "sha256").hexdigest()
 \end{minted}
 
 \begin{remark}[Python's built-in \texttt{hash()}]
@@ -87,9 +87,9 @@ except InvalidSignature:
 
 The receiver never \enquote{decrypts} the tag: it recomputes it from the received message and its own copy of the key, and compares. A tag made up by someone without the key (the all-zero string above) is rejected. In class the tag was loosely called a \enquote{signature}; strictly it is a MAC, since both parties hold the same key and it gives no non-repudiation.
 
-\begin{definition}[Constant-time comparison]
-Comparing two tags with \mintinline{python}{==} stops at the first differing byte, so the time taken leaks how many leading bytes are correct. An attacker who can submit many forged tags and measure response times can guess the correct tag byte by byte (a \emph{timing attack}). \mintinline{python}{hmac.compare_digest(a, b)} takes the same time whatever the content, and the \texttt{verify()} methods of \texttt{cryptography} compare in constant time internally. Always use one of the two for MACs, tokens and password hashes.
-\end{definition}
+\begin{warning}[Compare tags in constant time]
+Comparing two tags with \mintinline{python}{==} stops at the first differing byte, so the time taken leaks how many leading bytes are correct. An attacker who can submit many forged tags and measure response times can guess the correct tag byte by byte (a \emph{timing attack}). \mintinline{python}{hmac.compare_digest(a, b)} takes the same time wherever the two values differ, and the \texttt{verify()} methods of \texttt{cryptography} compare in constant time internally. Always use one of the two for MACs, tokens and password hashes.
+\end{warning}
 
 \subsection{Fernet: authenticated symmetric encryption}
 
@@ -103,19 +103,39 @@ f = Fernet(key)
 
 token = f.encrypt(b"my deepest secret")
 print(f.decrypt(token))                    # b'my deepest secret'
-print(f.extract_timestamp(token))          # Unix time of encryption (readable without the key)
+created = f.extract_timestamp(token)       # Unix time of encryption (readable without the key)
+print(f.decrypt(token, ttl=60))            # accepted: the token is less than 60 seconds old
 
-try:
-    f.decrypt(token, ttl=60)               # reject tokens older than 60 seconds
-except InvalidToken:
-    print("expired or tampered")
+tampered = token[:-2] + (b"AA" if token[-2:] != b"AA" else b"BB")
+for name, attempt in (("tampered", lambda: f.decrypt(tampered)),
+                      ("wrong key", lambda: Fernet(Fernet.generate_key()).decrypt(token)),
+                      ("expired", lambda: f.decrypt_at_time(token, ttl=60,
+                                                            current_time=created + 120))):
+    try:
+        attempt()
+    except InvalidToken:
+        print(name, "-> InvalidToken")     # the same exception in all three cases
 \end{minted}
 
-\paragraph{What is inside a Fernet token.} The 256-bit key is split into a 128-bit \emph{signing key} and a 128-bit \emph{encryption key}. Encryption produces
-\[
-    \text{token} = \texttt{0x80} \concat \text{timestamp} \concat IV \concat \Enc^{\text{AES-128-CBC}}_{k_e}(\text{PKCS7}(m)) \concat \mathrm{HMAC\text{-}SHA256}_{k_s}(\text{all previous fields}),
-\]
-base64-encoded. In order: a version byte, the 64-bit creation time, a fresh random 128-bit IV, the CBC ciphertext of the padded message, and a 256-bit HMAC tag. This is \textbf{encrypt-then-MAC} authenticated encryption (\cref{sec:symmetric}): on decryption the HMAC is verified first, in constant time, and \emph{any} modification of the token (one flipped bit) raises \texttt{InvalidToken} before decryption is even attempted. This rules out the bit-flipping and padding-oracle attacks that plain CBC suffers from. Because the IV is random, encrypting the same message twice gives two different tokens.
+The loop at the end shows the three ways a token is refused: one changed character, a different key, and a token that is two minutes old checked with \mintinline{python}{ttl=60} (\mintinline{python}{decrypt_at_time} takes the current time as an argument, so the test does not have to wait). The caller cannot tell which of the three happened.
+
+\paragraph{What is inside a Fernet token.} The 256-bit key is split into a 128-bit \emph{signing key} $k_s$ and a 128-bit \emph{encryption key} $k_e$. A token is the base64 encoding of five fields (\cref{fig:fernet-token}): a version byte (\texttt{0x80}), the 64-bit creation time, a fresh random 128-bit IV, the AES-128-CBC ciphertext of the PKCS\#7-padded message, and a 256-bit HMAC-SHA256 tag over all the previous fields. This is \textbf{encrypt-then-MAC} authenticated encryption (\cref{fig:aead}): on decryption the HMAC is verified, in constant time, before anything is decrypted, and \emph{any} modification of the token (one flipped bit) raises \texttt{InvalidToken}. This rules out the bit-flipping and padding-oracle attacks that plain CBC suffers from (\cref{subsec:ae}). Because the IV is random, encrypting the same message twice gives two different tokens.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cell/.style={field=#1, minimum height=9mm, anchor=west}]
+    \node[cell=muted, minimum width=20mm] (ver) at (0,0) {version\\1 byte};
+    \node[cell=muted, minimum width=26mm] (ts) at (ver.east) {timestamp\\8 bytes};
+    \node[cell=muted, minimum width=26mm] (iv) at (ts.east) {IV\\16 bytes};
+    \node[cell=plain, minimum width=44mm] (ct) at (iv.east) {ciphertext\\a multiple of 16 bytes};
+    \node[cell=violet, minimum width=30mm] (tag) at (ct.east) {HMAC tag\\32 bytes};
+    \draw[brace] ([yshift=3pt]ver.north west) -- node[lbl, above=4pt] {authenticated: HMAC-SHA256 with $k_s$ over these four fields} ([yshift=3pt]ct.north east);
+    \draw[brace mirror] ([yshift=-3pt]ver.south west) -- node[lbl, below=4pt] {readable by anyone} ([yshift=-3pt]iv.south east);
+    \draw[brace mirror] ([yshift=-3pt]ct.south west) -- node[lbl, below=4pt] {AES-128-CBC with $k_e$} ([yshift=-3pt]ct.south east);
+\end{tikzpicture}
+\caption{The fields of a Fernet token before base64 encoding. Only the message is encrypted; the version, the timestamp and the IV travel in clear, but the tag covers them too, so none of them can be changed.}
+\label{fig:fernet-token}
+\end{figure}
 
 \paragraph{The timestamp and \texttt{ttl}.} The timestamp travels in clear (anyone can read when a token was created) but it is covered by the HMAC, so it cannot be altered. With \mintinline{python}{decrypt(token, ttl=N)} tokens older than $N$ seconds are rejected. As discussed in class, this limits \textbf{replay}: an attacker who captures a valid token can resend it, but only inside a short window. (It does not detect a replay inside the window; for that you need nonces or sequence numbers.) \mintinline{python}{encrypt_at_time()} and \mintinline{python}{decrypt_at_time()} let you set the time explicitly, which is mainly useful for testing.
 
@@ -206,31 +226,29 @@ unpadder = padding.PKCS7(128).unpadder()
 print(unpadder.update(dec.update(ct) + dec.finalize()) + unpadder.finalize())
 \end{minted}
 
-Nothing here protects integrity: this is the raw CBC of \cref{sec:symmetric}, and Fernet exists precisely to add the HMAC around it.
+The message is 14 bytes long, so PKCS\#7 appends two bytes \texttt{02} (\cref{sec:symmetric}) and the ciphertext is one 16-byte block. Nothing here protects integrity: this is the raw CBC of \cref{sec:symmetric}, and Fernet exists precisely to add the HMAC around it. The package itself follows the verdicts of that section: in recent versions 3DES and RC4, and the CFB and OFB modes, have moved to \texttt{cryptography.hazmat.decrepit}, and importing them from the usual modules raises a deprecation warning.
 
-The lecture closed with the classic demonstration of why ECB must not be used (\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again.
+The lecture closed with the classic demonstration of why ECB must not be used (\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again. The version of the lab slides draws its own test image, a black disc on a white square.
 
 \begin{minted}{python}
 import os
-from PIL import Image                                  # pip install pillow
+from PIL import Image, ImageDraw                       # pip install pillow
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-img = Image.open("plain.png").convert("RGB")
-data = img.tobytes()
-data += b"\x00" * (-len(data) % 16)                    # pad to whole blocks
-key = os.urandom(16)
+img = Image.new("L", (256, 256), 255)                  # white, one byte per pixel
+ImageDraw.Draw(img).ellipse((60, 60, 200, 200), fill=0)    # black disc
+img.save("plain.png")
+pixels = img.tobytes()                                 # 65536 bytes = 4096 AES blocks
+key, iv = os.urandom(16), os.urandom(16)
 
-def encrypt(mode):
+for name, mode in (("ecb", modes.ECB()), ("cbc", modes.CBC(iv)), ("ctr", modes.CTR(iv))):
     enc = Cipher(algorithms.AES(key), mode).encryptor()
-    ct = enc.update(data) + enc.finalize()
-    return Image.frombytes("RGB", img.size, ct[: img.width * img.height * 3])
-
-encrypt(modes.ECB()).save("ecb.png")                   # outlines still visible
-encrypt(modes.CBC(os.urandom(16))).save("cbc.png")     # uniform noise
-encrypt(modes.CTR(os.urandom(16))).save("ctr.png")     # uniform noise
+    ct = enc.update(pixels) + enc.finalize()
+    Image.frombytes("L", img.size, ct).save(name + ".png")
+    print(name, len(set(ct[i:i + 16] for i in range(0, len(ct), 16))), "distinct blocks")
 \end{minted}
 
-In ECB equal 16-byte plaintext blocks (areas of the same colour) give equal ciphertext blocks, so the outlines of the image survive encryption, even though every individual block is perfectly encrypted. In CBC and CTR every block depends on the IV/nonce and on its position, so the result is indistinguishable from noise.
+\texttt{ecb.png} still shows the disc, \texttt{cbc.png} and \texttt{ctr.png} are uniform noise. The printed counts say why: the 4096 ciphertext blocks of ECB take only 32 distinct values (all white, all black, and the 30 ways in which the edge of the disc can cut a 16-pixel block), while in CBC and CTR all 4096 are different. In ECB equal 16-byte plaintext blocks give equal ciphertext blocks, so the outlines survive encryption, even though every individual block is perfectly encrypted. In CBC and CTR every block depends on the IV/nonce and on its position. To try a photograph, open it with \mintinline{python}{Image.open(...).convert("RGB")} and pad the bytes with zeros to a multiple of 16.
 
 \subsection{Bit flipping: confidentiality is not integrity}
 
@@ -271,7 +289,7 @@ except InvalidTag:
 The message is two 16-byte blocks, and byte 20 is the \texttt{1} of \texttt{100}. The characters \texttt{1} (\texttt{0x31}) and \texttt{9} (\texttt{0x39}) differ in a single bit, \texttt{0x08}.
 \begin{itemize}
     \item \textbf{CTR} prints \texttt{PAY 900 EUR TO B}: the plaintext is the ciphertext XOR a keystream, so flipping a ciphertext bit flips exactly the same plaintext bit. The attacker changed the amount precisely, and decryption raised no error.
-    \item \textbf{CBC}: the bit is flipped in the \emph{first} ciphertext block. The first plaintext block comes out as garbage, but since $C_1$ is XORed into $P_2$, the second block reads \texttt{PAY 900 EUR TO B}. The attacker still controls the change, at the price of one garbled block that the application may never check.
+    \item \textbf{CBC}: the bit is flipped in the \emph{first} ciphertext block. The first plaintext block comes out as garbage, but since $C_1$ is XORed into $P_2$ (\cref{fig:cbc-flip}), the second block reads \texttt{PAY 900 EUR TO B}. The attacker still controls the change, at the price of one garbled block that the application may never check.
     \item \textbf{GCM} raises \texttt{InvalidTag}: the authentication tag no longer matches, and no plaintext is released at all.
 \end{itemize}
 Whenever data can be modified on the way, use authenticated encryption (AES-GCM, ChaCha20-Poly1305, or Fernet).
@@ -355,7 +373,7 @@ The RSA part, \texttt{wrapped}, is always 256 bytes (the size of $n$), whatever 
 \begin{itemize}
     \item Hash with \texttt{sha256sum} / \texttt{hashlib}; inputs are bytes, and one invisible newline changes the digest. Python's \texttt{hash()} is not cryptographic.
     \item HMAC with a random key from \texttt{secrets}; verify with \texttt{hmac.compare\_digest} or \texttt{verify()}, never \texttt{==} (timing attacks).
-    \item Fernet = AES-128-CBC with random IV + HMAC-SHA256 (encrypt-then-MAC) + authenticated timestamp. \texttt{ttl} bounds the replay window; MultiFernet handles key rotation.
+    \item Fernet = AES-128-CBC with random IV + HMAC-SHA256 (encrypt-then-MAC) + authenticated timestamp; every failure raises \texttt{InvalidToken}. \texttt{ttl} bounds the replay window; MultiFernet handles key rotation.
     \item Never use a password as a key: derive it with PBKDF2 (random salt against precomputation, many iterations against guessing), or better scrypt/Argon2.
     \item The \texttt{hazmat} layer gives raw modes without integrity; the image demo shows ECB leaking structure while CBC and CTR do not.
     \item Bit flipping: CTR lets an attacker change chosen plaintext bits, CBC too at the cost of a garbled block; AES-GCM rejects any change. Reusing a keystream leaks $m_1 \xor m_2$.
