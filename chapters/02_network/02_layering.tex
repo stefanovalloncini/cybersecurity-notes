@@ -48,10 +48,10 @@ How does each layer do its job? By \emph{adding information}. Going down the sta
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm, y=0.8cm,
-    hd/.style={field=#1, minimum width=1.35cm, anchor=west},
+    hd/.style={field=#1, minimum width=1.5cm, anchor=west},
     pg/.style={field, minimum width=2.4cm, anchor=west},
     lb/.style={lbl, anchor=east}]
-    \def\encE{0.8} \def\encI{2.15} \def\encT{3.5} \def\encH{4.85} \def\encP{6.2} \def\encF{8.6}
+    \def\encE{0.8} \def\encI{2.3} \def\encT{3.8} \def\encH{5.3} \def\encP{6.8} \def\encF{9.2}
     % HTTP
     \node[lb] at (0.6,0) {HTTP message};
     \node[hd=l7] at (\encH,0) {HTTP};
@@ -77,8 +77,8 @@ How does each layer do its job? By \emph{adding information}. Going down the sta
     \node[hd=l2] at (\encF,-3) {FCS 4\,B};
     \draw[brace mirror] (\encI,-3.45) -- node[lbl, below=5pt] {Ethernet payload $\le$ 1500\,B (MTU)} (\encF,-3.45);
     % physical
-    \node[lb] at (0.6,-4.7) {bits on the medium};
-    \node[font=\scriptsize\ttfamily, anchor=west] at (\encE,-4.7) {0110100101110010\dots};
+    \node[lb] at (0.6,-5.0) {bits on the medium};
+    \node[font=\scriptsize\ttfamily, anchor=west] at (\encE,-5.0) {0110100101110010\dots};
 \end{tikzpicture}
 \caption{Encapsulation of a web page: each layer adds its header (sizes without options).}
 \label{fig:net-encapsulation}
