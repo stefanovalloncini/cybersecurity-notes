@@ -40,9 +40,10 @@
 %   - \acro, \idxcmd and \index go directly after the word they belong to, with no space before
 %     them, and after its punctuation if there is one: "... (STP).\acro{STP}{...} The next".
 %     Between a word and its comma they would undo the kerning of the two.
-%   - Use \term and \acro where the term is defined, \acro once for each acronym. Do not add an
-%     \index for a term on the page where \term or \acro defines it: makeindex would print the
-%     page twice and warn, and `make check' fails on that warning.
+%   - Use \term and \acro where the term is defined, \acro once for each acronym. A plain \index
+%     of the same entry that lands on the page where \term or \acro defines it is harmless: the
+%     build drops it before makeindex sorts the entries (latexmkrc), so the index prints that
+%     page once, in bold, and makeindex has no conflict to warn about.
 
 \RequirePackage{etoolbox}
 
