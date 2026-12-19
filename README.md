@@ -95,11 +95,12 @@ To build a self-test version without solutions, uncomment `\showsolutionsfalse` 
 ```text
 main.tex            document root: front matter, the four parts, back matter
 chapters/           one file per module, plus a subfolder per module with one file per topic
-config/             title, author and academic year; the switch that hides solutions
+config/             title, subtitle, author and academic year; the switch that hides solutions
 frontmatter/        copyright page
-styles/             LaTeX packages: layout, boxes, code, navigation and index, TikZ styles
+styles/             LaTeX packages: layout, boxes, code, navigation and index, TikZ styles, cover and openers
+styles/rule30/      the Rule 30 pattern of the cover and the part pages, written by scripts/gen_rule30.py
 bibliography/       references.bib
-scripts/            check-build.sh, the log checker behind make check
+scripts/            check-build.sh, the log checker behind make check; gen_rule30.py (make motif)
 .githooks/          pre-commit hook (enabled with make install-hooks)
 Makefile            build targets
 latexmkrc           latexmk settings: output directory, search paths, makeindex style
@@ -114,6 +115,7 @@ Conventions for writing:
 - Each module is a chapter in `chapters/`. A larger module has a subfolder with one file per topic, which the chapter file includes with `\input`.
 - Use the provided environments: `definition`, `theorem` and `proof`, `example`, `remark`, `warning`, `exercise` and `solution`, `summary`.
 - Draw figures with the shared TikZ styles of `styles/notes-tikz.sty`, not with per-figure styles. The file defines the node and arrow styles, the packet and header layouts, and the colour roles (for example, red is only for the attacker and for whatever is forged, compromised or blocked).
+- The cover, the part pages and the chapter openers are in `styles/notes-motif.sty`. The text of the cover comes from `config/config.tex`. The pattern is committed in `styles/rule30/`; `make motif` regenerates it with `scripts/gen_rule30.py`.
 - Write accented characters directly in UTF-8, not as LaTeX commands such as `\'e`. Run `make install-hooks` to enable the pre-commit hook, which rejects such commands in `chapters/`, `config/` and `main.tex`.
 - Mark index entries with the macros of `styles/notes-nav.sty`. Place them directly after the word, with no space before them.
 
@@ -125,6 +127,7 @@ Conventions for writing:
 | `\index{...}` | prints nothing; adds any other entry, with `!` for sub-entries | `\index{packet!fragmentation}` |
 | `\exercises` | the Exercises heading that closes a section, with a bookmark | `\exercises` |
 | `\chaptercontents` | the contents list at the start of a chapter | `\chaptercontents` |
+| `\chapterepigraph{...}{...}` | a quotation under the chapter title, after `\label` and before `\chaptercontents` | `\chapterepigraph{text}{source}` |
 
 The comment at the top of `styles/notes-nav.sty` has the full rules, for instance how to write the characters `!`, `@` and `|` in an entry.
 

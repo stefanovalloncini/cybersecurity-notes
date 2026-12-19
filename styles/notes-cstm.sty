@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{notes-cstm}[2026/11/14 Custom commands and title page]
+\ProvidesPackage{notes-cstm}[2026/12/19 Custom commands and title metadata]
 
 % =============================================================
 % Cryptography notation
@@ -24,39 +24,24 @@
 
 
 % =============================================================
-% Title page metadata (set in config/config.tex)
+% Title metadata (set in config/config.tex)
 % =============================================================
+% The cover (notes-motif) sets the title and the subtitle on lines of their own. \notestitle
+% joins them with a colon; it expands to plain text, so main.tex uses it for the PDF title too.
 \newcommand\@thesistitle{}
+\def\@thesissubtitle{}
 \newcommand\@authorname{}
 \newcommand\@academicyear{}
 \def\@repourl{}
-\newcommand\@titlesize{\Large}
 
 \newcommand{\thesistitle}[1]{\renewcommand\@thesistitle{#1}}
+\newcommand{\thesissubtitle}[1]{\def\@thesissubtitle{#1}}  % \def, so \ifx against \@empty works
 \newcommand{\authorname}[1]{\renewcommand\@authorname{#1}}
 \newcommand{\academicyear}[1]{\renewcommand\@academicyear{#1}}
-\newcommand{\repourl}[1]{\def\@repourl{#1}}  % \def, so \ifx against \@empty works
+\newcommand{\repourl}[1]{\def\@repourl{#1}}  % \def, as above
 % Prints the repository URL, or #1 if none is set.
 \newcommand{\notesurl}[1][]{\ifx\@repourl\@empty #1\else\expandafter\url\expandafter{\@repourl}\fi}
 \newcommand{\notesauthor}{\@authorname}
-\newcommand{\notestitle}{{\def\\{ }\@thesistitle}}
-\newcommand{\thesistitlesize}[1]{\renewcommand\@titlesize{#1}}
-
-\renewcommand{\maketitle}{%
-  \hypersetup{pageanchor=false}%
-  \begin{titlepage}\centering
-  \vspace*{0.2\textheight}
-  {\color{themeblue!40}\rule{0.35\textwidth}{0.5pt}}\par
-  \vspace{1.5cm}
-  {\color{black!55}\textls[100]{\textsc{course notes}}\par}
-  \vspace{1em}
-  {\@titlesize\bfseries \@thesistitle\par}
-  \vfill
-  {\large \@authorname\par}
-  \vfill
-  {\textcolor{black!70}{\@academicyear}\par}
-  \vspace{0.08\textheight}
-  \end{titlepage}%
-  \hypersetup{pageanchor=true}}
+\newcommand{\notestitle}{\@thesistitle\ifx\@thesissubtitle\@empty\else: \@thesissubtitle\fi}
 
 \endinput

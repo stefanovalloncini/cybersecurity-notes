@@ -1,0 +1,320 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notes-motif}[2026/12/19 Cover, part pages and chapter openers]
+
+% The one ornament of the notes is a strip of cells drawn by Rule 30, the cellular automaton in
+% which each new cell is `left XOR (centre OR right)' of the three cells above it. Started from a
+% single live cell it grows a triangle whose centre column looks random; that column is in the
+% key colour. The strip is one run of the automaton: the cover shows its first stretch and each
+% part page the next one, so the pattern goes on from page to page. The cells are in
+% styles/rule30/seg<n>.tex (n = 0 for the cover, the number of the part for a part page),
+% written by scripts/gen_rule30.py (make motif); the build only reads them.
+%
+% Also here: the cover (\maketitle), whose text comes from config/config.tex, the part pages
+% with the list of their chapters, the chapter openers, and
+%
+%   \chapterepigraph{text}{source}   a quotation under the chapter title, on the right; it goes
+%                                    after \chapter and its \label, before \chaptercontents
+
+% =============================================================
+% Colours
+% =============================================================
+% The cover is dark blue, with the cells in a lighter blue and the key column in orange; the hex
+% dump on it is just off the background, so that it reads as texture rather than as text. On the
+% part pages the strip is pale, on white.
+\definecolor{coverbg}  {RGB}{  9,  38,  82}
+\definecolor{covercell}{RGB}{ 96, 140, 205}
+\definecolor{coverkey} {RGB}{245, 166,  60}
+\colorlet{covertext}{white}
+\colorlet{coversoft}{covercell!55!white}
+\colorlet{coverdump}{covercell!24!coverbg}
+\colorlet{partcell}{themeblue!26}
+\colorlet{partkey} {themeorange!75}
+
+% =============================================================
+% The strip
+% =============================================================
+% 27 columns of 1.75 mm cells, from the left margin; the 170 rows of a strip are the height of
+% the (A4) page. These must match the constants of scripts/gen_rule30.py.
+\newlength{\notes@cell}
+\setlength{\notes@cell}{1.75mm}
+\newlength{\notes@stripx}
+\setlength{\notes@stripx}{20mm}
+\newlength{\notes@stripwidth}
+\setlength{\notes@stripwidth}{27\notes@cell}
+
+% #3 cells from column #2 of row #1, added to the current path. Origin: the top left corner of
+% the strip; rows go down.
+\newcommand{\notes@cells}[3]{%
+    \pgfpathrectangle
+        {\pgfqpoint{#2\notes@cell}{\dimexpr-#1\notes@cell-\notes@cell\relax}}%
+        {\pgfqpoint{#3\notes@cell}{\notes@cell}}}
+% Strip #1 with the cells in colour #2 and the key column in colour #3, in a picture whose origin
+% is the top left corner of the page. A strip that does not exist (a fifth part) leaves the page
+% plain.
+\newcommand{\notes@strip}[3]{%
+    \IfFileExists{rule30/seg#1.tex}{\notes@drawstrip{#1}{#2}{#3}}{}}
+% The file is read twice, for the two colours. (Not inline above: \IfFileExists keeps its
+% branches in a \def, where the # of these definitions would be taken for its own.)
+\newcommand{\notes@drawstrip}[3]{%
+    \begin{pgfscope}%
+    \pgftransformshift{\pgfqpoint{\notes@stripx}{0pt}}%
+    \let\Rr\notes@cells
+    \def\Rk##1##2{}%
+    \pgfsetfillcolor{#2}\input{rule30/seg#1.tex}\pgfusepath{fill}%
+    \def\Rr##1##2##3{}%
+    \def\Rk##1##2{\notes@cells{##1}{##2}{1}}%
+    \pgfsetfillcolor{#3}\input{rule30/seg#1.tex}\pgfusepath{fill}%
+    \end{pgfscope}}
+
+% Puts the TikZ code #1 behind the page being built. Coordinates are in mm from the top left
+% corner of the page, with y going down.
+\newcommand{\notes@background}[1]{%
+    \AddToHookNext{shipout/background}{%
+        \put(0,0){\begin{tikzpicture}[overlay, x=1mm, y=-1mm]#1\end{tikzpicture}}}}
+
+% =============================================================
+% Cover
+% =============================================================
+% Dark blue page, the strip on the left, and on the right, aligned on the right margin (190 mm
+% from the left edge): the label, the title and the subtitle, a hex dump as texture, and the
+% author and the academic year at the foot. The title and the rest come from config/config.tex.
+% \notes@covertitley is the baseline of the title, in mm from the top of the page (a third of the
+% way down); the label, the subtitle and the dump follow it.
+\newcommand{\notes@covertitley}{100}
+\newcommand{\notes@coverlabel}{Course notes}
+\newcommand{\notes@sans}[2]{\fontfamily{lmss}\fontseries{#1}\fontsize{#2}{#2}\selectfont}
+
+\renewcommand{\maketitle}{%
+    \hypersetup{pageanchor=false}%
+    \begin{titlepage}%
+    \notes@background{%
+        \fill[coverbg] (-5,-5) rectangle (215,302);
+        \notes@strip{0}{covercell}{coverkey}
+        \begin{scope}[every node/.style={anchor=base east, inner sep=0pt}]
+            \node[text=coverkey] at (190,\notes@covertitley-18)
+                {\notes@sans{m}{9}\textls[220]{\MakeUppercase{\notes@coverlabel}}};
+            \node[text=covertext] at (190,\notes@covertitley)
+                {\notes@sans{bx}{33}\textls[40]{\MakeUppercase{\@thesistitle}}};
+            \node[text=coversoft] at (190,\notes@covertitley+12.5)
+                {\notes@sans{m}{17.5}\@thesissubtitle};
+            % centred in the free band, from the subtitle's descenders to the author's capitals
+            \node[anchor=east, text=coverdump] at (190,{(\notes@covertitley+14+259)/2})
+                {\notes@coverdump};
+            \node[text=covertext] at (190,262)
+                {\notes@sans{m}{12.5}\textls[120]{\MakeUppercase{\@authorname}}};
+            \node[text=coversoft] at (190,270)
+                {\notes@sans{m}{9}\textls[80]{\@academicyear}};
+        \end{scope}}%
+    \null
+    \end{titlepage}%
+    \hypersetup{pageanchor=true}}
+
+% The hex dump, as `xxd' prints it: offset, sixteen bytes in eight groups, the same bytes as ASCII
+% with a dot for anything else. The bytes are those of a short text file describing the notes:
+% full title, label, author, academic year, repository (if set), licence and the date of the
+% build, one per line. Each line is expanded to characters (\text_purify:n turns \& into &, for
+% instance) and taken byte by byte; pdfTeX keeps a UTF-8 letter as its bytes, so a name with
+% accents is dumped as UTF-8 and shows dots in the ASCII column, as in a real dump.
+\ExplSyntaxOn
+\seq_new:N \l__notes_dump_seq      % the bytes, as numbers
+\str_new:N \l__notes_dump_str
+\tl_new:N \l__notes_dump_tl        % the lines of the dump, one \hbox each
+\tl_new:N \l__notes_dump_hex_tl
+\tl_new:N \l__notes_dump_ascii_tl
+\tl_new:N \l__notes_dump_offset_tl
+\tl_new:N \l__notes_dump_column_tl
+\int_new:N \l__notes_dump_byte_int
+
+% Adds the bytes of #1 and a line feed.
+\cs_new_protected:Npn \__notes_dump_line:n #1
+  {
+    \str_set:Ne \l__notes_dump_str { \text_purify:n {#1} }
+    \str_map_inline:Nn \l__notes_dump_str
+      { \seq_put_right:Ne \l__notes_dump_seq { \int_eval:n { `##1 } } }
+    \seq_put_right:Nn \l__notes_dump_seq { 10 }
+  }
+% #2 in hexadecimal, lower case, padded with zeros to #1 digits.
+\cs_new:Npn \__notes_dump_hex:nn #1#2
+  { \__notes_dump_pad:ne {#1} { \int_to_hex:n {#2} } }
+\cs_new:Npn \__notes_dump_pad:nn #1#2
+  { \prg_replicate:nn { #1 - \str_count:n {#2} } { 0 } #2 }
+\cs_generate_variant:Nn \__notes_dump_pad:nn { ne }
+% Printable byte #1 as a character. The quotes are the straight ones of xxd: in the T1 encoding
+% the font would give curly ones.
+\cs_new:Npn \__notes_dump_char:n #1
+  {
+    \int_case:nnF {#1}
+      {
+        { 39 } { \exp_not:N \textquotesingle }
+        { 96 } { \exp_not:N \textasciigrave }
+      }
+      { \char_generate:nn {#1} { 12 } }
+  }
+
+\cs_new_protected:Npn \__notes_dump:
+  {
+    \seq_clear:N \l__notes_dump_seq
+    \__notes_dump_line:n { \notestitle }
+    \__notes_dump_line:n { \notes@coverlabel }
+    \__notes_dump_line:n { \@authorname }
+    \__notes_dump_line:n { \@academicyear }
+    \tl_if_empty:NF \@repourl { \__notes_dump_line:n { \@repourl } }
+    % the licence as notes-cstm sets up doclicense: CC BY-NC-SA 4.0
+    \__notes_dump_line:n
+      {
+        \doclicense@type \c_space_tl \str_uppercase:f { \doclicense@modifier }
+        \c_space_tl \doclicense@versionUsed
+      }
+    \__notes_dump_line:n
+      {
+        \int_use:N \c_sys_year_int
+        - \two@digits { \c_sys_month_int } - \two@digits { \c_sys_day_int }
+      }
+    \tl_clear:N \l__notes_dump_tl
+    \int_step_variable:nnnNn { 0 } { 16 } { \seq_count:N \l__notes_dump_seq - 1 }
+      \l__notes_dump_offset_tl
+      {
+        \tl_clear:N \l__notes_dump_hex_tl
+        \tl_clear:N \l__notes_dump_ascii_tl
+        \int_step_variable:nNn { 16 } \l__notes_dump_column_tl
+          {
+            % past the end, two spaces, so that the ASCII column stays in place
+            \int_compare:nNnTF
+              { \l__notes_dump_offset_tl + \l__notes_dump_column_tl }
+              > { \seq_count:N \l__notes_dump_seq }
+              { \tl_put_right:Nn \l__notes_dump_hex_tl { \c_space_tl \c_space_tl } }
+              {
+                \int_set:Nn \l__notes_dump_byte_int
+                  {
+                    \seq_item:Nn \l__notes_dump_seq
+                      { \l__notes_dump_offset_tl + \l__notes_dump_column_tl }
+                  }
+                \tl_put_right:Ne \l__notes_dump_hex_tl
+                  { \__notes_dump_hex:nn { 2 } { \l__notes_dump_byte_int } }
+                \tl_put_right:Ne \l__notes_dump_ascii_tl
+                  {
+                    \bool_lazy_and:nnTF
+                      { \int_compare_p:nNn { \l__notes_dump_byte_int } > { 32 } }
+                      { \int_compare_p:nNn { \l__notes_dump_byte_int } < { 127 } }
+                      { \__notes_dump_char:n { \l__notes_dump_byte_int } }
+                      {
+                        \int_compare:nNnTF { \l__notes_dump_byte_int } = { 32 }
+                          { ~ } { . }
+                      }
+                  }
+              }
+            % a space after every second byte; with the one below, two before the ASCII column
+            \int_if_odd:nF { \l__notes_dump_column_tl }
+              { \tl_put_right:Nn \l__notes_dump_hex_tl { ~ } }
+          }
+        \tl_put_right:Ne \l__notes_dump_tl
+          {
+            \hbox:n
+              {
+                \__notes_dump_hex:nn { 8 } { \l__notes_dump_offset_tl } : ~
+                \exp_not:V \l__notes_dump_hex_tl ~
+                \exp_not:V \l__notes_dump_ascii_tl
+              }
+          }
+      }
+    % Every character of the typewriter font, space included, has the same width.
+    \vbox:n
+      {
+        \linespread { 1 } \ttfamily \fontsize { 8.5 } { 15 } \selectfont \frenchspacing
+        \l__notes_dump_tl
+      }
+  }
+\cs_new_eq:NN \notes@coverdump \__notes_dump:
+\ExplSyntaxOff
+
+% =============================================================
+% Part pages
+% =============================================================
+% The strip on the left, pale, going on from the cover (strip n for part n); on the right the
+% label, a large faint numeral, the title, a short rule and the chapters of the part with their
+% pages. No head and no footer: a page number would sit under the strip.
+
+% The list of chapters: number, title and page, all three links in the colour of the line
+% (\notes@headlinks). A title too long for one line goes on under itself, clear of the page
+% numbers. Only numbered chapters: for etoc the lists at the end of the book belong to the last
+% part.
+\newcommand{\notes@partchapter}{%
+    \begingroup
+    \advance\leftskip 2.2em
+    \rightskip 3em plus 1fil
+    \parfillskip -\rightskip
+    \noindent\hskip-2.2em\makebox[2.2em][l]{\bfseries\etocnumber}%
+    \etocname\nobreak\hskip 1em plus 1fill\nobreak\makebox[2em][r]{\etocpage}\par
+    \endgroup
+    \vspace{5pt}}
+% etoc steps a counter for the list, and hyperref takes that for the current anchor: the part's
+% anchor is put back, or the part's line in the contents would link to the list.
+\newcommand{\notes@partcontents}{%
+    \let\notes@partanchor\@currentHref
+    \begingroup
+    \etoctoclines
+    \etocsetstyle{part}{}{}{}{}%
+    \etocsetstyle{chapter}{}{}{\etocifnumbered{\notes@partchapter}{}}{}%
+    \etocsettocstyle{\normalfont\normalsize\color{themeblue!85!black}\notes@headlinks}{}%
+    \etocsetnexttocdepth{chapter}%
+    \tableofcontents\ref{notes.part\the\c@part}%
+    \endgroup
+    \global\let\@currentHref\notes@partanchor}
+
+\newcommand{\notes@partlabel}{%
+    {\color{themeblue!75}\small\textls[220]{\MakeUppercase{\partname}}}\par\vspace{4mm}%
+    {\color{themeblue!20}\fontsize{96}{96}\selectfont\bfseries\thepart}}
+% A \par in the after-code of \titleformat breaks it: the code is in a macro.
+\newcommand{\notes@partafter}{%
+    \vspace{12pt}{\color{themeblue}\rule{2.4cm}{1.2pt}}\par\vspace{18pt}\notes@partcontents}
+% The text starts 1 cm to the right of the strip (\leftskip: titlesec ignores the left margin of
+% \titlespacing on a page of its own).
+\titleformat{\part}[display]
+    {\normalfont\raggedright\setstretch{1}%
+     \leftskip\dimexpr\notes@stripx+\notes@stripwidth+1cm-1in-\hoffset-\oddsidemargin\relax
+     \notes@background{\notes@strip{\the\c@part}{partcell}{partkey}}}
+    {\notes@partlabel}
+    {12pt}
+    {\color{themeblue}\Huge\bfseries}
+    [\notes@partafter]
+\titlespacing*{\part}{0pt}{0.2\textheight}{0pt}
+\assignpagestyle{\part}{empty}
+
+% \part{Title} is the \part of titlesec followed by the (invisible) contents of the part, which
+% the part page prints. They cannot be made in the format above: the part's own line goes to the
+% contents only after its page is set, so a list made there would take the wrong scope. The page
+% prints them from the previous run, as \tableofcontents\ref{...}, like a reference. (titlesec
+% puts its \part in place at the first \titleformat{\part}: this must come after it.)
+\NewCommandCopy{\notes@part}{\part}
+\RenewDocumentCommand{\part}{o m}{%
+    \IfValueTF{#1}{\notes@part[#1]{#2}}{\notes@part{#2}}%
+    \invisiblelocaltableofcontents\label{notes.part\the\c@part}}
+
+% =============================================================
+% Chapter openers
+% =============================================================
+% The title on the left, on the baseline of a large faint number on the right, and a rule below.
+% Chapters without a number (the contents, the reading guide and the lists at the end) have the
+% title and the rule.
+\newcommand{\notes@chapterhead}[1]{%
+    \setstretch{1}\noindent
+    \parbox[b]{\dimexpr\linewidth-3.6cm\relax}{\raggedright\huge\bfseries #1\par}%
+    \hfill
+    {\color{themeblue!22}\fontsize{78}{78}\selectfont\bfseries\thechapter}}
+\newcommand{\notes@chapterrule}{\vspace{3pt}{\color{themeblue!35}\rule{\linewidth}{0.8pt}}}
+\titleformat{\chapter}[block]
+    {\normalfont}{}{0pt}{\notes@chapterhead}[\notes@chapterrule]
+\titleformat{name=\chapter,numberless}[block]
+    {\normalfont\huge\bfseries\setstretch{1}}{}{0pt}{}[\notes@chapterrule]
+\titlespacing*{\chapter}{0pt}{10pt}{16pt}
+
+% \chapterepigraph{text}{source}: the text in italics and the source under it in smaller type,
+% ranged right in a column of about half the line.
+\newcommand{\chapterepigraph}[2]{%
+    \par\vspace{-4pt}%
+    {\setstretch{1.1}\noindent\hfill
+     \parbox{0.56\linewidth}{\raggedleft\small\itshape\color{black!72}#1\par
+        \vspace{3pt}\upshape\footnotesize\color{black!55}#2}\par}%
+    \vspace{12pt}}
+
+\endinput

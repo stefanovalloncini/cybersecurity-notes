@@ -11,7 +11,7 @@ endif
 OUTDIR  = out
 LATEXMK = latexmk
 
-.PHONY: all watch chapter check check-tools clean distclean install-hooks help
+.PHONY: all watch chapter check check-tools motif clean distclean install-hooks help
 
 all: check-tools
 	@mkdir -p $(OUTDIR)
@@ -34,6 +34,11 @@ check: all
 check-tools:
 	@biber --version >/dev/null 2>&1 || { echo "Error: biber does not run (see 'biber --version' and Troubleshooting in README.md)."; exit 1; }
 	@latexminted --version >/dev/null 2>&1 || { echo "Error: latexminted does not run; minted needs it to highlight code."; exit 1; }
+
+# The Rule 30 pattern of the cover and the part pages. The files are committed: the build only
+# reads them.
+motif:
+	python3 scripts/gen_rule30.py styles/rule30
 
 clean:
 	find . -path ./.git -prune -o -type f \( -name "*.aux" -o -name "*.log" -o -name "*.out" \
@@ -59,6 +64,7 @@ help:
 	@echo "  chapter name=XX  build a single chapter -> out/chapters/ (e.g. name=01)"
 	@echo "  check            build, then fail on errors, warnings, bad boxes, biber or makeindex warnings"
 	@echo "  check-tools      verify that biber and latexminted run"
+	@echo "  motif            regenerate the Rule 30 pattern of the cover and part pages (styles/rule30/)"
 	@echo "  clean            remove temp files (keep PDFs)"
 	@echo "  distclean        remove out/ entirely"
 	@echo "  install-hooks    use .githooks/ as the git hooks dir"
