@@ -18,15 +18,15 @@
 % =============================================================
 % Colours
 % =============================================================
-% The cover is dark blue, with the cells in a lighter blue and the key column in orange; the hex
-% dump on it is just off the background, so that it reads as texture rather than as text. On the
-% part pages the strip is pale, on white.
+% The cover is dark blue, with the cells in a lighter blue and the key column in orange. Of the hex
+% dump on it, the offsets and the bytes are close to the background, a texture; the text column is
+% in the light colour of the subtitle, to be read. On the part pages the strip is pale, on white.
 \definecolor{coverbg}  {RGB}{  9,  38,  82}
 \definecolor{covercell}{RGB}{ 96, 140, 205}
 \definecolor{coverkey} {RGB}{245, 166,  60}
 \colorlet{covertext}{white}
 \colorlet{coversoft}{covercell!55!white}
-\colorlet{coverdump}{covercell!24!coverbg}
+\colorlet{coverdump}{covercell!34!coverbg}
 \colorlet{partcell}{themeblue!26}
 \colorlet{partkey} {themeorange!75}
 
@@ -76,10 +76,10 @@
 % Cover
 % =============================================================
 % Dark blue page, the strip on the left, and on the right, aligned on the right margin (190 mm
-% from the left edge): the label, the title and the subtitle, a hex dump as texture, and the
-% author and the academic year at the foot. The title and the rest come from config/config.tex.
-% \notes@covertitley is the baseline of the title, in mm from the top of the page (a third of the
-% way down); the label, the subtitle and the dump follow it.
+% from the left edge): the label, the title and the subtitle, and at the foot a hex dump. The
+% author and the academic year are printed only there, in its text column. The title and the rest
+% come from config/config.tex. \notes@covertitley is the baseline of the title, in mm from the
+% top of the page (a third of the way down); the label and the subtitle follow it.
 \newcommand{\notes@covertitley}{100}
 \newcommand{\notes@coverlabel}{Course notes}
 \newcommand{\notes@sans}[2]{\fontfamily{lmss}\fontseries{#1}\fontsize{#2}{#2}\selectfont}
@@ -97,13 +97,8 @@
                 {\notes@sans{bx}{33}\textls[40]{\MakeUppercase{\@thesistitle}}};
             \node[text=coversoft] at (190,\notes@covertitley+12.5)
                 {\notes@sans{m}{17.5}\@thesissubtitle};
-            % centred in the free band, from the subtitle's descenders to the author's capitals
-            \node[anchor=east, text=coverdump] at (190,{(\notes@covertitley+14+259)/2})
+            \node[anchor=south east, text=coverdump] at (190,271)
                 {\notes@coverdump};
-            \node[text=covertext] at (190,262)
-                {\notes@sans{m}{12.5}\textls[120]{\MakeUppercase{\@authorname}}};
-            \node[text=coversoft] at (190,270)
-                {\notes@sans{m}{9}\textls[80]{\@academicyear}};
         \end{scope}}%
     \null
     \end{titlepage}%
@@ -114,9 +109,11 @@
 % full title, label, author, academic year, repository (if set), licence and the date of the
 % build, one per line. Each line is expanded to characters (\text_purify:n turns \& into &, for
 % instance) and taken byte by byte; pdfTeX keeps a UTF-8 letter as its bytes, so a name with
-% accents is dumped as UTF-8 and shows dots in the ASCII column, as in a real dump.
+% accents is dumped as UTF-8 and shows dots in the ASCII column, as in a real dump. In that
+% column the author and the academic year are in white, the rest in the colour of the subtitle.
 \ExplSyntaxOn
 \seq_new:N \l__notes_dump_seq      % the bytes, as numbers
+\seq_new:N \l__notes_dump_mark_seq % for each byte, 1 if its character stands out
 \str_new:N \l__notes_dump_str
 \tl_new:N \l__notes_dump_tl        % the lines of the dump, one \hbox each
 \tl_new:N \l__notes_dump_hex_tl
@@ -125,13 +122,23 @@
 \tl_new:N \l__notes_dump_column_tl
 \int_new:N \l__notes_dump_byte_int
 
-% Adds the bytes of #1 and a line feed.
-\cs_new_protected:Npn \__notes_dump_line:n #1
+% Adds the bytes of #2 and a line feed. With #1 = 1 its characters stand out in the dump.
+\cs_new_protected:Npn \__notes_dump_line:nn #1#2
   {
-    \str_set:Ne \l__notes_dump_str { \text_purify:n {#1} }
+    \str_set:Ne \l__notes_dump_str { \text_purify:n {#2} }
     \str_map_inline:Nn \l__notes_dump_str
-      { \seq_put_right:Ne \l__notes_dump_seq { \int_eval:n { `##1 } } }
+      {
+        \seq_put_right:Ne \l__notes_dump_seq { \int_eval:n { `##1 } }
+        \seq_put_right:Nn \l__notes_dump_mark_seq {#1}
+      }
     \seq_put_right:Nn \l__notes_dump_seq { 10 }
+    \seq_put_right:Nn \l__notes_dump_mark_seq { 0 }
+  }
+% #2, in the colour of the cover's text if byte number #1 is marked.
+\cs_new:Npn \__notes_dump_mark:nn #1#2
+  {
+    \int_compare:nNnTF { \seq_item:Nn \l__notes_dump_mark_seq {#1} } = { 1 }
+      { \exp_not:N \textcolor { covertext } {#2} } {#2}
   }
 % #2 in hexadecimal, lower case, padded with zeros to #1 digits.
 \cs_new:Npn \__notes_dump_hex:nn #1#2
@@ -154,18 +161,19 @@
 \cs_new_protected:Npn \__notes_dump:
   {
     \seq_clear:N \l__notes_dump_seq
-    \__notes_dump_line:n { \notestitle }
-    \__notes_dump_line:n { \notes@coverlabel }
-    \__notes_dump_line:n { \@authorname }
-    \__notes_dump_line:n { \@academicyear }
-    \tl_if_empty:NF \@repourl { \__notes_dump_line:n { \@repourl } }
+    \seq_clear:N \l__notes_dump_mark_seq
+    \__notes_dump_line:nn { 0 } { \notestitle }
+    \__notes_dump_line:nn { 0 } { \notes@coverlabel }
+    \__notes_dump_line:nn { 1 } { \@authorname }
+    \__notes_dump_line:nn { 1 } { \@academicyear }
+    \tl_if_empty:NF \@repourl { \__notes_dump_line:nn { 0 } { \@repourl } }
     % the licence as notes-cstm sets up doclicense: CC BY-NC-SA 4.0
-    \__notes_dump_line:n
+    \__notes_dump_line:nn { 0 }
       {
         \doclicense@type \c_space_tl \str_uppercase:f { \doclicense@modifier }
         \c_space_tl \doclicense@versionUsed
       }
-    \__notes_dump_line:n
+    \__notes_dump_line:nn { 0 }
       {
         \int_use:N \c_sys_year_int
         - \two@digits { \c_sys_month_int } - \two@digits { \c_sys_day_int }
@@ -196,7 +204,11 @@
                     \bool_lazy_and:nnTF
                       { \int_compare_p:nNn { \l__notes_dump_byte_int } > { 32 } }
                       { \int_compare_p:nNn { \l__notes_dump_byte_int } < { 127 } }
-                      { \__notes_dump_char:n { \l__notes_dump_byte_int } }
+                      {
+                        \__notes_dump_mark:nn
+                          { \l__notes_dump_offset_tl + \l__notes_dump_column_tl }
+                          { \__notes_dump_char:n { \l__notes_dump_byte_int } }
+                      }
                       {
                         \int_compare:nNnTF { \l__notes_dump_byte_int } = { 32 }
                           { ~ } { . }
@@ -213,7 +225,7 @@
               {
                 \__notes_dump_hex:nn { 8 } { \l__notes_dump_offset_tl } : ~
                 \exp_not:V \l__notes_dump_hex_tl ~
-                \exp_not:V \l__notes_dump_ascii_tl
+                \exp_not:N \textcolor { coversoft } { \exp_not:V \l__notes_dump_ascii_tl }
               }
           }
       }
