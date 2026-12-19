@@ -8,7 +8,7 @@ The module opened with the command line because it is the administrator's first 
     \item as an \textbf{interactive tool}, to check the status of the computer and the network you are working on: which processes run, which files exist, what they contain;
     \item as a \textbf{programming environment}, to write small \textbf{scripts} that do these checks automatically, for example reading an application's log, the accesses to the machine, or its errors.
 \end{itemize}
-Many shells exist (\texttt{sh}, \texttt{bash}, \texttt{ksh}, \texttt{zsh}, \dots) with small differences. The lecture used \textbf{bash}, the default on most Linux distributions, and did not go into the differences.
+Many shells exist (\texttt{sh}, \texttt{bash}, \texttt{ksh}, \texttt{zsh}, \dots) with small differences. The lecture used \textbf{bash},\idxcmd{bash} the default on most Linux distributions, and did not go into the differences.
 
 \begin{definition}[Shell]
 A \term{shell} is a user interface to a Unix operating system (also Linux and macOS) that processes a sequence of characters: it splits the command line into tokens and words, executes the commands with the given parameters, and combines and outputs the results. The shell is not the operating system, only an interface to it. It works as a \textbf{command processor}, reading commands typed on the command line, or as a \textbf{programming environment}, reading commands from a file called a \term{script}.
@@ -39,11 +39,11 @@ Run bash scripts with \texttt{bash}, or make them executable with a \texttt{\#!/
 
 \subsection{Command-line structure}
 
-A command line consists of one or more \term[token]{tokens} separated by metacharacters (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). The first word is the \textbf{command}; the others, if any, are its \textbf{arguments} (parameters). Before running anything, the shell goes through four steps:
+A command line consists of one or more \term[token]{tokens} separated by metacharacters\index{metacharacter|idxmain} (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). The first word is the \textbf{command}; the others, if any, are its \term[argument]{arguments} (parameters). Before running anything, the shell goes through four steps:
 \begin{enumerate}
     \item \textbf{tokenization} of the input;
-    \item \textbf{expansions}: tokens are transformed into the final list of command, arguments and file names (\cref{sec:shell-expansions});
-    \item \textbf{redirections}, if any, of the input and output streams (\cref{sec:shell-redirections});
+    \item \term[expansion]{expansions}: tokens are transformed into the final list of command, arguments and file names (\cref{sec:shell-expansions});
+    \item \term[redirection]{redirections}, if any, of the input and output streams (\cref{sec:shell-redirections});
     \item \textbf{execution} of the command.
 \end{enumerate}
 Only after the expansions does the shell have the \enquote{complete} command, with every piece it needs to run it.
@@ -55,11 +55,11 @@ Only after the expansions does the shell have the \enquote{complete} command, wi
     \item \textbf{Functions}: a named sequence of commands, with parameters, defined in the shell or in a script.
     \item \term[alias]{Aliases}: a string replaced by another one (\emph{alias expansion}), often used to define personal commands or to change the default behaviour of existing ones, e.g.\ \mintinline{bash}{alias ll='ls -l'}. Beyond the slides: bash expands aliases only in interactive shells, so an alias defined in \texttt{\textasciitilde/.bashrc} does not exist inside a script; scripts use functions instead.
 \end{itemize}
-Beyond the slides: \texttt{type -a} \emph{name} tells which kind a command is, and lists every definition in order (\texttt{type -a echo} shows both the built-in and \texttt{/bin/echo}).
+Beyond the slides: \texttt{type -a}\idxcmd{type} \emph{name} tells which kind a command is, and lists every definition in order (\texttt{type -a echo} shows both the built-in and \texttt{/bin/echo}).
 
-\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \term{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class, the options were shown to change the output of \texttt{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du}, whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: as the lecturer said, they are looked up in the documentation.
+\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \term{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class, the options were shown to change the output of \texttt{ls}\idxcmd{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du},\idxcmd{du} whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: as the lecturer said, they are looked up in the documentation.
 
-\paragraph{Help and manual.} \texttt{help} documents the bash built-ins: \texttt{help -s cd} prints a one-line synopsis (\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \texttt{man}\idxcmd{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \texttt{-{}-help}.
+\paragraph{Help and manual.} \texttt{help}\idxcmd{help} documents the bash built-ins: \texttt{help -s cd} prints a one-line synopsis (\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \texttt{man}\idxcmd{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \texttt{-{}-help}.
 
 \begin{remark}[Copying commands from the slides]
 In the PDF of the slides many options are typeset with an en dash instead of a hyphen (\enquote{\texttt{ls –l}}, \enquote{\texttt{grep –i}}). Copied into a terminal, the en dash is not an option marker: \texttt{ls} looks for a file called \enquote{–l} and fails. Retype the hyphens.
@@ -67,7 +67,7 @@ In the PDF of the slides many options are typeset with an en dash instead of a h
 
 \subsection{Variables}
 
-Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable is assigned with \texttt{NAME=value} and read with \texttt{\$NAME}, which is the simplest form of \emph{parameter expansion}\index{expansion!parameter} (\cref{sec:shell-expansions}). Two syntax rules: there must be \textbf{no spaces} around \texttt{=}, and \textbf{no \texttt{\$}} on the left side.
+Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable\index{variable|idxmain} is assigned with \texttt{NAME=value} and read with \texttt{\$NAME}, which is the simplest form of \emph{parameter expansion}\index{expansion!parameter} (\cref{sec:shell-expansions}). Two syntax rules: there must be \textbf{no spaces} around \texttt{=}, and \textbf{no \texttt{\$}} on the left side.
 
 \begin{minted}{bash}
 NAME=Angelo

@@ -9,12 +9,12 @@ A command line is enough for one-off checks. As soon as a task needs input param
 
 \subsection{Positional parameters}
 
-The arguments of a script are available as numbered variables, the \textbf{positional parameters}:
+The arguments of a script are available as numbered variables, the \term[positional parameter]{positional parameters}:
 \begin{itemize}
-    \item \texttt{\$0}: the name of the script (used in the first exercise, \cref{sec:shell-basics});
+    \item \texttt{\$0}: the name of the script (used in the first exercise, \cref{sec:shell-basics});\idxcmd[0]{\$0}
     \item \texttt{\$1}, \texttt{\$2}, \dots: the arguments, in order (from the tenth on, with braces: \texttt{\$\{10\}});
-    \item \texttt{\$\#}: the number of arguments. A script that needs three arguments checks \texttt{\$\#} at the start and stops, with a usage message, if one is missing;
-    \item \texttt{\$@} and \texttt{\$*}: all the arguments.
+    \item \texttt{\$\#}: the number of arguments.\idxcmd[\#]{\$\#} A script that needs three arguments checks \texttt{\$\#} at the start and stops, with a usage message, if one is missing;
+    \item \texttt{\$@} and \texttt{\$*}: all the arguments.\idxcmd["@]{\$"@}\idxcmd[*]{\$*}
 \end{itemize}
 
 \begin{remark}[\texttt{\$@} versus \texttt{\$*}]
@@ -33,9 +33,9 @@ The slides describe both as \enquote{all arguments}, and unquoted they are indee
 Only \texttt{"\$@"} preserves the arguments: use it to loop over them or to pass them on to another command.
 \end{remark}
 
-\paragraph{In class: Exercise 9.} The script of \cref{ex:shell-hellop} prints information about itself and its arguments. The owner of the file is not available directly, so it comes from \texttt{stat} through command substitution. The lecturer first printed the whole output of \texttt{stat} and thought of cutting it with \texttt{cut}, then found in the manual the option that prints the owner alone, which is simpler. The labels raised the quoting issue of \cref{sec:shell-expansions}: in the string \texttt{"Total number of arguments (\$\#)"} the shell expands \texttt{\$\#} to the number, so to print the characters \texttt{\$\#} the dollar must be escaped, \texttt{\textbackslash\$\#}.
+\paragraph{In class: Exercise 9.} The script of \cref{ex:shell-hellop} prints information about itself and its arguments. The owner of the file is not available directly, so it comes from \texttt{stat} through\idxcmd{stat} command substitution. The lecturer first printed the whole output of \texttt{stat} and thought of cutting it with \texttt{cut}, then found in the manual the option that prints the owner alone, which is simpler. The labels raised the quoting issue of \cref{sec:shell-expansions}: in the string \texttt{"Total number of arguments (\$\#)"} the shell expands \texttt{\$\#} to the number, so to print the characters \texttt{\$\#} the dollar must be escaped, \texttt{\textbackslash\$\#}.
 
-\paragraph{Including scripts.} \texttt{source} \emph{FILENAME} [\emph{arguments}] reads and executes the commands of \emph{FILENAME} in the \emph{current} shell (POSIX spells it \texttt{.}). It is often used for configuration files that define variables:
+\paragraph{Including scripts.} \texttt{source} \emph{FILENAME} [\emph{arguments}] reads and executes the commands of \emph{FILENAME} in the \emph{current} shell (POSIX spells it \texttt{.}).\idxcmd{source} It is often used for configuration files that define variables:
 \begin{minted}{bash}
 # config.sh
 MAX=20
@@ -54,21 +54,21 @@ Beyond the slides: \texttt{source} runs whatever the file contains, with the pri
 
 \subsection{Conditions}
 
-\textbf{\texttt{if}} chooses what to execute based on the \textbf{exit status} of a command. Every command returns one when it ends, and the shell stores the status of the last command in \texttt{\$?}: \texttt{0} means \textbf{success}, anything else failure, \texttt{1} being a general error. Unlike most languages, then, \enquote{true} is 0. The block starts with \texttt{if} and ends with \texttt{fi}, with \texttt{then} and an optional \texttt{else}, as in the script above. Beyond the slides, any command can be the condition, not only a test:
+\textbf{\texttt{if}}\idxcmd{if} chooses what to execute based on the \term{exit status} of a command. Every command returns one when it ends, and the shell stores the status of the last command in \texttt{\$?}:\idxcmd[?]{\$?} \texttt{0} means \textbf{success}, anything else failure, \texttt{1} being a general error. Unlike most languages, then, \enquote{true} is 0. The block starts with \texttt{if} and ends with \texttt{fi}, with \texttt{then} and an optional \texttt{else}, as in the script above. Beyond the slides, any command can be the condition, not only a test:
 \begin{minted}{bash}
 grep -q "^root:" /etc/passwd     # -q prints nothing: only the exit status matters
 echo $?                          # 0 (a line matches; 1 = no match, 2 = error)
 if grep -q "^root:" /etc/passwd; then echo "root exists"; fi
 [ 3 -lt 5 ]; echo $?             # 0: [ is a command too, and succeeds when the test holds
 \end{minted}
-The condition is usually evaluated by the \textbf{\texttt{test}} command, which has two forms: \texttt{test \$a -lt \$b} and \texttt{[ \$a -lt \$b ]}. As the lecturer explained, the keywords are tokens like the others (\cref{sec:shell-expansions}): the shell recognises \texttt{if} as an opening keyword, expects a command to test, and then the \texttt{then} and \texttt{else} parts.
+The condition is usually evaluated by the \textbf{\texttt{test}}\idxcmd{test} command, which has two forms: \texttt{test \$a -lt \$b} and \texttt{[ \$a -lt \$b ]}. As the lecturer explained, the keywords are tokens like the others (\cref{sec:shell-expansions}): the shell recognises \texttt{if} as an opening keyword, expects a command to test, and then the \texttt{then} and \texttt{else} parts.
 
 \begin{remark}[Exit status values]
 In class the general error was first given as $-1$, then corrected to 1. Exit statuses are numbers from 0 to 255: \texttt{exit -1} actually returns 255, and \texttt{exit 300} returns 44 (the value modulo 256). Beyond the slides, some values have a conventional meaning: 2 misuse of a built-in, 126 command found but not executable, 127 command not found, $128+n$ terminated by signal $n$ (130 for Ctrl-C, signal 2). A script should exit with distinct non-zero values for distinct errors, as Exercise 10 asks.
 \end{remark}
 
 \begin{remark}[The status of a pipeline, and \texttt{set -e}]
-Beyond the slides. The exit status of a pipeline is that of its \emph{last} command: \texttt{ls /nonexistent | wc -l} returns 0 although \texttt{ls} failed. \texttt{set -o pipefail} makes a pipeline fail when any of its commands fails. By default a script also carries on after a command has failed. \texttt{set -e} at the top makes it stop at the first failure, with exceptions that are easy to forget: a command tested by \texttt{if}, \texttt{while}, \texttt{\&\&} or \texttt{||} does not stop the script, and neither does anything inside a function called in such a test. It is a safety net, not a replacement for checking the commands that matter.
+Beyond the slides. The exit status of a pipeline is that of its \emph{last} command: \texttt{ls /nonexistent | wc -l} returns 0 although \texttt{ls} failed. \texttt{set -o pipefail}\idxcmd{set -o pipefail} makes a pipeline fail when any of its commands fails. By default a script also carries on after a command has failed. \texttt{set -e} at the top\idxcmd{set -e} makes it stop at the first failure, with exceptions that are easy to forget: a command tested by \texttt{if}, \texttt{while}, \texttt{\&\&} or \texttt{||} does not stop the script, and neither does anything inside a function called in such a test. It is a safety net, not a replacement for checking the commands that matter.
 \end{remark}
 
 \paragraph{Brackets, spaces and semicolons.} \texttt{[} is a built-in command, not punctuation: \texttt{type -a [} shows that it is both a built-in and a program (\texttt{/bin/[} or \texttt{/usr/bin/[}). Its last argument must be \texttt{]}. Hence two rules:
@@ -110,7 +110,7 @@ Quote every variable inside \texttt{[ ]}. POSIX deprecates \texttt{-a} and \text
 Bash also has the keyword \texttt{[[ \dots ]]}. Being part of the syntax and not a command, it does not split words (\texttt{[[ -n \$x ]]} is safe), accepts \texttt{\&\&} and \texttt{||} inside, and matches glob patterns with \texttt{==}. Two cautions: it does not exist in \texttt{sh}, and inside it \texttt{<} and \texttt{>} compare \emph{strings}, so \texttt{[[ 2 < 10 ]]} is false. Numbers are compared with \texttt{-lt} and the like there too.
 \end{warning}
 
-\paragraph{\texttt{case}.} Several alternatives on one value are handled by \texttt{case}. Each alternative is a pattern followed by \texttt{)}, is closed by \texttt{;;}, and \texttt{*} catches everything else:
+\paragraph{\texttt{case}.} Several alternatives on one value are handled by \texttt{case}.\idxcmd{case} Each alternative is a pattern followed by \texttt{)}, is closed by \texttt{;;}, and \texttt{*} catches everything else:
 \begin{minted}{bash}
 read -p "Please enter 1, 2, or 0: " selection
 case $selection in
@@ -120,11 +120,11 @@ case $selection in
     * ) echo "Wrong choice." ;;
 esac
 \end{minted}
-\texttt{read} reads a line from standard input into the variable; \texttt{-p} prints a prompt first.
+\texttt{read} reads\idxcmd{read} a line from standard input into the variable; \texttt{-p} prints a prompt first.
 
 \subsection{Loops}
 
-The shell has three loops: \texttt{for}, \texttt{while} and \texttt{until}. The body is delimited by \texttt{do} and \texttt{done}, as an \texttt{if} block is by \texttt{then} and \texttt{fi}. The same care with newlines and semicolons applies: the list of values must be ended by a newline or by \texttt{;} before \texttt{do}, so \texttt{for i in 1 2 3 4 5 do echo \$i; done} is a syntax error.
+The shell has three loops:\index{loop|idxmain} \texttt{for},\idxcmd{for} \texttt{while} and\idxcmd{while} \texttt{until}.\idxcmd{until} The body is delimited by \texttt{do} and \texttt{done}, as an \texttt{if} block is by \texttt{then} and \texttt{fi}. The same care with newlines and semicolons applies: the list of values must be ended by a newline or by \texttt{;} before \texttt{do}, so \texttt{for i in 1 2 3 4 5 do echo \$i; done} is a syntax error.
 \begin{minted}{bash}
 for i in 1 2 3 4 5
 do
@@ -150,7 +150,7 @@ until [ "$selection" = "0" ]; do               # repeat until the test succeeds
     esac
 done
 \end{minted}
-At each iteration of \texttt{for}, the variable takes the next value of the list. The loop is particularly handy combined with expansions. \texttt{seq 10} prints the numbers from 1 to 10, so \texttt{for i in \$(seq 10)} loops over them, like a counting loop in other languages (\texttt{\{1..10\}} also works). With a pathname expansion the loop runs over the files that exist, and inside it any check from this chapter can be applied to each one: permissions, size, modification date.
+At each iteration of \texttt{for}, the variable takes the next value of the list. The loop is particularly handy combined with expansions. \texttt{seq 10}\idxcmd{seq} prints the numbers from 1 to 10, so \texttt{for i in \$(seq 10)} loops over them, like a counting loop in other languages (\texttt{\{1..10\}} also works). With a pathname expansion the loop runs over the files that exist, and inside it any check from this chapter can be applied to each one: permissions, size, modification date.
 \begin{minted}{bash}
 for f in *.txt
 do
@@ -159,7 +159,7 @@ done
 \end{minted}
 
 \begin{remark}[A pattern that matches nothing]
-Beyond the slides. If the directory contains no \texttt{.txt} file, bash leaves \texttt{*.txt} unexpanded (\cref{sec:shell-expansions}), and the loop runs once with \texttt{f} set to the literal string \texttt{*.txt}. Guard the body with \texttt{[ -e "\$f" ] || continue}, or set \texttt{shopt -s nullglob}, which makes a pattern with no match expand to nothing.
+Beyond the slides. If the directory contains no \texttt{.txt} file, bash leaves \texttt{*.txt} unexpanded (\cref{sec:shell-expansions}), and the loop runs once with \texttt{f} set to the literal string \texttt{*.txt}. Guard the body with \texttt{[ -e "\$f" ] || continue}, or set \texttt{shopt -s nullglob}\idxcmd{shopt}, which makes a pattern with no match expand to nothing.
 \end{remark}
 
 \begin{remark}[Reading a file line by line]

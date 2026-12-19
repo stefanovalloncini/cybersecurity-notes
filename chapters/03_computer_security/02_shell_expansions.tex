@@ -4,18 +4,18 @@
 \section{Shell Expansions and Quoting}
 \label{sec:shell-expansions}
 
-Before a command is executed, the shell transforms the tokenized command line through a series of \textbf{expansions}, performed in a fixed order: at each step a token is replaced by its expansion. The lecturer called them \enquote{one of the main topics of today}: they are what make one short line act on many files, and most surprises in shell scripts come from them. To see the command that actually runs after all expansions, run the script with \texttt{bash -x script.sh}: every command is printed, expanded, before it is executed.
+Before a command is executed, the shell transforms the tokenized command line through a series of \term[expansion]{expansions}, performed in a fixed order: at each step a token is replaced by its expansion. The lecturer called them \enquote{one of the main topics of today}: they are what make one short line act on many files, and most surprises in shell scripts come from them. To see the command that actually runs after all expansions, run the script with \texttt{bash -x script.sh}\idxcmd{bash -x}: every command is printed, expanded, before it is executed.
 
 \subsection{From the command line to the command}
 
 \paragraph{Lexical analysis and parsing.} The line is split into tokens at the metacharacters (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). Tokens are words, keywords, I/O redirectors, and semicolons. Then:
 \begin{itemize}
-    \item if the first token is an \emph{opening} keyword (\texttt{if}, \texttt{while}, \texttt{for}, \texttt{case}, \dots), the command is a \textbf{compound command}: the shell reads the following tokens until the matching closing keyword;
+    \item if the first token is an \emph{opening} keyword (\texttt{if}, \texttt{while}, \texttt{for}, \texttt{case}, \dots), the command is a \term{compound command}: the shell reads the following tokens until the matching closing keyword;
     \item if it is a keyword but not an opening one (\texttt{then}, \texttt{fi}, \texttt{done}), it is a syntax error (\mintinline{text}{syntax error near unexpected token `then'});
     \item the first token is checked against the list of \textbf{aliases}; if it matches, the alias definition is substituted and the process restarts.
 \end{itemize}
 
-\paragraph{The order of the expansions.} The slides show the diagram of the Korn shell, but the structure is the same in bash. In bash the order is:
+\paragraph{The order of the expansions.} The slides show the diagram of the Korn shell, but the structure is the same in bash.\index{expansion!order} In bash the order is:
 \begin{enumerate}
     \item brace expansion;
     \item tilde expansion, parameter expansion, arithmetic expansion and command substitution, from left to right;
@@ -61,11 +61,11 @@ Beyond the slides: the order explains three common surprises.
     \item The same result \emph{is} split into words and matched against file names, because those two steps come later. This is why unquoted variables misbehave (see the warning in \cref{subsec:shell-quoting-practice}).
 \end{itemize}
 
-\paragraph{Escaping and quoting.} Some expansions can be suppressed by \emph{quoting}:
+\paragraph{Escaping and quoting.} Some expansions can be suppressed by \emph{quoting}:\index{quoting|idxmain}
 \begin{itemize}
-    \item a \textbf{backslash} \texttt{\textbackslash} removes the special meaning of the next character;
-    \item \textbf{single quotes} \mintinline{bash}{'...'} preserve the literal value of every character: no expansion at all;
-    \item \textbf{double quotes} \mintinline{bash}{"..."} preserve the literal value of every character except \texttt{\$}, \mintinline{bash}{`} and \texttt{\textbackslash}: parameter expansion, command substitution, and arithmetic expansion still happen, the other expansions do not.
+    \item a \term[quoting!backslash]{backslash} \texttt{\textbackslash} removes the special meaning of the next character;
+    \item \term[quoting!single quotes]{single quotes} \mintinline{bash}{'...'} preserve the literal value of every character: no expansion at all;
+    \item \term[quoting!double quotes]{double quotes} \mintinline{bash}{"..."} preserve the literal value of every character except \texttt{\$}, \mintinline{bash}{`} and \texttt{\textbackslash}: parameter expansion, command substitution, and arithmetic expansion still happen, the other expansions do not.
 \end{itemize}
 Choosing between the two kinds of quotes chooses which expansions happen. \Cref{tab:shell-expansions} summarises them.
 
@@ -90,7 +90,7 @@ Pathname   & \texttt{*}, \texttt{?}, \texttt{[\dots]} & \texttt{ls *.txt} & no \
 
 \subsection{Brace and tilde expansion}
 
-\textbf{Brace expansion} generates arbitrary strings. It resembles pathname expansion, but the generated names do not have to exist. The syntax is a preamble, a list of comma-separated strings or a sequence \texttt{x..y} in braces, and a postscript; the preamble and the postscript are combined with every element. Brace expansions can be nested or combined, giving all combinations. It is \emph{not} performed inside double quotes.
+\term[expansion!brace]{Brace expansion} generates arbitrary strings. It resembles pathname expansion, but the generated names do not have to exist. The syntax is a preamble, a list of comma-separated strings or a sequence \texttt{x..y} in braces, and a postscript; the preamble and the postscript are combined with every element. Brace expansions can be nested or combined, giving all combinations. It is \emph{not} performed inside double quotes.
 \begin{minted}{bash}
 echo 1{a,b,c}           # 1a 1b 1c
 echo {a,b,c}1           # a1 b1 c1
@@ -101,16 +101,16 @@ echo "{a,b}"            # {a,b}
 \end{minted}
 The lecturer asked how \texttt{\{a-c\}1} expands, and answered himself: there is no expansion, because a hyphen is not valid brace syntax (he added that, depending on the shell, it might also be a syntax error). In bash the braces without a comma or \texttt{..} are not a brace expression, and the word is printed unchanged as \texttt{\{a-c\}1}.
 
-\textbf{Tilde expansion} replaces \texttt{\textasciitilde} at the start of a word with the home directory of the current user (the value of \texttt{\$HOME}), and \texttt{\textasciitilde}\emph{username} with the home directory of that user, if the user exists. It is not performed inside double quotes either. As the lecturer stressed, an expansion only builds a piece of the final command: \texttt{\textasciitilde alice} is just a path, and listing the directory still needs \texttt{ls \textasciitilde alice}.
+\term[expansion!tilde]{Tilde expansion} replaces \texttt{\textasciitilde} at the start of a word with the home directory of the current user (the value of \texttt{\$HOME})\idxcmd[HOME]{\$HOME}, and \texttt{\textasciitilde}\emph{username} with the home directory of that user, if the user exists. It is not performed inside double quotes either. As the lecturer stressed, an expansion only builds a piece of the final command: \texttt{\textasciitilde alice} is just a path, and listing the directory still needs \texttt{ls \textasciitilde alice}.
 
-\paragraph{In class: Exercise 1.} The task (\cref{ex:shell-docs-tree}) was to create a directory \texttt{docs} with one subdirectory per year, 2030 and 2031, each containing one subdirectory per month. The lecturer's method is worth copying: first build the names with \texttt{echo}, check them, and only then replace \texttt{echo} with \texttt{mkdir}. The first attempt failed with \enquote{No such file or directory}, because \texttt{mkdir} does not create missing parent directories; the manual page gives the option \texttt{-p}, which creates the intermediate directories (and does not complain about existing ones). The slides note that this is an over-simplification: a real script would also check the directories and set their permissions.
+\paragraph{In class: Exercise 1.} The task (\cref{ex:shell-docs-tree}) was to create a directory \texttt{docs} with one subdirectory per year, 2030 and 2031, each containing one subdirectory per month. The lecturer's method is worth copying: first build the names with \texttt{echo},\idxcmd{echo} check them, and only then replace \texttt{echo} with \texttt{mkdir}. The first attempt failed with \enquote{No such file or directory}, because \texttt{mkdir} does not create\idxcmd{mkdir} missing parent directories; the manual page gives the option \texttt{-p}, which creates the intermediate directories (and does not complain about existing ones). The slides note that this is an over-simplification: a real script would also check the directories and set their permissions.
 
 \subsection{Parameter expansion}
 
-The character \texttt{\$} introduces parameter expansion, command substitution, and arithmetic expansion. The basic forms are \texttt{\$\{param\}} and \texttt{\$param}, replaced by the value of \texttt{param}. The braces are required when the name is followed by characters that could be part of it: \texttt{\$\{MSG\}2} is the value of \texttt{MSG} followed by \texttt{2}, while \texttt{\$MSG2} is the value of a different variable, \texttt{MSG2}. Other useful forms:
+The character \texttt{\$} introduces parameter expansion, command substitution, and arithmetic expansion.\index{expansion!parameter|idxmain} The basic forms are \texttt{\$\{param\}} and \texttt{\$param}, replaced by the value of \texttt{param}. The braces are required when the name is followed by characters that could be part of it: \texttt{\$\{MSG\}2} is the value of \texttt{MSG} followed by \texttt{2}, while \texttt{\$MSG2} is the value of a different variable, \texttt{MSG2}. Other useful forms:
 \begin{itemize}
     \item \texttt{\$\{param:offset:length\}}: substring, starting at \texttt{offset} (from 0), \texttt{length} characters (to the end if omitted). The lecturer compared it to Python's slicing: \texttt{\$\{s:2:3\}} is \texttt{s[2:5]}, since the second number is a length, not an end position;
-    \item \texttt{\$\{param:-word\}}: if \texttt{param} is unset or empty, the expansion of \texttt{word}; otherwise the value of \texttt{param}. Used for \textbf{default values};
+    \item \texttt{\$\{param:-word\}}: if \texttt{param} is unset or empty, the expansion of \texttt{word}; otherwise the value of \texttt{param}. Used for \term[default value (parameter expansion)]{default values};
     \item \texttt{\$\{param:=word\}}: the same, but \texttt{word} is also \textbf{assigned} to \texttt{param}, so the variable stays set for the rest of the script;
     \item \texttt{\$\{param:+word\}}: if \texttt{param} is set and not empty, the expansion of \texttt{word} (an \emph{alternative} value); otherwise nothing.
 \end{itemize}
@@ -141,13 +141,13 @@ In class the \texttt{:+} form was at first described as overwriting the variable
 
 \subsection{Command substitution}
 
-\textbf{Command substitution} replaces a command with its output. Bash runs the command in a \emph{subshell} (a separate child environment) and substitutes its standard output, with trailing newlines removed. There are two syntaxes: \texttt{\$(command)} and the older \mintinline{bash}{`command`}, still supported. Substitutions can be nested; with \texttt{\$(\dots)} nesting needs no escaping. It is performed inside double quotes. Combined with an assignment, it stores the result of a check in a variable for later use: \mintinline{bash}{NOW=$(date +%H:%M)}.
+\term[command substitution]{Command substitution} replaces a command with its output. Bash runs the command in a \emph{subshell} (a separate child environment)\index{subshell} and substitutes its standard output, with trailing newlines removed. There are two syntaxes: \texttt{\$(command)} and the older \mintinline{bash}{`command`}, still supported. Substitutions can be nested; with \texttt{\$(\dots)} nesting needs no escaping. It is performed inside double quotes. Combined with an assignment, it stores the result of a check in a variable for later use: \mintinline{bash}{NOW=$(date +%H:%M)}.
 
-\paragraph{In class: Exercise 2.} The script of \cref{ex:shell-sysinfo} greets the user and prints the date, the week of the year, and information about the machine. The lecturer first wrote \mintinline{bash}{echo "Today is date"}, which prints the word \texttt{date}: without \texttt{\$(\dots)} a command name is just a string, an argument of \texttt{echo}. With \texttt{\$(date)} the output of the command is printed instead. The option that gives the week number was found in the manual page of \texttt{date}.
+\paragraph{In class: Exercise 2.} The script of \cref{ex:shell-sysinfo} greets the user and prints the date, the week of the year, and information about the machine. The lecturer first wrote \mintinline{bash}{echo "Today is date"}, which prints the word \texttt{date}: without \texttt{\$(\dots)} a command name is just a string, an argument of \texttt{echo}. With \texttt{\$(date)} the output of the command is printed instead. The option that gives the week number was found in the manual page of \texttt{date}.\idxcmd{date}
 
 \subsection{Arithmetic expansion}
 
-\texttt{\$((expression))} evaluates an arithmetic expression and is replaced by the result. The arithmetic is on integers only: \texttt{\$((7/2))} is \texttt{3}. It must not be confused with command substitution, which has \emph{one} pair of parentheses: \texttt{\$( 8 + 17 )} tries to run a command called \texttt{8}. Inside the double parentheses variables can be written with or without \texttt{\$}. It is performed inside double quotes.
+\texttt{\$((expression))} evaluates an arithmetic expression and is replaced by the result.\index{expansion!arithmetic|idxmain} The arithmetic is on integers only: \texttt{\$((7/2))} is \texttt{3}. It must not be confused with command substitution, which has \emph{one} pair of parentheses: \texttt{\$( 8 + 17 )} tries to run a command called \texttt{8}. Inside the double parentheses variables can be written with or without \texttt{\$}. It is performed inside double quotes.
 \begin{minted}{bash}
 COUNTER=5
 echo $((8+17))              # 25
@@ -163,7 +163,7 @@ Asked which of the last two increments is correct, the class answered the first.
 
 \subsection{Word splitting and pathname expansion}
 
-The results of the unquoted parameter, command and arithmetic expansions are then \textbf{split into words}, by default at spaces, tabs and newlines (the characters listed in the variable \texttt{IFS}). Each word is then scanned for the characters \texttt{*}, \texttt{?} and \texttt{[}. A word that contains one of them is a \textbf{pattern} and is replaced by the alphabetically sorted list of the existing file names that match it. If nothing matches, bash leaves the word as it is. Neither step happens inside double quotes. Beyond the slides: a pattern does not match the names that start with a dot unless the dot is written explicitly, so \texttt{*} skips the hidden files. In class: \texttt{ls *.txt} lists all the \texttt{.txt} files of the current directory, and \texttt{mv [0-9]*.tgz ../bak/} moves archives into \texttt{../bak/}. The expansion happens first: \texttt{mv} receives the names of the matching files, or the pattern itself if none matches, and then fails. This is how scripts select the files to move, archive or delete: the condition is written as a pattern.
+The results of the unquoted parameter, command and arithmetic expansions are then \term[word splitting]{split into words}, by default at spaces, tabs and newlines (the characters listed in the variable \texttt{IFS}).\idxcmd{IFS} Each word is then scanned for the characters \texttt{*}, \texttt{?} and \texttt{[}. A word that contains one of them is a \term[glob pattern]{pattern} and is replaced by the alphabetically sorted list of the existing file names that match it. If nothing matches, bash leaves the word as it is.\index{expansion!pathname|idxmain} Neither step happens inside double quotes. Beyond the slides: a pattern does not match the names that start with a dot unless the dot is written explicitly, so \texttt{*} skips the hidden files. In class: \texttt{ls *.txt} lists all the \texttt{.txt} files of the current directory, and \texttt{mv [0-9]*.tgz ../bak/}\idxcmd{mv} moves archives into \texttt{../bak/}. The expansion happens first: \texttt{mv} receives the names of the matching files, or the pattern itself if none matches, and then fails. This is how scripts select the files to move, archive or delete: the condition is written as a pattern.
 
 \begin{remark}[Patterns are not regular expressions]
 The slides and the lecture call these patterns regular expressions. They are \emph{glob patterns}, with a different syntax: \texttt{*} matches any string (also empty), \texttt{?} any single character, \texttt{[0-9]} one character of the set. So \texttt{[0-9]*.tgz} matches the \texttt{.tgz} files whose name \emph{starts} with a digit, whatever follows, e.g.\ \texttt{2026-backup.tgz}, and not, as said in class, only those whose name contains only digits. The same reading came up again with a pattern starting with \texttt{x}, described in class as \enquote{x, then a non-empty sequence of digits}: in a glob, \texttt{[0-9]} is exactly one digit. In a regular expression (\cref{sec:shell-redirections}) \texttt{*} means instead \enquote{zero or more of the previous item}, and \texttt{[0-9]+} would be a sequence of digits.
@@ -198,16 +198,16 @@ In class the difference between \texttt{echo \$HELLO} and \texttt{echo "\$HELLO"
 \end{remark}
 
 \begin{warning}[Always quote expansions]
-Beyond the slides. An unquoted \texttt{\$var} or \texttt{\$(command)} is split into words, and each word is then expanded as a pattern (steps 3 and 4 of \cref{fig:shell-expansion-order}). A file name with a space becomes two arguments, a value containing \texttt{*} becomes a list of files, and an empty value disappears altogether. A script that runs \texttt{rm \$FILE} on a name an attacker can choose deletes other files: with the name \enquote{\texttt{x *}} it removes \texttt{x} and every other file of the current directory. The rule is to write \texttt{"\$var"} and \texttt{"\$(command)"} unless splitting is wanted. Quotes do not help against a file name that starts with \texttt{-}, which the command takes for an option: \texttt{rm -{}- "\$f"} marks the end of the options.
+Beyond the slides. An unquoted \texttt{\$var} or \texttt{\$(command)} is split into words, and each word is then expanded as a pattern (steps 3 and 4 of \cref{fig:shell-expansion-order}). A file name with a space becomes two arguments, a value containing \texttt{*} becomes a list of files, and an empty value disappears altogether. A script that runs \texttt{rm \$FILE} on a name an attacker can choose deletes other files: with the name \enquote{\texttt{x *}} it removes \texttt{x} and every other file of the current directory. The rule is to write \texttt{"\$var"} and \texttt{"\$(command)"} unless splitting is wanted.\index{quoting} Quotes do not help against a file name that starts with \texttt{-}, which the command takes for an option: \texttt{rm -{}- "\$f"} marks the end of the options.
 \end{warning}
 
 \subsection{Command look-up and execution}
 \label{subsec:shell-lookup}
 
-After the expansions, the unquoted \texttt{\textbackslash}, \texttt{\textquotesingle} and \texttt{"} characters are removed (\emph{quote removal}), the redirections are set up (\cref{sec:shell-redirections}), and the command to execute is searched in this order: (1)~functions, (2)~built-ins, (3)~executables in the directories listed in \texttt{\$PATH}. Then it runs.
+After the expansions, the unquoted \texttt{\textbackslash}, \texttt{\textquotesingle} and \texttt{"} characters are removed (\emph{quote removal}),\index{quote removal|idxmain} the redirections are set up (\cref{sec:shell-redirections}), and the command to execute is searched in this order: (1)~functions, (2)~built-ins, (3)~executables in the directories listed in \texttt{\$PATH}.\idxcmd[PATH]{\$PATH}\index{command look-up|idxmain} Then it runs.
 
 \begin{warning}[\texttt{PATH} and privileged scripts]
-Beyond the slides. Because external commands are found through \texttt{\$PATH}, whoever controls a directory early in \texttt{PATH} controls what \texttt{ls} or \texttt{cp} means. If a script run by root inherits a \texttt{PATH} that contains \texttt{.} or a directory writable by other users, an attacker can place a program called \texttt{ls} there and have it run with root privileges. Scripts that run with privileges (from \texttt{cron}, at boot, through \texttt{sudo}) should set \texttt{PATH} explicitly or call commands by absolute path.
+Beyond the slides. Because external commands are found through \texttt{\$PATH}, whoever controls a directory early in \texttt{PATH} controls what \texttt{ls} or \texttt{cp} means.\index{PATH hijacking} If a script run by root inherits a \texttt{PATH} that contains \texttt{.} or a directory writable by other users, an attacker can place a program called \texttt{ls} there and have it run with root privileges. Scripts that run with privileges (from \texttt{cron}, at boot, through \texttt{sudo}) should set \texttt{PATH} explicitly or call commands by absolute path.
 \end{warning}
 
 \begin{summary}

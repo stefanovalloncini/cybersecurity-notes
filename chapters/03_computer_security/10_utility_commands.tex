@@ -11,7 +11,7 @@ The slides go through a set of everyday commands, each with examples and an invi
 
 \subsection{Disk usage: \texttt{du} and \texttt{df}}
 
-\textbf{\texttt{du}} (disk usage) reports the space used by files and directories, which makes it the tool for finding what fills a disk (slides 63--70):
+\textbf{\texttt{du}}\idxcmd{du} (disk usage) reports the space used by files and directories, which makes it the tool for finding what fills a disk (slides 63--70):
 \begin{minted}{bash}
 du /etc/                         # space of /etc/ and of each subdirectory, in blocks (1 KiB in GNU du)
 du -b /etc/                      # in bytes
@@ -24,7 +24,7 @@ du -ah --exclude="*.conf" /etc/  # skip the files that match the pattern
 \end{minted}
 Two precisions. \texttt{-b} is short for \texttt{-{}-apparent-size -{}-block-size=1}: it reports the sizes of the files in bytes, which differ from the space they occupy on disk (a file of one byte still takes a whole block; a sparse file takes less than its size). And \texttt{-c} is useful with several arguments, since with a single directory its total is the same as the last line. Slide 68 warns that \texttt{du -ch /} is not accurate, and asks why (\cref{ex:du-root}). Beyond the slides, the option most often needed is \texttt{-x}, which stays on one file system, and the usual way to find what fills a disk is \texttt{du -xh /var | sort -h | tail} (\cref{sec:shell-redirections}).
 
-\textbf{\texttt{df}} (disk free) shows, for each mounted file system, the device, its size, the used and available space, the percentage used, and the mount point (slides 71--76):
+\textbf{\texttt{df}}\idxcmd{df} (disk free) shows, for each mounted file system, the device, its size, the used and available space, the percentage used, and the mount point (slides 71--76):
 \begin{minted}{bash}
 df -T                            # with the file system type
 df -aT                           # all file systems, including pseudo, duplicate and inaccessible ones
@@ -36,7 +36,7 @@ df -Tk /                         # in 1K blocks; -Tm in 1M blocks
 
 \subsection{Compression and archives}
 
-\textbf{\texttt{gzip}} compresses a single file or stream, without loss (slides 77--80):
+\textbf{\texttt{gzip}}\idxcmd{gzip} compresses a single file or stream, without loss (slides 77--80):
 \begin{minted}{bash}
 gzip test.txt                    # writes test.txt.gz and removes test.txt
 gzip -d test.txt.gz              # decompresses (as gunzip), removes the .gz
@@ -46,14 +46,14 @@ gzip -r testdir/                 # WARNING: compresses every file of the tree, o
 \end{minted}
 Slide 79 asks what you expected \texttt{gzip -r} to do (\cref{ex:gzip-r}). As seen in the shell lesson, Unix compressors work on one file at a time: \texttt{-r} replaces every file of the tree with its own \texttt{.gz}, in place, and does not create an archive. Run on the wrong directory, a configuration tree for example, it breaks every program that reads those files.
 
-\textbf{\texttt{bzip2}} is used mostly the same way as \texttt{gzip}; it is usually slower, with a better compression ratio (slides 81--82). Both are single-threaded; parallel implementations exist (\texttt{pigz}, \texttt{pbzip2}) but are not widely used. \textbf{\texttt{xz}} is again used like \texttt{gzip} (slides 83--85), and supports parallel compression and decompression (\texttt{-T}). In 2024 a backdoor was found in xz and its library liblzma (CVE-2024-3094): a supply-chain attack that targeted \texttt{sshd}, which on some distributions loads liblzma indirectly (\cref{sec:security-basics}). \textbf{\texttt{zstd}} (slides 86--88) is fast, with a ratio close to that of \texttt{xz}, and the slides call it usually the best trade-off between speed and ratio:
+\textbf{\texttt{bzip2}}\idxcmd{bzip2} is used mostly the same way as \texttt{gzip}; it is usually slower, with a better compression ratio (slides 81--82). Both are single-threaded; parallel implementations exist (\texttt{pigz}, \texttt{pbzip2}) but are not widely used. \textbf{\texttt{xz}}\idxcmd{xz} is again used like \texttt{gzip} (slides 83--85), and supports parallel compression and decompression (\texttt{-T}). In 2024 a backdoor was found in xz and its library liblzma (CVE-2024-3094):\index{xz backdoor} a supply-chain attack that targeted \texttt{sshd}, which on some distributions loads liblzma indirectly (\cref{sec:security-basics}). \textbf{\texttt{zstd}}\idxcmd{zstd} (slides 86--88) is fast, with a ratio close to that of \texttt{xz}, and the slides call it usually the best trade-off between speed and ratio:
 \begin{minted}{bash}
 zstd file                        # writes file.zst (and, unlike gzip, keeps the original)
 unzstd file.zst                  # decompresses
 zstd -T0 -19 file                # all CPU cores (-T0), high compression level (-19)
 \end{minted}
 
-\textbf{\texttt{tar}} (tape archive) collects many files into one archive file, a \emph{tarball} (slides 89--92):
+\textbf{\texttt{tar}}\idxcmd{tar} (tape archive) collects many files into one archive file, a \emph{tarball} (slides 89--92):
 \begin{minted}{bash}
 tar -cvf mozilla.tar .mozilla/        # create an archive of the hidden directory .mozilla/
 tar -cvzf mozilla.tar.gz .mozilla/    # compressed with gzip (.tar.gz and .tgz are the same)
@@ -66,22 +66,22 @@ The options are those of the shell lesson (\cref{sec:shell-redirections}): \text
 \subsection{Shell history}
 \label{subsec:history}
 
-\textbf{GNU history} keeps the list of the commands run from a terminal session (slides 93--97):
+\textbf{GNU history}\idxcmd{history}\index{shell history|idxmain} keeps the list of the commands run from a terminal session (slides 93--97):
 \begin{minted}{bash}
 history                          # the commands of this session, and those saved from earlier ones
 !1                               # run command number 1 of the list again
 history | grep "keyword"         # search the history
 cat ~/.bash_history | grep "keyword"    # the same in the file where bash saves it
 \end{minted}
-The slides add a security warning, for operational security: the history file is saved in clear in the user's home directory. \texttt{history -d} \emph{line} deletes one entry and \texttt{history -c} clears the whole list, but the file is not securely erased (\cref{sec:secure-files}). A command typed with a leading space is not added to the history, but only if \texttt{HISTCONTROL} includes \texttt{ignorespace} (Debian's default \texttt{.bashrc} sets \texttt{ignoreboth}). The slides' solution is an encrypted file system, or an encrypted home directory: the point is not to keep secrets, such as a password typed by mistake on the command line, readable on disk.
+The slides add a security warning, for operational security: the history file is saved in clear in the user's home directory. \texttt{history -d} \emph{line} deletes one entry and \texttt{history -c} clears the whole list, but the file is not securely erased (\cref{sec:secure-files}). A command typed with a leading space is not added to the history, but only if \texttt{HISTCONTROL} includes\idxcmd{HISTCONTROL} \texttt{ignorespace} (Debian's default \texttt{.bashrc} sets \texttt{ignoreboth}). The slides' solution is an encrypted file system, or an encrypted home directory: the point is not to keep secrets, such as a password typed by mistake on the command line, readable on disk.
 
 Beyond the slides, two details. The note on slide 93 (\enquote{the bash session that is saved is the one for the terminal that is closed the latest}) describes the default: each bash keeps its own list in memory and \emph{overwrites} the file when it exits, unless \texttt{shopt -s histappend} is set, as in Debian's default \texttt{.bashrc}, in which case each session appends to it. And Kali's default shell is zsh, whose history is in \texttt{\textasciitilde/.zsh\_history}. For a defender, the history is a useful clue but not an audit log: its owner can edit it, and logging the commands of a system reliably needs the audit subsystem of the kernel.
 
 \subsection{Comparing files, and identifying the system}
 
-\textbf{\texttt{diff}} computes and displays the differences between two files (slides 98--100; \cref{sec:shell-redirections}); \texttt{sdiff} shows them side by side, \texttt{vimdiff} in the Vim editor, and \texttt{meld} in a graphical interface. Comparing a configuration file with a known good copy is a quick integrity check.
+\textbf{\texttt{diff}}\idxcmd{diff} computes and displays the differences between two files (slides 98--100; \cref{sec:shell-redirections}); \texttt{sdiff} shows\idxcmd{sdiff} them side by side, \texttt{vimdiff} in the Vim editor, and \texttt{meld} in a graphical interface. Comparing a configuration file with a known good copy is a quick integrity check.
 
-\textbf{\texttt{uname}} (Unix name) prints details about the machine and its operating system (slides 101--103): alone it is \enquote{not very verbose} (just \texttt{Linux}), while \texttt{uname -a} adds the host name, kernel release and version, and architecture. The name and version of the distribution are in \texttt{/etc/os-release}, standard on modern systems, and often in \texttt{/etc/issue}, the message shown before login. Knowing the exact kernel release is the first step to know which published vulnerabilities apply to a machine.
+\textbf{\texttt{uname}}\idxcmd{uname} (Unix name) prints details about the machine and its operating system (slides 101--103): alone it is \enquote{not very verbose} (just \texttt{Linux}), while \texttt{uname -a} adds the host name, kernel release and version, and architecture. The name and version of the distribution are in \texttt{/etc/os-release},\idxcmd[etc/os-release]{/etc/os-release} standard on modern systems, and often in \texttt{/etc/issue},\idxcmd[etc/issue]{/etc/issue} the message shown before login. Knowing the exact kernel release is the first step to know which published vulnerabilities apply to a machine.
 
 \begin{summary}
 \begin{itemize}
@@ -92,7 +92,7 @@ Beyond the slides, two details. The note on slide 93 (\enquote{the bash session 
 \end{itemize}
 \end{summary}
 
-\subsection*{Exercises}
+\exercises
 
 \begin{exercise}
 \label{ex:du-root}
