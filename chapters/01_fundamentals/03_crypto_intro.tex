@@ -4,14 +4,14 @@
 
 \subsection{Where cryptography fits in security}
 
-Of the three CIA properties (\cref{sec:security-basics}), cryptography is the main technical tool for \textbf{confidentiality}: data stays unreadable for anyone but the intended parties. It also supports two further properties:
+Of the three CIA\index{CIA triad} properties (\cref{sec:security-basics}), cryptography\index{cryptography} is the main technical tool for \textbf{confidentiality}:\index{confidentiality} data stays unreadable for anyone but the intended parties. It also supports two further properties:
 \begin{itemize}
-    \item \textbf{Integrity}: the receiver can \emph{detect} that someone has tampered with the data while it travelled. Cryptography cannot stop an attacker from changing bits on the wire; it makes the change visible.
-    \item \textbf{Authenticity}, i.e.\ integrity of the \emph{sender}: the receiver can be sure that a message signed \enquote{Mario Rossi} was really produced by Mario Rossi and not forged by someone else on his behalf.
+    \item \textbf{Integrity}:\index{integrity} the receiver can \emph{detect} that someone has tampered with the data while it travelled. Cryptography cannot stop an attacker from changing bits on the wire; it makes the change visible.
+    \item \term[authenticity]{Authenticity}, i.e.\ integrity of the \emph{sender}: the receiver can be sure that a message signed \enquote{Mario Rossi} was really produced by Mario Rossi and not forged by someone else on his behalf.
 \end{itemize}
 Cryptography does \textbf{not} provide availability. Defences against DoS (resource placement, scaling) or ransomware (backups) are system-level measures, not cryptographic algorithms.
 
-\paragraph{Threat model.} Throughout the cryptography lectures the \emph{endpoints are trusted} and the \emph{channel is untrusted}. The sender and receiver (by convention \textbf{Alice} and \textbf{Bob}) are assumed to run secure machines (no malware on their computers), while everything that travels between them can be read, recorded, modified, or injected by the adversary. This is the classical Dolev--Yao view \cite{dolev1983}. The Internet is the textbook untrusted infrastructure: the only \enquote{secure} alternative would be a private cable laid between the two parties and guarded along its whole length, and even then anyone who taps it can listen; on wireless links an antenna in a public square is enough.
+\paragraph{Threat model.} Throughout the cryptography lectures the \emph{endpoints are trusted} and the \emph{channel is untrusted}.\index{threat model|idxmain} The sender and receiver (by convention \textbf{Alice} and \textbf{Bob})\index{Alice and Bob|idxmain} are assumed to run secure machines (no malware on their computers), while everything that travels between them can be read, recorded, modified, or injected by the adversary. This is the classical Dolev--Yao view\index{Dolev--Yao model|idxmain} \cite{dolev1983}. The Internet is the textbook untrusted infrastructure: the only \enquote{secure} alternative would be a private cable laid between the two parties and guarded along its whole length, and even then anyone who taps it can listen; on wireless links an antenna in a public square is enough.
 
 The historic motivation of cryptography is therefore \emph{private communication over a public channel}, an old problem driven above all by military needs.
 
@@ -25,11 +25,11 @@ The historic motivation of cryptography is therefore \emph{private communication
 \toprule
 Period & Milestone \\
 \midrule
-Antiquity & Scytale (Sparta, transposition: letters rearranged) and Caesar cipher (substitution: letters shifted), all by hand. \\
+Antiquity & Scytale\index{scytale} (Sparta, transposition: letters rearranged) and Caesar cipher (substitution: letters shifted), all by hand. \\
 9th century & Al-Kindi describes \emph{frequency analysis}, which breaks simple substitution ciphers. \\
 16th--19th century & Polyalphabetic ciphers (Vigenère), considered unbreakable for centuries and broken in the 19th century (Babbage, Kasiski). \\
 1920s--1940s & Electro-mechanical rotor machines (Enigma), broken first by Polish cryptanalysts (1932) and then, on a large scale, at Bletchley Park. \\
-1949 & Shannon's \emph{Communication Theory of Secrecy Systems} \cite{shannon1949} turns cryptography into a science. \\
+1949 & Shannon's\index{Shannon, Claude} \emph{Communication Theory of Secrecy Systems} \cite{shannon1949} turns cryptography into a science. \\
 1970s & DES (1977), the first public standard cipher, and public-key cryptography (Diffie--Hellman and Merkle, 1976; RSA, 1977). \\
 2001 & AES becomes the symmetric standard. \\
 2024 & NIST publishes the first post-quantum standards (FIPS 203, 204, 205). \\
@@ -40,16 +40,16 @@ Antiquity & Scytale (Sparta, transposition: letters rearranged) and Caesar ciphe
 \subsection{The paradigm shift: from obscurity to Kerckhoffs}
 
 \begin{definition}[Security through obscurity]
-A design in which the protection relies on the \emph{algorithm itself} being secret: anyone who learns how the transformation works can read every message.
+A design in which the protection relies on the \emph{algorithm itself} being secret: anyone who learns how the transformation works can read every message.\index{security through obscurity|idxmain}
 \end{definition}
 
 Classical ciphers worked this way, like the secret alphabet children invent: it is secure only until someone figures out the alphabet. At that point \emph{every} message ever sent is readable, including old ones the adversary has recorded. In their own time these systems did work (try breaking a Caesar ciphertext without knowing anything about the method), but the approach does not scale.
 
 \begin{definition}[Kerckhoffs' principle]
-A cryptosystem must remain secure even if everything about it, except the key, is public \cite{kerckhoffs1883}. In Shannon's words: \enquote{the enemy knows the system} \cite{shannon1949}.
+A cryptosystem must remain secure even if everything about it, except the key, is public \cite{kerckhoffs1883}.\index{Kerckhoffs' principle|idxmain}\index{Kerckhoffs, Auguste} In Shannon's words:\index{Shannon, Claude} \enquote{the enemy knows the system} \cite{shannon1949}.
 \end{definition}
 
-The algorithm is public (published, often open source, with all its mathematics); the only secret is a \emph{parameter} of the algorithm, the \textbf{key}. Why is this better, even though it hands the attacker the full blueprint? The lecturer gave two reasons:
+The algorithm is public (published, often open source, with all its mathematics); the only secret is a \emph{parameter} of the algorithm, the \term{key}. Why is this better, even though it hands the attacker the full blueprint? The lecturer gave two reasons:
 \begin{enumerate}
     \item \textbf{Public scrutiny.} A public algorithm is analysed by the whole community; independent researchers can find weaknesses and say \enquote{stop using it}. Users do not have to trust the designer's claim that it is secure: they can check. Secret designs are reviewed by no one and usually fail as soon as they are reverse-engineered.
     \item \textbf{Recovery after compromise.} Suppose an adversary who has been recording traffic eventually learns the secret. If the secret is a key, you generate a new one and immediately regain the same security guarantees. If the secret is the algorithm, you must invent a whole new algorithm. A key is short and easy to change; an algorithm is not.
@@ -64,8 +64,8 @@ Keys get lost or leaked all the time; Kerckhoffs' principle is what makes this a
 \begin{definition}[Passive and active attacks]
 \leavevmode
 \begin{itemize}
-    \item A \textbf{passive attack} only observes the channel (eavesdropping: listening and recording). The message still reaches the destination unchanged and neither party knows it was read. Property at risk: \textbf{confidentiality} (interception).
-    \item An \textbf{active attack} interferes with the communication. The attacker either \emph{modifies} a message in transit (attack on \textbf{integrity}) or \emph{fabricates} a message in someone else's name (attack on \textbf{authenticity}).
+    \item A \term{passive attack} only observes the channel (eavesdropping:\index{eavesdropping} listening and recording). The message still reaches the destination unchanged and neither party knows it was read. Property at risk: \textbf{confidentiality} (interception).
+    \item An \term{active attack} interferes with the communication. The attacker either \emph{modifies} a message in transit (attack on \textbf{integrity}) or \emph{fabricates} a message in someone else's name (attack on \textbf{authenticity}).
 \end{itemize}
 \end{definition}
 
@@ -109,7 +109,7 @@ Keys get lost or leaked all the time; Kerckhoffs' principle is what makes this a
 \end{figure}
 
 \begin{example}
-Sending a message over an open Wi-Fi network without encryption: the bits travel through the air and anyone in range can copy them. Copying does not consume the message, so the receiver gets it normally: a passive attack. A man-in-the-middle who changes the amount in a bank transfer, or who sends a letter signed with someone else's name, performs an active attack.
+Sending a message over an open Wi-Fi network without encryption: the bits travel through the air and anyone in range can copy them. Copying does not consume the message, so the receiver gets it normally: a passive attack. A man-in-the-middle\index{MITM} who changes the amount in a bank transfer, or who sends a letter signed with someone else's name, performs an active attack.
 \end{example}
 
 \paragraph{Countermeasures.} There are always two options:
@@ -127,12 +127,12 @@ Sending a message over an open Wi-Fi network without encryption: the bits travel
 \begin{definition}[Basic terms]
 \leavevmode
 \begin{itemize}
-    \item \textbf{Plaintext} $m$: the original message or data, input to the encryption algorithm.
-    \item \textbf{Encryption algorithm}: transforms the plaintext to make it unintelligible (private).
-    \item \textbf{Key} $k$: second input of the encryption algorithm, a \emph{parameter} that determines the exact transformation applied to the plaintext.
-    \item \textbf{Ciphertext} $c$: the transformed plaintext, output of the encryption algorithm.
-    \item \textbf{Decryption algorithm}: the inverse of encryption; from the ciphertext and the appropriate key it reproduces the plaintext.
-    \item \textbf{Cryptanalyst} $X$: the adversary who tries to break the scheme.
+    \item \term[plaintext]{Plaintext} $m$: the original message or data, input to the encryption algorithm.
+    \item \term[encryption]{Encryption algorithm}: transforms the plaintext to make it unintelligible (private).
+    \item \term[key]{Key} $k$: second input of the encryption algorithm, a \emph{parameter} that determines the exact transformation applied to the plaintext.
+    \item \term[ciphertext]{Ciphertext} $c$: the transformed plaintext, output of the encryption algorithm.
+    \item \term[decryption]{Decryption algorithm}: the inverse of encryption; from the ciphertext and the appropriate key it reproduces the plaintext.
+    \item \term[cryptanalyst]{Cryptanalyst} $X$: the adversary who tries to break the scheme.
 \end{itemize}
 \end{definition}
 
@@ -169,7 +169,7 @@ Sending a message over an open Wi-Fi network without encryption: the bits travel
     \item $\Enc_k(m) = c$: encryption of $m$ with key $k$.
     \item $\Dec_k(c) = m$: decryption of $c$ with key $k$.
     \item Correctness: $\Dec_k$ is the inverse of $\Enc_k$, i.e.\ $\Dec_k(\Enc_k(m)) = m$ for every $m$.
-    \item If also $\Enc_k(\Dec_k(m)) = m$, the two functions are \textbf{commutative}. This property matters for public-key schemes such as RSA, where it is what makes digital signatures possible (\cref{sec:asymmetric}).
+    \item If also $\Enc_k(\Dec_k(m)) = m$, the two functions are \term[commutative encryption]{commutative}. This property matters for public-key schemes such as RSA, where it is what makes digital signatures possible (\cref{sec:asymmetric}).
 \end{itemize}
 
 \subsection{Two families of cryptography}
@@ -177,8 +177,8 @@ Sending a message over an open Wi-Fi network without encryption: the bits travel
 \begin{definition}[Symmetric and asymmetric cryptography]
 \leavevmode
 \begin{itemize}
-    \item \textbf{Symmetric} (secret-key) cryptography: the \emph{same} key is used to encrypt and to decrypt, so it must be shared by sender and receiver. Encryption and decryption are often the same (or very similar) function: XOR-based stream ciphers apply the identical operation in both directions, and Feistel ciphers such as DES decrypt with the same circuit, taking the round keys in reverse order (\cref{sec:symmetric}).
-    \item \textbf{Asymmetric} (public-key) cryptography: \emph{different} keys are used to encrypt and to decrypt, and the encryption and decryption functions are different.
+    \item \textbf{Symmetric} (secret-key) cryptography:\index{symmetric cryptography|idxmain}\index{secret-key cryptography|see{symmetric cryptography}} the \emph{same} key is used to encrypt and to decrypt, so it must be shared by sender and receiver. Encryption and decryption are often the same (or very similar) function: XOR-based stream ciphers apply the identical operation in both directions, and Feistel ciphers such as DES decrypt with the same circuit, taking the round keys in reverse order (\cref{sec:symmetric}).
+    \item \textbf{Asymmetric} (public-key) cryptography:\index{asymmetric cryptography|idxmain}\index{public-key cryptography|see{asymmetric cryptography}} \emph{different} keys are used to encrypt and to decrypt, and the encryption and decryption functions are different.
 \end{itemize}
 \end{definition}
 
@@ -187,12 +187,12 @@ The slides also call the symmetric family \enquote{private-key} cryptography. Th
 \subsection{Cryptanalysis and attack models}
 
 \begin{definition}[Cryptanalysis]
-The science of breaking cryptographic schemes. Cryptography and cryptanalysis together form \emph{cryptology}.
+The science of breaking cryptographic schemes.\index{cryptanalysis|idxmain} Cryptography and cryptanalysis together form \emph{cryptology}.\index{cryptology|idxmain}
 \end{definition}
 
 Motives range from curiosity to espionage and malice. The cryptanalyst may be \emph{passive} (eavesdrops only) or \emph{active} (injects or modifies messages). By Kerckhoffs' principle the cryptanalyst always knows the encryption and decryption algorithms, plus anything that can be learnt by observing past communications between A and B (and by any other means, e.g.\ social engineering or guessing likely plaintexts). The only assumption that holds is that the \emph{key} is secret: if the attacker also knew the key, no system could be built.
 
-What the cryptanalyst knows \emph{in addition} to the algorithms defines the attack model (\cref{tab:attack-models}). Going down the table the attacker knows more, and a modern cipher must resist all of these models.
+What the cryptanalyst knows \emph{in addition} to the algorithms defines the attack model\index{attack model|idxmain} (\cref{tab:attack-models}). Going down the table the attacker knows more, and a modern cipher must resist all of these models.
 
 \begin{table}[H]
 \centering
@@ -203,16 +203,16 @@ What the cryptanalyst knows \emph{in addition} to the algorithms defines the att
 Attack & What the cryptanalyst has (besides the algorithms) \\
 \midrule
 Brute force & Nothing but a ciphertext: tries every possible key. \\
-Ciphertext only & A collection of ciphertexts $c_1, \dots, c_n$. \\
-Known plaintext & Ciphertexts plus some pairs $(m_i, c_i)$, e.g.\ because messages start with standard headers, greetings or file-format markers. \\
-Chosen plaintext & Pairs $(m_i, c_i)$ where the $m_i$ are \emph{chosen by the attacker}, e.g.\ by tricking the sender or a server into encrypting messages of the attacker's choice. \\
-Chosen ciphertext & In addition, the decryptions of ciphertexts of the attacker's choice, e.g.\ from a server that decrypts whatever it receives and reveals something about the result. \\
+Ciphertext only\index{ciphertext-only attack|idxmain} & A collection of ciphertexts $c_1, \dots, c_n$. \\
+Known plaintext\index{known-plaintext attack|idxmain} & Ciphertexts plus some pairs $(m_i, c_i)$, e.g.\ because messages start with standard headers, greetings or file-format markers. \\
+Chosen plaintext\index{chosen-plaintext attack|idxmain} & Pairs $(m_i, c_i)$ where the $m_i$ are \emph{chosen by the attacker}, e.g.\ by tricking the sender or a server into encrypting messages of the attacker's choice. \\
+Chosen ciphertext\index{chosen-ciphertext attack|idxmain} & In addition, the decryptions of ciphertexts of the attacker's choice, e.g.\ from a server that decrypts whatever it receives and reveals something about the result. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{remark}[Brute force]
-Brute force is always possible: knowing the algorithm and one ciphertext, the attacker enumerates all keys until the output \enquote{makes sense}. Strictly speaking it needs a ciphertext and a way to recognise the right plaintext, so the slide's \enquote{nothing other than the algorithms} really means \enquote{nothing other than the algorithms and a ciphertext}. It cannot be prevented, only made \emph{infeasible} with a large key space: symmetric keys have 128 to 256 bits, and no realistic amount of time and computing power is enough to try $2^{128}$ keys (the numbers are in \cref{sec:symmetric}). RSA keys are much longer (2048 to 4096 bits) for another reason: the best attack on RSA is not key search but factoring, which is far faster (\cref{sec:asymmetric}).
+Brute force\index{brute force|idxmain} is always possible: knowing the algorithm and one ciphertext, the attacker enumerates all keys until the output \enquote{makes sense}. Strictly speaking it needs a ciphertext and a way to recognise the right plaintext, so the slide's \enquote{nothing other than the algorithms} really means \enquote{nothing other than the algorithms and a ciphertext}. It cannot be prevented, only made \emph{infeasible} with a large key space:\index{key space} symmetric keys have 128 to 256 bits, and no realistic amount of time and computing power is enough to try $2^{128}$ keys (the numbers are in \cref{sec:symmetric}). RSA keys are much longer (2048 to 4096 bits) for another reason: the best attack on RSA is not key search but factoring, which is far faster (\cref{sec:asymmetric}).
 
 A large key space is \emph{necessary but not sufficient}: a cipher with a huge key space can still fall to a smarter attack. A monoalphabetic substitution has $26! \approx 2^{88}$ keys and is broken by frequency analysis.
 \end{remark}
@@ -224,12 +224,12 @@ Can we build a \enquote{perfect} cipher, i.e.\ one whose confidentiality is alwa
 \begin{definition}[Perfect and computational secrecy]
 \leavevmode
 \begin{itemize}
-    \item \textbf{Perfect secrecy}: confidentiality is guaranteed against an adversary with \emph{unlimited} resources. Formally (Shannon), the ciphertext leaks nothing about the plaintext: $\Pr[M = m \mid C = c] = \Pr[M = m]$ for every $m$ and $c$.
-    \item \textbf{Computational secrecy}: confidentiality is guaranteed only if the adversary's \emph{resources are limited} (computing power, time, memory, bandwidth, \dots). An adversary with realistic resources can do no better than guessing.
+    \item \term[perfect secrecy]{Perfect secrecy}: confidentiality is guaranteed against an adversary with \emph{unlimited} resources. Formally (Shannon), the ciphertext leaks nothing about the plaintext: $\Pr[M = m \mid C = c] = \Pr[M = m]$ for every $m$ and $c$.
+    \item \term[computational secrecy]{Computational secrecy}: confidentiality is guaranteed only if the adversary's \emph{resources are limited} (computing power, time, memory, bandwidth, \dots). An adversary with realistic resources can do no better than guessing.
 \end{itemize}
 \end{definition}
 
-Shannon (1949) proved that perfect secrecy is achievable, but only if the key is \textbf{truly random}, \textbf{at least as long as the message}, and \textbf{never reused}: the one-time pad (\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible. A ciphertext can decrypt to at most as many different plaintexts as there are keys; if the keys are fewer than the possible messages, the ciphertext rules some messages out, and that is information about the plaintext. An adversary with unlimited resources exploits it by brute force, trying keys until the text \enquote{makes sense}.
+Shannon (1949)\index{Shannon, Claude} proved that perfect secrecy is achievable, but only if the key is \textbf{truly random}, \textbf{at least as long as the message}, and \textbf{never reused}: the one-time pad\index{one-time pad} (\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible. A ciphertext can decrypt to at most as many different plaintexts as there are keys; if the keys are fewer than the possible messages, the ciphertext rules some messages out, and that is information about the plaintext. An adversary with unlimited resources exploits it by brute force, trying keys until the text \enquote{makes sense}.
 
 \begin{remark}[What \enquote{perfect} means]
 The lecturer stressed this point: perfect secrecy does \emph{not} mean that brute force is impossible. You can still try every key, but with a one-time pad every plaintext of the right length comes out of some key, so all candidates are equally plausible and the ciphertext reveals nothing about which one was sent. The one-time pad is impractical: the key must be exchanged securely, it must be as long as all the traffic, and it must be truly random rather than pseudo-random, which needs a physical entropy source and is slow to produce in large quantities (\cref{sec:base-mechanisms}).
@@ -244,9 +244,9 @@ In practice we use ciphers with \textbf{computational secrecy}. If breaking a ci
 \paragraph{Features.}
 \begin{itemize}
     \item Sender and receiver both know a common secret key $k$, both can encrypt and decrypt, and both promise to keep $k$ secret.
-    \item The two parties must \textbf{agree on the key before use}, and they cannot do it over the public channel they want to protect (an eavesdropper would learn the key). Classically they use an \textbf{out-of-band} channel used only once: meeting in person, a courier, a sealed envelope. It is slow and expensive, but its cost is amortised over the many later exchanges on the public channel. Some processes still require people to physically meet to exchange keys, but over the Internet this is infeasible in general; key exchange is solved with public-key techniques (\cref{sec:asymmetric}).
-    \item The \textbf{key space must be very large} to resist brute force (necessary but not sufficient, see above).
-    \item \textbf{Advantage}: symmetric algorithms are \emph{very efficient}, much faster than asymmetric ones.
+    \item The two parties must \textbf{agree on the key before use}, and they cannot do it over the public channel they want to protect (an eavesdropper would learn the key). Classically they use an \term[out-of-band channel]{out-of-band} channel used only once: meeting in person, a courier, a sealed envelope. It is slow and expensive, but its cost is amortised over the many later exchanges on the public channel. Some processes still require people to physically meet to exchange keys, but over the Internet this is infeasible in general; key exchange is solved with public-key techniques (\cref{sec:asymmetric}).
+    \item The \textbf{key space must be very large}\index{key space} to resist brute force (necessary but not sufficient, see above).
+    \item \textbf{Advantage}: symmetric algorithms\index{symmetric cryptography} are \emph{very efficient}, much faster than asymmetric ones.
 \end{itemize}
 
 \paragraph{Ciphers in use.} DES (56-bit key) and Triple-DES are obsolete; Blowfish and IDEA are legacy; \textbf{AES} is the current standard (details in \cref{sec:symmetric}).
@@ -255,30 +255,30 @@ In practice we use ciphers with \textbf{computational secrecy}. If breaking a ci
 \[
     \binom{n}{2} = \frac{n(n-1)}{2} = O(n^2)
 \]
-keys, and each party must store $n-1$ of them. This, together with key distribution, is the main defect of symmetric cryptography.
+keys, and each party must store $n-1$ of them. This, together with key distribution, is the main defect of symmetric cryptography.\index{symmetric cryptography!number of keys}
 
 \subsection{Asymmetric (public-key) cryptography}
 
-Is it possible to exchange information confidentially \emph{without} first agreeing on a key? The answer came in 1976 with Diffie--Hellman (and Merkle), a turning point with huge theoretical and economic consequences: public-key cryptography is the foundation of e-commerce and of secure communication on the Internet.
+Is it possible to exchange information confidentially \emph{without} first agreeing on a key? The answer came in 1976 with Diffie--Hellman (and Merkle),\index{Diffie, Whitfield}\index{Hellman, Martin}\index{Merkle, Ralph} a turning point with huge theoretical and economic consequences: public-key cryptography\index{asymmetric cryptography} is the foundation of e-commerce and of secure communication on the Internet.
 
 \paragraph{Idea.} Break the symmetry between encrypting and decrypting: \emph{whoever knows how to encrypt must not know how to decrypt}.
 \begin{itemize}
-    \item The destination generates a key pair $(k_{\mathrm{priv}}, k_{\mathrm{pub}})$; the two keys are mathematically linked.
-    \item $k_{\mathrm{priv}}$ is kept secret by the destination and used to \textbf{decrypt}.
-    \item $k_{\mathrm{pub}}$ is published (it is a \enquote{key}, but not secret at all) and used by \emph{everyone} to \textbf{encrypt} messages for the destination.
+    \item The destination generates a key pair\index{key pair|idxmain} $(k_{\mathrm{priv}}, k_{\mathrm{pub}})$; the two keys are mathematically linked.
+    \item $k_{\mathrm{priv}}$ is kept secret by the destination and used to \textbf{decrypt}.\index{private key|idxmain}
+    \item $k_{\mathrm{pub}}$ is published (it is a \enquote{key}, but not secret at all) and used by \emph{everyone} to \textbf{encrypt} messages for the destination.\index{public key|idxmain}
     \item It must be computationally hard to derive $k_{\mathrm{priv}}$ from $k_{\mathrm{pub}}$.
 \end{itemize}
 If Alice encrypts with Bob's public key, only Bob, the sole holder of the matching private key, can decrypt.
 
 \begin{definition}[One-way trapdoor function]
-A function that is \emph{easy to compute}, \emph{hard to invert} in general, but \emph{easy to invert given some extra information} (the trapdoor, which plays the role of the private key).
+A function that is \emph{easy to compute}, \emph{hard to invert} in general, but \emph{easy to invert given some extra information} (the trapdoor, which plays the role of the private key).\index{one-way trapdoor function|idxmain}
 \end{definition}
 
 \begin{example}[Metaphors and the classic instance]
 A padlock is easy to snap shut but hard to open without the key. A letterbox is easy to drop a letter into, but hard to take one out of unless you have the key. Mathematically: given two large primes $p$ and $q$, computing $n = pq$ is easy; given only $n$, finding $p$ is hard, unless you already know $q$, in which case $p = n/q$. This is the basis of RSA (\cref{sec:asymmetric}), where the function everyone can compute is $x \mapsto x^e \bmod n$ and the trapdoor that inverts it is the factorisation of $n$.
 \end{example}
 
-\paragraph{Number of keys.} Each receiver has one public key, which all $n-1$ potential senders use. For $n$ parties, $n$ key pairs ($n$ public plus $n$ private keys) suffice: $O(n)$ instead of $O(n^2)$ (\cref{fig:key-count}).
+\paragraph{Number of keys.} Each receiver has one public key, which all $n-1$ potential senders use.\index{asymmetric cryptography!number of keys} For $n$ parties, $n$ key pairs ($n$ public plus $n$ private keys) suffice: $O(n)$ instead of $O(n^2)$ (\cref{fig:key-count}).
 
 \begin{figure}[H]
 \centering
@@ -333,7 +333,7 @@ Examples & AES, ChaCha20 & RSA, ECC \\
 \begin{remark}
 \leavevmode
 \begin{itemize}
-    \item In practice the two families are combined (\emph{hybrid encryption}): public-key cryptography is used to agree on or transport a fresh symmetric key, and the bulk data is then encrypted symmetrically for speed. TLS works this way.
+    \item In practice the two families are combined (\emph{hybrid encryption}):\index{hybrid encryption|idxmain} public-key cryptography is used to agree on or transport a fresh symmetric key, and the bulk data is then encrypted symmetrically for speed. TLS works this way.
     \item Beyond the slides: a public key needs no secrecy, but Alice must be sure that the key she uses is really Bob's. If an active attacker can hand her his own public key in Bob's place, he reads everything she sends. Binding public keys to identities is the job of certificates (\cref{sec:pki}).
 \end{itemize}
 \end{remark}
@@ -343,8 +343,8 @@ Examples & AES, ChaCha20 & RSA, ECC \\
 Modern cryptography is much more than confidentiality. Three further properties are required:
 \begin{itemize}
     \item \textbf{Integrity}: the receiver can determine whether the message has been tampered with (modified or replaced).
-    \item \textbf{Authentication}: the receiver can ascertain that the message was sent by the presumed sender.
-    \item \textbf{Non-repudiation}: the sender cannot later deny having sent the message, and the receiver can convince a \emph{third party} (a judge) that the sender really sent it. This is obtained with \textbf{digital signatures}.
+    \item \textbf{Authentication}:\index{message authentication} the receiver can ascertain that the message was sent by the presumed sender.
+    \item \term[non-repudiation]{Non-repudiation}: the sender cannot later deny having sent the message, and the receiver can convince a \emph{third party} (a judge) that the sender really sent it. This is obtained with \textbf{digital signatures}.\index{digital signature}
 \end{itemize}
 
 \begin{remark}
@@ -354,10 +354,10 @@ Non-repudiation needs asymmetric cryptography. With a shared symmetric key (e.g.
 \subsection{The quantum threat: harvest now, decrypt later}
 
 \begin{itemize}
-    \item A large quantum computer running \textbf{Shor's algorithm} (1994) could factor integers and compute discrete logarithms efficiently, breaking today's public-key cryptography (RSA, Diffie--Hellman, ECC). Longer keys do not help.
-    \item \textbf{Symmetric ciphers} are much less affected: Grover's algorithm only gives a quadratic speed-up on key search (about $2^{k/2}$ steps for a $k$-bit key instead of $2^k$), so \emph{doubling the key length} (AES-128 $\to$ AES-256) restores the security level.
-    \item \textbf{Harvest now, decrypt later}: adversaries are \emph{already} recording encrypted traffic, to decrypt it once a powerful enough quantum computer exists. The problem is not \enquote{in 20 years we will need to adapt}: data that must stay confidential for many years is at risk today.
-    \item No such machine exists today. The answer is \textbf{post-quantum cryptography}: public-key algorithms for ordinary computers, based on problems that quantum computers are not known to solve. NIST published the first three standards in August 2024: ML-KEM (FIPS 203) for key establishment, ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for signatures (\cref{sec:asymmetric}). Its transition schedule, final since October 2026, deprecates RSA, Diffie--Hellman and ECC after 2030 and disallows them after 2035 \cite{nistir8547}.
+    \item A large quantum computer\index{quantum computer} running \term{Shor's algorithm} (1994) could factor integers and compute discrete logarithms efficiently, breaking today's public-key cryptography (RSA, Diffie--Hellman, ECC). Longer keys do not help.
+    \item \textbf{Symmetric ciphers} are much less affected: Grover's algorithm\index{Grover's algorithm|idxmain} only gives a quadratic speed-up on key search (about $2^{k/2}$ steps for a $k$-bit key instead of $2^k$), so \emph{doubling the key length} (AES-128 $\to$ AES-256) restores the security level.
+    \item \term[harvest now, decrypt later]{Harvest now, decrypt later}: adversaries are \emph{already} recording encrypted traffic, to decrypt it once a powerful enough quantum computer exists. The problem is not \enquote{in 20 years we will need to adapt}: data that must stay confidential for many years is at risk today.
+    \item No such machine exists today. The answer is \textbf{post-quantum cryptography}:\index{PQC} public-key algorithms for ordinary computers, based on problems that quantum computers are not known to solve. NIST published the first three standards in August 2024: ML-KEM (FIPS 203)\index{ML-KEM} for key establishment, ML-DSA (FIPS 204)\index{ML-DSA} and SLH-DSA (FIPS 205)\index{SLH-DSA} for signatures (\cref{sec:asymmetric}). Its transition schedule, final since October 2026, deprecates RSA, Diffie--Hellman and ECC after 2030 and disallows them after 2035 \cite{nistir8547}.
 \end{itemize}
 
 \begin{remark}[AI and cryptanalysis]

@@ -3,17 +3,17 @@
 \section{Hands-on: Cryptography in Python}
 \label{sec:crypto-lab}
 
-At the end of the lecture of 14 November the lecturer showed how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: on 20 November he said the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of what was shown; every listing was run with Python~3.9 and 3.14 and version~51 of the \texttt{cryptography} package (\texttt{pip install cryptography}), without deprecation warnings. Two rules apply to all of it:
+At the end of the lecture of 14 November the lecturer showed how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: on 20 November he said the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of what was shown; every listing was run with Python~3.9 and 3.14 and version~51 of the \texttt{cryptography} package\idxcmd{cryptography} (\texttt{pip install cryptography}), without deprecation warnings. Two rules apply to all of it:
 \begin{itemize}
     \item use \textbf{well-reviewed libraries} and their high-level interfaces; never implement the primitives yourself;
     \item every function works on \textbf{bytes}, not strings: write \mintinline{python}{b"..."} or call \mintinline{python}{"...".encode()}.
 \end{itemize}
 
-The \texttt{cryptography} package has two layers: a high-level \emph{recipes} layer (Fernet), safe by default, and a low-level layer, \texttt{cryptography.hazmat} (\enquote{hazardous materials}), which exposes raw algorithms and modes and lets you make every mistake described in \cref{sec:symmetric}.
+The \texttt{cryptography} package has two layers: a high-level \emph{recipes} layer (Fernet), safe by default, and a low-level layer, \texttt{cryptography.hazmat}\idxcmd{cryptography.hazmat} (\enquote{hazardous materials}), which exposes raw algorithms and modes and lets you make every mistake described in \cref{sec:symmetric}.
 
 \subsection{Hashing files and strings}
 
-On Linux, \texttt{sha256sum} prints the SHA-256 digest of a file (on macOS: \texttt{shasum -a 256}); \texttt{md5sum} and \texttt{sha1sum} also exist, but MD5 and SHA-1 are broken (\cref{tab:hash-state}).
+On Linux, \texttt{sha256sum}\idxcmd{sha256sum} prints the SHA-256 digest of a file (on macOS: \texttt{shasum -a 256});\idxcmd{shasum} \texttt{md5sum} and \texttt{sha1sum} also exist, but MD5 and SHA-1 are broken (\cref{tab:hash-state}).
 
 \begin{minted}{bash}
 printf 'abc123' > test.txt        # no trailing newline
@@ -25,10 +25,10 @@ sha256sum test2.txt
 \end{minted}
 
 \begin{remark}[The invisible newline]
-In class the digest of a text file and the digest of the \enquote{same} string computed in Python did not match. The reason: text editors terminate the file with a newline character, so the file contained \texttt{abc123\textbackslash n}, not \texttt{abc123}. One extra byte, completely different digest: the avalanche effect (\cref{sec:base-mechanisms}) in action. When two hashes \enquote{of the same thing} differ, first check the exact bytes (encoding, trailing newline, \texttt{\textbackslash r\textbackslash n} on Windows).
+In class the digest of a text file and the digest of the \enquote{same} string computed in Python did not match. The reason: text editors terminate the file with a newline character, so the file contained \texttt{abc123\textbackslash n}, not \texttt{abc123}. One extra byte, completely different digest: the avalanche effect\index{avalanche effect} (\cref{sec:base-mechanisms}) in action. When two hashes \enquote{of the same thing} differ, first check the exact bytes (encoding, trailing newline, \texttt{\textbackslash r\textbackslash n} on Windows).
 \end{remark}
 
-In Python, the standard library module \texttt{hashlib} is enough; the lecture used the equivalent interface of the \texttt{cryptography} package. Both are incremental: \mintinline{python}{update()} appends data, so hashing \texttt{abc} then \texttt{123} equals hashing \texttt{abc123}, which is how large files are hashed without loading them into memory.
+In Python, the standard library module \texttt{hashlib}\idxcmd{hashlib} is enough; the lecture used the equivalent interface of the \texttt{cryptography} package. Both are incremental: \mintinline{python}{update()} appends data, so hashing \texttt{abc} then \texttt{123} equals hashing \texttt{abc123}, which is how large files are hashed without loading them into memory.\idxcmd{hashlib.sha256}\idxcmd{hashes.Hash}
 
 \begin{minted}{python}
 import hashlib
@@ -53,12 +53,12 @@ print(h.hexdigest())      # Python 3.11+: hashlib.file_digest(f, "sha256").hexdi
 \end{minted}
 
 \begin{remark}[Python's built-in \texttt{hash()}]
-Python's built-in \mintinline{python}{hash()} is \emph{not} a cryptographic hash: it is designed for dictionaries, and for strings it is salted with a random per-process seed, so the same string gives different values in different runs. Whenever two systems must agree on a digest, or security is involved, use SHA-256 or SHA-3 from \texttt{hashlib}: cryptographic hashes are deterministic everywhere (\cref{sec:base-mechanisms}).
+Python's built-in \mintinline{python}{hash()}\idxcmd{hash()} is \emph{not} a cryptographic hash: it is designed for dictionaries, and for strings it is salted with a random per-process seed, so the same string gives different values in different runs. Whenever two systems must agree on a digest, or security is involved, use SHA-256 or SHA-3 from \texttt{hashlib}: cryptographic hashes are deterministic everywhere (\cref{sec:base-mechanisms}).
 \end{remark}
 
 \subsection{HMAC}
 
-HMAC (\cref{sec:base-mechanisms}) needs a key: it must be \textbf{random}, generated with the \texttt{secrets} module (or \texttt{os.urandom}), not a word typed by a human.
+HMAC\index{HMAC} (\cref{sec:base-mechanisms}) needs a key: it must be \textbf{random}, generated with the \texttt{secrets} module\idxcmd{secrets} (or \texttt{os.urandom}),\idxcmd{os.urandom} not a word typed by a human.\idxcmd{hmac.new}\idxcmd{secrets.token\_bytes}
 
 \begin{minted}{python}
 import hmac, hashlib, secrets
@@ -88,12 +88,12 @@ except InvalidSignature:
 The receiver never \enquote{decrypts} the tag: it recomputes it from the received message and its own copy of the key, and compares. A tag made up by someone without the key (the all-zero string above) is rejected. In class the tag was loosely called a \enquote{signature}; strictly it is a MAC, since both parties hold the same key and it gives no non-repudiation.
 
 \begin{warning}[Compare tags in constant time]
-Comparing two tags with \mintinline{python}{==} stops at the first differing byte, so the time taken leaks how many leading bytes are correct. An attacker who can submit many forged tags and measure response times can guess the correct tag byte by byte (a \emph{timing attack}). \mintinline{python}{hmac.compare_digest(a, b)} takes the same time wherever the two values differ, and the \texttt{verify()} methods of \texttt{cryptography} compare in constant time internally. Always use one of the two for MACs, tokens and password hashes.
+Comparing two tags with \mintinline{python}{==} stops at the first differing byte, so the time taken leaks how many leading bytes are correct.\index{constant-time comparison} An attacker who can submit many forged tags and measure response times can guess the correct tag byte by byte (a \emph{timing attack}).\index{timing attack|idxmain} \mintinline{python}{hmac.compare_digest(a, b)}\idxcmd{hmac.compare\_digest} takes the same time wherever the two values differ, and the \texttt{verify()} methods\idxcmd{verify()} of \texttt{cryptography} compare in constant time internally. Always use one of the two for MACs, tokens and password hashes.
 \end{warning}
 
 \subsection{Fernet: authenticated symmetric encryption}
 
-Fernet is the high-level recipe of the \texttt{cryptography} package for symmetric encryption: you get a key and two functions, and all the choices (algorithm, mode, IV, integrity) are made correctly for you.
+Fernet\index{Fernet|idxmain} is the high-level recipe of the \texttt{cryptography} package for symmetric encryption: you get a key and two functions, and all the choices (algorithm, mode, IV, integrity) are made correctly for you.\idxcmd{Fernet.generate\_key}
 
 \begin{minted}{python}
 from cryptography.fernet import Fernet, InvalidToken
@@ -117,9 +117,9 @@ for name, attempt in (("tampered", lambda: f.decrypt(tampered)),
         print(name, "-> InvalidToken")     # the same exception in all three cases
 \end{minted}
 
-The loop at the end shows the three ways a token is refused: one changed character, a different key, and a token that is two minutes old checked with \mintinline{python}{ttl=60} (\mintinline{python}{decrypt_at_time} takes the current time as an argument, so the test does not have to wait). The caller cannot tell which of the three happened.
+The loop at the end shows the three ways a token is refused: one changed character, a different key, and a token that is two minutes old checked with \mintinline{python}{ttl=60} (\mintinline{python}{decrypt_at_time}\idxcmd{decrypt\_at\_time} takes the current time as an argument, so the test does not have to wait). The caller cannot tell which of the three happened.
 
-\paragraph{What is inside a Fernet token.} The 256-bit key is split into a 128-bit \emph{signing key} $k_s$ and a 128-bit \emph{encryption key} $k_e$. A token is the base64 encoding of five fields (\cref{fig:fernet-token}): a version byte (\texttt{0x80}), the 64-bit creation time, a fresh random 128-bit IV, the AES-128-CBC ciphertext of the PKCS\#7-padded message, and a 256-bit HMAC-SHA256 tag over all the previous fields. This is \textbf{encrypt-then-MAC} authenticated encryption (\cref{fig:aead}): on decryption the HMAC is verified, in constant time, before anything is decrypted, and \emph{any} modification of the token (one flipped bit) raises \texttt{InvalidToken}. This rules out the bit-flipping and padding-oracle attacks that plain CBC suffers from (\cref{subsec:ae}). Because the IV is random, encrypting the same message twice gives two different tokens.
+\paragraph{What is inside a Fernet token.} The 256-bit key is split into a 128-bit \emph{signing key} $k_s$ and a 128-bit \emph{encryption key} $k_e$.\index{Fernet!token format} A token is the base64 encoding of five fields (\cref{fig:fernet-token}): a version byte (\texttt{0x80}), the 64-bit creation time, a fresh random 128-bit IV, the AES-128-CBC ciphertext of the PKCS\#7-padded message, and a 256-bit HMAC-SHA256 tag over all the previous fields. This is \textbf{encrypt-then-MAC}\index{encrypt-then-MAC} authenticated encryption (\cref{fig:aead}): on decryption the HMAC is verified, in constant time, before anything is decrypted, and \emph{any} modification of the token (one flipped bit) raises \texttt{InvalidToken}.\idxcmd{InvalidToken} This rules out the bit-flipping and padding-oracle attacks that plain CBC suffers from (\cref{subsec:ae}). Because the IV is random, encrypting the same message twice gives two different tokens.
 
 \begin{figure}[H]
 \centering
@@ -137,7 +137,7 @@ The loop at the end shows the three ways a token is refused: one changed charact
 \label{fig:fernet-token}
 \end{figure}
 
-\paragraph{The timestamp and \texttt{ttl}.} The timestamp travels in clear (anyone can read when a token was created) but it is covered by the HMAC, so it cannot be altered. With \mintinline{python}{decrypt(token, ttl=N)} tokens older than $N$ seconds are rejected. As discussed in class, this limits \textbf{replay}: an attacker who captures a valid token can resend it, but only inside a short window. (It does not detect a replay inside the window; for that you need nonces or sequence numbers.) \mintinline{python}{encrypt_at_time()} and \mintinline{python}{decrypt_at_time()} let you set the time explicitly, which is mainly useful for testing.
+\paragraph{The timestamp and \texttt{ttl}.} The timestamp travels in clear (anyone can read when a token was created) but it is covered by the HMAC, so it cannot be altered.\index{Fernet!timestamp} With \mintinline{python}{decrypt(token, ttl=N)} tokens older than $N$ seconds are rejected. As discussed in class, this limits \textbf{replay}:\index{replay attack} an attacker who captures a valid token can resend it, but only inside a short window. (It does not detect a replay inside the window; for that you need nonces or sequence numbers.) \mintinline{python}{encrypt_at_time()} and \mintinline{python}{decrypt_at_time()} let you set the time explicitly, which is mainly useful for testing.
 
 \begin{remark}[Two imprecisions from class]
 \leavevmode
@@ -163,11 +163,11 @@ rotated = mf.rotate(token)      # decrypt with old, re-encrypt with new (keeps t
 print(new.decrypt(rotated))     # once all tokens are rotated, the old key can be retired
 \end{minted}
 
-\textbf{Key rotation} means periodically replacing the encryption key, so that a key leak exposes less data and a stolen old key eventually becomes useless. With MultiFernet you put the new key \emph{in front} of the list: new data are encrypted with it, old data remain readable, and \texttt{rotate()} re-encrypts old tokens under the new key. In class it was also suggested to keep the keys of different correspondents in one MultiFernet. That works, but then you no longer know \emph{which} key decrypted a token, i.e.\ who sent it; rotation is the intended use.
+\term[key rotation]{Key rotation} means periodically replacing the encryption key, so that a key leak exposes less data and a stolen old key eventually becomes useless. With MultiFernet\idxcmd{MultiFernet} you put the new key \emph{in front} of the list: new data are encrypted with it, old data remain readable, and \texttt{rotate()} re-encrypts old tokens under the new key. In class it was also suggested to keep the keys of different correspondents in one MultiFernet. That works, but then you no longer know \emph{which} key decrypted a token, i.e.\ who sent it; rotation is the intended use.
 
 \subsection{Deriving a key from a password: PBKDF2}
 
-A Fernet key must be 32 random bytes, but people remember passwords. A password must \textbf{never be used directly as a key}: it is short, low-entropy and predictable (\cref{sec:base-mechanisms}). A \emph{key derivation function} turns it into a key of the right length.
+A Fernet key must be 32 random bytes, but people remember passwords. A password must \textbf{never be used directly as a key}: it is short, low-entropy and predictable (\cref{sec:base-mechanisms}). A \emph{key derivation function}\index{key derivation function|idxmain} turns it into a key of the right length.\idxcmd{PBKDF2HMAC}
 
 \begin{minted}{python}
 import base64, os
@@ -190,22 +190,22 @@ print(Fernet(base64.urlsafe_b64encode(kdf.derive(password))).decrypt(token))
 \end{minted}
 
 \begin{definition}[PBKDF2]
-\emph{Password-Based Key Derivation Function 2} computes the key by iterating HMAC (here HMAC-SHA256) $c$ times over the password and a \textbf{salt}. It is deterministic: the same password, salt and $c$ give the same key, so only the salt and $c$ need to be stored, never the key.
+\emph{Password-Based Key Derivation Function 2}\acro{PBKDF2}{Password-Based Key Derivation Function 2} computes the key by iterating HMAC (here HMAC-SHA256) $c$ times over the password and a \term{salt}. It is deterministic: the same password, salt and $c$ give the same key, so only the salt and $c$ need to be stored, never the key.
 \end{definition}
 
 The two parameters do different jobs:
 \begin{itemize}
-    \item The \textbf{salt} is not secret. It makes the derivation different for each user or file: identical passwords give different keys, and an attacker cannot precompute a table of password $\to$ key (a \emph{rainbow table}) once and reuse it against everybody. He must attack each salt separately.
-    \item The \textbf{iteration count} makes each guess deliberately slow. The legitimate user pays $c$ HMACs once per login (a fraction of a second); an attacker trying a dictionary of guesses pays $c$ HMACs \emph{per guess}. With $c = 600{,}000$ (the 2023 OWASP recommendation for PBKDF2-HMAC-SHA256) an offline attack is $600{,}000$ times slower than with a single hash. The count must grow over time as hardware gets faster.
+    \item The \textbf{salt} is not secret. It makes the derivation different for each user or file: identical passwords give different keys, and an attacker cannot precompute a table of password $\to$ key (a \emph{rainbow table})\index{rainbow table|idxmain} once and reuse it against everybody. He must attack each salt separately.
+    \item The \term[PBKDF2!iteration count]{iteration count} makes each guess deliberately slow. The legitimate user pays $c$ HMACs once per login (a fraction of a second); an attacker trying a dictionary of guesses pays $c$ HMACs \emph{per guess}. With $c = 600{,}000$ (the 2023 OWASP recommendation for PBKDF2-HMAC-SHA256) an offline attack is $600{,}000$ times slower than with a single hash. The count must grow over time as hardware gets faster.
 \end{itemize}
 
 \begin{remark}
-In class the iterations were said to make the key \enquote{unpredictable}. More precisely, they make guessing \emph{expensive}; the key can never be less predictable than the password it comes from. A weak password (\texttt{123456}) is found in the first few guesses whatever $c$ is. For password storage, memory-hard functions such as scrypt and Argon2 (also in \texttt{cryptography}) are preferred today, because they also defeat GPU parallelism.
+In class the iterations were said to make the key \enquote{unpredictable}. More precisely, they make guessing \emph{expensive}; the key can never be less predictable than the password it comes from. A weak password (\texttt{123456}) is found in the first few guesses whatever $c$ is. For password storage, memory-hard functions\index{memory-hard function} such as scrypt\index{scrypt} and Argon2\index{Argon2} (also in \texttt{cryptography}) are preferred today, because they also defeat GPU parallelism.
 \end{remark}
 
 \subsection{Low-level AES and the image demo}
 
-With the \texttt{hazmat} layer you choose algorithm, mode and IV yourself, and you also handle padding:
+With the \texttt{hazmat} layer\idxcmd{cryptography.hazmat} you choose algorithm, mode and IV yourself, and you also handle padding:\index{padding}\idxcmd{Cipher}\idxcmd{padding.PKCS7}
 
 \begin{minted}{python}
 import os
@@ -226,9 +226,9 @@ unpadder = padding.PKCS7(128).unpadder()
 print(unpadder.update(dec.update(ct) + dec.finalize()) + unpadder.finalize())
 \end{minted}
 
-The message is 14 bytes long, so PKCS\#7 appends two bytes \texttt{02} (\cref{sec:symmetric}) and the ciphertext is one 16-byte block. Nothing here protects integrity: this is the raw CBC of \cref{sec:symmetric}, and Fernet exists precisely to add the HMAC around it. The package itself follows the verdicts of that section: in recent versions 3DES and RC4, and the CFB and OFB modes, have moved to \texttt{cryptography.hazmat.decrepit}, and importing them from the usual modules raises a deprecation warning.
+The message is 14 bytes long, so PKCS\#7\index{PKCS\#7} appends two bytes \texttt{02} (\cref{sec:symmetric}) and the ciphertext is one 16-byte block. Nothing here protects integrity: this is the raw CBC of \cref{sec:symmetric}, and Fernet exists precisely to add the HMAC around it. The package itself follows the verdicts of that section: in recent versions 3DES and RC4, and the CFB and OFB modes, have moved to \texttt{cryptography.hazmat.decrepit},\idxcmd{cryptography.hazmat.decrepit} and importing them from the usual modules raises a deprecation warning.
 
-The lecture closed with the classic demonstration of why ECB must not be used (\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again. The version of the lab slides draws its own test image, a black disc on a white square.
+The lecture closed with the classic demonstration of why ECB must not be used\index{ECB!weakness} (\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again. The version of the lab slides draws its own test image, a black disc on a white square.
 
 \begin{minted}{python}
 import os
@@ -252,7 +252,7 @@ for name, mode in (("ecb", modes.ECB()), ("cbc", modes.CBC(iv)), ("ctr", modes.C
 
 \subsection{Bit flipping: confidentiality is not integrity}
 
-The second demo of the lab slides changes one bit of an encrypted payment order, without knowing the key, and looks at what each mode notices (\cref{subsec:ae}).
+The second demo of the lab slides changes one bit of an encrypted payment order, without knowing the key, and looks at what each mode notices (\cref{subsec:ae}).\index{bit-flipping attack}\idxcmd{AESGCM}
 
 \begin{minted}{python}
 import os
@@ -290,13 +290,13 @@ The message is two 16-byte blocks, and byte 20 is the \texttt{1} of \texttt{100}
 \begin{itemize}
     \item \textbf{CTR} prints \texttt{PAY 900 EUR TO B}: the plaintext is the ciphertext XOR a keystream, so flipping a ciphertext bit flips exactly the same plaintext bit. The attacker changed the amount precisely, and decryption raised no error.
     \item \textbf{CBC}: the bit is flipped in the \emph{first} ciphertext block. The first plaintext block comes out as garbage, but since $C_1$ is XORed into $P_2$ (\cref{fig:cbc-flip}), the second block reads \texttt{PAY 900 EUR TO B}. The attacker still controls the change, at the price of one garbled block that the application may never check.
-    \item \textbf{GCM} raises \texttt{InvalidTag}: the authentication tag no longer matches, and no plaintext is released at all.
+    \item \textbf{GCM} raises \texttt{InvalidTag}:\idxcmd{InvalidTag} the authentication tag no longer matches, and no plaintext is released at all.
 \end{itemize}
-Whenever data can be modified on the way, use authenticated encryption (AES-GCM, ChaCha20-Poly1305, or Fernet).
+Whenever data can be modified on the way, use authenticated encryption\index{AE} (AES-GCM,\index{AES-GCM} ChaCha20-Poly1305, or Fernet).
 
 \subsection{Keystream reuse}
 
-The third demo reuses a one-time pad key, the mistake behind WEP's repeated IVs and behind nonce reuse in CTR and GCM (\cref{sec:symmetric}).
+The third demo reuses a one-time pad key,\index{two-time pad} the mistake behind WEP's repeated IVs\index{WEP} and behind nonce reuse\index{nonce!reuse} in CTR and GCM (\cref{sec:symmetric}).
 
 \begin{minted}{python}
 import os
@@ -314,11 +314,11 @@ print(x == xor(m1, m2))
 print(xor(x[:4], b"MEET"))
 \end{minted}
 
-The first line prints \texttt{True}: $c_1 \xor c_2 = m_1 \xor m_2$, the key has vanished. The second prints \texttt{b'THE '}: guessing four characters of one message reveals the same four characters of the other. Sliding likely words (\texttt{THE}, \texttt{AND}, \texttt{PASSWORD}, \dots) along $c_1 \xor c_2$ and keeping the positions where the other side also looks like text (\emph{crib dragging}) recovers both messages piece by piece, without ever touching the key.
+The first line prints \texttt{True}: $c_1 \xor c_2 = m_1 \xor m_2$, the key has vanished. The second prints \texttt{b'THE '}: guessing four characters of one message reveals the same four characters of the other. Sliding likely words (\texttt{THE}, \texttt{AND}, \texttt{PASSWORD}, \dots) along $c_1 \xor c_2$ and keeping the positions where the other side also looks like text (\emph{crib dragging})\index{crib dragging|idxmain} recovers both messages piece by piece, without ever touching the key.
 
 \subsection{RSA with the \texttt{cryptography} package}
 
-Asymmetric algorithms live in the \texttt{hazmat} layer. The rules from the lab slides: keys of at least 2048 bits, public exponent 65537, \textbf{PSS} padding for signatures and \textbf{OAEP} for encryption (PKCS\#1 v1.5 only to talk to legacy protocols).
+Asymmetric algorithms live in the \texttt{hazmat} layer. The rules from the lab slides: keys of at least 2048 bits, public exponent 65537, \textbf{PSS}\index{PSS} padding for signatures and \textbf{OAEP}\index{OAEP} for encryption (PKCS\#1 v1.5\index{PKCS\#1 v1.5} only to talk to legacy protocols).\idxcmd{rsa.generate\_private\_key}
 
 \begin{minted}{python}
 from cryptography.hazmat.primitives import hashes
@@ -349,12 +349,12 @@ print(ciphertext == bob_pk.encrypt(b"meet at noon", oaep))
 \end{minted}
 
 \begin{itemize}
-    \item \mintinline{python}{sign()} hashes the message with SHA-256 and signs the hash with PSS padding, as recommended in \cref{sec:rsa-practice}. Only \texttt{alice\_sk} can produce the signature; anyone with \texttt{alice\_pk} can check it. \mintinline{python}{verify()} returns silently when the signature is valid and raises \texttt{InvalidSignature} as soon as one byte of the message changes.
+    \item \mintinline{python}{sign()}\idxcmd{sign()} hashes the message with SHA-256 and signs the hash with PSS padding, as recommended in \cref{sec:rsa-practice}. Only \texttt{alice\_sk} can produce the signature; anyone with \texttt{alice\_pk} can check it. \mintinline{python}{verify()}\idxcmd{verify()} returns silently when the signature is valid and raises \texttt{InvalidSignature}\idxcmd{InvalidSignature} as soon as one byte of the message changes.
     \item Encryption uses Bob's \emph{public} key, decryption Bob's \emph{private} key. The last line prints \texttt{False}: OAEP is randomised, so the same message encrypts differently every time, which defeats the guess-and-compare attack on textbook RSA.
     \item OAEP with SHA-256 and a 2048-bit key accepts at most $256 - 2 \cdot 32 - 2 = 190$ bytes; longer input raises \texttt{ValueError}. This is the practical face of $m < n$: RSA encrypts keys, not documents.
 \end{itemize}
 
-Continuing the same script, \textbf{hybrid encryption} (\cref{sec:rsa-practice}) takes only a few more lines:
+Continuing the same script, \textbf{hybrid encryption}\index{hybrid encryption} (\cref{sec:rsa-practice}) takes only a few more lines:
 
 \begin{minted}{python}
 from cryptography.fernet import Fernet
@@ -367,7 +367,7 @@ unwrapped = bob_sk.decrypt(wrapped, oaep)
 print(len(wrapped), Fernet(unwrapped).decrypt(token)[:21])
 \end{minted}
 
-The RSA part, \texttt{wrapped}, is always 256 bytes (the size of $n$), whatever the length of the document; the 21~kB document itself goes through Fernet. In the lab exercise Alice also signs \texttt{wrapped} with her private key, so that Bob knows who sent the session key: confidentiality comes from Bob's key pair, authenticity from Alice's.
+The RSA part, \texttt{wrapped}, is always 256 bytes (the size of $n$), whatever the length of the document; the 21~kB document itself goes through Fernet. In the lab exercise Alice also signs \texttt{wrapped} with her private key, so that Bob knows who sent the session key:\index{session key} confidentiality comes from Bob's key pair, authenticity from Alice's.
 
 \begin{summary}
 \begin{itemize}

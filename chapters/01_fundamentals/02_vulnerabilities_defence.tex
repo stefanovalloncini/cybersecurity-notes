@@ -8,27 +8,27 @@
 \subsection{Attack surface}
 
 \begin{definition}[Attack vector, attack surface]
-Every possible way of interacting with a system, whether intended by design or purely incidental, is also available to an attacker: it is an \textbf{attack vector}. The set of all vectors is the \textbf{attack surface}.
+Every possible way of interacting with a system, whether intended by design or purely incidental, is also available to an attacker: it is an \term{attack vector}. The set of all vectors is the \term{attack surface}.
 \end{definition}
 
 A totally isolated computer is of no interest, so every useful system has \emph{legitimate} interaction paths. The attacker's idea is to use them in ways the designer did not have in mind, to stimulate the system into reacting in unforeseen ways.
 
-Each vector combines one or more \emph{access channels}: \textbf{physical}, \textbf{cyber} (remote access via cable or wireless), and \textbf{human}. The attacker's most common goal is to use some vector to trigger \emph{unexpected behaviour} in the victim system, either by exploiting existing software or by injecting software built for the purpose (malware: worms, spyware, ransomware, trojan horses).
+Each vector combines one or more \emph{access channels}:\index{access channel|idxmain} \textbf{physical}, \textbf{cyber} (remote access via cable or wireless), and \textbf{human}. The attacker's most common goal is to use some vector to trigger \emph{unexpected behaviour} in the victim system, either by exploiting existing software or by injecting software built for the purpose (malware: worms, spyware, ransomware, trojan horses).
 
 \subsection{Vulnerabilities and exploits}
 
 A \enquote{perfect} system (i)~is designed to do only what the legitimate user needs and (ii)~does only what it was designed to do. In such a system threats could not materialise; attacks succeed only because of errors:
 \begin{itemize}
-    \item errors in identifying the attack surface: \textbf{porosity}, i.e.\ a vector exists where it should not (e.g.\ a machine that only needs to be a web server, left with USB ports enabled and the screen unlocked);
-    \item errors in defining a policy or implementing a mechanism on a vector that must exist: \textbf{vulnerability}.
+    \item errors in identifying the attack surface: \term{porosity}, i.e.\ a vector exists where it should not (e.g.\ a machine that only needs to be a web server, left with USB ports enabled and the screen unlocked);
+    \item errors in defining a policy or implementing a mechanism on a vector that must exist: \term{vulnerability}.
 \end{itemize}
 
 \begin{definition}[Vulnerability]
-A weakness or flaw of a system, of its controls, of a process, or of an architecture that can be exploited by a threat to compromise security. It can be \emph{structural} (in hardware or software), depend on the \emph{configuration} (perfectly written software configured to accept an empty password), or depend on \emph{incorrect use} (overfilling a system beyond the amount of data it can handle).
+A weakness or flaw of a system, of its controls, of a process, or of an architecture that can be exploited by a threat to compromise security.\index{vulnerability|idxmain} It can be \emph{structural} (in hardware or software), depend on the \emph{configuration} (perfectly written software configured to accept an empty password), or depend on \emph{incorrect use} (overfilling a system beyond the amount of data it can handle).
 \end{definition}
 
 \begin{definition}[Exploit, proof of concept]
-An \textbf{exploit} is a tool (code or technique) that takes advantage of a vulnerability to make a threat materialise: the concrete instrument used to compromise the system. It can be \emph{technical} (cracking) or \emph{human} (social engineering). A \textbf{proof of concept} (PoC) is a demonstration that makes the problem verifiable (code, steps, or evidence).
+An \term{exploit} is a tool (code or technique) that takes advantage of a vulnerability to make a threat materialise: the concrete instrument used to compromise the system. It can be \emph{technical} (cracking) or \emph{human} (social engineering).\index{social engineering} A \textbf{proof of concept} (PoC)\acro{PoC}{Proof of Concept} is a demonstration that makes the problem verifiable (code, steps, or evidence).
 \end{definition}
 
 \begin{remark}[Vulnerable does not mean exploitable]
@@ -60,13 +60,13 @@ Countermeasure  & Repairing the window (a \emph{patch}, which removes this vulne
     \item A router accepts any topology announcement it receives: \emph{intrinsic feature of the protocol}.
     \item A user clicks a link without checking the source: \emph{human error in applying a procedure}.
     \item A process overwrites memory that does not belong to it: \emph{software implementation error}.
-    \item A process interprets data bytes as commands: \emph{software design error}. Command and SQL injection belong here, and so does the bug in Mozilla's PDF renderer, itself written in JavaScript, where a crafted PDF made Firefox and Thunderbird \emph{execute} embedded JavaScript instead of rendering a page (CVE-2024-4367).
+    \item A process interprets data bytes as commands: \emph{software design error}. Command and SQL injection\index{command injection}\index{SQL injection} belong here, and so does the bug in Mozilla's PDF renderer, itself written in JavaScript, where a crafted PDF made Firefox and Thunderbird \emph{execute} embedded JavaScript instead of rendering a page (CVE-2024-4367).
     \item A machine handling confidential data has its USB ports enabled: \emph{error in the security policy}.
 \end{itemize}
 Some of these cannot be avoided (real components have finite memory); others are errors of behaviour, implementation, or design.
 \end{example}
 
-The most useful vulnerabilities for an attacker are those that allow \textbf{installing malware}, because code running on the victim gives almost unlimited freedom. Malware can be classified by its main goal: \emph{spreading} (worms, e.g.\ Stuxnet in its first phase), \emph{stealing data} (spyware), \emph{extortion} (ransomware), \emph{remote control} (trojan horses, RATs, botnet agents).
+The most useful vulnerabilities for an attacker are those that allow \textbf{installing malware}, because code running on the victim gives almost unlimited freedom. Malware\index{malware} can be classified by its main goal: \emph{spreading} (worms,\index{worm|idxmain} e.g.\ Stuxnet in its first phase), \emph{stealing data} (spyware), \emph{extortion} (ransomware), \emph{remote control} (trojan horses,\index{trojan horse} RATs, botnet agents).
 
 \paragraph{Non-technological factors.}
 \begin{itemize}
@@ -77,16 +77,16 @@ The most useful vulnerabilities for an attacker are those that allow \textbf{ins
 \subsection{Vulnerable elements}
 
 \subsubsection{Environment and availability}
-A service must be powered and connected to be available. Reliable infrastructure is expensive, so it is shared in \textbf{data centres}:
+A service must be powered and connected to be available. Reliable infrastructure is expensive, so it is shared in \term[data centre]{data centres}:
 \begin{itemize}
-    \item \emph{housing / co-location}: space and connectivity for the customer's own systems;
-    \item \emph{managed housing}: dedicated hardware also administered by the provider;
-    \item \emph{hosting}: specific services (storage, web, mail) on shared hardware. The \emph{cloud} is a special case of hosting.
+    \item \emph{housing / co-location}:\index{housing|idxmain}\index{co-location|idxmain} space and connectivity for the customer's own systems;
+    \item \emph{managed housing}:\index{managed housing|idxmain} dedicated hardware also administered by the provider;
+    \item \emph{hosting}:\index{hosting|idxmain} specific services (storage, web, mail) on shared hardware. The \emph{cloud}\index{cloud} is a special case of hosting.
 \end{itemize}
-A high-availability data centre must guarantee:
+A high-availability\index{high availability} data centre must guarantee:
 \begin{itemize}
     \item \emph{resilience of the structure} against natural causes (earthquakes, floods), man-made ones (accidents, terrorism), and internal ones such as fire; safety systems can themselves cause damage (a fire-suppression system, for instance);
-    \item \emph{physical access control}: perimeter, guards, sectors with separate access lists, multi-factor entry, video surveillance recorded off-site;
+    \item \emph{physical access control}:\index{physical access control} perimeter, guards, sectors with separate access lists, multi-factor entry, video surveillance recorded off-site;
     \item \emph{reliable infrastructure services}: power, cooling, network connectivity.
 \end{itemize}
 Data centres are the new critical infrastructures: some even have external concrete panels as protection against explosive attacks.
@@ -96,33 +96,33 @@ On average, cloud services are more available than on-premises ones: large provi
 \end{remark}
 
 \subsubsection{Physical security}
-Defences usually focus on network attacks against software, but \textbf{physical access bypasses them}. Main threats: theft of storage or of the whole machine, connection of data-collection devices, and booting an arbitrary operating system. Examples:
+Defences usually focus on network attacks against software, but \textbf{physical access bypasses them}.\index{physical security|idxmain} Main threats: theft of storage or of the whole machine, connection of data-collection devices, and booting an arbitrary operating system. Examples:
 \begin{itemize}
     \item \emph{on-site attacks}: BadUSB, Thunderspy, hardware keyloggers, keystroke injection, disk un/plugging, air-gap jumping;
-    \item \emph{physical side channels}: power analysis, timing analysis (naively coded programs leak secrets through execution time), electromagnetic emissions (TEMPEST), optical/acoustic eavesdropping (Lamphone, smartphone gyroscopes), voice commands injected with a laser.
+    \item \emph{physical side channels}:\index{side channel|idxmain} power analysis,\index{power analysis} timing analysis\index{timing attack} (naively coded programs leak secrets through execution time), electromagnetic emissions (TEMPEST), optical/acoustic eavesdropping (Lamphone, smartphone gyroscopes), voice commands injected with a laser.
 \end{itemize}
 
 \begin{example}[Physical attacks explained in class]
 \leavevmode
 \begin{itemize}
     \item \emph{Boot from USB}: a drive plugged into the back of a server waits for the next reboot; if the machine boots from it, the attacker's OS runs and all the access control configured by the administrator is gone.
-    \item \emph{Hardware keyloggers} sit between keyboard and USB port and record every keystroke, either storing it (to be recovered later) or sending it out over Wi-Fi in real time; the same can be done on the video path with a device between the HDMI port and the monitor.
-    \item \emph{Keystroke injection}: a device that looks like a USB drive but declares itself as a keyboard and types commands (e.g.\ opens a terminal and runs a script).
+    \item \emph{Hardware keyloggers}\index{hardware keylogger|idxmain} sit between keyboard and USB port and record every keystroke, either storing it (to be recovered later) or sending it out over Wi-Fi in real time; the same can be done on the video path with a device between the HDMI port and the monitor.
+    \item \emph{Keystroke injection}:\index{keystroke injection|idxmain} a device that looks like a USB drive but declares itself as a keyboard and types commands (e.g.\ opens a terminal and runs a script).
     \item \emph{Disk unplugging}: a self-encrypting disk asks for the password at power-on and then stays unlocked as long as it is powered. Moving only the data cable while keeping the disk powered lets the attacker connect it to their own machine while it is still unlocked.
-    \item \emph{Laser microphones}: the vibrations of a window pane can be read from a distance with a laser. Conversely, the MEMS microphones of voice assistants also react to light, so a modulated laser fired from more than a hundred metres away can \enquote{speak} silent commands (e.g.\ \enquote{open the garage door}).
-    \item \emph{Side channels for exfiltration}: on an air-gapped system with perfect network filtering, data can still leak through power consumption (e.g.\ of a smart-card reader). TEMPEST is a decades-old military programme for shielding equipment, since cathode-ray-tube monitors acted as antennas broadcasting the screen contents.
+    \item \emph{Laser microphones}:\index{laser microphone|idxmain} the vibrations of a window pane can be read from a distance with a laser. Conversely, the MEMS microphones of voice assistants also react to light, so a modulated laser fired from more than a hundred metres away can \enquote{speak} silent commands (e.g.\ \enquote{open the garage door}).
+    \item \emph{Side channels for exfiltration}: on an air-gapped system\index{air gap} with perfect network filtering, data can still leak through power consumption (e.g.\ of a smart-card reader). TEMPEST\index{TEMPEST|idxmain} is a decades-old military programme for shielding equipment, since cathode-ray-tube monitors acted as antennas broadcasting the screen contents.
 \end{itemize}
 \end{example}
 
 \subsubsection{Devices}
 \begin{itemize}
-    \item \textbf{Meltdown} (2018): lets a process read the protected memory of the operating system (practically all Intel CPUs).
-    \item \textbf{Spectre} (2018): lets a process read the memory of other processes (practically all modern CPUs, in computers and smartphones).
-    \item \textbf{Rowhammer}: repeatedly accessing memory rows flips bits in physically adjacent rows owned by another process.
-    \item \textbf{Power glitching}: manipulating the supply voltage induces illicit behaviour in a component.
+    \item \term{Meltdown} (2018): lets a process read the protected memory of the operating system (practically all Intel CPUs).
+    \item \term{Spectre} (2018): lets a process read the memory of other processes (practically all modern CPUs, in computers and smartphones).
+    \item \term{Rowhammer}: repeatedly accessing memory rows flips bits in physically adjacent rows owned by another process.
+    \item \term[power glitching]{Power glitching}: manipulating the supply voltage induces illicit behaviour in a component.
 \end{itemize}
 
-Meltdown and Spectre both abuse \emph{speculative execution}: to save time the CPU runs instructions ahead, before knowing whether they are needed or even allowed, and discards the results of wrong guesses; the discarded work, however, leaves traces in the cache that a program can measure.
+Meltdown and Spectre both abuse \emph{speculative execution}:\index{speculative execution|idxmain} to save time the CPU runs instructions ahead, before knowing whether they are needed or even allowed, and discards the results of wrong guesses; the discarded work, however, leaves traces in the cache that a program can measure.
 
 Hardware vulnerabilities are among the most worrying because devices cannot be replaced easily: designing a new CPU takes years, and nobody throws away expensive server CPUs at 20\% of their expected lifetime. After Spectre and Meltdown, data centres had to patch operating systems and microcode to isolate the kernel's memory and to restrict speculation, losing performance.
 
@@ -132,7 +132,7 @@ In class the patch was described as switching the vulnerable function off, leavi
 
 \subsubsection{Networks}
 
-\paragraph{Wi-Fi.} Impersonating an internal user requires breaking the wireless protection. \emph{War driving} (driving around scanning for open or weakly protected networks) gave attackers an internal position in countless company networks.
+\paragraph{Wi-Fi.} Impersonating an internal user requires breaking the wireless protection. \emph{War driving}\index{war driving|idxmain} (driving around scanning for open or weakly protected networks) gave attackers an internal position in countless company networks.\acro{WPA}{Wi-Fi Protected Access}\acro{PSK}{Pre-Shared Key}\acro{TKIP}{Temporal Key Integrity Protocol}\acro{KRACK}{Key Reinstallation Attack}\acro{WPS}{Wi-Fi Protected Setup}\acro{SAE}{Simultaneous Authentication of Equals}
 
 \begin{table}[H]
 \centering
@@ -142,28 +142,28 @@ In class the patch was described as switching the vulnerable function off, leavi
 \toprule
 Standard & Key facts and weaknesses \\
 \midrule
-WEP (1997)  & Pre-shared key; RC4 stream cipher keyed with a 24-bit IV followed by the shared key (the slide says XOR, but the two are concatenated). Two design flaws: with enough traffic the IV repeats, so the keystream is reused; and RC4 is weak with keys built this way, so the key itself can be recovered from enough captured packets (\cref{sec:symmetric}). \\
-WPA (2003)  & Interim fix for existing hardware: still RC4, but TKIP derives a fresh 128-bit key for every packet. Personal mode (pre-shared key, PSK) has no forward secrecy: anyone who knows the key can decrypt all the traffic, recorded traffic included. Enterprise mode authenticates each user over a protected channel. \\
-WPA2 (2004) & AES instead of RC4; long considered secure. KRACK (2017): \emph{key reinstallation attacks} make a client install again a key already in use (Linux and Android even an all-zero key), so packets can be decrypted. With WPS enabled, the 8-digit setup PIN is checked in two halves, so at most 11{,}000 guesses reveal it and, with it, the PSK. \\
-WPA3 (2018) & Robust ciphers only; the PSK handshake is replaced by SAE (Simultaneous Authentication of Equals, the Dragonfly handshake), which gives forward secrecy. Dragonblood (2019): a MITM can force a downgrade to WPA2 on networks that accept both, and implementation flaws allow \emph{password partitioning} (ruling out candidate passwords offline). \\
+WEP (1997)\index{WEP}  & Pre-shared key; RC4 stream cipher keyed with a 24-bit IV followed by the shared key (the slide says XOR, but the two are concatenated). Two design flaws: with enough traffic the IV repeats, so the keystream is reused; and RC4 is weak with keys built this way, so the key itself can be recovered from enough captured packets (\cref{sec:symmetric}). \\
+WPA (2003)  & Interim fix for existing hardware: still RC4, but TKIP derives a fresh 128-bit key for every packet. Personal mode (pre-shared key, PSK) has no forward secrecy:\index{forward secrecy} anyone who knows the key can decrypt all the traffic, recorded traffic included. Enterprise mode authenticates each user over a protected channel. \\
+WPA2 (2004)\index{WPA2} & AES instead of RC4; long considered secure. KRACK (2017): \emph{key reinstallation attacks} make a client install again a key already in use (Linux and Android even an all-zero key), so packets can be decrypted. With WPS enabled, the 8-digit setup PIN is checked in two halves, so at most 11{,}000 guesses reveal it and, with it, the PSK. \\
+WPA3 (2018)\index{WPA3} & Robust ciphers only; the PSK handshake is replaced by SAE (Simultaneous Authentication of Equals, the Dragonfly handshake), which gives forward secrecy. Dragonblood\index{Dragonblood} (2019): a MITM can force a downgrade to WPA2 on networks that accept both, and implementation flaws allow \emph{password partitioning} (ruling out candidate passwords offline). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Sniffing.} A switch should send each frame only to the recipient's port, but if the destination MAC is not in its CAM table it sends the frame out of every port. \textbf{MAC flooding} fills the table with fake addresses, so the switch behaves like a hub and the attacker sees all traffic. This follows from a hardware limitation (finite table size), so it cannot be designed away entirely; it must be limited by configuration (e.g.\ port security) and detected (details in the network security module).
+\paragraph{Sniffing.} A switch should send each frame only to the recipient's port, but if the destination MAC is not in its CAM table\index{CAM table} it sends the frame out of every port.\index{sniffing} \term{MAC flooding} fills the table with fake addresses, so the switch behaves like a hub and the attacker sees all traffic. This follows from a hardware limitation (finite table size), so it cannot be designed away entirely; it must be limited by configuration (e.g.\ port security)\index{port security} and detected (details in the network security module).
 
 \paragraph{Hijacking.} Routing and naming protocols are \enquote{gullible}:
 \begin{itemize}
-    \item \textbf{ARP poisoning} (local): convince hosts that the attacker has the victim's IP address;
-    \item \textbf{BGP poisoning} (global, also called BGP hijacking): announce that the best route to a network goes through the attacker;
-    \item \textbf{pharming}: make the victim resolve a domain name to the attacker's address.
+    \item \term{ARP poisoning} (local): convince hosts that the attacker has the victim's IP address;
+    \item \term{BGP poisoning} (global, also called BGP hijacking):\index{BGP hijacking|idxmain} announce that the best route to a network goes through the attacker;
+    \item \term{pharming}: make the victim resolve a domain name to the attacker's address.
 \end{itemize}
 The Internet protocols (IP, BGP, \dots) were designed by a small cooperative community that wanted things to work quickly, with no security built in: a router simply believed an announcement that a network was reachable through a neighbour. In February 2008 Pakistan Telecom, ordered to block YouTube inside the country, announced a route for part of YouTube's addresses; the announcement leaked to the rest of the Internet, and for about two hours much of the world's YouTube traffic went to Pakistan, where it was discarded.
 
-All of them enable a \textbf{man-in-the-middle} (MITM) attack: the attacker receives the traffic between two parties and can read and modify it before (possibly) forwarding it.
+All of them enable a \textbf{man-in-the-middle} (MITM)\acro{MITM}{Man-in-the-Middle} attack: the attacker receives the traffic between two parties and can read and modify it before (possibly) forwarding it.
 
 \subsubsection{Software}
-Once physical security is ensured, we must guarantee that the software is exactly what we want (the boot chain, from power-on to the running applications, is protected by \emph{Secure Boot}, covered in the computer security module) and that it works correctly. Programming errors are practically inevitable, so keeping software \textbf{up to date} is essential. However, updates themselves are a risk: where do they come from (supply chain attacks, repository poisoning) and have they been tested (CrowdStrike)?
+Once physical security is ensured, we must guarantee that the software is exactly what we want (the boot chain, from power-on to the running applications, is protected by \emph{Secure Boot},\index{Secure Boot} covered in the computer security module) and that it works correctly. Programming errors are practically inevitable, so keeping software \textbf{up to date} is essential. However, updates themselves are a risk: where do they come from (supply chain attacks, repository poisoning) and have they been tested (CrowdStrike)?
 
 \subsection{The vulnerability life cycle}
 
@@ -204,29 +204,29 @@ Once physical security is ensured, we must guarantee that the software is exactl
 \label{fig:vuln-lifecycle}
 \end{figure}
 
-Reading the timeline: the vulnerability is introduced unknowingly ($t_v$) and sits harmlessly as long as no exploit exists. When an exploit is released in the wild ($t_e$), the zero-day window opens: the exploit works, but nobody knows and nobody can design a countermeasure. At some point the vendor or a researcher discovers the flaw ($t_d$) and works on a fix; then it is disclosed publicly ($t_0$) and is no longer a zero-day, so everyone can think of countermeasures, but also every attacker, including the unskilled ones, now knows it. Antivirus vendors release signatures ($t_s$), the vendor releases the patch ($t_p$), and the problem is solved only when every vulnerable system is patched ($t_a$), which in practice is an asymptote rather than an endpoint.
+Reading the timeline: the vulnerability is introduced unknowingly ($t_v$) and sits harmlessly as long as no exploit exists.\index{vulnerability!life cycle|idxmain} When an exploit is released in the wild ($t_e$), the zero-day window opens: the exploit works, but nobody knows and nobody can design a countermeasure. At some point the vendor or a researcher discovers the flaw ($t_d$) and works on a fix; then it is disclosed publicly ($t_0$) and is no longer a zero-day, so everyone can think of countermeasures, but also every attacker, including the unskilled ones, now knows it. Antivirus vendors release signatures ($t_s$), the vendor releases the patch ($t_p$), and the problem is solved only when every vulnerable system is patched ($t_a$), which in practice is an asymptote rather than an endpoint.
 
 \begin{definition}[Zero-day]
-A \textbf{zero-day vulnerability} is unknown to those who should be interested in mitigating it, first of all the vendor, so no patch exists and it is highly exploitable. A \textbf{zero-day attack} exploits it before public disclosure ($t_e$ to $t_0$).
+A \term{zero-day vulnerability} is unknown to those who should be interested in mitigating it, first of all the vendor, so no patch exists and it is highly exploitable. A \term{zero-day attack} exploits it before public disclosure ($t_e$ to $t_0$).
 \end{definition}
 
 A researcher who finds a vulnerability reports it; an attacker who finds it keeps it secret and builds an exploit, which is why zero-days are so valuable. AI agents that can scan enormous code bases for vulnerabilities make this race faster on both sides.
 
 \begin{definition}[Window of exposure, window of opportunity]
-The \textbf{window of exposure} (\cref{fig:vuln-lifecycle}) runs from the introduction of the vulnerability ($t_v$) to the completion of patch deployment ($t_a$): the whole time the system is vulnerable. The \textbf{window of opportunity} (Prandini's definition) is the part of it in which attackers can actually strike: from the first active exploit ($t_e$) to the moment the patch has been released \emph{and applied} ($t_a$).
+The \term{window of exposure} (\cref{fig:vuln-lifecycle}) runs from the introduction of the vulnerability ($t_v$) to the completion of patch deployment ($t_a$): the whole time the system is vulnerable. The \term{window of opportunity} (Prandini's definition) is the part of it in which attackers can actually strike: from the first active exploit ($t_e$) to the moment the patch has been released \emph{and applied} ($t_a$).
 \end{definition}
 
 According to the slides, the window of opportunity grew from 54 days on average in 2005 to almost 12 months in 2014. The paper behind the figure gives a comparable measure: the zero-day attacks it identified lasted 312 days on average before disclosure.
 
 \begin{remark}
-Prandini's slide calls any attack inside the window of opportunity a zero-day attack. The figure, following Bilge and Dumitraș, reserves the term for attacks before public disclosure ($t_e$ to $t_0$) and calls the later ones follow-on attacks; these notes use the latter convention.
+Prandini's slide calls any attack inside the window of opportunity a zero-day attack. The figure, following Bilge and Dumitraș, reserves the term for attacks before public disclosure ($t_e$ to $t_0$) and calls the later ones follow-on attacks;\index{follow-on attack|idxmain} these notes use the latter convention.
 \end{remark}
 
 \begin{remark}
 Attacks \emph{intensify} after disclosure, because everyone learns of the vulnerability: mass scans typically start about 15 minutes after a CVE is published (slides), and Bilge and Dumitraș measured the volume of attacks growing by up to five orders of magnitude. Patching late is therefore very dangerous.
 \end{remark}
 
-Vulnerabilities are actively hunted by research teams (e.g.\ Google Project Zero), through bug bounty programmes, and by brokers that buy exploits to resell them (Zerodium, which the slide lists among the bounty programmes). Ready-made exploits are collected in public archives (Exploit-DB, Packet Storm), and sites such as CVE Details index the known vulnerabilities.
+Vulnerabilities are actively hunted by research teams (e.g.\ Google Project Zero), through bug bounty programmes,\index{bug bounty} and by brokers that buy exploits to resell them (Zerodium, which the slide lists among the bounty programmes). Ready-made exploits are collected in public archives (Exploit-DB,\index{Exploit-DB} Packet Storm), and sites such as CVE Details index the known vulnerabilities.
 
 \subsection{Coordinated Vulnerability Disclosure}
 
@@ -238,7 +238,7 @@ Why publish vulnerabilities at all, if attackers read the announcements too? Dis
 Disclosing \emph{too early} (before the vendor had time to prepare a fix) prolongs the period of follow-on attacks; \emph{never} disclosing leaves victims unaware. Coordination balances the two.
 
 \begin{definition}[Coordinated Vulnerability Disclosure, CVD]
-Whoever discovers a vulnerability reports it confidentially to the vendor or operator, with the information needed to verify it, and allows reasonable time to prepare fixes or mitigations before any details are published. Goal: reduce the risk for users and give them the information they need to protect themselves.
+Whoever discovers a vulnerability reports it confidentially to the vendor or operator, with the information needed to verify it, and allows reasonable time to prepare fixes or mitigations before any details are published.\acro{CVD}{Coordinated Vulnerability Disclosure} Goal: reduce the risk for users and give them the information they need to protect themselves.
 \end{definition}
 
 \begin{table}[H]
@@ -259,38 +259,38 @@ Phase & Main participant & Outcome \\
 \end{tabular}
 \end{table}
 
-A disclosure is characterised by \emph{recipients} (vendor, selected parties, or the public), \emph{timing} (relative to the remedies and the deadline), and \emph{level of detail} (essential information or full technical description).
+A disclosure\index{vulnerability!disclosure} is characterised by \emph{recipients} (vendor, selected parties, or the public), \emph{timing} (relative to the remedies and the deadline), and \emph{level of detail} (essential information or full technical description).
 
 \begin{itemize}
-    \item \textbf{Private} disclosure: to selected recipients. \textbf{Public}: publicly accessible. \textbf{Partial}: only part of the information. \textbf{Non-disclosure}: never published.
-    \item \textbf{Full disclosure}: complete technical details, often with a PoC. Historically, it meant publishing \emph{without waiting} for the patch.
-    \item \textbf{Embargo}: period of confidentiality before publication. \textbf{Disclosure deadline}: planned publication date (e.g.\ 90 days in the CERT-EU policy). It can be brought forward (active exploitation, uncooperative vendor) or extended (concrete progress on the fix).
+    \item \textbf{Private} disclosure: to selected recipients. \textbf{Public}: publicly accessible. \textbf{Partial}: only part of the information. \term[non-disclosure]{Non-disclosure}: never published.
+    \item \term[full disclosure]{Full disclosure}: complete technical details, often with a PoC. Historically, it meant publishing \emph{without waiting} for the patch.
+    \item \term[embargo]{Embargo}: period of confidentiality before publication. \term[disclosure deadline]{Disclosure deadline}: planned publication date (e.g.\ 90 days in the CERT-EU policy). It can be brought forward (active exploitation, uncooperative vendor) or extended (concrete progress on the fix).
 \end{itemize}
 
 \begin{definition}[Remediation vs mitigation]
-\textbf{Remediation} (fix) \emph{eliminates} the vulnerability, e.g.\ a patch that corrects the code. \textbf{Mitigation} (workaround) \emph{reduces} the risk or its effects without necessarily eliminating the vulnerability, e.g.\ disabling a feature or restricting access.
+\term[remediation]{Remediation} (fix) \emph{eliminates} the vulnerability, e.g.\ a patch\index{patch} that corrects the code. \term[mitigation]{Mitigation} (workaround) \emph{reduces} the risk or its effects without necessarily eliminating the vulnerability, e.g.\ disabling a feature or restricting access.
 \end{definition}
 
 \paragraph{Supporting artefacts.}
 \begin{itemize}
-    \item \emph{Vulnerability report}: problem, affected systems, reproduction, impact. \emph{Triage}: validity check and priority. \emph{Security advisory}: information on the flaw, updates, and mitigations for users.
-    \item \emph{VDP} (Vulnerability Disclosure Policy/Program): the policy document (scope, rules, expected responses) and the people and procedures that handle reports. \texttt{security.txt} (RFC 9116), served at \texttt{/.well-known/security.txt}, makes contacts and policy easy to find.
-    \item \emph{Bug bounty}: reward for valid reports (optional). \emph{Safe harbor}: declared protection for good-faith research within the policy.
-    \item Standards: ISO/IEC 29147 (disclosure), ISO/IEC 30111 (handling).
+    \item \emph{Vulnerability report}: problem, affected systems, reproduction, impact. \emph{Triage}: validity check and priority. \emph{Security advisory}:\index{security advisory|idxmain} information on the flaw, updates, and mitigations for users.
+    \item \emph{VDP} (Vulnerability Disclosure Policy/Program):\acro{VDP}{Vulnerability Disclosure Policy} the policy document (scope, rules, expected responses) and the people and procedures that handle reports. \texttt{security.txt}\idxcmd{security.txt} (RFC 9116), served at \texttt{/.well-known/security.txt}, makes contacts and policy easy to find.
+    \item \emph{Bug bounty}:\index{bug bounty|idxmain} reward for valid reports (optional). \emph{Safe harbor}:\index{safe harbour|idxmain} declared protection for good-faith research within the policy.
+    \item Standards: ISO/IEC 29147 (disclosure),\index{ISO/IEC 29147} ISO/IEC 30111 (handling).\index{ISO/IEC 30111}
 \end{itemize}
 
 \begin{definition}[CVE, CWE, CVSS]
 \leavevmode
 \begin{itemize}
-    \item \textbf{CVE} (Common Vulnerabilities and Exposures): unique identifier of a \emph{specific} known vulnerability in software or hardware, e.g.\ CVE-2026-109618; the entry says which products are affected and describes the flaw. Managed by MITRE, with bodies such as the US National Vulnerability Database (NVD) enriching the entries. \enquote{Which vulnerability?}
-    \item \textbf{CWE} (Common Weakness Enumeration): \emph{category} of the type of weakness, e.g.\ CWE-89, SQL injection. \enquote{What kind of problem?}
-    \item \textbf{CVSS} (Common Vulnerability Scoring System): characteristics and technical \emph{severity score}. \enquote{How severe, technically?} It is summarised as a score from 0 to 10, or expressed as a vector string detailing the sub-aspects: how the vulnerability is reached (local or across the planet), how easy it is to trigger, which preconditions or privileges are needed, and what the attacker can do (take the system down, make it execute arbitrary actions, \dots).
+    \item \textbf{CVE} (Common Vulnerabilities and Exposures):\acro{CVE}{Common Vulnerabilities and Exposures} unique identifier of a \emph{specific} known vulnerability in software or hardware, e.g.\ CVE-2026-109618; the entry says which products are affected and describes the flaw. Managed by MITRE, with bodies such as the US National Vulnerability Database (NVD)\acro{NVD}{National Vulnerability Database} enriching the entries. \enquote{Which vulnerability?}
+    \item \textbf{CWE} (Common Weakness Enumeration):\acro{CWE}{Common Weakness Enumeration} \emph{category} of the type of weakness, e.g.\ CWE-89, SQL injection. \enquote{What kind of problem?}
+    \item \textbf{CVSS} (Common Vulnerability Scoring System):\acro{CVSS}{Common Vulnerability Scoring System} characteristics and technical \emph{severity score}. \enquote{How severe, technically?} It is summarised as a score from 0 to 10, or expressed as a vector string detailing the sub-aspects: how the vulnerability is reached (local or across the planet), how easy it is to trigger, which preconditions or privileges are needed, and what the attacker can do (take the system down, make it execute arbitrary actions, \dots).
 \end{itemize}
 Operational priority also depends on the context of the affected system, not only on the CVSS score.
 \end{definition}
 
 \begin{example}[Reading a CVSS vector]
-Beyond the slides. Take the vector
+Beyond the slides. Take the vector\index{CVSS!vector}
 \begin{center}
 \texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H}
 \end{center}
@@ -300,7 +300,7 @@ It describes a flaw reachable over the network (\texttt{AV:N}), easy to trigger 
 Attackers monitor the public CVE feeds and start mass scans for a new vulnerability within minutes of its publication, often before knowing whether it is really exploitable. A CVE can be published even when no exploit exists. The number of CVEs published per year has been growing roughly exponentially: about 50{,}000 in 2025 on the chart shown in class, almost eight times as many as in 2016.
 
 \begin{remark}[Terminology]
-Romandini calls the community norm of publishing every vulnerability \enquote{full disclosure}, but the process he describes (private report to the developers, about 90 days to prepare a patch, then publication) is \emph{coordinated} disclosure. In the strict sense, full disclosure means publishing all details, historically without waiting for the patch.
+Romandini calls the community norm of publishing every vulnerability \enquote{full disclosure},\index{full disclosure} but the process he describes (private report to the developers, about 90 days to prepare a patch, then publication) is \emph{coordinated} disclosure. In the strict sense, full disclosure means publishing all details, historically without waiting for the patch.
 \end{remark}
 
 \begin{remark}[An evolving scenario]
@@ -308,8 +308,8 @@ Respecting an embargo is a matter of courtesy, not law. Generative AI makes it e
 \end{remark}
 
 \begin{example}[PHP2Shell, October 2026]
-A real vulnerability life cycle, summarised in \cref{tab:php2shell}.
-Why it was an earthquake: PHP powers about 69\% of the world's websites (slides), and the flaws allow \emph{unauthenticated remote code execution}: any server can be made to run code chosen by the attacker without any credentials. With no antivirus signature and no patch, the only mitigation was to make the services unreachable, by attackers \emph{and by everyone}: Unibo deliberately sacrificed \emph{availability} to protect integrity and confidentiality. A departmental application running on a PHP version too old to receive a patch was still offline weeks later.
+A real vulnerability life cycle, summarised in \cref{tab:php2shell}.\index{PHP2Shell|idxmain}
+Why it was an earthquake: PHP powers about 69\% of the world's websites (slides), and the flaws allow \emph{unauthenticated remote code execution}:\index{remote code execution|idxmain} any server can be made to run code chosen by the attacker without any credentials. With no antivirus signature and no patch, the only mitigation was to make the services unreachable, by attackers \emph{and by everyone}: Unibo deliberately sacrificed \emph{availability} to protect integrity and confidentiality. A departmental application running on a PHP version too old to receive a patch was still offline weeks later.
 
 The case also shows zero-day and follow-on attacks in numbers. According to Cloudflare's CEO (the post is on Romandini's slides), its network saw thousands of exploitation attempts in the 10 hours \emph{before} the announcement, tens of thousands in the 45 minutes after it, hundreds of thousands within two hours, and millions a day later.
 \end{example}
@@ -340,7 +340,7 @@ $t_a$ & 21 Oct 19:00 -- 22 Oct 11:30 & Unibo restores the most critical applicat
 \end{remark}
 
 \begin{remark}[Why 9.2 and not 10]
-According to Prandini, what keeps the score below 10 is that the code runs with the privileges of the web server, which (hopefully) is not root. Beyond the slides: CVSS does not work quite like that. In version 4.0 a score of 10 requires a high impact on \emph{other} systems too, beyond the vulnerable one; an unauthenticated remote code execution confined to the vulnerable server scores 9.3, and 9.2 when exploitation depends on some condition the attacker does not control. Running the web server as an unprivileged user remains essential, because it limits what the injected code can do.
+According to Prandini, what keeps the score below 10 is that the code runs with the privileges of the web server, which (hopefully) is not root. Beyond the slides: CVSS does not work quite like that.\index{CVSS} In version 4.0 a score of 10 requires a high impact on \emph{other} systems too, beyond the vulnerable one; an unauthenticated remote code execution confined to the vulnerable server scores 9.3, and 9.2 when exploitation depends on some condition the attacker does not control. Running the web server as an unprivileged user remains essential, because it limits what the injected code can do.
 \end{remark}
 
 \begin{remark}
@@ -349,11 +349,11 @@ Romandini described the disclosure as coming \enquote{roughly 90 days} after the
 
 \subsection{Securing a system: the NIST Cybersecurity Framework}
 
-The \textbf{NIST CSF 2.0} \cite{nistcsf2024} describes high-level cybersecurity \emph{outcomes} (what to achieve, not how) for organisations of any sector and size.
+The \textbf{NIST CSF 2.0}\acro{NIST}{National Institute of Standards and Technology}\acro[NIST CSF]{CSF}{Cybersecurity Framework} \cite{nistcsf2024} describes high-level cybersecurity \emph{outcomes} (what to achieve, not how) for organisations of any sector and size.
 \begin{itemize}
     \item Structure of the Core: \emph{Functions} $\to$ \emph{Categories} $\to$ \emph{Subcategories}, each with an identifier (e.g.\ ID.RA-01: \enquote{Vulnerabilities in assets are identified, validated, and recorded}).
-    \item \emph{Profiles} describe the current vs target state; \emph{Tiers} describe how rigorous risk management is (four levels, from Partial to Adaptive).
-    \item Six Functions, addressed concurrently (\cref{fig:csf-functions}): \textbf{Govern} at the centre (strategy, roles, policy, oversight, supply-chain risk), surrounded by \textbf{Identify}, \textbf{Protect}, \textbf{Detect}, \textbf{Respond}, \textbf{Recover}. The path is circular: when you finish, you start again.
+    \item \emph{Profiles}\index{NIST CSF!profile} describe the current vs target state; \emph{Tiers}\index{NIST CSF!tier} describe how rigorous risk management is (four levels, from Partial to Adaptive).
+    \item Six Functions, addressed concurrently (\cref{fig:csf-functions}): \term[NIST CSF!Govern]{Govern} at the centre (strategy, roles, policy, oversight, supply-chain risk), surrounded by \term[NIST CSF!Identify]{Identify}, \term[NIST CSF!Protect]{Protect}, \term[NIST CSF!Detect]{Detect}, \term[NIST CSF!Respond]{Respond}, \term[NIST CSF!Recover]{Recover}. The path is circular: when you finish, you start again.
 \end{itemize}
 
 \begin{figure}[H]
@@ -378,19 +378,19 @@ The CSF states \emph{what} to achieve and leaves organisations free to choose \e
 \end{remark}
 
 \begin{remark}[The Italian framework]
-The NIST CSF was designed for the US market, made of large companies. Italy is a constellation of micro, small, and medium enterprises, so the national cybersecurity lab of the academic community (CINI), together with the national authorities (today ACN, the National Cybersecurity Agency), derived the \emph{Framework Nazionale per la Cybersecurity e la Data Protection}. It keeps the NIST structure and adds \textbf{contextualisation}: requirements are collected from sector associations (e.g.\ of small woodworking or metalworking shops) instead of asking each micro-company, and each context receives only the relevant subset of subcategories, plus aspects that the NIST framework does not cover at all.
+The NIST CSF was designed for the US market, made of large companies. Italy is a constellation of micro, small, and medium enterprises, so the national cybersecurity lab of the academic community (CINI), together with the national authorities (today ACN, the National Cybersecurity Agency),\acro{ACN}{Agenzia per la Cybersicurezza Nazionale} derived the \emph{Framework Nazionale per la Cybersecurity e la Data Protection}.\index{Framework Nazionale per la Cybersecurity e la Data Protection|idxmain} It keeps the NIST structure and adds \term{contextualisation}: requirements are collected from sector associations (e.g.\ of small woodworking or metalworking shops) instead of asking each micro-company, and each context receives only the relevant subset of subcategories, plus aspects that the NIST framework does not cover at all.
 \end{remark}
 
 \subsubsection{Identify}
-\enquote{The organization's current cybersecurity risks are understood.} You cannot protect what you do not know (just as, in science and engineering, you cannot control what you cannot measure). It is one of the trickiest parts: it means knowing everything about the system (people, computers, appliances, connections, processes) and also the \emph{external} threats, i.e.\ which actors are likely to be interested in attacking you. Categories: Asset Management (ID.AM), Risk Assessment (ID.RA), Improvement (ID.IM).
+\enquote{The organization's current cybersecurity risks are understood.}\index{NIST CSF!Identify|idxmain} You cannot protect what you do not know (just as, in science and engineering, you cannot control what you cannot measure). It is one of the trickiest parts: it means knowing everything about the system (people, computers, appliances, connections, processes) and also the \emph{external} threats, i.e.\ which actors are likely to be interested in attacking you. Categories: Asset Management (ID.AM), Risk Assessment (ID.RA), Improvement (ID.IM).
 \begin{itemize}
-    \item \emph{Assets}: inventories of hardware, software, services, data, and data flows, prioritised by criticality.
-    \item \emph{Threats} (internal and external, informed by threat intelligence) and \emph{vulnerabilities} (identified, validated, recorded).
+    \item \emph{Assets}:\index{asset inventory} inventories of hardware, software, services, data, and data flows, prioritised by criticality.
+    \item \emph{Threats} (internal and external, informed by threat intelligence)\index{threat intelligence} and \emph{vulnerabilities} (identified, validated, recorded).
     \item \emph{Risk}: likelihood and impact of threats exploiting vulnerabilities; responses chosen, prioritised, and tracked.
     \item \emph{Improvement}: lessons from tests, exercises, and operations.
 \end{itemize}
 
-\paragraph{Risk model (NIST SP 800-30).} Risk is a function of the degree of harm and of its likelihood (\cref{fig:risk-model}). The likelihood depends on the source's capability and intent and on the vulnerability's severity, mitigated by the effectiveness of the security controls in place; risk combines impact and likelihood, as in the formula of \cref{sec:security-basics}.
+\paragraph{Risk model (NIST SP 800-30).} Risk is a function of the degree of harm and of its likelihood (\cref{fig:risk-model}).\index{risk model}\index{NIST SP 800-30} The likelihood depends on the source's capability and intent and on the vulnerability's severity, mitigated by the effectiveness of the security controls in place; risk combines impact and likelihood, as in the formula of \cref{sec:security-basics}.
 
 \begin{figure}[H]
 \centering
@@ -413,24 +413,24 @@ The NIST CSF was designed for the US market, made of large companies. Italy is a
 \label{fig:risk-model}
 \end{figure}
 
-\paragraph{Offensive security.} Putting yourself in the attacker's shoes to check whether vulnerabilities exist, estimate the real impact of attacks, and test countermeasures.
+\paragraph{Offensive security.} Putting yourself in the attacker's shoes to check whether vulnerabilities exist, estimate the real impact of attacks, and test countermeasures.\index{offensive security|idxmain}
 
 \begin{warning}[Permission first]
-Never test resources that are not your own without explicit permission, and only within agreed \emph{rules of engagement}: there can be legal consequences, unforeseen effects even in good faith, and effects on the networks crossed to reach the target. When a company hires a penetration tester, about a third of the time goes into drafting the contract: the perimeter, what is and is not allowed, and how to behave when something is discovered.
+Never test resources that are not your own without explicit permission, and only within agreed \emph{rules of engagement}:\index{rules of engagement|idxmain} there can be legal consequences, unforeseen effects even in good faith, and effects on the networks crossed to reach the target. When a company hires a penetration tester, about a third of the time goes into drafting the contract: the perimeter, what is and is not allowed, and how to behave when something is discovered.
 \end{warning}
 
 \begin{example}[An escalation dilemma]
-A bank asks for a stealthy test, to see whether its own defence team notices the attack. The tester discovers a vulnerability exposing millions of credit card numbers. Staying silent may let a real attacker exploit it first; speaking up spoils the test. The contract must define an \emph{escalation process} in advance: whom to contact, and how, without the tester being held liable if the company then decides to go on.
+A bank asks for a stealthy test, to see whether its own defence team notices the attack. The tester discovers a vulnerability exposing millions of credit card numbers. Staying silent may let a real attacker exploit it first; speaking up spoils the test. The contract must define an \emph{escalation process}\index{escalation process} in advance: whom to contact, and how, without the tester being held liable if the company then decides to go on.
 \end{example}
 
-Testing has a conceptual limit: \textbf{coverage}. The absence of problems cannot be proven; we can only stress the system as thoroughly as possible. Three levels of depth:
+Testing has a conceptual limit: \term[test coverage]{coverage}. The absence of problems cannot be proven; we can only stress the system as thoroughly as possible. Three levels of depth:
 \begin{itemize}
-    \item \textbf{Vulnerability Assessment} (VA): scanners and configuration/code reviews find \emph{known} weaknesses. Typically you fingerprint the system as precisely as possible (e.g.\ Linux kernel 6.8, Apache 2.4, PHP 7.3) and look up those versions in the CVE databases. It is almost harmless, but it does not go further: it cannot find zero-days, cannot tell the real impact without trying to exploit, and ignores the system's specifics, so false positives happen (e.g.\ a service declares a vulnerable version but has been patched).
-    \item \textbf{Penetration Testing} (PT): a human tester goes as far as possible by actually exploiting vulnerabilities. Exploitation confirms them and can reveal new, deeper ones. More realistic and detailed, but \emph{risky}.
-    \item \textbf{Red Team operations}: realistic attack simulations that also test whether Detect and Respond notice the attack.
+    \item \textbf{Vulnerability Assessment} (VA):\acro{VA}{Vulnerability Assessment} scanners and configuration/code reviews find \emph{known} weaknesses. Typically you fingerprint the system as precisely as possible (e.g.\ Linux kernel 6.8, Apache 2.4, PHP 7.3) and look up those versions in the CVE databases. It is almost harmless, but it does not go further: it cannot find zero-days, cannot tell the real impact without trying to exploit, and ignores the system's specifics, so false positives\index{false positive} happen (e.g.\ a service declares a vulnerable version but has been patched).
+    \item \textbf{Penetration Testing} (PT):\acro{PT}{Penetration Testing} a human tester goes as far as possible by actually exploiting vulnerabilities. Exploitation confirms them and can reveal new, deeper ones. More realistic and detailed, but \emph{risky}.
+    \item \term[red team]{Red Team operations}: realistic attack simulations that also test whether Detect and Respond notice the attack.
 \end{itemize}
 
-The phases of a penetration test are those of \cref{fig:pt-phases}:
+The phases of a penetration test\index{PT!phases} are those of \cref{fig:pt-phases}:
 
 \begin{figure}[H]
 \centering
@@ -455,7 +455,7 @@ The phases of a penetration test are those of \cref{fig:pt-phases}:
     \item \textbf{Reporting}: runs alongside all the other phases.
 \end{itemize}
 
-Test types depend on how much the attacker knows about the target and how much the target knows about the test (OSSTMM):
+Test types\index{PT!types} depend on how much the attacker knows about the target and how much the target knows about the test (OSSTMM):\index{OSSTMM}
 
 \begin{table}[H]
 \centering
@@ -476,45 +476,45 @@ Reversal         & full    & no \\
 \end{table}
 
 \begin{remark}
-Blind tests may look more realistic, but they waste the expert's time on information gathering that is better spent on the truly hidden details. When possible, tests run on a \emph{replica} of the target, but some systems are too complex or too critical to replicate faithfully. This matters most for industrial (OT) systems: actually exploiting a flaw that crashes the control system of a power grid, or leaves a valve stuck in a chemical plant, can black out a city or cause an explosion. One builds a \emph{digital twin}, a virtual model of the plant, and tests that instead, but the model may be wrong, especially when PLCs run proprietary stacks whose internals are unknown: you risk testing something that is not the real thing.
+Blind tests may look more realistic, but they waste the expert's time on information gathering that is better spent on the truly hidden details. When possible, tests run on a \emph{replica} of the target, but some systems are too complex or too critical to replicate faithfully. This matters most for industrial (OT) systems:\acro{OT}{Operational Technology} actually exploiting a flaw that crashes the control system of a power grid, or leaves a valve stuck in a chemical plant, can black out a city or cause an explosion. One builds a \emph{digital twin},\index{digital twin|idxmain} a virtual model of the plant, and tests that instead, but the model may be wrong, especially when PLCs run proprietary stacks whose internals are unknown: you risk testing something that is not the real thing.
 \end{remark}
 
-Following a \textbf{methodology} makes tests consistent, repeatable, and unbiased: OSSTMM (open, general), OWASP (its testing guide for web applications), PCI DSS \S11.3 (payment sector; the requirement on penetration testing is 11.4 since version 4.0 of the standard), NIST SP 800-115 (US government standard), ISSAF (no longer actively developed).
+Following a \textbf{methodology} makes tests consistent, repeatable, and unbiased: OSSTMM\acro{OSSTMM}{Open Source Security Testing Methodology Manual} (open, general), OWASP\acro{OWASP}{Open Worldwide Application Security Project} (its testing guide for web applications), PCI DSS\acro{PCI DSS}{Payment Card Industry Data Security Standard} \S11.3 (payment sector; the requirement on penetration testing is 11.4 since version 4.0 of the standard), NIST SP 800-115\index{NIST SP 800-115} (US government standard), ISSAF\acro{ISSAF}{Information Systems Security Assessment Framework} (no longer actively developed).
 
 \subsubsection{Protect}
-\enquote{Safeguards to manage the organization's cybersecurity risks are used.} Lower the likelihood of adverse events and limit their impact. Categories: Identity Management, Authentication and Access Control (PR.AA), Awareness and Training (PR.AT), Data Security (PR.DS), Platform Security (PR.PS), Technology Infrastructure Resilience (PR.IR).
+\enquote{Safeguards to manage the organization's cybersecurity risks are used.}\index{NIST CSF!Protect|idxmain} Lower the likelihood of adverse events and limit their impact. Categories: Identity Management, Authentication and Access Control (PR.AA), Awareness and Training (PR.AT), Data Security (PR.DS), Platform Security (PR.PS), Technology Infrastructure Resilience (PR.IR).
 \begin{itemize}
-    \item \textbf{System access control}, the keystone of protection, follows the \textbf{AAA} approach: \emph{authentication} (only legitimate users: MFA, certificates; plus identity and credential management, i.e.\ provisioning and revocation), \emph{authorisation} (what each user may do, following \emph{least privilege} and \emph{separation of duties}), and \emph{accountability} or auditing, elsewhere also called \emph{accounting} (logs of what happens, to notice suspicious activity and, after an incident, to discover that a rule was too permissive and refine the policy); plus physical access control.
-    \item \textbf{Network access control}: segmentation, firewalls, DMZs, VPNs, 802.1X. \textbf{Zero trust}: no trust based on network location alone; a policy decision point and a policy enforcement point decide every access, per session.
+    \item \textbf{System access control},\index{access control} the keystone of protection, follows the \textbf{AAA}\acro{AAA}{Authentication, Authorisation, Accountability} approach: \emph{authentication}\index{authentication} (only legitimate users: MFA, certificates; plus identity and credential management, i.e.\ provisioning and revocation), \emph{authorisation}\index{authorisation} (what each user may do, following \emph{least privilege}\index{least privilege} and \emph{separation of duties}),\index{separation of duties} and \emph{accountability}\index{accountability} or auditing, elsewhere also called \emph{accounting} (logs of what happens, to notice suspicious activity and, after an incident, to discover that a rule was too permissive and refine the policy); plus physical access control.
+    \item \textbf{Network access control}: segmentation,\index{network segmentation} firewalls, DMZs, VPNs, 802.1X. \term[zero trust]{Zero trust}: no trust based on network location alone; a policy decision point and a policy enforcement point decide every access, per session.
     \item \textbf{Data protection} at rest, in transit, and in use: confidentiality via encryption (disks, databases, backups; TLS, IPsec, SSH); integrity via hashes, MACs, digital signatures, code signing; key management; tested backups; configuration management.
-    \item \textbf{Other measures}: hardening and secure baselines (remove unneeded services), patch management, malware prevention (allow-listing, EDR), secure development, filtering (e-mail, web, IPS, DoS protection), awareness training.
+    \item \textbf{Other measures}: hardening\index{hardening} and secure baselines (remove unneeded services), patch management,\index{patch management} malware prevention (allow-listing, EDR), secure development, filtering (e-mail, web, IPS, DoS protection), awareness training.
 \end{itemize}
 
 \subsubsection{Detect}
-\enquote{Possible cybersecurity attacks and compromises are found and analyzed.} For lack of time, money, skills, or by mistake, it is never possible to implement every protective measure, and some attacks will get through, so they must be found in time. Categories: Continuous Monitoring (DE.CM), Adverse Event Analysis (DE.AE).
+\enquote{Possible cybersecurity attacks and compromises are found and analyzed.}\index{NIST CSF!Detect|idxmain} For lack of time, money, skills, or by mistake, it is never possible to implement every protective measure, and some attacks will get through, so they must be found in time. Categories: Continuous Monitoring (DE.CM), Adverse Event Analysis (DE.AE).
 \begin{itemize}
-    \item \textbf{Continuous monitoring} of networks (IDS, flow analysis), hosts and data (EDR, host IDS, file integrity monitoring), personnel activity, service providers, and the physical environment. Logs are collected centrally, e.g.\ in a \emph{SIEM}.
-    \item \textbf{Adverse event analysis}: correlate multiple sources, integrate threat intelligence, estimate impact and scope. \emph{Signatures} catch known attacks; \emph{anomaly detection} also finds unknown ones but with more false positives; \emph{threat hunting} searches proactively. An incident is declared when events meet defined criteria.
+    \item \term[continuous monitoring]{Continuous monitoring} of networks (IDS,\acro{IDS}{Intrusion Detection System} flow analysis), hosts and data (EDR, host IDS, file integrity monitoring), personnel activity, service providers, and the physical environment. Logs are collected centrally, e.g.\ in a \emph{SIEM}.\acro{SIEM}{Security Information and Event Management}
+    \item \textbf{Adverse event analysis}: correlate multiple sources, integrate threat intelligence,\index{threat intelligence} estimate impact and scope. \emph{Signatures}\index{signature-based detection} catch known attacks; \emph{anomaly detection}\index{anomaly detection} also finds unknown ones but with more false positives; \emph{threat hunting}\index{threat hunting} searches proactively. An incident is declared when events meet defined criteria.
 \end{itemize}
 
 \subsubsection{Respond}
-\enquote{Actions regarding a detected cybersecurity incident are taken.} Contain the effects following plans prepared and tested in advance: the worst thing that can happen is not knowing what to do and, under pressure, doing exactly the wrong thing. At the end of the response you should know what happened and why, i.e.\ which shortcomings of Identify and Protect let the attack succeed. Categories: Incident Management (RS.MA), Analysis (RS.AN), Reporting and Communication (RS.CO), Mitigation (RS.MI).
+\enquote{Actions regarding a detected cybersecurity incident are taken.}\index{NIST CSF!Respond|idxmain} Contain the effects following plans prepared and tested in advance: the worst thing that can happen is not knowing what to do and, under pressure, doing exactly the wrong thing. At the end of the response you should know what happened and why, i.e.\ which shortcomings of Identify and Protect let the attack succeed. Categories: Incident Management (RS.MA), Analysis (RS.AN), Reporting and Communication (RS.CO), Mitigation (RS.MI).
 
-In NIST SP 800-61r3, Govern, Identify, and Protect are \emph{preparation}; Detect, Respond, and Recover \emph{are} incident response; lessons learned feed Improvement (this replaces the older cycle: preparation, detection and analysis, containment/eradication/recovery, post-incident activity).
+In NIST SP 800-61r3,\index{NIST SP 800-61} Govern, Identify, and Protect are \emph{preparation}; Detect, Respond, and Recover \emph{are} incident response;\index{incident response} lessons learned feed Improvement (this replaces the older cycle: preparation, detection and analysis, containment/eradication/recovery, post-incident activity).
 \begin{itemize}
-    \item \textbf{Manage and analyse}: execute the response plan; triage, prioritise, and escalate (not first-come, first-served); find the root cause and magnitude; \emph{preserve evidence} with integrity and provenance (chain of custody); notify stakeholders and authorities (GDPR: 72\,h; NIS2: early warning within 24\,h, full notification within 72\,h); e.g.\ after a data leak the people concerned must be told, so they can expect a wave of phishing.
-    \item \textbf{Containment}: prevent the incident from spreading (isolate hosts or segments, disable accounts, block addresses), without destroying evidence.
-    \item \textbf{Eradication}: remove the attacker's foothold (malware, persistence, breached accounts) and fix all exploited vulnerabilities on every affected host.
+    \item \textbf{Manage and analyse}: execute the response plan; triage, prioritise, and escalate (not first-come, first-served); find the root cause and magnitude; \emph{preserve evidence} with integrity and provenance (chain of custody);\index{chain of custody} notify stakeholders and authorities (GDPR:\acro{GDPR}{General Data Protection Regulation} 72\,h; NIS2:\index{NIS2} early warning within 24\,h, full notification within 72\,h); e.g.\ after a data leak the people concerned must be told, so they can expect a wave of phishing.
+    \item \term[containment]{Containment}: prevent the incident from spreading (isolate hosts or segments, disable accounts, block addresses), without destroying evidence.
+    \item \term[eradication]{Eradication}: remove the attacker's foothold (malware, persistence, breached accounts) and fix all exploited vulnerabilities on every affected host.
 \end{itemize}
 
 \subsubsection{Recover}
-\enquote{Assets and operations affected by a cybersecurity incident are restored.} Categories: Incident Recovery Plan Execution (RC.RP), Recovery Communication (RC.CO).
+\enquote{Assets and operations affected by a cybersecurity incident are restored.}\index{NIST CSF!Recover|idxmain} Categories: Incident Recovery Plan Execution (RC.RP), Recovery Communication (RC.CO).
 \begin{itemize}
-    \item Prioritise recovery by business criticality against the agreed \emph{recovery time} and \emph{recovery point objectives} (RTO, RPO).
+    \item Prioritise recovery by business criticality against the agreed \emph{recovery time} and \emph{recovery point objectives} (RTO, RPO).\acro{RTO}{Recovery Time Objective}\acro{RPO}{Recovery Point Objective}
     \item Verify the integrity of backups \emph{before} restoring; restore, verify, and confirm normal operation.
     \item Declare the end of recovery and write an after-action report; communicate with approved messages.
     \item \emph{Tactical} recovery executes the playbook; \emph{strategic} recovery improves all Functions with the lessons learned.
-    \item Recovery planning is part of \emph{business continuity}: even a very impactful attack must not take the company down forever.
+    \item Recovery planning is part of \emph{business continuity}:\index{business continuity} even a very impactful attack must not take the company down forever.
 \end{itemize}
 
 \begin{table}[H]

@@ -4,18 +4,18 @@
 
 \subsection{Public-key cryptography}
 
-Symmetric encryption needs a shared secret key, and that key has to be exchanged beforehand. Public-key (asymmetric) cryptography removes this need: each party owns a \emph{key pair}, a \textbf{public key} that can be given to anyone and a \textbf{private key} that never leaves its owner. The two keys are mathematically linked, but going from the public key to the private one must be infeasible.
+Symmetric encryption needs a shared secret key, and that key has to be exchanged beforehand. Public-key (asymmetric) cryptography\index{asymmetric cryptography} removes this need: each party owns a \emph{key pair},\index{key pair|idxmain} a \term{public key} that can be given to anyone and a \term{private key} that never leaves its owner. The two keys are mathematically linked, but going from the public key to the private one must be infeasible.
 
 \begin{definition}[One-way trapdoor function]
-A function that is easy to compute but infeasible to invert, \emph{unless} some extra secret information (the \emph{trapdoor}) is known. With the trapdoor, inverting becomes easy.
+A function that is easy to compute but infeasible to invert, \emph{unless} some extra secret information (the \emph{trapdoor}) is known.\index{one-way trapdoor function|idxmain} With the trapdoor, inverting becomes easy.
 \end{definition}
 
-Every public-key cryptosystem starts from such a function: anyone can compute it in the forward direction using the public key, and only the owner of the trapdoor (the private key) can invert it. RSA (Rivest, Shamir, Adleman, 1978 \cite{rsa1978}) was one of the first practical public-key systems and is still widely used. Its trapdoor comes from number theory: multiplying two large primes is easy, recovering them from the product is not, and whoever knows the primes holds the trapdoor.
+Every public-key cryptosystem starts from such a function: anyone can compute it in the forward direction using the public key, and only the owner of the trapdoor (the private key) can invert it. RSA (Rivest, Shamir, Adleman, 1978 \cite{rsa1978})\acro{RSA}{Rivest--Shamir--Adleman}\index{Rivest, Ronald}\index{Shamir, Adi}\index{Adleman, Leonard} was one of the first practical public-key systems and is still widely used. Its trapdoor comes from number theory: multiplying two large primes is easy, recovering them from the product is not, and whoever knows the primes holds the trapdoor.
 
 \paragraph{Two uses of a key pair.} Whatever is done with one key of the pair can only be undone with the other one (\cref{fig:pk-uses}).
 \begin{itemize}
     \item \textbf{Confidentiality}. Alice encrypts with \emph{Bob's public key}. Only Bob's private key can decrypt, so only Bob can read the message. Alice knows the message too, since she wrote it, but nobody else does.
-    \item \textbf{Authenticity (digital signature)}. Alice transforms the message with \emph{her own private key}. Anyone can undo it with Alice's public key, so nothing is secret, but a successful check proves that the message was produced by whoever holds Alice's private key. Here we speak of \textbf{signing} and \textbf{verifying} instead of encrypting and decrypting.
+    \item \textbf{Authenticity (digital signature)}.\index{digital signature|idxmain} Alice transforms the message with \emph{her own private key}. Anyone can undo it with Alice's public key, so nothing is secret, but a successful check proves that the message was produced by whoever holds Alice's private key. Here we speak of \textbf{signing} and \textbf{verifying} instead of encrypting and decrypting.
 \end{itemize}
 
 \begin{figure}[H]
@@ -50,7 +50,7 @@ Every public-key cryptosystem starts from such a function: anyone can compute it
 \end{figure}
 
 \begin{remark}[Why MACs are not signatures]
-In class the lecturer asked whether symmetric keys could give the same guarantee. They cannot. With an HMAC (\cref{sec:base-mechanisms}) the receiver knows that the tag was computed by someone holding the shared key, but \emph{both} Alice and Bob hold it: Bob cannot prove to a third party that Alice wrote the message, since he could have computed the tag himself. A digital signature can only be produced by the single holder of the private key, so it also gives \textbf{non-repudiation}. This is why digital signatures (e.g.\ those used to sign documents) are always built on asymmetric cryptography.
+In class the lecturer asked whether symmetric keys could give the same guarantee. They cannot. With an HMAC\index{HMAC} (\cref{sec:base-mechanisms}) the receiver knows that the tag was computed by someone holding the shared key, but \emph{both} Alice and Bob hold it: Bob cannot prove to a third party that Alice wrote the message, since he could have computed the tag himself. A digital signature can only be produced by the single holder of the private key, so it also gives \textbf{non-repudiation}.\index{non-repudiation} This is why digital signatures (e.g.\ those used to sign documents) are always built on asymmetric cryptography.
 \end{remark}
 
 \begin{remark}[Signing is not literally \enquote{encrypting with the private key}]
@@ -68,9 +68,9 @@ The lecturer said explicitly that the derivations are not required. You need to 
 \begin{itemize}
     \item $\Z = \{\dots,-2,-1,0,1,2,\dots\}$: the integers.
     \item $\Z_n = \{0,1,\dots,n-1\}$: the integers modulo $n$.
-    \item $\gcd(m,n)$: the greatest common divisor of $m$ and $n$. If $\gcd(m,n)=1$, $m$ and $n$ are \textbf{coprime} (relatively prime): they share no factor other than 1.
+    \item $\gcd(m,n)$: the greatest common divisor\index{greatest common divisor|idxmain} of $m$ and $n$. If $\gcd(m,n)=1$, $m$ and $n$ are \term{coprime} (relatively prime): they share no factor other than 1.
     \item $\Z_n^* = \{a \in \Z_n : \gcd(a,n)=1\}$: the elements of $\Z_n$ that are coprime with $n$.
-    \item $\varphi(n) = |\Z_n^*|$: \textbf{Euler's totient function}, the number of integers in $\{1,\dots,n\}$ coprime with $n$.
+    \item $\varphi(n) = |\Z_n^*|$: \term{Euler's totient function}, the number of integers in $\{1,\dots,n\}$ coprime with $n$.
 \end{itemize}
 \end{definition}
 
@@ -88,10 +88,10 @@ By counting: the integers from 1 to 14 coprime with 15 are $\{1, 2, 4, 7, 8, 11,
 The formula is the key point: \emph{if you know the factors} $p$ and $q$, $\varphi(n)$ is immediate; otherwise you would have to count, which is hopeless for a number with hundreds of digits.
 
 \begin{definition}[Modular inverse]
-$d$ is the \textbf{multiplicative inverse} of $e$ modulo $m$, written $d = e^{-1} \bmod m$, if $e \cdot d \equiv 1 \pmod m$. It exists if and only if $\gcd(e,m)=1$.
+$d$ is the \term[modular inverse]{multiplicative inverse} of $e$ modulo $m$, written $d = e^{-1} \bmod m$, if $e \cdot d \equiv 1 \pmod m$. It exists if and only if $\gcd(e,m)=1$.
 \end{definition}
 
-The inverse is computed efficiently with the \textbf{extended Euclidean algorithm}: Euclid's algorithm computes $\gcd(e,m)$ by repeated division; the extended version also expresses the gcd as a linear combination $x\,e + y\,m = \gcd(e,m)$. When the gcd is 1, reducing this mod $m$ gives $x\,e \equiv 1$, so $x \bmod m$ is the inverse.
+The inverse is computed efficiently with the \term{extended Euclidean algorithm}: Euclid's algorithm computes $\gcd(e,m)$ by repeated division; the extended version also expresses the gcd as a linear combination $x\,e + y\,m = \gcd(e,m)$. When the gcd is 1, reducing this mod $m$ gives $x\,e \equiv 1$, so $x \bmod m$ is the inverse.
 
 \begin{example}[Inverse of 17 modulo 3120]
 Euclid's divisions:
@@ -106,7 +106,7 @@ So $-367 \cdot 17 \equiv 1 \pmod{3120}$ and $d = -367 + 3120 = 2753$. Check: $17
 \end{example}
 
 \begin{theorem}[Euler]
-If $\gcd(a,n)=1$, then $a^{\varphi(n)} \equiv 1 \pmod n$. For $n=p$ prime this is \textbf{Fermat's little theorem}: $a^{p-1} \equiv 1 \pmod p$ for every $a$ not a multiple of $p$.
+If $\gcd(a,n)=1$, then $a^{\varphi(n)} \equiv 1 \pmod n$.\index{Euler's theorem|idxmain} For $n=p$ prime this is \term{Fermat's little theorem}: $a^{p-1} \equiv 1 \pmod p$ for every $a$ not a multiple of $p$.
 \end{theorem}
 
 For example, $\varphi(15) = 8$ and $\gcd(2,15) = 1$: indeed $2^8 = 256 = 17 \cdot 15 + 1$. The hypothesis matters: $3^8 = 6561 \equiv 6 \pmod{15}$, because 3 is not coprime with 15.
@@ -118,8 +118,8 @@ RSA needs three operations: key generation, encryption and decryption (written $
 \begin{definition}[RSA key generation]
 \leavevmode
 \begin{enumerate}
-    \item Choose two large random primes $p$ and $q$ (of similar size).
-    \item Compute the \textbf{modulus} $n = p \cdot q$.
+    \item Choose two large random primes $p$ and $q$ (of similar size).\index{RSA!key generation|idxmain}
+    \item Compute the \term[RSA!modulus]{modulus} $n = p \cdot q$.
     \item Compute $\varphi(n) = (p-1)(q-1)$.
     \item Choose $e$ with $1 < e < \varphi(n)$ and $\gcd(e, \varphi(n)) = 1$.
     \item Compute $d = e^{-1} \bmod \varphi(n)$, i.e.\ $e \cdot d \equiv 1 \pmod{\varphi(n)}$, with the extended Euclidean algorithm.
@@ -128,7 +128,7 @@ RSA needs three operations: key generation, encryption and decryption (written $
 \end{definition}
 
 \begin{definition}[RSA encryption and decryption]
-For a message $m$ encoded as an integer with $0 \le m < n$:
+For a message $m$ encoded as an integer with $0 \le m < n$:\index{RSA!encryption and decryption|idxmain}
 \[
     c = \Enc(m) = m^{e} \bmod n, \qquad m = \Dec(c) = c^{d} \bmod n.
 \]
@@ -137,18 +137,18 @@ For a message $m$ encoded as an integer with $0 \le m < n$:
 Note that the keys are not independent: $e$ and $d$ are built from the same $p$, $q$ so that they cancel each other out in the exponent.
 
 \begin{remark}[The public exponent in practice]
-Beyond the slides: real keys do not pick $e$ at random. Almost all use $e = 65537 = 2^{16} + 1$, a prime whose binary form has only two 1 bits, so that encrypting (or verifying a signature) costs 17 modular multiplications; $p$ and $q$ are then drawn until $\gcd(e, \varphi(n)) = 1$. A small $e$ is harmless when padding is used (\cref{sec:rsa-practice}): the secret is $d$, which comes out about as long as $n$.
+Beyond the slides: real keys do not pick $e$ at random.\index{RSA!public exponent} Almost all use $e = 65537 = 2^{16} + 1$, a prime whose binary form has only two 1 bits, so that encrypting (or verifying a signature) costs 17 modular multiplications; $p$ and $q$ are then drawn until $\gcd(e, \varphi(n)) = 1$. A small $e$ is harmless when padding is used (\cref{sec:rsa-practice}): the secret is $d$, which comes out about as long as $n$.
 \end{remark}
 
 \begin{theorem}[Correctness of RSA]
-For every $m \in \Z_n$, $(m^e)^d \equiv m \pmod n$.
+For every $m \in \Z_n$, $(m^e)^d \equiv m \pmod n$.\index{RSA!correctness}
 \end{theorem}
 \begin{proof}[Proof sketch]
 Since $ed \equiv 1 \pmod{\varphi(n)}$, we can write $ed = 1 + k\,\varphi(n)$ for some integer $k$. If $\gcd(m,n)=1$, by Euler's theorem
 \[
 (m^e)^d = m^{ed} = m \cdot \left(m^{\varphi(n)}\right)^{k} \equiv m \cdot 1^k = m \pmod n.
 \]
-The case $\gcd(m,n) \neq 1$ (i.e.\ $m$ is a multiple of $p$ or $q$) is handled by applying Fermat's little theorem separately modulo $p$ and modulo $q$ and combining the results with the Chinese remainder theorem.
+The case $\gcd(m,n) \neq 1$ (i.e.\ $m$ is a multiple of $p$ or $q$) is handled by applying Fermat's little theorem separately modulo $p$ and modulo $q$ and combining the results with the Chinese remainder theorem.\index{Chinese remainder theorem}
 \end{proof}
 
 \begin{remark}[\enquote{$e \cdot d = 1$}]
@@ -161,14 +161,14 @@ In class the idea was summarised as \enquote{$e$ times $d$ equals 1, so the expo
 \label{ex:rsa-small}
 \leavevmode
 \begin{itemize}
-    \item Primes: $p = 61$, $q = 53$.
+    \item Primes: $p = 61$, $q = 53$.\index{RSA!worked example}
     \item Modulus: $n = 61 \cdot 53 = 3233$.
     \item Totient: $\varphi(n) = 60 \cdot 52 = 3120$.
     \item Public exponent: $e = 17$. It is valid because $3120 = 2^4 \cdot 3 \cdot 5 \cdot 13$ and 17 is prime and not among its factors, so $\gcd(17, 3120) = 1$.
     \item Private exponent: $d = 17^{-1} \bmod 3120 = 2753$ (computed above).
     \item Public key $(17, 3233)$, private key $(2753, 3233)$.
 \end{itemize}
-\textbf{Encryption} of $m = 1284$: $c = 1284^{17} \bmod 3233$. Exponentiation is done by \emph{square-and-multiply}, reducing mod $n$ at every step so numbers stay small. Since $17 = 16 + 1$:
+\textbf{Encryption} of $m = 1284$: $c = 1284^{17} \bmod 3233$. Exponentiation is done by \emph{square-and-multiply},\index{square-and-multiply|idxmain} reducing mod $n$ at every step so numbers stay small. Since $17 = 16 + 1$:
 \[
 1284^2 \equiv 3059,\quad 1284^4 \equiv 1179,\quad 1284^8 \equiv 3084,\quad 1284^{16} \equiv 2803 \pmod{3233},
 \]
@@ -178,7 +178,7 @@ c = 1284^{16} \cdot 1284 \equiv 2803 \cdot 1284 \equiv 723 \pmod{3233}.
 \textbf{Decryption}: $723^{2753} \bmod 3233 = 1284 = m$. The same method needs 11 squarings and 4 multiplications ($2753 = 101011000001_2$), not 2752 multiplications.
 \end{example}
 
-\paragraph{What is public and what is secret.} Every value that appears in RSA falls on one side or the other (\cref{tab:rsa-params}).
+\paragraph{What is public and what is secret.} Every value that appears in RSA falls on one side or the other (\cref{tab:rsa-params}).\index{RSA!public and secret values}
 \begin{table}[H]
 \centering
 \caption{What is public and what is secret in RSA.}
@@ -208,20 +208,20 @@ and $p$, $q$ are then the two roots of $x^2 - (p+q)\,x + n = 0$. So $p$, $q$, $\
 
 \subsection{Generating large primes}
 
-RSA needs primes with hundreds of digits, far too large for any table, so they are generated at random:
+RSA needs primes with hundreds of digits, far too large for any table, so they are generated at random:\index{RSA!prime generation}
 \begin{itemize}
     \item Primes are not rare: a random $k$-digit number is prime with probability about $1/(2.3\,k)$, since $\ln 10^k \approx 2.3\,k$. A random 100-digit number is prime with probability about $1/230$, and restricting to odd numbers halves the search. For the 1024-bit primes of a 2048-bit key (308 digits) the probability is about $1/710$, so on average some 355 odd candidates are tested.
     \item Method: pick a random odd number, test whether it is prime, repeat until one passes.
 \end{itemize}
-The only expensive part is the \textbf{primality test}.
+The only expensive part is the \term{primality test}.
 \begin{itemize}
     \item \textbf{Naive}: try dividing by every integer up to $\sqrt{n}$. Fine for small numbers, hopeless for a 300-digit number.
-    \item \textbf{Deterministic fast} (AKS, 2002): polynomial time, but in practice slower than probabilistic tests.
+    \item \textbf{Deterministic fast} (AKS, 2002):\index{AKS primality test} polynomial time, but in practice slower than probabilistic tests.
     \item \textbf{Probabilistic}: the answer is either \enquote{composite} (certain) or \enquote{probably prime}. Real systems use these.
 \end{itemize}
 
 \begin{definition}[Fermat primality test]
-Fermat's little theorem says that if $n$ is prime, then $a^{n-1} \bmod n = 1$ for every $a$ not a multiple of $n$. Pick a random $a$ and compute $x = a^{n-1} \bmod n$:
+Fermat's little theorem says that if $n$ is prime, then $a^{n-1} \bmod n = 1$ for every $a$ not a multiple of $n$.\index{Fermat primality test|idxmain} Pick a random $a$ and compute $x = a^{n-1} \bmod n$:
 \begin{itemize}
     \item $x \neq 1$: $n$ is \emph{certainly} composite ($a$ is a \emph{witness});
     \item $x = 1$: $n$ is \emph{probably} prime.
@@ -229,15 +229,15 @@ Fermat's little theorem says that if $n$ is prime, then $a^{n-1} \bmod n = 1$ fo
 Repeating with $k$ independent values of $a$ makes the error probability shrink as $k$ grows.
 \end{definition}
 
-The test is one-sided: a single failing $a$ is a proof of compositeness, while any number of passing values is only evidence of primality. Testing \emph{every} $a$ would give certainty but takes far too long, and a negligible error probability is enough. In practice the improved \textbf{Miller--Rabin} test is used, whose error probability after $k$ rounds is at most $4^{-k}$.
+The test is one-sided: a single failing $a$ is a proof of compositeness, while any number of passing values is only evidence of primality. Testing \emph{every} $a$ would give certainty but takes far too long, and a negligible error probability is enough. In practice the improved \term[Miller--Rabin test]{Miller--Rabin} test is used, whose error probability after $k$ rounds is at most $4^{-k}$.
 
 \begin{remark}[Why Miller--Rabin and not plain Fermat]
-Some composite numbers, the \emph{Carmichael numbers}, pass the Fermat test for every $a$ coprime with them. The smallest is $561 = 3 \cdot 11 \cdot 17$: $2^{560} \bmod 561 = 1$. Miller--Rabin also checks the intermediate values: writing $560 = 2^4 \cdot 35$, the sequence $2^{35}, 2^{70}, 2^{140}, 2^{280} \bmod 561$ is $263, 166, 67, 1$. A square root of 1 other than $\pm 1$ (here 67) cannot exist modulo a prime, so 561 is exposed as composite.
+Some composite numbers, the \emph{Carmichael numbers},\index{Carmichael number|idxmain} pass the Fermat test for every $a$ coprime with them. The smallest is $561 = 3 \cdot 11 \cdot 17$: $2^{560} \bmod 561 = 1$. Miller--Rabin also checks the intermediate values: writing $560 = 2^4 \cdot 35$, the sequence $2^{35}, 2^{70}, 2^{140}, 2^{280} \bmod 561$ is $263, 166, 67, 1$. A square root of 1 other than $\pm 1$ (here 67) cannot exist modulo a prime, so 561 is exposed as composite.
 \end{remark}
 
 \subsection{Security of RSA}
 
-How can an attacker recover $m$ from $c$, $e$, $n$?
+How can an attacker recover $m$ from $c$, $e$, $n$?\index{RSA!security|idxmain}
 \begin{itemize}
     \item \textbf{Brute force}: try every possible private key. As for any cryptosystem, the defence is a large enough key space. With $d$ of about 2048 bits this is completely out of reach, so it is not the real threat.
     \item \textbf{Inverting directly}: computing an \enquote{$e$-th root modulo $n$} without the trapdoor is believed infeasible.
@@ -249,13 +249,13 @@ For the key of \cref{ex:rsa-small}, factoring $n = 3233$ takes a laptop a fracti
 \end{example}
 
 \begin{remark}[Symmetric vs asymmetric: how they break]
-This is the point the lecturer stressed most. A good symmetric cipher has no structure linking anything public to the key: the only generic attack is to brute force or guess the key, so 128 bits are plenty. In public-key cryptography the private key is \emph{mathematically connected} to the public key, so there are attacks much better than brute force (factoring for RSA). That is why asymmetric keys are an order of magnitude longer (2048--3072 bits for RSA vs 128--256 bits for AES), and why a better factoring algorithm, or a quantum computer, would break every RSA key at once.
+This is the point the lecturer stressed most.\index{key length} A good symmetric cipher has no structure linking anything public to the key: the only generic attack is to brute force or guess the key, so 128 bits are plenty. In public-key cryptography the private key is \emph{mathematically connected} to the public key, so there are attacks much better than brute force (factoring for RSA). That is why asymmetric keys are an order of magnitude longer (2048--3072 bits for RSA vs 128--256 bits for AES), and why a better factoring algorithm, or a quantum computer, would break every RSA key at once.
 \end{remark}
 
-\paragraph{The factoring problem.} Nobody has proved that factoring is hard: there are no theorems or lower bounds, only empirical evidence that the best known algorithm (the general number field sieve) takes super-polynomial time. There is therefore no guarantee that what is secure today will still be secure tomorrow. Progress is tracked with the \emph{RSA challenge numbers}. The slides give the record as RSA-250 (250 decimal digits, 829 bits, 2020), but it moved twice in September 2026:
+\paragraph{The factoring problem.} Nobody has proved that factoring is hard: there are no theorems or lower bounds, only empirical evidence that the best known algorithm (the general number field sieve)\index{number field sieve|idxmain} takes super-polynomial time.\index{factoring problem|idxmain} There is therefore no guarantee that what is secure today will still be secure tomorrow. Progress is tracked with the \emph{RSA challenge numbers}.\index{RSA challenge number|idxmain} The slides give the record as RSA-250 (250 decimal digits, 829 bits, 2020), but it moved twice in September 2026:
 \begin{itemize}
-    \item \textbf{RSA-260} (260 digits, 862 bits), factored on 3 September 2026 \cite{lu2026rsa260}. An engineer at Cognition had the Devin coding agent move the expensive steps of CADO-NFS, an open-source implementation of the number field sieve, to GPUs (above all the lattice sieving); the run took about 13.5 GPU-years.
-    \item \textbf{RSA-896} (270 digits, 896 bits), factored on 19 September 2026 \cite{weis2026rsa896}, with a similar GPU port of CADO-NFS written with Claude, running for ten days on up to 2048 GPUs (about 30 GPU-years).
+    \item \term{RSA-260} (260 digits, 862 bits), factored on 3 September 2026 \cite{lu2026rsa260}. An engineer at Cognition had the Devin coding agent move the expensive steps of CADO-NFS,\index{CADO-NFS} an open-source implementation of the number field sieve, to GPUs (above all the lattice sieving); the run took about 13.5 GPU-years.
+    \item \term{RSA-896} (270 digits, 896 bits), factored on 19 September 2026 \cite{weis2026rsa896}, with a similar GPU port of CADO-NFS written with Claude, running for ten days on up to 2048 GPUs (about 30 GPU-years).
 \end{itemize}
 Both used the classical algorithm on ordinary (if very large) hardware: no quantum computer and no new mathematics, only much better engineering, produced quickly with AI agents. By the usual cost estimate of the number field sieve, a 1024-bit modulus is only about 30 times harder than RSA-896, within reach of a well-funded attacker, while a 2048-bit one is about $10^{10}$ times harder and still far beyond reach. The jump is a reminder that \enquote{secure today} is an empirical statement, and one more reason to prefer 3072-bit keys for long-term use and to plan the move to post-quantum algorithms.
 
@@ -268,20 +268,20 @@ Both used the classical algorithm on ordinary (if very large) hardware: no quant
 \end{itemize}
 \end{remark}
 
-\paragraph{When randomness fails: shared primes.} In 2012 researchers collected the public keys of millions of TLS and SSH servers on the Internet \cite{heninger2012}. The RSA private keys of about 0.5\% of the TLS hosts could be computed, because different keys \emph{shared a prime factor}: many embedded devices generated $p$ right after boot, before their random number generator had collected enough entropy. If $n_1 = p\,q_1$ and $n_2 = p\,q_2$, then
+\paragraph{When randomness fails: shared primes.} In 2012 researchers collected the public keys of millions of TLS and SSH servers on the Internet \cite{heninger2012}.\index{RSA!shared primes} The RSA private keys of about 0.5\% of the TLS hosts could be computed, because different keys \emph{shared a prime factor}: many embedded devices generated $p$ right after boot, before their random number generator had collected enough entropy. If $n_1 = p\,q_1$ and $n_2 = p\,q_2$, then
 \[
 \gcd(n_1, n_2) = p,
 \]
-which Euclid's algorithm computes instantly even for 2048-bit numbers, and then $q_1 = n_1/p$, $q_2 = n_2/p$. Two key owners do not need to know each other: the attacker computes the gcd of every pair of collected moduli (a \emph{batch gcd} algorithm does it for millions of keys in a few hours). The algorithm was fine; the random number generator was not (see \cref{sec:base-mechanisms}).
+which Euclid's algorithm computes instantly even for 2048-bit numbers, and then $q_1 = n_1/p$, $q_2 = n_2/p$. Two key owners do not need to know each other: the attacker computes the gcd of every pair of collected moduli (a \emph{batch gcd} algorithm\index{batch gcd} does it for millions of keys in a few hours). The algorithm was fine; the random number generator was not (see \cref{sec:base-mechanisms}).
 
 \subsection{RSA in practice}
 \label{sec:rsa-practice}
 
 \begin{itemize}
-    \item \textbf{Key size}: at least 2048 bits, with $p$ and $q$ random primes of similar size.
-    \item \textbf{Padding}: textbook RSA is \emph{deterministic}, so the same message always gives the same ciphertext, and an attacker can confirm a guess by encrypting it with the public key. Real systems add \emph{random padding} before encrypting (OAEP for encryption, PSS for signatures).
-    \item \textbf{Hybrid encryption}: RSA is much slower than symmetric ciphers and only handles $m < n$. It is therefore not used to encrypt bulk data but to \emph{exchange a symmetric key} (\cref{fig:hybrid}): Alice picks a random AES key, encrypts it with Bob's public key, and both then use AES for the actual traffic. This solves the key-distribution problem of symmetric cryptography: two parties who have never met can agree on a key.
-    \item \textbf{Signatures}: likewise, one signs a \emph{hash} of the message (\cref{sec:base-mechanisms}) instead of the message itself, so its length does not matter.
+    \item \textbf{Key size}:\index{RSA!key length} at least 2048 bits, with $p$ and $q$ random primes of similar size.
+    \item \textbf{Padding}:\index{RSA!padding} textbook RSA\index{textbook RSA} is \emph{deterministic}, so the same message always gives the same ciphertext, and an attacker can confirm a guess by encrypting it with the public key. Real systems add \emph{random padding} before encrypting (OAEP\acro{OAEP}{Optimal Asymmetric Encryption Padding} for encryption, PSS\acro{PSS}{Probabilistic Signature Scheme} for signatures).
+    \item \term[hybrid encryption]{Hybrid encryption}: RSA is much slower than symmetric ciphers and only handles $m < n$. It is therefore not used to encrypt bulk data but to \emph{exchange a symmetric key} (\cref{fig:hybrid}): Alice picks a random AES key, encrypts it with Bob's public key, and both then use AES for the actual traffic. This solves the key-distribution problem of symmetric cryptography: two parties who have never met can agree on a key.
+    \item \textbf{Signatures}:\index{digital signature} likewise, one signs a \emph{hash} of the message (\cref{sec:base-mechanisms}) instead of the message itself, so its length does not matter.
 \end{itemize}
 
 \begin{figure}[H]
@@ -330,10 +330,10 @@ which Euclid's algorithm computes instantly even for 2048-bit numbers, and then 
 \label{fig:hybrid}
 \end{figure}
 
-In class the start of a secure web connection was given as the example of hybrid encryption. That was RSA's role up to TLS~1.2; TLS~1.3 agrees on the key with Diffie--Hellman and uses RSA only to sign (\cref{sec:key-distribution}). E-mail encryption still works as in the figure (\cref{sec:pgp}).
+In class the start of a secure web connection was given as the example of hybrid encryption. That was RSA's role up to TLS~1.2;\index{TLS} TLS~1.3 agrees on the key with Diffie--Hellman and uses RSA only to sign (\cref{sec:key-distribution}). E-mail encryption still works as in the figure (\cref{sec:pgp}).
 
 \begin{warning}[Never use textbook RSA]
-The bare formula $c = m^e \bmod n$ must not be applied to real data. Besides being deterministic, it is \emph{malleable} (beyond the slides): $\Enc(m_1)\cdot\Enc(m_2) = (m_1 m_2)^e = \Enc(m_1 m_2) \bmod n$, so an attacker can multiply the ciphertext of an unknown $m$ by $2^e \bmod n$ and obtain a valid ciphertext of $2m$. A short message with a small exponent is not even hidden: if $m^e < n$ no reduction takes place, and $m$ is the ordinary $e$-th root of $c$. Padding removes these problems, so use a library that applies it.
+The bare formula $c = m^e \bmod n$ must not be applied to real data.\index{textbook RSA|idxmain} Besides being deterministic, it is \emph{malleable}\index{malleability|idxmain} (beyond the slides): $\Enc(m_1)\cdot\Enc(m_2) = (m_1 m_2)^e = \Enc(m_1 m_2) \bmod n$, so an attacker can multiply the ciphertext of an unknown $m$ by $2^e \bmod n$ and obtain a valid ciphertext of $2m$. A short message with a small exponent is not even hidden: if $m^e < n$ no reduction takes place, and $m$ is the ordinary $e$-th root of $c$. Padding removes these problems, so use a library that applies it.
 \end{warning}
 
 In short, asymmetric cryptography is used for what symmetric cryptography cannot do on its own: \textbf{exchanging keys} at the start of a communication and \textbf{digital signatures}.
@@ -341,13 +341,13 @@ In short, asymmetric cryptography is used for what symmetric cryptography cannot
 \subsection{Elliptic curve cryptography}
 
 % Covered briefly in class (intuition only); details from the slides.
-ECC follows the same recipe as RSA, a one-way trapdoor function, but on a different mathematical object.
+ECC\acro{ECC}{Elliptic Curve Cryptography} follows the same recipe as RSA, a one-way trapdoor function, but on a different mathematical object.
 \begin{itemize}
     \item RSA: multiplying two primes is easy; factoring the product is hard.
-    \item ECC: the points of an elliptic curve (a curve of equation $y^2 = x^3 + ax + b$) can be \enquote{added}, and the sum is again a point of the curve. Adding a point to itself $k$ times is easy; finding $k$ from the result is hard.
+    \item ECC: the points of an elliptic curve\index{elliptic curve|idxmain} (a curve of equation $y^2 = x^3 + ax + b$) can be \enquote{added}, and the sum is again a point of the curve. Adding a point to itself $k$ times is easy; finding $k$ from the result is hard.
 \end{itemize}
 
-\paragraph{Point addition.} The line through two points $A$ and $B$ of the curve meets it in exactly one more point; reflecting that point over the $x$ axis gives $A + B$ (\cref{fig:ecc-add}, left). Adding a point to itself uses the tangent line instead (right). This operation has nothing to do with adding coordinates, but it behaves like an addition: the order of the points does not matter, and it can be undone, since subtracting a point is adding its mirror image.
+\paragraph{Point addition.} The line through two points $A$ and $B$ of the curve meets it in exactly one more point; reflecting that point over the $x$ axis gives $A + B$ (\cref{fig:ecc-add}, left).\index{elliptic curve!point addition|idxmain} Adding a point to itself uses the tangent line instead (right). This operation has nothing to do with adding coordinates, but it behaves like an addition: the order of the points does not matter, and it can be undone, since subtracting a point is adding its mirror image.
 
 \begin{figure}[H]
 \centering
@@ -407,7 +407,7 @@ ECC follows the same recipe as RSA, a one-way trapdoor function, but on a differ
 \end{figure}
 
 \begin{definition}[ECC key pair]
-The curve and a fixed point $G$ (the \textbf{generator}) are public, standard parameters. Choose a large random integer $k$ and compute
+The curve and a fixed point $G$ (the \term[ECC!generator]{generator}) are public, standard parameters.\index{ECC!key pair|idxmain} Choose a large random integer $k$ and compute
 \[
 Q = k \cdot G = \underbrace{G + G + \dots + G}_{k \text{ times}}.
 \]
@@ -418,15 +418,15 @@ The \textbf{private key} is the number $k$; the \textbf{public key} is the point
 On the curve of \cref{fig:ecc-add} take $G = (1,1)$. The figure gives $2G = (-1,1)$, and continuing with chords and tangents $3G = 2G + G = (0,-1)$, $4G = (3,-5)$, $5G = (5,11)$, $6G = (1/4, 7/8)$: the multiples jump around the curve with no visible pattern. The left panel fits in, because $A$ and $B$ are the mirror images of $3G$ and $G$, and their sum $(3,5)$ is the mirror image of $4G$.
 \end{example}
 
-Computing $Q$ from $k$ is fast: \emph{double-and-add}, the analogue of square-and-multiply, needs about 256 doublings and at most as many additions for a 256-bit $k$. Going back, i.e.\ finding $k$ from $G$ and $Q$, is the \textbf{elliptic curve discrete logarithm problem}, believed infeasible for well-chosen curves. As the lecturer put it, you cannot just \enquote{divide $Q$ by $G$}: on curve points there is addition (and hence subtraction), but no division.
+Computing $Q$ from $k$ is fast: \emph{double-and-add},\index{double-and-add|idxmain} the analogue of square-and-multiply, needs about 256 doublings and at most as many additions for a 256-bit $k$. Going back, i.e.\ finding $k$ from $G$ and $Q$, is the \term{elliptic curve discrete logarithm problem}, believed infeasible for well-chosen curves. As the lecturer put it, you cannot just \enquote{divide $Q$ by $G$}: on curve points there is addition (and hence subtraction), but no division.
 
 \begin{remark}[Real curves are not drawn over the real numbers]
-Beyond the slides: the picture shows the geometric rule, but cryptographic curves are defined over a finite field. The coordinates are integers modulo a large prime, and the slopes are computed with modular inverses instead of divisions. The \enquote{curve} is then a finite set of scattered points (about $2^{256}$ of them for the curve P-256), so $k$ cannot be found by following the curve or by trying every multiple.
+Beyond the slides: the picture shows the geometric rule, but cryptographic curves are defined over a finite field.\index{finite field} The coordinates are integers modulo a large prime, and the slopes are computed with modular inverses instead of divisions. The \enquote{curve} is then a finite set of scattered points (about $2^{256}$ of them for the curve P-256), so $k$ cannot be found by following the curve or by trying every multiple.
 \end{remark}
 
 \paragraph{Advantages over RSA.}
 \begin{itemize}
-    \item Much shorter keys for the same security (\cref{tab:key-sizes}): 256-bit ECC $\approx$ 3072-bit RSA.
+    \item Much shorter keys for the same security (\cref{tab:key-sizes}):\index{ECC!key length}\index{key length} 256-bit ECC $\approx$ 3072-bit RSA.
     \item Smaller keys and signatures: less bandwidth and storage.
     \item Faster key generation and less computation: good for phones, smart cards, IoT.
     \item RSA keys must keep growing as computers and algorithms improve; ECC scales better.
@@ -436,8 +436,8 @@ Beyond the slides: the picture shows the geometric rule, but cryptographic curve
 \paragraph{Drawbacks.}
 \begin{itemize}
     \item More complex mathematics: harder to understand and to implement correctly.
-    \item Security depends on the curve: use only standard curves (e.g.\ P-256, Curve25519).
-    \item ECDSA signatures need a fresh, unpredictable random number (a \emph{nonce}) for every signature. If it is repeated or predictable, the private key can be computed from two signatures: this is how Sony's PlayStation 3 signing key was recovered in 2010, because Sony used the same number every time.
+    \item Security depends on the curve: use only standard curves (e.g.\ P-256,\index{P-256} Curve25519).\index{Curve25519}
+    \item ECDSA\index{ECDSA} signatures need a fresh, unpredictable random number (a \emph{nonce})\index{nonce} for every signature. If it is repeated or predictable, the private key can be computed from two signatures: this is how Sony's PlayStation 3 signing key was recovered in 2010, because Sony used the same number every time.
     \item A quantum computer breaks ECC just as it breaks RSA: switching to ECC is no protection.
     \item RSA is simpler and still everywhere; ECC is the default only in newer systems.
 \end{itemize}
@@ -460,28 +460,28 @@ Symmetric key & RSA modulus & ECC key & In practice \\
 \end{table}
 
 \begin{remark}[Bitcoin uses elliptic curves]
-In class Bitcoin was described as RSA-based. It is not: Bitcoin keys and signatures use elliptic curves (ECDSA, and Schnorr signatures since 2021, on the curve secp256k1). The underlying point stands, since a large quantum computer would break those too.
+In class Bitcoin was described as RSA-based.\index{Bitcoin} It is not: Bitcoin keys and signatures use elliptic curves (ECDSA, and Schnorr signatures since 2021, on the curve secp256k1).\index{secp256k1} The underlying point stands, since a large quantum computer would break those too.
 \end{remark}
 
 \subsection{The quantum threat and post-quantum cryptography}
 
 \begin{itemize}
     \item On classical computers a 2048-bit RSA modulus cannot be factored: the record is 896 bits (the slides, written earlier, say 829 bits).
-    \item \textbf{Shor's algorithm} (1994) \cite{shor1997}: a large enough quantum computer factors integers and computes discrete logarithms efficiently, which breaks \emph{both} RSA and ECC (and Diffie--Hellman).
+    \item \textbf{Shor's algorithm}\index{Shor's algorithm} (1994) \cite{shor1997}: a large enough quantum computer\index{quantum computer} factors integers and computes discrete logarithms efficiently, which breaks \emph{both} RSA and ECC (and Diffie--Hellman).
     \item Such a computer does not exist yet. Beyond the slides: the estimates of how large it must be keep shrinking. Factoring a 2048-bit modulus was estimated at 20 million noisy physical qubits in 2019 and at under one million in 2025 (both by Gidney, the first with Ekerå), and preprints of 2026 claim under 100{,}000 with better error-correcting codes.
-    \item Encrypted traffic can be recorded today and decrypted once the computer exists: \textbf{harvest now, decrypt later}. Data that must stay secret for many years is already at risk.
+    \item Encrypted traffic can be recorded today and decrypted once the computer exists: \textbf{harvest now, decrypt later}.\index{harvest now, decrypt later} Data that must stay secret for many years is already at risk.
 \end{itemize}
 
 \begin{remark}[Quantum vs symmetric cryptography]
-Quantum computers do not break symmetric ciphers in the same way. The best generic attack (Grover's algorithm) only halves the effective key length, so AES-256 keeps about 128 bits of security. Doubling the key length is enough, which is why AES-256 is recommended for long-term confidentiality. For RSA and ECC no key length is enough.
+Quantum computers do not break symmetric ciphers in the same way. The best generic attack (Grover's algorithm)\index{Grover's algorithm} only halves the effective key length, so AES-256 keeps about 128 bits of security. Doubling the key length is enough, which is why AES-256 is recommended for long-term confidentiality. For RSA and ECC no key length is enough.
 \end{remark}
 
-\paragraph{Post-quantum cryptography (PQC).} PQC means new public-key algorithms based on problems that quantum computers are not known to solve (mostly lattices and hash functions); they run on ordinary computers.
+\paragraph{Post-quantum cryptography (PQC).} PQC\acro{PQC}{Post-Quantum Cryptography} means new public-key algorithms based on problems that quantum computers are not known to solve (mostly lattices and hash functions); they run on ordinary computers.
 \begin{itemize}
-    \item In August 2024 NIST published the first PQC standards \cite{fips203}: \textbf{ML-KEM} (FIPS 203, key encapsulation, formerly CRYSTALS-Kyber), \textbf{ML-DSA} (FIPS 204, signatures, formerly CRYSTALS-Dilithium) and \textbf{SLH-DSA} (FIPS 205, hash-based signatures, formerly SPHINCS+).
+    \item In August 2024 NIST published the first PQC standards \cite{fips203}: \term{ML-KEM} (FIPS 203, key encapsulation, formerly CRYSTALS-Kyber),\index{CRYSTALS-Kyber|see{ML-KEM}} \term{ML-DSA} (FIPS 204, signatures, formerly CRYSTALS-Dilithium)\index{CRYSTALS-Dilithium|see{ML-DSA}} and \term{SLH-DSA} (FIPS 205, hash-based signatures, formerly SPHINCS+).\index{SPHINCS+|see{SLH-DSA}}
     \item NIST will \emph{deprecate} RSA, Diffie--Hellman and elliptic-curve schemes after 2030 (still usable, at the data owner's risk) and \emph{disallow} them after 2035 \cite{nistir8547}. The slides give the same dates as a plan; the schedule became final in October 2026.
-    \item \textbf{Transition}: use classical and post-quantum algorithms together (\emph{hybrid} schemes), so that the result stays secure as long as either is unbroken. Browsers already do this for the key exchange of TLS (\cref{sec:key-distribution}).
-    \item \textbf{Start now}: know which cryptography your systems use (inventory), and design them so that algorithms can be swapped (\textbf{crypto-agility}).
+    \item \textbf{Transition}: use classical and post-quantum algorithms together (\emph{hybrid} schemes),\index{PQC!hybrid scheme} so that the result stays secure as long as either is unbroken. Browsers already do this for the key exchange of TLS (\cref{sec:key-distribution}).
+    \item \textbf{Start now}: know which cryptography your systems use (inventory), and design them so that algorithms can be swapped (\term{crypto-agility}).
 \end{itemize}
 
 \begin{remark}[The lecturer's view, and a correction]
