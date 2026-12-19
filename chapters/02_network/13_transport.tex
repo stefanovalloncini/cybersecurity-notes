@@ -1,0 +1,283 @@
+% Source: Callegati, Unit6 slides (Transport Layer, 61 slides, dated 18/12/26, on the shared drive
+%         after the lecture); lecture of 18 Dec 2026, in person with remote students, last part
+%         (about 2:15-3:19, after a break 2:03-2:13): the role of the transport layer and slides
+%         2-5 (2:15-2:24), UDP and TCP, slides 6-11 (2:24-2:29), numbering, sliding window,
+%         acknowledgements and error recovery, slides 12-14 (2:29-2:38), flow control, slide 18
+%         (2:38-2:42), the state machine and the three-way handshake, slides 15-16, with port
+%         scanning, SYN flood and connection closing (2:42-2:58), byte numbering (2:58), a Wireshark
+%         capture of an HTTP download (3:00-3:14), ACK tampering and the closing message
+%         (3:14-3:19). From the slides only: robustness of the handshake (17), congestion control
+%         (19-34), TLS and the attacks on HTTPS (35-53), IKEv2 (54-60).
+\section{The Transport Layer}
+\label{sec:net-transport}
+
+The last hour of Callegati's last lecture (18 December) was on the transport layer, which he presented as part of the preparation for the practical sessions. The network layer carries a packet from one place to another; the transport layer has the role of carrying it to the end application, of creating the link between the application and the network. A computer normally has one network (one IP layer, with one or two interfaces, independent of the software) and many applications: when a packet arrives, which application is it for? And on the way down, the packets of each application must reach the network correctly. The user does not manage the network, only uses it, but does manage the applications.
+
+In class the lecturer stressed a difference with IP. The IP layer must behave in the same way in the whole network, otherwise there is no end-to-end path. The transport protocol, instead, is closed inside the two computers: all that is needed is that the peer uses the same one. If both have it, ten different protocols could be used, and for the network it would make no difference. That is why many transport protocols exist. The slides list the legacy ones, \textbf{TCP} (connection oriented) and \textbf{UDP} (connectionless), for data, and the newer ones for real-time multimedia services with their own quality-of-service requirements, such as RTP and RTCP; the lecture dealt with UDP and TCP.
+
+\subsection{The problems of transport}
+
+\paragraph{Linking to the application.} The first problem, already met in the first lecture (\cref{sec:net-addressing}), is solved by the \textbf{port number}, a 16-bit number (0--65535) that addresses the application: an application asks the transport protocol to start on a port, and from then on the two talk on that number.
+
+\begin{remark}[One port space per protocol]
+In class the lecturer said that the port numbers are a single set shared by all transport protocols, \enquote{not 65,000 for one protocol and 65,000 for another}. It is the other way round: each transport protocol has its own port space, and a communication endpoint is identified by the protocol together with the address and the port, so TCP port 53 and UDP port 53 are two different endpoints, and both can be in use at the same time. What is shared is the IANA registry: a service registered on a number usually gets it for both TCP and UDP (DNS uses 53 on both).
+\end{remark}
+
+\paragraph{Channel control.} An ideal channel guarantees full transparency, but it does not exist. A real channel lacks semantic and time transparency: data may be lost (the packet does not arrive), wrong (a transmission error) or out of sequence (some packets travelled faster than others). In class: there are two alternatives, either we do not care, and the user receives wrong data, or we care, and we need tools to correct them; a packet that does not arrive is just a different kind of wrong arrival. The lecturer called it a very big issue, extremely difficult.
+
+\paragraph{Flow control.} The transmitter may be too fast for the network, the receiver, or both. In the network, data queue in the routers along the way, and packets may suffer long delays or be lost (\textbf{congestion}); at the receiver, data queue waiting to be processed, and packets may be lost or the system may crash (\textbf{overload}). In class: across the Internet two computers may have very different capabilities, a big server and a sensor, and the fast one must not send more packets than the slow one can manage. The network is a receiver too, hop by hop, since every packet must get into and out of each device. In general this is unsolved: there are solutions that work in some cases and not in others, and flow control is in some way even more difficult than error control.
+
+\paragraph{The big question.} Controlling the channel requires information, carried in the \textbf{protocol control information} (PCI, the header), which may become long; and the control mechanisms have dynamics that may take time. In class: the more we want to do, the larger the PCI, and since the packet size is more or less fixed by the data link layer, the fewer the data. The alternatives are to give up control and be simple, or to accept complexity and guarantee control; control may be bit-stream oriented or message oriented. UDP and TCP are the two extremes. In an ideal network with no errors and infinite capacity UDP would be by far the best option, but real networks are finite, so UDP alone is often not enough. Operating systems use both continuously, because they suit different applications: a DNS request is one small packet sent once, and if no answer arrives in a while it is simply sent again, a typical UDP case; a one-gigabyte file is thousands of related packets, and if one of them is lost one wants to resend just that one, which requires a way to know which one is missing.
+
+\subsection{UDP}
+
+The \textbf{User Datagram Protocol} is connectionless: all packets are fully independent of one another, there is no state variable to control the packet flow, simplicity is maximal. It was designed to transfer small blocks of data that fit into a single packet, and as a light protocol for applications with no quality-of-service requirements (the slides' examples: e-mail and DNS). Its header (\cref{fig:net-udp-header}) has only the source and destination ports, the length and a checksum.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \bitruler[0,16,31]
+    \bitfield[l4]{0}{0}{16}{Source port}
+    \bitfield[l4]{16}{0}{16}{Destination port}
+    \bitfield[l4]{0}{1}{16}{Length}
+    \bitfield[l4]{16}{1}{16}{Checksum}
+    \bitfield{0}{2}{32}{Data}
+    \draw[brace] ($(32\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {8 bytes} ($(32\bitunit,-2\bitrowht)+(4pt,0)$);
+\end{tikzpicture}
+\caption{The UDP header, 32 bits per row: two ports, the length of header and data, and a checksum.}
+\label{fig:net-udp-header}
+\end{figure}
+
+In class: UDP is \enquote{nothing interesting}, the ports in front of the data and that is all. The lecturer described the checksum as a hash-like check that the bits arrived as they were sent, and said that in UDP it covers only the header, which tells what to do with the data, so that data never go to the wrong application, while the data themselves are not checked.
+
+\begin{remark}[What the UDP checksum covers]
+That is not so. The UDP checksum is computed over a pseudo-header (source and destination IP addresses, protocol number, UDP length), the UDP header \emph{and the data}; it is optional over IPv4, where the value 0 means \enquote{not computed}, and mandatory over IPv6. So UDP does detect corrupted data. What it does not do is recover: a datagram that fails the check is silently discarded, and loss, duplication and reordering are left to the application. It is the IPv4 header checksum that covers only the header (\cref{sec:net-ipv4}). (The checksum is also weaker than a cryptographic hash: a 16-bit ones'-complement sum detects random errors, not deliberate changes.)
+\end{remark}
+
+\subsection{TCP}
+
+The \textbf{Transmission Control Protocol} is connection oriented: it guarantees maximum transparency, controlling data loss and the data flow. Control means complexity: a larger PCI and complex dynamic mechanisms. In class: TCP wants to control everything, so it has a long header and a checksum over header plus data. The fields (\cref{fig:net-tcp-header}):
+\begin{itemize}
+    \item \textbf{source and destination port};
+    \item \textbf{sequence number}: the data are numbered in sequence;
+    \item \textbf{acknowledgement number}: confirms the reception;
+    \item \textbf{header length} (4 bits): the header has options, so its length varies and must be stated (beyond the slides: in 32-bit words, so 20 to 60 bytes);
+    \item \textbf{reserved} bits, then the six flags URG, ACK, PSH, RST, SYN, FIN;
+    \item \textbf{window}: the size of the receiver window (sliding window, below);
+    \item \textbf{checksum}: detects errors on the bits;
+    \item \textbf{urgent pointer}; \textbf{options}, additional optional fields; \textbf{padding}, dummy bytes so that the header is a multiple of 32 bits.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \bitruler[0,4,10,16,31]
+    \bitfield[l4]{0}{0}{16}{Source port}
+    \bitfield[l4]{16}{0}{16}{Destination port}
+    \bitfield[l4]{0}{1}{32}{Sequence number}
+    \bitfield[l4]{0}{2}{32}{Acknowledgement number}
+    \bitfield[l4]{0}{3}{4}{Hdr len}
+    \bitfield{4}{3}{6}{Reserved}
+    \bitfield[strong]{10}{3}{6}{U\,A\,P\,R\,S\,F}
+    \bitfield[l4]{16}{3}{16}{Window}
+    \bitfield[l4]{0}{4}{16}{Checksum}
+    \bitfield[l4]{16}{4}{16}{Urgent pointer}
+    \bitfield[muted]{0}{5}{32}{Options and padding (0--40 bytes)}
+    \draw[brace] ($(32\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 bytes} ($(32\bitunit,-5\bitrowht)+(4pt,1pt)$);
+\end{tikzpicture}
+\caption{The TCP header, 32 bits per row. The flags are URG, ACK, PSH, RST, SYN and FIN.}
+\label{fig:net-tcp-header}
+\end{figure}
+
+\begin{remark}[Two fields, precisely]
+Beyond the slides. Slide 11 describes the urgent pointer as a \enquote{request to have immediate ACK}. It is not: when the URG flag is set, the pointer marks where the urgent data end, data the receiving application should handle out of band; it is practically unused today. The flag closest to the slide's description is PSH, which asks the receiver to pass the data to the application without waiting to fill its buffer. Of the reserved bits, two are now flags for explicit congestion notification (CWR and ECE, RFC 3168). Common options are the maximum segment size, window scaling and timestamps (RFC 7323) and selective acknowledgements (SACK, RFC 2018).
+\end{remark}
+
+\subsection{Numbering, windows and error recovery}
+
+\paragraph{Numbering.} There are several numbering strategies; the slides take the simplest, numbering every packet with consecutive integers. Transmitter and receiver keep two counters: $S$ counts the packets sent, $R$ the packets received correctly (checked with the checksum, the lecturer added, not just any bits). $S$ allows the sequence to be recovered, $R$ allows reception to be acknowledged. In class: every packet carries a copy of the two counters, $S$ in the sequence number and $R$ in the acknowledgement number; \enquote{algorithmically speaking, the most stupid thing you can do}, count one by one and write the numbers in the packets.
+
+\paragraph{Acknowledgements.} How is reception confirmed? By sending $R$: if I receive packet 0, my $R$ becomes 1, and by telling you $R = 1$ I tell you I got 0. But a receiver may have no data to send. In class (the slide was missing from the deck) the lecturer introduced the \textbf{acknowledgement}: a packet that is just a header, with the protocol information and the $R$ counter, sent back when a packet is received.
+
+\paragraph{Sliding window.} The transmitter can send \emph{at most} $W$ packets without receiving the related acknowledgement. Numbering is typically modulo a power of 2, with $n$-bit counters. A new packet may be transmitted if and only if the reception of the first packet of the window is confirmed: the numbering slides in time, hence the name. In class the counter was pictured as a clock with numbers 0 to 7 and the window as an arrow covering a few of them, moving one place at every acknowledgement (in the slide, $W = 4$: send 0--3, ACK 1 lets 4 go, ACK 2 lets 5 go).
+
+\paragraph{Error recovery.} Packet 5 is lost (slide 14, $W = 3$). The receiver does not acknowledge 5; it discards 6 and 7, which are correct in content but wrong in sequence, and does not acknowledge them either. Both sides are stuck, and without some action the communication would stop for ever. So the transmitter starts a \textbf{retransmission timeout} (RTO) for every packet sent: when the one of packet 5 expires it sends 5 again, then 6 and 7 as their timeouts expire; this time 5 arrives, $R$ goes to 6, then 7, and the transmission goes on with 8, 9 and so on. Starting again from the first packet lost is called \textbf{go-back-N}. Pros: easy to understand and to implement. Cons: not very efficient, it can be improved. In class: it looks stupid, but if few packets are lost it has been shown to be very efficient, and it is what TCP uses.
+
+\begin{remark}[Precisions on the model]
+Three simplifications of slides 12--14. First, TCP numbers bytes, not packets, as the lecturer said himself later on (below); the packet counters are a model. Second, with $n$-bit counters go-back-N works only with $W \le 2^n - 1$, not $W = 2^n$ as slide 13 has it: with $W = 2^n$, if all the acknowledgements of a window are lost the receiver cannot tell the retransmitted window from the next one, which carries the same numbers. Third, TCP is not strictly go-back-N: receivers normally keep out-of-order segments and answer with duplicate acknowledgements, three of which make the sender retransmit just the missing segment (\emph{fast retransmit}), and SACK tells the sender exactly which blocks arrived. Only after a timeout does the sender restart from the first unacknowledged byte.
+\end{remark}
+
+\paragraph{Flow control comes for free.} A fast transmitter talks to a slow receiver that needs $T_e$ seconds to process a packet and acknowledges each packet as soon as it is processed (slide 18, $W = 4$). The transmitter sends the first window back to back; the receiver queues it and processes one packet at a time; each acknowledgement lets one new packet go. After the first window the transmitter sends one packet every $T_e$: the speeds of transmitter and receiver are equalised automatically, modulated by the acknowledgements. In class: the only requirement is that the receiver can queue a whole window. If it can hold two packets and not four, two are lost and everything starts again, a mess; so the window must be small enough for the receiver, and the receiver can say so before the transfer starts.
+
+\subsection{Connections and the three-way handshake}
+
+\paragraph{The state machine.} Slide 15 shows TCP's finite state machine (from Tanenbaum): the boxes are states, the transitions are labelled \emph{cause/consequence}; dashed lines are the typical server actions, continuous lines the client's, thin lines special cases. In class: data flow only in the ESTABLISHED state; before and after there are phases to start and to stop, each with two alternatives, the caller and the called. The caller starts from CLOSED with the programming primitive \texttt{connect}: TCP sends a SYN, a message with no content and the SYN bit set to 1, and goes to SYN\_SENT; when a SYN+ACK arrives it answers with an ACK and goes to ESTABLISHED. A server, instead, must already be active when the request arrives (a browser can be closed when not in use, a web server cannot): the operating system takes it from CLOSED to LISTEN, opening the port, with no message; when a SYN arrives it answers SYN+ACK and goes to SYN\_RCVD; when the ACK arrives it goes to ESTABLISHED.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[m/.style={lbl, fill=white, inner sep=1.5pt}, st/.style={note, font=\scriptsize\ttfamily}]
+    \node[party] (A) at (0,0) {Client};
+    \node[party] (B) at (8,0) {Server};
+    \foreach \n in {A, B} \draw[lifeline] (\n.south) -- ++(0,-4.6);
+    \draw[msg] (0,-0.9) -- node[m, sloped] {SYN = 1, Seq = $x$} (8,-1.7);
+    \draw[msg] (8,-2.0) -- node[m, sloped] {SYN = 1, ACK = 1, Seq = $y$, Ack = $x+1$} (0,-2.8);
+    \draw[msg] (0,-3.1) -- node[m, sloped] {ACK = 1, Seq = $x+1$, Ack = $y+1$} (8,-3.9);
+    \node[st, anchor=east] at (-0.2,-0.9) {SYN\_SENT};
+    \node[st, anchor=east] at (-0.2,-2.95) {ESTABLISHED};
+    \node[st, anchor=west] at (8.2,-0.6) {LISTEN};
+    \node[st, anchor=west] at (8.2,-1.85) {SYN\_RCVD};
+    \node[st, anchor=west] at (8.2,-4.05) {ESTABLISHED};
+\end{tikzpicture}
+\caption{The three-way handshake, after slide 16, with the states of the two ends. $x$ and $y$ are the initial sequence numbers, chosen at random by each side.}
+\label{fig:net-tcp-handshake}
+\end{figure}
+
+\paragraph{The handshake.} In detail (\cref{fig:net-tcp-handshake}): the caller sends SYN = 1 with sequence number $x$, a random number; the called answers SYN = 1, ACK = 1, its own random sequence number $y$, and acknowledgement number $x + 1$, which links the answer to the previous message; the caller answers ACK = 1, sequence number $x + 1$, acknowledgement $y + 1$. With the three messages caller and called agree to talk, and agree that the data of each direction will be numbered from a starting point chosen at random, the \textbf{initial sequence number} (ISN), used to match the messages of the handshake. In class: the windows travel in the same messages, so each side tells the other how much it may send at first. Slide 17 (not discussed) shows the handshake's robustness: an old duplicate SYN arriving late is answered, the caller recognises an acknowledgement for a connection it never asked for and rejects it with a reset (RST), and the genuine handshake proceeds.
+
+\begin{remark}[Initial numbers and windows]
+Beyond the slides. Starting from a fresh, random number keeps the segments of an old connection between the same ports from being accepted in a new one. And the windows are not negotiated: every segment carries the window its sender can currently accept, so the advertised window keeps changing during the connection; without the window-scaling option it cannot exceed 65535 bytes.
+\end{remark}
+
+\paragraph{The handshake and security.} In class the lecturer pointed out that a server in LISTEN must answer every SYN, which is what port scanning and SYN floods rely on, and that this cannot be switched off without making the server useless; filtering servers that need not be public and limiting the rate of SYNs at a stateful firewall are the mitigations (see also the SYN proxy in \cref{sec:net-firewalls-vpn}). Port scanning will be met in Cerroni's lab.
+
+\paragraph{Closing.} The lower part of the state machine closes the connection, with a few alternatives depending on who closes first; the lecturer did not go into it. What matters is why: the handshake creates the \textbf{transmission control block}, the memory used by the connection ($S$, $R$, window size and so on), which must be freed at the end, or sooner or later memory runs out. Like a phone call: if you never hang up, nobody can call you again.
+
+\paragraph{Byte numbering.} The big difference from the simple model: TCP does not number the packets but the bytes, an old choice, because logically TCP works on a byte stream. The sequence number of a segment is the number of its first byte in the stream.
+
+\subsection{TCP at work: a capture}
+
+In class the lecturer opened in Wireshark a capture of a connection to a web server (\cref{tab:net-tcp-capture}). The client, \texttt{192.168.10.199}, uses port 1058, chosen when it starts; the server listens on port 80, the well-known port of web servers (DNS gives the address, a list of well-known ports gives the port). Wireshark shows \emph{relative} sequence numbers, starting from 0, because the real ones are large random 32-bit numbers, \enquote{impossible to remember for us}; values in square brackets, such as the next sequence number, are computed by Wireshark and are not in the packet.
+
+\begin{table}[H]
+\centering
+\caption{The TCP segments of the capture shown in class, with Wireshark's relative numbers (the two DNS messages before them are omitted).}
+\label{tab:net-tcp-capture}
+\begin{tabularx}{\textwidth}{@{}l l l l l X@{}}
+\toprule
+ & Direction & Flags & Seq & Ack & Data and notes \\
+\midrule
+1 & client $\to$ server & SYN & 0 & -- & window 65535 \\
+2 & server $\to$ client & SYN, ACK & 0 & 1 & window 5840 \\
+3 & client $\to$ server & ACK & 1 & 1 & handshake complete \\
+4 & client $\to$ server & ACK, PSH & 1 & 1 & HTTP GET, 736 bytes (next seq 737) \\
+5 & server $\to$ client & ACK & 1 & 737 & acknowledges the request \\
+6--7 & server $\to$ client & ACK & 1, 1461 & 737 & 1460 bytes each \\
+8 & client $\to$ server & ACK & 737 & 2921 & one ACK for two segments \\
+9--10 & server $\to$ client & ACK & 2921, 4381 & 737 & 1460 bytes each \\
+11 & client $\to$ server & ACK & 737 & 5841 & \\
+12--13 & server $\to$ client & ACK & 5841, 7301 & 737 & 1460 and 132 bytes: the end of the page \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The lecturer read it as follows. The first three segments are the handshake: SYN with relative number 0, SYN+ACK acknowledging 1, ACK. The SYN carries no data, yet the third segment's sequence number is one more than the first: the SYN counts as one byte. The client offers a window of 65535 bytes, the server only 5840; to a student's question he explained that each side proposes the window for the other direction, so the flow can differ in the two directions, and gave as the reason that the client has one connection while the server has many, and keeps its windows small to avoid filling its memory. Then the GET, 736 bytes, so the next sequence number is 737. Before sending the page the server acknowledges the request (Ack = 737): the first thing it does is to say that the request arrived. Then the page: segments of 1460 bytes, which with the 40 bytes of IP and TCP headers make the famous 1500 bytes of Ethernet (\cref{sec:net-layering}); after two of them the client sends one small acknowledgement (2921), because a receiver may acknowledge every second segment, to save acknowledgements. The last segment is smaller, 132 bytes: the page is the size it is, cut into full segments plus what is left.
+
+To a student who called this the fragmentation of the page, he answered that there is no fragmentation at the IP level here: the transport layer cuts the data into segments that already fit the data link, and IP does not touch them (UDP applications, added a student, do the same).
+
+\begin{remark}[Notes on the capture]
+The rows are reconstructed from what was read aloud in class; the flags of row 4 and the acknowledgement numbers of rows 11--13 follow from the arithmetic rather than from the screen. The receive window of 5840 bytes, four segments of 1460, was a common initial value of Linux servers of the time, and grows as the connection proceeds; the lecturer's reading (a server with many clients keeps windows small) is a reasonable motivation for small initial windows, not a rule. Acknowledging every second full-sized segment is the standard \emph{delayed ACK} (RFC 1122, RFC 5681): an acknowledgement may be delayed, but by at most 500 ms, and at least every second full segment must be acknowledged. The lecturer also said that the 32-bit sequence number ranges from 0 to \enquote{10 to the 32}: it is $2^{32} - 1$.
+\end{remark}
+
+\paragraph{Acknowledgements and performance.} The lecturer's last remark of the day: since the sending rate is driven by the acknowledgements, which are visible on the path, their loss slows a connection down, whether or not the data are encrypted.
+
+\paragraph{The message of the course.} The lecturer closed his part of the module with the same message as for routing: network security is not very complicated, there are a few things that can happen, but without a clear understanding of how and why the network behaves as it does, problems cannot be recognised or analysed. In the network most threats are a misuse of what is normal: nothing special, just the usual mechanisms used in the wrong way.
+
+\subsection{Congestion control}
+
+Written from the slides (19--34, not covered in class). The relevant quantities: the bandwidth $B$ available on a link, the round-trip time RTT between source and destination, the maximum segment size MSS, the TCP window $W$, the receiver's \textbf{advertised window} AW, the \textbf{congestion window} CW, and the retransmission timeout RTO (when the ACK does not arrive). The sender uses $W = \min(\mathrm{AW}, \mathrm{CW})$: AW protects the receiver (flow control), CW protects the network.
+
+\paragraph{The bandwidth-delay product.} TCP A sends data to TCP B over a link with $B = 10$\,Mbit/s and a one-way delay of 10\,ms, so RTT = 20\,ms, with negligible processing time and MSS = 1000 bytes = 8000 bits. In one round trip the link can carry $B \cdot \mathrm{RTT} = 10 \cdot 10^6 \cdot 20 \cdot 10^{-3} = 200 \cdot 10^3$ bits, i.e.\ $B \cdot \mathrm{RTT}/\mathrm{MSS} = 25$ segments. To keep the link busy the window must cover a whole round trip, $W_{id} \ge B \cdot \mathrm{RTT}/\mathrm{MSS}$; a smaller window leaves the sender idle while it waits for acknowledgements. Slide 21 shows Jacobson's picture of a connection, time on the horizontal axis and bandwidth on the vertical: a segment of 4000 bits takes 15.6\,ms at 256\,kbit/s and a segment of 8000 bits 0.8\,ms at 10\,Mbit/s. In the real world (22--23) the path has a bottleneck where segments queue, and the first window must be compatible with the queues.
+
+\paragraph{Slow start and congestion avoidance.} The bandwidth is unknown and changes, so TCP adapts CW dynamically, in phases. At start-up CW is very small (usually 1 or 2 MSS). \textbf{Slow start} brings it quickly close to $W_{id}$: at every ACK received, $W \leftarrow W + 1$ (in bytes, $w \leftarrow w + \mathrm{MSS}$). If RTT is roughly constant, all the ACKs of a window arrive within one RTT, so the window doubles every RTT ($W_i = 2 W_{i-1}$: 1, 2, 4, 8, \dots): growth is exponential, and slow start lasts about $T_{ss} = \mathrm{RTT} \log_2 \mathrm{ssthr}$. It stops when an RTO expires (probable congestion) or when $W$ exceeds the \textbf{slow-start threshold} ssthr, a value initially configured by hand. Then \textbf{congestion avoidance} keeps $W$ as close as possible to $W_{id}$: growth becomes linear, $W_i = W_{i-1} + 1/W_{i-1}$ at each ACK, about $W \leftarrow W + 1$ per RTT (\cref{fig:net-tcp-cwnd}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62cm, y=0.3cm]
+    \draw[->, themegray] (0,0) -- (15,0) node[lbl, anchor=west] {time (RTTs)};
+    \draw[->, themegray] (0,0) -- (0,15.5) node[lbl, left] {CW (segments)};
+    \foreach \t in {0,2,...,14} \node[note, below] at (\t,0) {\t};
+    \foreach \w in {4,8,12} \node[note, left] at (0,\w) {\w};
+    \draw[dashed, themegray] (0,8) -- (14.5,8);
+    \node[note, below] at (5.6,8) {initial ssthr = 8};
+    \draw[line width=0.9pt, themeblue] (0,1) -- (1,2) -- (2,4) -- (3,8) -- (4,9) -- (5,10) -- (6,11) -- (7,12) -- (8,13)
+        -- (8,1) -- (9,2) -- (10,4) -- (11,6.5) -- (12,7.5) -- (13,8.5) -- (14,9.5);
+    \node[lbl, themeblue] at (1.3,7) {slow start};
+    \node[lbl, themeblue, anchor=south east] at (5.4,11.0) {congestion avoidance};
+    \node[lbl, text=themered, anchor=west] at (9.0,12.0) {RTO: CW $= 1$, ssthr $= 6.5$};
+    \draw[themered, ->] (9.0,12.0) -- (8.15,12.6);
+\end{tikzpicture}
+\caption{An illustration of the slides' rules (not their example): slow start doubles CW every RTT up to ssthr, congestion avoidance adds one segment per RTT; at the RTO, ssthr becomes half the window reached and slow start begins again from 1.}
+\label{fig:net-tcp-cwnd}
+\end{figure}
+
+\paragraph{Losses.} When the RTO of a segment expires, either the network slowed down and the ACK is still on its way (the RTO was underestimated), or the segment was lost and the ACK will never come. In today's networks a loss is usually due to congestion: the queue of a router filled up and packets were dropped. Whether TCP is in slow start or in congestion avoidance, it restarts with slow start from $W = 1$, and sets ssthr $= \max(W/2, 2\,\mathrm{MSS})$. In a reliable network the time spent in slow start is much smaller than that in congestion avoidance, so to a first approximation a connection is a series of congestion-avoidance sections: CW grows linearly, and when an RTO expires it drops abruptly, divided by a constant, typically 2: a sawtooth.
+
+\paragraph{AIMD.} This strategy is called \textbf{additive increase, multiplicative decrease}. Call $r$ the bit rate of the connection, related to its window. Additive increase: $r(t_{i+1}) = r(t_i) + c$, with $c \ll r_{max}$. Multiplicative decrease: $r(t_{i+1}) = a \cdot r(t_i)$, with $a < 1$. Why AIMD (slide 34): two connections share a path of bandwidth $B$. While both increase, $r_1(t) = r_1(0) + ct$ and $r_2(t) = r_2(0) + ct$: the \emph{difference} between them stays constant. When $r_1 + r_2$ reaches $B$ both are cut, $r_1 \to a\,r_1$ and $r_2 \to a\,r_2$: the \emph{ratio} stays constant, so the difference shrinks by the factor $a$. Cycle after cycle the two rates converge to the fair share, $B/2$ each.
+
+\begin{remark}[Which TCP]
+Beyond the slides. Restarting from $W = 1$ at every loss is the behaviour of the old TCP Tahoe. Since TCP Reno, a loss detected by three duplicate ACKs triggers fast retransmit and \emph{fast recovery}, which halves the window instead of collapsing it; only a timeout restarts slow start. Today's default in Linux, CUBIC, grows the window along a cubic curve rather than linearly, and the initial window is 10 segments (RFC 6928); slides 26--27 are in Italian in the deck.
+\end{remark}
+
+\subsection{TLS}
+
+Written from the slides (35--53, not covered in class). SSL was created by Netscape; an IETF working group then standardised TLS, whose first version can be seen as SSL 3.1. SSL/TLS is an independent layer below the applications (Telnet, FTP, HTTP) and above TCP, providing authentication and cryptography, which can be introduced without changes to the transport and network protocols. (Slide 36 puts it \enquote{between layer 4 and layer 3}: in the picture, and in fact, it sits between the transport layer, 4, and the application; see also \cref{sec:net-layering}.)
+
+Two entities may open a \textbf{session}, which may include several \textbf{connections}, and may open several sessions. The architecture (slide 38) has a \textbf{record layer} below and, on top of it, the handshake protocol, the alert protocol and the application data protocol. The \textbf{handshake protocol} is the most complex part: it lets server and client authenticate each other and negotiate the encryption and MAC algorithms and the keys, before any application data are sent. Client and server start with HELLO messages and agree on the ciphers and on a primary key, from which the actual keys are derived. A session number can be negotiated, so that an interrupted session is restored without renegotiating its parameters; caching sessions limits the number of full handshakes, and so the processing load and the messages on the network. TLS 1.0 (RFC 2246) has the same record format as SSL 3.0 and differs in the version number, the MAC, the pseudorandom function, the alert codes, the cipher suites, the client certificate types, the certificate-verify and finished messages, the cryptographic computations and the padding.
+
+\paragraph{An HTTPS handshake.} Slides 44--49 follow a capture of a browser connecting to the University's web server on port 443. After the TCP handshake, the \textbf{Client Hello} carries the protocol version, a random number and the options for encryption (15 cipher suites); the session ID lets secrets be tracked at the session level and reused on a parallel TCP connection. The \textbf{Server Hello} carries the version, another random number and the server's choice among the cipher suites. Then one handshake message, split over three TCP segments, carries the certificates (server authentication), the key exchange (to secure the channel) and the end of the handshake. The certificates are three, a \textbf{chain of trust}: each one authenticates the subject below it, so the \texttt{unibo.it} certificate is signed by \enquote{thawte SSL}, which is signed by \enquote{thawte Primary}, a root certification authority that the browser trusts (\cref{sec:pki}). Each certificate holds the CA that signed it, the validity period, the identity of the subject and its public key.
+
+Slides 50--53, not detailed here, list the risks for HTTPS when an attacker is already on the path between client and server, and the defences: HTTP Strict Transport Security (HSTS, RFC 6797), by which a site tells browsers to use only HTTPS with it, and public key pinning (since abandoned by browsers). Beyond the slides: TLS 1.3 (RFC 8446, 2018) encrypts the handshake after the Server Hello and drops the old key exchanges and ciphers.
+
+\subsection{IKEv2}
+
+Written from the slides (54--60, not covered in class), completing the IKE of \cref{sec:net-firewalls-vpn}. The documents: RFC 2407 defined the IPsec domain of interpretation for ISAKMP, RFC 2408 ISAKMP itself, RFC 2409 IKE; RFC 4306 introduced IKEv2, RFC 4718 clarified some open details, RFC 5996 merged them, and RFC 7296 made IKEv2 an Internet Standard (October 2014). A security association establishes agreed security attributes for a secure data exchange between two entities; in practice, most often, a symmetric key for encryption. IKEv2:
+\begin{itemize}
+    \item works over UDP port 500, as a request-response protocol: usually two request-response pairs create the SA, i.e.\ the IKE SA and the first IPsec SA (a \emph{child} SA: ESP, AH or IPComp) in four messages, the child SA during messages 3 and 4;
+    \item authenticates with public signature keys, and hides both identities from a passive attacker;
+    \item creates further child SAs, or rekeys the IKE SA, in two messages;
+    \item numbers its messages in sequence (IKEv1 used random message IDs); the initiator retransmits if it gets no reply; several requests may be in transit (for instance to set up many child SAs in parallel), up to a window size that is stated, not negotiated, and may differ in the two directions;
+    \item uses an ID payload only for the IKE SA; child SAs use \textbf{traffic selectors}, lists of address ranges and port ranges, which the responder can narrow instead of just rejecting: it may choose a subset of the ranges, or a subset within a range, or require a single address pair.
+\end{itemize}
+
+\begin{summary}
+\begin{itemize}
+    \item Transport links the network to the applications through ports (one 16-bit space per protocol); it can also control errors and flow, at the cost of a longer PCI. UDP and TCP are the two extremes.
+    \item UDP: ports, length, checksum (over pseudo-header, header and data; discards, never recovers). Good for small independent requests such as DNS.
+    \item TCP: sequence and acknowledgement numbers (counting bytes), window, flags, checksum over header and data. Sliding window: at most $W$ unacknowledged; timeouts and retransmission (go-back-N in the model); flow control comes from the acknowledgements.
+    \item Three-way handshake SYN, SYN+ACK, ACK with random ISNs; the TCB is freed at closing. A listening server must answer SYNs, so the handshake can only be protected by filtering and rate limiting.
+    \item Congestion control: $W = \min(\mathrm{AW}, \mathrm{CW})$; window at least $B \cdot \mathrm{RTT}/\mathrm{MSS}$; slow start doubles per RTT up to ssthr, congestion avoidance adds one per RTT; on loss halve ssthr and restart. AIMD converges to fairness.
+    \item TLS sits between TCP and the application: handshake (hellos, cipher suites, certificate chain, key exchange), record layer, sessions resumable; HSTS makes browsers insist on HTTPS.
+    \item IKEv2: UDP 500, IKE SA plus first child SA in four messages, traffic selectors.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+A TCP connection crosses a path with a bottleneck of 100\,Mbit/s and an RTT of 40\,ms, with MSS = 1460 bytes. (a) What window, in bytes and in segments, keeps the path full? (b) What throughput can a connection reach with the largest window allowed without the window-scaling option?
+\end{exercise}
+\begin{solution}
+(a) $B \cdot \mathrm{RTT} = 100 \cdot 10^6 \cdot 0.04 = 4 \cdot 10^6$ bits = 500\,000 bytes, i.e.\ $500\,000/1460 \approx 342.5$, so at least 343 segments. (b) Without scaling the advertised window is at most 65535 bytes, and the sender can send at most one window per RTT: $65535 \cdot 8 / 0.04 \approx 13.1$\,Mbit/s, about an eighth of the available bandwidth. Window scaling (RFC 7323) exists for such \enquote{long fat} paths.
+\end{solution}
+
+\begin{exercise}
+In the capture of \cref{tab:net-tcp-capture}: (a) how many bytes long is the web page? (b) Which acknowledgement number does the client send after the last segment? (c) If the client then closes the connection, which sequence number does its FIN carry?
+\end{exercise}
+\begin{solution}
+(a) Five full segments and a last one of 132 bytes: $5 \cdot 1460 + 132 = 7432$ bytes, from relative byte 1 to 7432 (this includes the HTTP headers of the response, which travel in the same byte stream). (b) $7432 + 1 = 7433$, the next byte it expects. (c) 737: the client sent bytes 1--736 (the GET) and nothing else, so its next sequence number is 737.
+\end{solution}
+
+\begin{exercise}
+A connection starts with CW = 1 segment and ssthr = 32 segments, over a path with RTT = 50\,ms and no losses. How long does slow start last, and after how long does CW reach 40 segments? What happens to CW and ssthr if an RTO expires when CW = 40?
+\end{exercise}
+\begin{solution}
+CW doubles every RTT: 1, 2, 4, 8, 16, 32, so it reaches ssthr after $\log_2 32 = 5$ RTTs, 250\,ms. Then congestion avoidance adds one segment per RTT: from 32 to 40 takes 8 more RTTs, so CW = 40 after 13 RTTs, 650\,ms. If an RTO expires at CW = 40, then by the slides' rule ssthr $= 40/2 = 20$ and CW restarts from 1 in slow start, reaching 20 after a little more than 4 RTTs and growing linearly from there.
+\end{solution}
+
+\begin{exercise}
+Go-back-N with 3-bit counters (numbers 0--7). (a) Why can the window not be 8? (b) With $W = 4$, packets 0--3 are sent and packet 1 is lost: what does the receiver do with 2 and 3, and what does the sender retransmit?
+\end{exercise}
+\begin{solution}
+(a) With $W = 8$ the sender may send 0--7; if they all arrive but all the acknowledgements are lost, the sender times out and resends 0--7, while the receiver, which now expects the next 0, accepts the old packet 0 as new: duplicated data. With $W \le 7$ the expected number never coincides with a retransmitted one. (b) The receiver accepts 0 ($R = 1$), discards 2 and 3 as out of sequence and does not acknowledge them (it keeps confirming $R = 1$); when the timeout of packet 1 expires the sender retransmits 1, 2 and 3.
+\end{solution}
+
