@@ -43,35 +43,50 @@
 \newcommand{\notes@rightmark}{%
     \protected@edef\notes@l{\leftmark}\protected@edef\notes@r{\rightmark}%
     \ifx\notes@l\notes@r\else\rightmark\fi}
-% The links of the head keep the colour of the head (the colour `.' is the current one).
+% The links of the head keep the colour of the head (the colour `.' is the current one). So do
+% the links of the contents lines below.
 \newcommand{\notes@headlinks}{\hypersetup{linkcolor=.}}
 \fancyhead[L]{\small\notes@headlinks\nouppercase{\leftmark}}
 \fancyhead[R]{\small\color{black!60}\notes@headlinks\nouppercase{\notes@rightmark}}
 \fancyfoot[C]{\bfseries\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
+% Both rules are tinted. The head rule takes no room, as fancyhdr's own \headrule.
+\renewcommand{\headrule}{\nointerlineskip
+    \hbox to \headwidth{\color{themeblue!25}\leaders\hrule height \headrulewidth\hfill}%
+    \vskip-\headrulewidth}
 \renewcommand{\footrule}{\vbox to 0pt{\hbox to \headwidth{\color{themeblue!25}\leaders\hrule height \footrulewidth\hfill}\vss}}
+% Chapter openings, part pages and the first page of the contents and of the lists at the end
+% (page style plain) have the same footer as the other pages, and no head.
+\fancypagestyle{plain}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
 
 % --- Table of contents ---
-\renewcommand{\cftpartfont}{\bfseries\large\color{themeblue}}
-\renewcommand{\cftpartpagefont}{\bfseries\color{themeblue}}
-\renewcommand{\cftpartleader}{}
+% The colours of the lines are set here, and their links keep them (\notes@headlinks): in the
+% contents, in the contents of each chapter (\chaptercontents) and in the list of definitions
+% and theorems, which are all made of these lines.
+\renewcommand{\cftpartfont}{\bfseries\large\color{themeblue}\notes@headlinks}
+\renewcommand{\cftpartpagefont}{\bfseries\color{themeblue}\notes@headlinks}
+% No leader on a part line: the page number follows the title at a fixed distance. (tocloft
+% would right-align it in a box of \@pnumwidth, which a number of three digits overflows into
+% the title.)
+\renewcommand{\cftpartleader}{\nobreak\hskip 1em\relax}
+\renewcommand{\cftpartfillnum}[1]{{\cftpartleader}{\cftpartpagefont #1}\cftpartafterpnum\par}
 \renewcommand{\cftpartafterpnum}{\cftparfillskip}
 \setlength{\cftbeforepartskip}{12pt}
 
-\renewcommand{\cftchapfont}{\bfseries\color{themeblue!85!black}}
-\renewcommand{\cftchappagefont}{\bfseries\color{themeblue!85!black}}
+\renewcommand{\cftchapfont}{\bfseries\color{themeblue!85!black}\notes@headlinks}
+\renewcommand{\cftchappagefont}{\bfseries\color{themeblue!85!black}\notes@headlinks}
 \renewcommand{\cftchapleader}{\cftdotfill{\cftchapdotsep}}
 \renewcommand{\cftchapdotsep}{2.5}
 \setlength{\cftbeforechapskip}{5pt}
 
-\renewcommand{\cftsecfont}{\color{black}}
-\renewcommand{\cftsecpagefont}{\color{black}}
+\renewcommand{\cftsecfont}{\color{black}\notes@headlinks}
+\renewcommand{\cftsecpagefont}{\color{black}\notes@headlinks}
 \renewcommand{\cftsecleader}{\color{black!30}\cftdotfill{\cftsecdotsep}}
 \renewcommand{\cftsecdotsep}{4.0}
 
-\renewcommand{\cftsubsecfont}{\small\color{black!80}}
-\renewcommand{\cftsubsecpagefont}{\small\color{black!80}}
+\renewcommand{\cftsubsecfont}{\small\color{black!80}\notes@headlinks}
+\renewcommand{\cftsubsecpagefont}{\small\color{black!80}\notes@headlinks}
 \renewcommand{\cftsubsecleader}{\color{black!20}\cftdotfill{\cftsubsecdotsep}}
 \renewcommand{\cftsubsecdotsep}{4.0}
 
@@ -183,8 +198,29 @@
         borderline west={3pt}{0pt}{#1},
         left=10pt, right=8pt, top=6pt, bottom=6pt,
         before skip=8pt, after skip=6pt,
+        before upper=\notes@boxpars,
     },
 }
+
+% Paragraphs in the boxes. A box is set like a \parbox, with no space between paragraphs and no
+% indent, so a blank line in the source would not show. In the boxes that call \notes@boxpars
+% at their start (notebox, exercise, solution), a paragraph that follows a line of text starts
+% \notes@boxparskip lower. Nothing else moves: the top and bottom of the box, lists and the
+% paragraphs inside them, and whatever follows a list, a display or code (which end with their
+% own space). A parbox, minipage, table cell or footnote inside the box is left alone.
+% (para/before runs in vertical mode, right after TeX has added the \parskip of the new
+% paragraph, which is zero in a box.)
+\newlength{\notes@boxparskip}
+\setlength{\notes@boxparskip}{4pt}
+\newif\ifnotes@boxpar
+\newcommand{\notes@boxpars}{\notes@boxpartrue\edef\notes@boxlistdepth{\the\@listdepth}}
+\g@addto@macro\@parboxrestore{\notes@boxparfalse}
+\g@addto@macro\@arrayparboxrestore{\notes@boxparfalse}
+\AddToHook{para/before}{%
+    \ifnotes@boxpar\ifnum\@listdepth=\notes@boxlistdepth\relax
+        \ifdim\lastskip=\z@ \unskip\fi
+        \ifnum\lastnodetype=\@ne \vskip\notes@boxparskip\fi
+    \fi\fi}
 
 % --- Theorem-like environments: \begin{definition}[Title] ... ---
 \declaretheoremstyle[
@@ -255,7 +291,7 @@
 
 \newtcolorbox{exercise}{
     notebox=themeviolet, colback=themeviolet!5,
-    before upper={\refstepcounter{exercise}%
+    before upper={\notes@boxpars\refstepcounter{exercise}%
         \textbf{\textcolor{themeviolet}{Exercise~\theexercise.}}\enspace},
 }
 
@@ -265,7 +301,7 @@
         \newtcolorbox{solution}{
             notebox=themegreen, colback=white,
             left=10pt, right=0pt, top=2pt, bottom=4pt,
-            before upper={\textbf{\textcolor{themegreen}{Solution.}}\enspace},
+            before upper={\notes@boxpars\textbf{\textcolor{themegreen}{Solution.}}\enspace},
         }%
     \else
         \excludecomment{solution}%
@@ -273,9 +309,10 @@
 }
 
 % --- Section/chapter summary: \begin{summary}[Optional title] ... ---
-% Each summary has a bookmark with its title (\notes@summarybookmark, notes-nav).
+% Each summary has a bookmark with its title (\notes@summarybookmark, notes-nav). A summary is
+% short and read at a glance: it is never split across pages.
 \newtcolorbox{summary}[1][Summary]{
-    enhanced, breakable, sharp corners,
+    enhanced, sharp corners,
     phantom={\notes@summarybookmark{#1}},
     colback=themeblue!4, colframe=themeblue!50, boxrule=0.5pt,
     left=10pt, right=10pt, top=6pt, bottom=6pt,
