@@ -1,0 +1,162 @@
+% Source: D'Angelo, "Computer Security and Administration: potpourri lesson" slides (133 slides,
+%         file DAngelo-potpourri-lesson.pdf), "Access control models" part, slides 4-21; lecture of
+%         19 Dec 2026, morning, in person with remote students. The recording starts at 9:24 in the
+%         middle of slide 5, so the opening of the lesson (slides 1-4) was not recorded. Slide 5,
+%         access control principles (0:00-0:06); slides 6-10, policies and the three models
+%         (0:06-0:26); slide 11, basic elements (0:26-0:29); slides 12-15, DAC, with a chmod demo
+%         and the "what's wrong?" discussion (0:29-0:47); slides 16-19, MAC (0:47-1:10); slides
+%         20-21, RBAC (1:10-1:18). All slides of this part were covered in class. The exercises
+%         and their solutions are mine.
+\section{Access Control Models}
+\label{sec:access-control}
+
+The second part of the module was a \enquote{potpourri} lesson by Prof.\ D'Angelo: access control, user management in Linux, advanced permission management, remote access, secure operations with files, the main utility commands, and process and memory management. It started from theory, the access control models, because, as he said, they set the frame for everything else: we need to decide which resources belong to whom, and who may use the resources of others. The point he promised to \enquote{repeat and repeat again} is \textbf{containment}. If everybody can access everything, the compromise of a single entity of the system compromises everything; good access control limits what an attacker gains from each compromised entity, and so stops the compromise from spreading. His lessons follow the same scheme throughout: first the idea, then how it is implemented, in theory or in a real system.
+
+\subsection{Access control principles}
+
+Slide 5 shows the general scheme of access control:
+\begin{itemize}
+    \item a \textbf{user} first goes through \textbf{authentication}, by means of credentials, biometrics or any other method (\cref{sec:user-auth});
+    \item an \textbf{access control function} then maps the users to the \textbf{system resources}, deciding whether each request is allowed; in a modern operating system it is part of the kernel (or, in a micro-kernel, a dedicated service);
+    \item the mapping is kept in an \textbf{authorization database}, managed by a \textbf{security administrator}, who adds users and resources, sets their mapping, and revokes rights;
+    \item \textbf{auditing} watches over the whole process.
+\end{itemize}
+Two remarks from class. The \enquote{database} is a logical concept: in many cloud services it is an actual database, but on a Linux laptop there is no database at all, and the authorization information is scattered across the file system itself, in a few configuration files and in the metadata of every file (\cref{sec:linux-users}). And auditing must be \emph{external} to the system it audits: an attacker who compromises the system and can also tamper with its audit trail leaves no trace, so in practice the auditing function is only external if an attacker cannot reach it.
+
+The lecturer also stressed that almost every system is multi-user under the hood, even when a single person uses it. A smartphone has one user, but its operating system runs every application separately from the others, for security reasons, which closely resembles having one user per application.
+
+\subsection{Access control policies}
+
+An \textbf{access control policy} dictates what types of access are permitted, under what circumstances, and by whom. As he put it, a policy is a philosophy for organising the system, and the choice has big consequences on security and on usability: some policies are easy to use but weak at containing a compromise, others contain it very well but are hard to manage and reduce usability. Every policy is a trade-off. Types of access matter: reading is a different thing from writing, since whoever can write your data can, for example, encrypt it and ask you for a ransom. The slides list three categories:
+\begin{itemize}
+    \item \textbf{discretionary access control} (DAC), based on the identity of the requestor and on access rules stating what each requestor may do;
+    \item \textbf{mandatory access control} (MAC), based on comparing security labels with security clearances;
+    \item \textbf{role-based access control} (RBAC), based on the roles that users have in the system and on the accesses allowed to each role.
+\end{itemize}
+The literature has hundreds of other policies, designed for specific settings. In class he cited \textbf{attribute-based access control} (ABAC), very popular in the field of blockchains. The three are not exclusive (slide 10): the systems we use every day sit at their intersection, with a DAC baseline plus elements of MAC and of RBAC.
+
+\paragraph{Basic elements.} All models are described in terms of:
+\begin{itemize}
+    \item \textbf{objects}: the resources to which access is controlled. In the old Unix abstraction \enquote{everything is a file}, but an object can be any resource: a file, an area of memory, a network service;
+    \item \textbf{subjects}: the entities capable of accessing objects. The lecturer admitted that he tends to imagine a person behind every subject, and that this is wrong: many subjects have nobody behind them. They are configured in the system, for example to automate an operation. An old and very good Unix practice is to run each daemon as a different user (the mail server with one user, the web server with another), which separates them from each other;
+    \item \textbf{access rights}: the ways in which a subject may access an object, typically read, write, execute and delete, although a system can define a much richer set.
+\end{itemize}
+
+\subsection{Discretionary access control}
+
+In \textbf{DAC} an entity may enable another entity to access some resources. The scheme is often described by an \textbf{access matrix}: one dimension lists the subjects, the other the objects, and each cell holds the access rights of that subject on that object (\cref{tab:access-matrix}). An empty cell means no rights. In class this was compared with what happens when an ordinary user tries to read \texttt{/etc/shadow}, the file that holds the password hashes: the kernel checks the identity of the user against the rights of the file, and refuses (\cref{sec:linux-users}).
+
+\begin{table}[H]
+\centering
+\caption{The access matrix of slide 14. Rows are subjects, columns are objects.}
+\label{tab:access-matrix}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \textbf{File 1} & \textbf{File 2} & \textbf{File 3} & \textbf{File 4} \\
+\midrule
+User A & Own, Read, Write & & Own, Read, Write & \\
+User B & Read & Own, Read, Write & Write & Read \\
+User C & Read, Write & Read & & Own, Read, Write \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[An empty cell is not quite \enquote{nothing}]
+A student asked whether, without read permission, one can still see that a file exists. The lecturer answered that it depends on the implementation, and corrected his own example: on his machine he could still list \texttt{/etc/shadow}, and see its size, its date and its owners. Beyond the slides, in Unix this is not a property of the file at all. The name of a file is an entry of its directory, and listing names is governed by the read permission of the \emph{directory}, while reading the metadata (\texttt{ls -l}, \texttt{stat}) needs its execute permission. Since \texttt{/etc} is readable by everybody, anybody can learn that \texttt{/etc/shadow} exists and who owns it, but not its content.
+\end{remark}
+
+\paragraph{Why \enquote{discretionary}.} The class was asked what the word means. Being the \textbf{owner} of an object is itself a right (\enquote{Own} in the matrix): the owner can change the other rights of the object, at their own \emph{discretion}. The demo made the point with a new file. Its owner removed every permission, including their own, and could no longer read it; but, being the owner, they could restore the permissions and read the file again. Then they made it readable and writable by everybody, and in \texttt{/tmp}, a directory open to all users, it became readable and writable by every user of the system. Nothing in the system prevents this, nor absurd configurations such as a file that everybody except its owner can read, or that others may write but not read. The administrator only creates the users and an initial set of defaults; every new file is owned by whoever creates it, and from then on its protection is in the hands of its owner.
+
+A student asked when write permission without read permission makes sense. Rarely, the lecturer said: a log to which a process appends without reading what is already there. But the file system alone cannot guarantee that the process only appends and does not overwrite the old content, so it is better to implement this with a service built for it. Beyond the slides: Linux also offers an \emph{append-only} file attribute (\texttt{chattr +a}, settable only by root), which lets anyone with write permission add data but not modify or truncate what is there.
+
+\paragraph{What's wrong with DAC (slide 15).} \enquote{Plenty of things}, but the biggest problem is granularity. Every application a user runs runs as that user, and therefore with all the user's rights. Any program can read the browser's authentication cookies, the SSH private keys in \texttt{\textasciitilde/.ssh}, a cryptocurrency wallet, a password database. Every time we run a program we are trusting it, whether it comes from the distribution or from the Internet, and every web page we open runs code downloaded from the Internet, kept apart from the system only by the browser's sandbox. If that code escapes the sandbox, it has everything the user has, which is already a treasure trove of data; with a second, kernel vulnerability it becomes root. The lecturer noted that new Linux kernel vulnerabilities appear constantly, citing one published a couple of days earlier which, as he recalled it, let any local user become root on any kernel of the last three years.
+
+Mobile operating systems do better: each application runs in its own space, so a game downloaded from a store cannot read the data, cookies included, of a banking application. (Secure enclaves exist, but they protect only a few, very specific secrets.) On desktop and server operating systems we still use DAC, and any application can read the data of every other application of the same user. The lecturer described two ways he works around this:
+\begin{itemize}
+    \item using \textbf{different users} for different activities on the same computer: one for risky activities such as banking, one for teaching, one for research;
+    \item running a risky application, his e-mail client, \textbf{inside a virtual machine}. A malicious e-mail that exploits the client then reaches only the virtual machine: to steal his browser cookies an attacker must also break the virtual machine's kernel and the hypervisor. It is possible, but much more costly than exploiting a single bug in the mail client, whose changelog, he noted, lists many security fixes.
+\end{itemize}
+
+\subsection{Mandatory access control}
+
+\textbf{MAC} replaces the owner's discretion with a system-wide policy. As the lecturer put it, \enquote{I do not trust people, I trust a policy}. Its features (slide 17):
+\begin{itemize}
+    \item a \textbf{labelling} mechanism: every subject and every object of the system must carry a label. If the labelling is wrong, MAC is weak or useless;
+    \item it prevents any illegal flow of information by enforcing \textbf{multilevel security}. DAC is flat (users and objects, no levels), whereas MAC orders the labels in a hierarchy of security levels, such as \textsc{top secret}, \textsc{secret}, \textsc{confidential} and \textsc{unclassified};
+    \item it is \enquote{military-level} security, because it comes from the military, and it requires a strict classification of subjects and objects into security levels;
+    \item its drawback is rigidity: in this pure form it is applicable to very few environments.
+\end{itemize}
+In the figure of the slide, information \enquote{can flow} upwards and not downwards: a subject with \textsc{secret} clearance can read \textsc{secret}, \textsc{confidential} and \textsc{unclassified} data, and only a \textsc{top secret} subject can read everything. This is exactly the leak that DAC allowed in the demo, when the owner made a file public: in MAC it is structurally impossible. The number of levels depends on how expressive the policy must be, from a handful to hundreds.
+
+\begin{definition}[Clearance, compartment, dominance]
+A \textbf{clearance} indicates that a person is trusted to access information up to a certain level of sensitivity. A \textbf{compartment} is a project with which classified information may be associated; each piece of information may belong to one or more compartments. For a subject $s$ and an object $o$, $s$ \textbf{dominates} $o$, written $o \le s$, if and only if
+\[
+\mathrm{rank}(o) \le \mathrm{rank}(s) \quad\text{and}\quad \mathrm{compartments}(o) \subseteq \mathrm{compartments}(s).
+\]
+A subject can read an object if the subject dominates the object.
+\end{definition}
+
+In practice the subject is a process, not a person: a process inherits the clearance of the user who runs it. The levels give a \emph{vertical} separation; compartments add a \emph{horizontal} one. The lecturer's example was an intelligence agency: an analyst with \textsc{secret} clearance who works on Europe should not read \textsc{secret} information about Singapore, and with levels alone nothing would stop them. With one compartment per region, both conditions must hold. On a computer, compartments separate the parts of a system: a high clearance for the networking components should not grant the same over storage.
+
+\begin{remark}[Precision on the compartment check]
+Answering questions from the class, the lecturer described the check on compartments as an \emph{intersection}: access is denied if the compartments of the subject and of the object have nothing in common, so a \textsc{secret} subject in compartment 2 could read a \textsc{secret} object in compartments 1 and 2. The rule of slide 19 is stricter, and it is the standard one: the compartments of the object must be a \emph{subset} of those of the subject. An object in compartments $\{1,2\}$ may contain information about project 1, and the subject is not cleared for project 1, so $\{1,2\} \not\subseteq \{2\}$ and access is denied. His other example agrees with the rule: a subject cleared for Singapore, Norway and Italy can read an object labelled Singapore only.
+\end{remark}
+
+\begin{remark}[Reading up and writing down]
+Beyond the slides. The rule \enquote{read only what you dominate} (no read up) is the \emph{simple security property} of the Bell--LaPadula model. On its own it does not stop a leak: a \textsc{top secret} process could copy what it reads into an \textsc{unclassified} file. The model therefore adds the \emph{$\star$-property} (no write down): a subject may write only into objects that dominate it. Together the two rules make information flow only upwards, as in the figure of slide 17.
+\end{remark}
+
+\paragraph{MAC in real systems.} Fedora and the other Red Hat-based distributions implement a form of MAC with \textbf{SELinux}, and Android is based on SELinux too; Ubuntu and Debian use \textbf{AppArmor}, which has some elements of MAC but is further from the traditional model (both are in the next part of the slides). Android shows where MAC fits well: the device has a single human user, but every application can be put in its own compartment. On a general-purpose Linux distribution every application must be properly labelled, and the kernel is still shared. Moreover, total separation would destroy interoperability: no shared clipboard, no sharing a picture with a messaging app, no inter-process communication or sockets on a server. So there must be bridges between compartments, and the level of separation has to be decided carefully, after a proper labelling. Every application installed, or distributed through a store, must come with the metadata needed by the policy. Otherwise everything ends up in one big compartment, and \enquote{the jail is so big that there is no jail anymore}: it is DAC again.
+
+\paragraph{The problems of MAC.} Asked for the first problem that came to mind, a student pointed at the labelling itself. The lecturer listed three:
+\begin{enumerate}
+    \item configuration and maintenance are a mess, and very time-consuming;
+    \item the \textbf{security administrator} assigns the clearances and labels of every subject and object, which is hard to get right with fine-grained, multi-level, multi-dimensional policies, and makes the administrator all-powerful. His example was Edward Snowden, a system administrator in an environment based on MAC, with many checks on information leaving the organisation;
+    \item the protection is \textbf{logical}: it is enforced by the operating system, and whoever can bypass the operating system, for example by reading the raw content of the disk, bypasses MAC too.
+\end{enumerate}
+
+\subsection{Role-based access control}
+
+In \textbf{RBAC} access rights are assigned to \textbf{roles} rather than to individual users, and users are assigned to roles according to what they do in the organisation (slide 21). Where DAC has a single matrix of subjects and objects with the permissions in the cells, RBAC splits it into two relations: users to roles, and roles to resources. Rights do not belong to Gabriele D'Angelo but to Gabriele as a teacher, and every teacher of the university has the same rights on the resources of teaching. An analysis of an organisation identifies its typical roles; each user has at least one role, very likely more.
+
+The lecturer's own example explains why this helps. He teaches, does research, does paperwork, handles his personal matters, and plays games, often on the same computer. With DAC, a single identity does all of it: the user that enters marks into the university's database is the same one that plays games, a clear lack of separation. Using a different user for each activity, as he does, is a way to approximate roles in DAC, but it is not how DAC is normally used. RBAC does this systematically: when he teaches, he \enquote{wears the teaching cap} and can access only the teaching resources; when he switches to research, he should no longer be able to reach the marks database. A compromise while he is in class is then limited to the teaching resources.
+
+\paragraph{Dynamic roles and constraints.} Roles are activated \textbf{dynamically}, only for the time they are needed. Rules on roles can enforce an organisation's policies:
+\begin{itemize}
+    \item \textbf{mutually exclusive} roles: reading e-mail mixes teaching and research, and wearing too many caps at once collapses back into DAC, with no separation, so a rule can forbid combining certain roles;
+    \item \textbf{prerequisites}: for example, only a user who already holds a specific role may escalate to administrator.
+\end{itemize}
+In DAC nothing is dynamic except the rights on a resource and the creation or deletion of users. Roles also fit processes: his e-mail client could run in a role that allows contacting the mail server and printing, but not reading his whole home directory or, depending on the policy, connecting to other websites (for the remote content of rich e-mails, which he disables).
+
+\begin{summary}
+\begin{itemize}
+    \item Access control maps authenticated users to system resources through an access control function and an authorization database, managed by a security administrator and audited from outside. Its main goal is to contain a compromise.
+    \item A policy says what types of access are permitted, when, and to whom. DAC decides on the identity of the requestor, MAC compares labels with clearances, RBAC assigns rights to roles. Real systems mix them, on a DAC baseline.
+    \item DAC (access matrix): the owner decides. It is the most usable model, but every program of a user has all the user's rights.
+    \item MAC: every subject and object is labelled; a subject reads an object only if it dominates it (higher or equal level and a superset of the compartments). Strict, but costly to configure, dependent on an all-powerful administrator, and enforced only logically.
+    \item RBAC: rights belong to roles, users activate roles dynamically, and constraints such as mutually exclusive roles keep the separation.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+(Slide 15.) What is wrong with discretionary access control as used on desktop operating systems? Give an example of the data at risk, and two ways to reduce the risk with the tools of a standard system.
+\end{exercise}
+\begin{solution}
+Every program runs with the identity of the user who starts it, so it has all the user's rights: a compromised browser, mail client or game can read the browser's cookies, the SSH private keys, a wallet, a password database. The owner of each file also decides its protection, so a single careless \texttt{chmod} can make data public. Two mitigations seen in class: use different users for activities with different risks (banking, work, games), and run exposed applications, such as a mail client, inside a virtual machine, so that an attacker must also break out of it. Mandatory controls such as AppArmor and SELinux (next part of the slides) add per-program restrictions on top of DAC.
+\end{solution}
+
+\begin{exercise}
+A MAC system has the levels \textsc{unclassified} $<$ \textsc{confidential} $<$ \textsc{secret} $<$ \textsc{top secret} and the compartments $1$, $2$, $3$. A process runs with clearance (\textsc{secret}, $\{1,2\}$). Which of these objects can it read: (a)~(\textsc{confidential}, $\{1\}$); (b)~(\textsc{secret}, $\{1,2,3\}$); (c)~(\textsc{top secret}, $\{2\}$); (d)~(\textsc{unclassified}, $\emptyset$); (e)~(\textsc{secret}, $\{2\}$)?
+\end{exercise}
+\begin{solution}
+The process reads an object if the object's level is not higher than \textsc{secret} and its compartments are a subset of $\{1,2\}$. (a)~yes; (b)~no, compartment 3 is missing from the clearance; (c)~no, the level is higher; (d)~yes, the empty set is a subset of every set; (e)~yes. Note that (b) shares compartments 1 and 2 with the process: a non-empty intersection is not enough.
+\end{solution}
+
+\begin{exercise}
+Why is the security administrator a weak point of MAC, and why can MAC not protect data from someone with physical access to an unencrypted disk?
+\end{exercise}
+\begin{solution}
+The administrator assigns every clearance and every label, so they can grant themselves anything, and labelling mistakes go unnoticed; the case discussed in class was an administrator leaking data from a MAC environment. MAC is enforced by the operating system when a process asks for an object: whoever reads the disk without going through that operating system, for example by mounting it on another machine, never meets the check. Only encryption protects data at rest (\cref{sec:linux-users}).
+\end{solution}

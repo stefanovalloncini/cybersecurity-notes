@@ -1,0 +1,237 @@
+% Source: D'Angelo, "potpourri lesson" slides, "User management in Linux" part, slides 22-31;
+%         lecture of 19 Dec 2026, morning, in person with remote students: users, groups and the
+%         sudo group, slides 22-23, with the threat-model discussion on encrypted homes and full
+%         disk encryption (1:19-1:45; break 1:45-2:06); deleting users and data, slides 24-25
+%         (2:07-2:16); /etc/passwd, shadow, group and sudoers on a Kali VM, slides 26-27
+%         (2:17-2:40); permission bits, chmod and chown, slides 28-29 (2:40-2:56); setuid and setgid,
+%         slide 30 (2:56-3:18). Slide 31 (sudo) was discussed at 1:22-1:24 and 2:34-2:37. The
+%         demo of a setuid copy of a shell left behind by an intruder (3:06-3:11) is summarised
+%         only. The commands are mine, written from the demos; the exercises and their solutions are
+%         mine.
+\section{Users and Permissions in Linux}
+\label{sec:linux-users}
+
+The lecturer introduced this part as \enquote{a bit of boring stuff}, but connected to the previous one: it shows how Linux implements discretionary access control, and how to survive in the modern world with an operating system that still supports only DAC, or a little more.
+
+\subsection{Users and groups}
+
+Linux is a multi-user operating system, like almost every operating system today. Users can be added with a graphical interface, but the lecturer's advice was to \enquote{go back to the terminal}. The commands of slides 23--24 are those of Debian-based distributions, Kali included:
+\begin{minted}{bash}
+sudo adduser alice                  # create the user, its group and its home directory
+sudo usermod -aG sudo alice         # add alice to the group sudo, keeping her other groups
+id alice                            # show alice's user ID, group ID and groups
+sudo deluser alice                  # delete the user: /home/alice is left on disk
+sudo deluser --remove-home alice    # delete the user and remove the home directory
+\end{minted}
+Beyond the slides: \texttt{adduser} and \texttt{deluser} are Debian's interactive front ends to the standard low-level tools \texttt{useradd}, \texttt{usermod} and \texttt{userdel}, which exist on every distribution. In \texttt{usermod -aG}, the \texttt{-a} (append) matters: \texttt{-G} alone \emph{replaces} the list of supplementary groups, so forgetting \texttt{-a} silently removes the user from every other group, \texttt{sudo} included. On Fedora and Red Hat the administrators' group is called \texttt{wheel}.
+
+\paragraph{Groups.} Every new user also gets a new group, containing only that user. Other groups give their members a specific ability. The lecturer's example was Wireshark: reading raw traffic from a network interface normally requires root privileges, but on Debian-based systems the members of the group \texttt{wireshark} can capture traffic, in promiscuous mode too (\cref{sec:net-lan}). On the Kali VM used in class, the user \texttt{kali} was in many such groups (\texttt{dialout}, \texttt{audio}, \texttt{video}, \texttt{scanner}, \texttt{wireshark}, \dots).
+
+\paragraph{The sudo group (slides 23 and 31).} \texttt{sudo} (\enquote{substitute user do}, or \enquote{super user do}) lets a user run a program as another user, most often root: \mintinline{bash}{sudo cat /etc/shadow} lets an authorised ordinary user read the shadow file. The members of the group \texttt{sudo} may use it. It exists to push users to do as much as possible as normal users. A program running as root that gets compromised compromises the whole operating system, even the kernel; but some tasks, like installing updates, need root, and forcing users to become root every time they check for updates would be worse. \texttt{sudo} is a controlled shortcut, and its configuration can specify which programs each user may run, and when a password is needed (\cref{subsec:access-files}).
+
+\subsection{Encrypted homes and the threat model}
+
+Slide 23 also shows \texttt{adduser -{}-encrypt-home}, which creates a user with an encrypted home directory, \enquote{only if supported}: the traditional Linux implementation (eCryptfs) is no longer considered secure enough, and the alternatives come later in the slides. The lecturer used it to open a discussion on what encryption protects.
+
+By default a Linux installation is not encrypted, which hurts all three properties of the CIA triad. Whoever can read the disk, for example by taking it out of the computer, gets the browser's authentication cookies, an unencrypted cryptocurrency wallet, everything. Whoever can \emph{write} it can do worse: they do not need to know a password if they can replace the password hash stored in \texttt{/etc/shadow}, and then they are that user, or the administrator. A computer in a public space, with no camera watching (which in his opinion would be \enquote{cosmetic security} anyway), offers nearly zero physical protection: open the case, take the disk, change the files.
+
+\paragraph{Home-only encryption is not full disk encryption.} With only the home directory encrypted, a stolen laptop does not give away the user's data: the key that decrypts it is derived from the user's password, which is why that password matters so much. But the operating system is not protected. Someone with brief physical access, the lecturer's example being a security service at a border, can modify the system and wait for the owner to come back. \textbf{Secure Boot} protects the chain of programs that ends with the kernel, but not what runs after it: the first program to see the password is the login program (on a terminal, over SSH, or in the graphical interface), and a modified one could send the password to the attacker. Preventing this needs \textbf{full disk encryption} and a protected firmware: a firmware password, which in turn must not be resettable by opening the case. Answering a student, he added that the password hashes in \texttt{/etc/shadow} are safe as long as the password is strong and the hash function holds, which is a matter of trust in the cryptographic community, and in the hope that AI and quantum computing do not change the picture (\cref{sec:user-auth}).
+
+\paragraph{It depends on the threat model.} Whether a system should be encrypted depends on who the enemy is and how they would attack: on the job, on the secrets, on the use of the machine. A server that must reboot unattended cannot wait for someone to type a passphrase, so the key must be stored in the machine itself (for example in its TPM), and then a stolen server boots too: a trade-off between business continuity and security. Smartphones show a mix of physical and logical protection: the data is encrypted and decrypted only when the PIN is entered for the first time after a reboot, which is why biometric unlock is not accepted until then. The lecturer had met \enquote{really strange} threat models as a consultant: a manufacturer of industrial machines that wants to guarantee the integrity of machines now owned and controlled by its customers, and isolated from the Internet. Traffic lights, and every computer in a public space, have similar ones: integrity is needed with almost no physical security. The trend of recent years is to hide secrets in parts of the hardware that are hard to reach, such as secure enclaves and trusted execution environments in the CPU. As he put it, it is another kind of isolation: \enquote{we do not trust software, so we rely again on hardware}.
+
+\subsection{Deleting users, and data}
+
+\texttt{deluser} leaves the home directory on disk; \texttt{-{}-remove-home} removes it too. Is the user then securely removed? \enquote{NO!} (slide 25). A traditional file system deletes a file by removing the reference to it: the inode and the data blocks are marked as free, but the data stays in the blocks until the operating system reuses them for another file, and there is no guarantee on when that happens. Physical access, or sometimes just access to the storage, is enough to read it back. Virtual machines are a typical case: the virtual disk is a file on another file system, and the unreferenced data is still inside it. The physical layer adds its own translation: an SSD avoids rewriting the same cells, since their write cycles are limited.
+
+Once a file has been deleted in the standard way, the only way to make it likely that its content is overwritten is to fill \emph{all} the free space of the file system with new data (slide 55, \texttt{sfill}). The lecturer prefers prevention to repair, and design to implementation: either erase sensitive data properly in the first place, by overwriting it (slide 54, \texttt{shred}), or, better, never store it in clear, using encryption or a RAM disk.
+
+\begin{remark}[Files of deleted users]
+Beyond the slides. On disk, a file records the numeric user ID of its owner, not the name. After \texttt{deluser} without \texttt{-{}-remove-home}, the old home directory belongs to a UID that no longer has a name, and a user created later may be given the same UID, and with it all the old files. \texttt{find / -xdev -nouser} lists the files whose owner does not exist, and they should be archived or removed when an account is closed.
+\end{remark}
+
+\subsection{The files behind access control}
+\label{subsec:access-files}
+
+\enquote{The whole access control mechanism is based on the integrity of some text files (and inodes) stored in the host file system} (slide 26): \texttt{/etc/passwd}, \texttt{/etc/shadow}, \texttt{/etc/sudoers} and the directory \texttt{/etc/sudoers.d}. The lecturer showed them on a Kali VM, since he did not want to show those of his own laptop.
+
+\paragraph{\texttt{/etc/passwd}} has one line per user, with seven fields separated by colons: name, password, user ID, group ID, a description, home directory, and login shell. The line of the Kali user was
+\begin{minted}{text}
+kali:x:1000:1000:Kali,,,:/home/kali:/usr/bin/zsh
+\end{minted}
+The \texttt{x} says that the password is elsewhere. When the lecturer was a student, \texttt{/etc/passwd} contained the hashed passwords of every user, professors included, readable by everybody. The file must remain readable by everybody: many programs read it (tracing their system calls with \texttt{strace} shows it) to translate user IDs into names, and restricting its permissions breaks the system. A student asked why an ordinary user should be able to read it at all. The lecturer agreed that there is no rational reason, only a long tradition of programs that rely on it, which nobody wants to break.
+
+The \textbf{root} user is the one with user ID 0 and group ID 0, home \texttt{/root}. \enquote{Please remember}: the kernel checks only the numeric user ID, so \emph{every} user with UID 0 is root, whatever its name. Ordinary users start from 1000 on Debian-based systems; the many other entries belong to system users, one per service (database, message broker, \dots).
+
+\paragraph{\texttt{/etc/shadow}} holds the password hashes, and only root and the members of group \texttt{shadow} can read it:
+\begin{minted}{text}
+$ ls -l /etc/shadow
+-rw-r----- 1 root shadow ... /etc/shadow
+\end{minted}
+The owner can read and write it, the group can only read it, the others can do nothing. Reading it as \texttt{kali} gave \enquote{Permission denied}. Each line starts with the user name and the hash; the hash begins with an identifier of the hash function (\texttt{\$y\$} for yescrypt, the default of recent Debian and Kali, or \texttt{\$6\$} for SHA-512-crypt), followed by the salt and the hash itself (\cref{sec:user-auth}), and then by auxiliary fields on password ageing. On Kali the root entry holds a value that is not a valid hash, so no password can log in as root directly. This is intended: an administrator logs in as an ordinary user and then escalates.
+
+\paragraph{\texttt{/etc/group}} defines the groups and their members, which is how \texttt{kali} gets the abilities of the groups listed above.
+
+\paragraph{Integrity.} Whoever can modify these files can become root in many ways; for example, changing a user ID to 0 in \texttt{/etc/passwd} is enough for the kernel to treat that user as root. All the security of a Linux machine depends on \enquote{a bunch of bytes in a file that is readable by everybody}, and writable only by root. If the integrity of these files has been broken, nobody can guarantee that the system has not been compromised, and if the disk is not encrypted, physical access is enough to break it.
+
+\paragraph{Backups.} A student raised the next point: the backups. If they are unencrypted and kept somewhere less protected than the system, an attacker can modify them, then cause a problem that forces a restore. The same holds for a firmware update tampered with in the supply chain. One defence is to compute a fingerprint (a hash) of each backup and store it in a separate, secure place, to check it before restoring. The lecturer's own answer was to encrypt the backups, because their confidentiality matters as much as their integrity.
+
+\begin{remark}[Precision: encryption and integrity]
+The student also asked whether someone who knows where a given file lies in an encrypted backup could modify it. The lecturer answered that with modern ciphers the change only produces garbage, which the decryption detects. That holds only for \emph{authenticated} encryption: an AEAD mode such as AES-GCM, or encryption combined with a MAC (\cref{sec:base-mechanisms}), as in the integrity check that GnuPG adds to what it encrypts. An unauthenticated mode detects nothing. In particular full disk encryption (dm-crypt/LUKS with AES-XTS) provides confidentiality only: a modified sector decrypts to garbage, and nothing reports it. To protect the integrity of a backup, use a tool that authenticates what it encrypts, or keep a hash of the backup in a safe place.
+\end{remark}
+
+\paragraph{\texttt{/etc/sudoers} and \texttt{/etc/sudoers.d}} configure \texttt{sudo}, and ordinary users cannot read them. As in most modern distributions, the configuration is not monolithic: \texttt{/etc/sudoers} includes every file in \texttt{/etc/sudoers.d}, so a local rule can be added as a separate file. On Kali, one of them lets the members of group \texttt{kali-trusted} run any command without a password; whether that is acceptable is a decision for each system. On his machines connected to the Internet, the lecturer lets users update the package lists and install updates without a password, but installing new software asks for it. A rule of that kind could look like this:
+\begin{minted}{text}
+# /etc/sudoers.d/updates -- create and edit it with: sudo visudo -f /etc/sudoers.d/updates
+# members of group sudo may update the package lists and upgrade without a password
+%sudo ALL=(root) NOPASSWD: /usr/bin/apt update, /usr/bin/apt full-upgrade
+\end{minted}
+Here \texttt{\%sudo} is the group, \texttt{ALL} the hosts, and \texttt{(root)} the user the commands run as. Since the files of \texttt{sudoers.d} are read after the main rule (\texttt{\%sudo ALL=(ALL:ALL) ALL}, which asks for the password), and the last matching rule wins, \texttt{sudo apt update} runs without a password, while \texttt{sudo apt install} still asks for it. Beyond the slides, three habits for these files:
+\begin{itemize}
+    \item always edit them with \texttt{visudo}, which checks the syntax before saving (\texttt{visudo -c} checks all of them): a syntax error disables \texttt{sudo}, possibly for the only administrator; \texttt{sudo -l} shows what the current user may run;
+    \item a command listed with arguments matches only those arguments, without arguments it matches any; and a rule for a program that can start other programs (an editor, a pager, a shell, an interpreter) is a rule for root;
+    \item their integrity must be guaranteed like that of \texttt{/etc/shadow}: whoever can modify them can grant themselves root.
+\end{itemize}
+
+\paragraph{At rest and at runtime (slide 27).} File-system integrity has to be guaranteed both \textbf{at rest}, when the machine is off and the disk can be modified from outside, which full disk encryption prevents, and \textbf{at runtime}. Once the disk has been decrypted at boot, its files can be modified like those of any unencrypted system, and full disk encryption does nothing. The same distinction drives forensics (a later module of the Master): a device before the first unlock is very different from one after it, when the decryption keys are in memory and can be extracted from it. This is why phones ask for the PIN again every given number of hours even when they are already unlocked, and why the extended security modes of Android and iOS shorten that time.
+
+\subsection{Permission bits}
+
+Unix file system permissions (slide 28) work as follows:
+\begin{itemize}
+    \item every user has a unique user identification number, the \textbf{user ID}, and belongs to a specific \textbf{group};
+    \item every resource, for example a file, has \textbf{12 protection bits}: nine of them specify read, write and execute permission for the \textbf{owner} of the file, the members of its \textbf{group}, and all \textbf{other} users;
+    \item the owner ID, the group ID and the protection bits are stored as part of the file's \textbf{inode}.
+\end{itemize}
+Every file has an owner: a file without an owner cannot exist. The lecturer connected this to DAC: Linux has no big access matrix. The matrix is cut into pieces, and each file stores its own piece in its inode. So it is not the kernel protecting a region of memory: the matrix lives in a file system on a device, and whoever can modify the inodes on the device, outside the running system, can change owners and bits at will. Once more, the integrity of the file system is the prerequisite for everything. Beyond the slides: a matrix stored by object, as here, is an \emph{access control list}; the classic Unix list has only three entries (owner, group, others), and POSIX ACLs (\texttt{getfacl}, \texttt{setfacl}) extend it to named users and groups.
+
+\begin{table}[H]
+\centering
+\caption{The nine permission bits. In octal each class is one digit, the sum of $r=4$, $w=2$, $x=1$: \texttt{rw-r-{}-r-{}-} is \texttt{644}, \texttt{rwx-{}-{}-{}-{}-{}-} is \texttt{700}. Beyond the slides, the meaning for directories.}
+\label{tab:unix-permissions}
+\begin{tabularx}{\textwidth}{@{}c c X X@{}}
+\toprule
+\textbf{Bit} & \textbf{Octal} & \textbf{On a file} & \textbf{On a directory} \\
+\midrule
+\texttt{r} & 4 & read the content & list the names it contains \\
+\texttt{w} & 2 & modify the content & create, delete and rename the files it contains \\
+\texttt{x} & 1 & execute it as a program & enter it and reach the files below it \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A student asked whether a user who cannot read a file could still read it through a script they are allowed to execute. No: a script runs with the permissions of the user who runs it, and nothing more, so it gets the same error. A program that must do more than its user needs a specific mechanism, setuid (below).
+
+\paragraph{\texttt{chmod} and \texttt{chown} (slide 29).} \texttt{chmod} changes the protection bits of files and directories, \texttt{chown} their owner (user or group). In the demo, a file created by root in \texttt{/root} was readable and writable by root and \emph{readable by everybody}: \texttt{-rw-r-{}-r-{}-}. This comes from the default \textbf{umask}, the mask of bits removed from every new file, which the lecturer called a big failure in terms of security, and still the default of modern distributions: every new file is readable by every user and every process of the system. The \texttt{/root} directory itself was \texttt{rwx-{}-{}-{}-{}-{}-}, so nobody else could reach that file. But the same happens to a user's files: created in \texttt{/tmp}, a really dangerous place where many programs keep their temporary files, they are readable by everyone. Kali gets the home directory right, readable by its owner only, while other systems also create home directories readable by everyone, which combines two bad defaults. On a shared system the umask should be changed, in the shell or in the profile, so that it applies to every session.
+\begin{minted}{bash}
+umask                           # 0022 on most systems: new files rw-r--r--, directories rwxr-xr-x
+umask 077                       # from now on this shell creates private files and directories
+chmod 600 notes.txt             # rw------- : only the owner reads and writes
+chmod u+x,go-rwx backup.sh      # symbolic form: owner may execute, group and others get nothing
+sudo chown kali:kali notes.txt  # new owner and group
+\end{minted}
+The umask removes bits: programs normally create files with mode \texttt{666} and directories with \texttt{777}, so a umask of \texttt{022} gives \texttt{644} and \texttt{755}, and \texttt{077} gives \texttt{600} and \texttt{700}. In octal mode, \texttt{chmod} sets all the bits at once; in symbolic mode, it adds (\texttt{+}) or removes (\texttt{-}) bits for the user (\texttt{u}), group (\texttt{g}), others (\texttt{o}) or all (\texttt{a}), and \texttt{-R} works recursively.
+
+The second demo, as root in \texttt{/tmp}, showed that permissions are only bits. A text file can be marked as executable: \enquote{nothing prevents me}, although executing it works only if it really is a program or a script. Root then gave the file to \texttt{kali} with \texttt{chown}: only root can change the owner of a file (beyond the slides, the owner may change its group, to one of their own groups). Back as \texttt{kali}, deleting the file only asked for a confirmation, because it was write-protected:
+\begin{minted}{text}
+$ rm newfile
+rm: remove write-protected regular empty file 'newfile'? y
+\end{minted}
+Beyond the slides: deleting a file is an operation on its \emph{directory} (\cref{tab:unix-permissions}), so the permissions of the file only make \texttt{rm} ask first. In \texttt{/tmp}, which everybody can write, the sticky bit (below) is what restricts deletion to the owner of each file.
+
+\subsection{SetUID and SetGID}
+
+The 12 bits of slide 28 include three special ones, beyond the nine just seen (slide 30):
+\begin{itemize}
+    \item \textbf{set user ID} (setuid) and \textbf{set group ID} (setgid): when the file is executed, the system temporarily uses the rights of the file's \emph{owner} (or group), in addition to those of the real user, when making access control decisions. This enables privileged programs to access files and resources that are not generally accessible;
+    \item \textbf{WARNING}: all this has a huge impact on the security of the system.
+\end{itemize}
+The third special bit, the \emph{sticky} bit, was not on the slides (see the remark below). The lecturer's \enquote{absolutely perfect} example is changing your password. The \texttt{kali} user must be able to change the password stored in \texttt{/etc/shadow}, which only root can write; without a way to escalate, users would keep the same password all their life, which is not good for security. What is needed is a \textbf{controlled privilege escalation}: specific programs that perform specific operations as root instead of as the user who runs them. That program is \texttt{passwd}, and \texttt{ls} shows it in white on red, the conventional colour of danger:
+\begin{minted}{text}
+$ ls -l /usr/bin/passwd
+-rwsr-xr-x 1 root root ... /usr/bin/passwd
+\end{minted}
+The \texttt{s} in place of the owner's \texttt{x} is the setuid bit: \texttt{passwd} runs with the user ID of its owner, root, whoever starts it, and so it can write the new hash into \texttt{/etc/shadow}. In the improvised demo, a copy of \texttt{passwd} in the home directory of \texttt{kali} failed to change the password: the copy belongs to \texttt{kali} and has no setuid bit, so it runs as \texttt{kali} and cannot touch \texttt{/etc/shadow}.
+
+\paragraph{Why setuid is dangerous.} Every setuid program is \enquote{incredibly dangerous}: if an attacker finds a way to make it do something it was not designed for, or a vulnerability such as a buffer overflow that runs their own code, that code runs as the owner of the program, typically root. A setuid program that also reads data from the network exposes a root privilege escalation to remote attackers, and decades ago this was normal (the mail server \texttt{sendmail} was setuid root and listening on a socket). The rules: keep setuid programs as few as possible, only for very specific and carefully hardened programs, and design the system for \textbf{compartmentalisation} (containers, virtual machines), so that a compromise stays local. As he put it, it is much better to avoid a loss of integrity than to try to rebuild it afterwards.
+
+\paragraph{Finding setuid files.} The lecturer then showed the scarier side. An intruder who has become root once, and wants to come back later without leaving many traces, can hide a copy of a program with the setuid bit set somewhere in the file system; that single bit is a way back to root for anyone who finds it. How can an administrator be sure there are no unauthorised setuid files? The traditional answer is to scan the whole file system and compare what is found with the list of authorised ones:
+\begin{minted}{bash}
+# every setuid (4000) or setgid (2000) regular file, on each file system; run as root
+sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec ls -l {} + 2>/dev/null
+\end{minted}
+\texttt{-perm -4000} matches files that have \emph{at least} the setuid bit; \texttt{-xdev} keeps \texttt{find} on the file system where it starts (out of \texttt{/proc} and network mounts), so it is repeated for each mounted file system. The more modern answer is to forbid setuid files where they are not needed, typically in the users' home directories and in \texttt{/tmp}, with the \texttt{nosuid} mount option. Beyond the slides, most distributions do not set it by default; it goes in \texttt{/etc/fstab}, and \texttt{findmnt -o TARGET,OPTIONS} shows where it is active. File-integrity monitors such as AIDE automate the comparison: they keep a database of the hashes, owners and permissions of the system files, and report any change. The lecturer called a design in which a single bit is enough for a privilege escalation \enquote{a mess}, even as \enquote{a Linux guy}.
+
+\begin{remark}[\texttt{s} and \texttt{S}, \texttt{t} and \texttt{T}]
+A student noticed that setting the setuid bit sometimes shows a capital \texttt{S}, and asked about the sticky bit. The lecturer did not remember; the answer, beyond the slides, is that each special bit is shown in the place of the corresponding \texttt{x}. A lowercase letter means that both the special bit and the execute bit are set; a capital letter means that the special bit is set \emph{without} the execute bit, which for setuid and setgid is useless, since the file cannot be executed. The \textbf{sticky bit} (octal \texttt{1000}, shown as \texttt{t} in the place of the others' \texttt{x}) matters on directories: in a sticky directory, a file can be deleted or renamed only by its owner, the directory's owner, or root. That is how \texttt{/tmp} (\texttt{drwxrwxrwt}, mode \texttt{1777}) can be writable by everybody without letting users delete each other's files. In octal, the special bits are a fourth digit in front: \texttt{chmod 4755} sets setuid, \texttt{2755} setgid, \texttt{1777} the sticky bit. Beyond the slides, Linux ignores the setuid bit on scripts (files starting with \texttt{\#!}), because their execution through an interpreter cannot be made safe.
+\end{remark}
+
+\paragraph{Before lunch: \texttt{ping}.} The morning ended with a teaser. \texttt{ping} used to be setuid root, because it needs a raw socket, and it is a program that sends packets and accepts data from outside the system: a buffer overflow in it would have given remote attackers root. It is good that it is no longer setuid, and every program that talks to the network should not be. The kernel gained several mechanisms to reduce setuid programs to the bare minimum, at the price of more complexity for the \enquote{poor system administrators}; but setuid is still used, \texttt{passwd} being the example. Those mechanisms were the topic of the afternoon.
+
+\begin{summary}
+\begin{itemize}
+    \item Users and groups are managed from the terminal (\texttt{adduser}, \texttt{usermod -aG}, \texttt{deluser}); group membership grants abilities, and the group \texttt{sudo} grants controlled root access.
+    \item Deleting a user, or a file, only removes references: the data stays on disk until overwritten. Prevent the problem: overwrite sensitive data, or never store it in clear.
+    \item Access control rests on the integrity of a few files: \texttt{/etc/passwd} (readable by all; UID 0 is root), \texttt{/etc/shadow} (the hashes, root and group \texttt{shadow} only), \texttt{/etc/group}, \texttt{/etc/sudoers} and \texttt{sudoers.d} (edit with \texttt{visudo}). Integrity is needed at rest (full disk encryption) and at runtime.
+    \item Each file stores owner, group and 12 permission bits in its inode: \texttt{rwx} for owner, group and others, plus setuid, setgid and sticky. The default umask \texttt{022} makes new files readable by everybody.
+    \item Setuid programs run as their owner: needed for \texttt{passwd}, dangerous everywhere else. Keep them few, audit them with \texttt{find -perm}, and forbid them with \texttt{nosuid} where they are not needed.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+(Slide 25.) After \texttt{deluser -{}-remove-home alice}, is alice's data securely removed? What could an administrator have done instead, before and after the deletion?
+\end{exercise}
+\begin{solution}
+No. Removing the home directory only unlinks its files: their blocks are marked as free, and the data stays on disk until the file system happens to reuse them; on an SSD, or inside the disk image of a virtual machine, there are further copies the operating system does not control. Before the deletion, sensitive files can be overwritten with \texttt{shred} (with its limits on SSDs and journalled file systems, slide 54); better still, the data should never have been stored in clear (an encrypted home or disk). After the deletion, the only option is to overwrite all the free space of the file system, for example with \texttt{sfill} (slide 55).
+\end{solution}
+
+\begin{exercise}
+Explain each of these lines of \texttt{ls -l}, and give the octal mode:
+\begin{minted}{text}
+-rw-r----- 1 root shadow ... /etc/shadow
+-rwsr-xr-x 1 root root   ... /usr/bin/passwd
+drwxrwxrwt 9 root root   ... /tmp
+-rwSr--r-- 1 kali kali   ... notes.txt
+\end{minted}
+\end{exercise}
+\begin{solution}
+\texttt{/etc/shadow}, \texttt{640}: root reads and writes, the group \texttt{shadow} reads, the others have no access. \texttt{/usr/bin/passwd}, \texttt{4755}: everybody can read and execute it, only root can modify it, and it runs as root (setuid). \texttt{/tmp}, \texttt{1777}: a directory everybody can list, enter and write, with the sticky bit, so users can delete only their own files. \texttt{notes.txt}, \texttt{4644}: the setuid bit is set but the owner has no execute permission (capital \texttt{S}), so the bit has no effect.
+\end{solution}
+
+\begin{exercise}
+With \texttt{umask 027}, what are the permissions of a new file and of a new directory? Who can read the file?
+\end{exercise}
+\begin{solution}
+Files are created with \texttt{666} minus the umask bits: \texttt{640}, \texttt{rw-r-{}-{}-{}-{}-}. Directories: \texttt{777} minus \texttt{027} gives \texttt{750}, \texttt{rwxr-x-{}-{}-}. The owner reads and writes the file, the members of its group read it, the others cannot access it.
+\end{solution}
+
+\begin{exercise}
+\label{ex:setuid-audit}
+Write a script for root that lists the setuid and setgid files of the root file system and compares the list with a baseline saved the first time it runs, printing any difference. Where should the baseline be kept?
+\end{exercise}
+\begin{solution}
+A possible script (\cref{sec:shell-scripting}):
+\begin{minted}{bash}
+#!/bin/bash
+# setuid-audit.sh: compare today's setuid/setgid files with a saved baseline
+BASE=/var/lib/setuid-audit/baseline.txt
+NOW=$(mktemp)
+find / -xdev -type f \( -perm -4000 -o -perm -2000 \) 2>/dev/null | sort > "$NOW"
+if [ ! -f "$BASE" ]; then
+    mkdir -p "$(dirname "$BASE")" && cp "$NOW" "$BASE"
+    echo "Baseline created with $(wc -l < "$BASE") files"
+elif ! diff "$BASE" "$NOW"; then
+    echo "WARNING: setuid/setgid files changed (< removed, > added)"
+fi
+rm -f "$NOW"
+\end{minted}
+\texttt{diff} exits with a non-zero status when the files differ, which triggers the warning after its output. A legitimate package update also changes the list, so the baseline must be updated after checking the differences. An intruder with root can also modify a baseline kept on the same machine, as the lecturer stressed about integrity: keep a copy, or its hash, somewhere the machine cannot write, such as another host or read-only media.
+\end{solution}
+
+\begin{exercise}
+A user cannot read the file \texttt{payroll.csv}, but may execute \texttt{report.sh}, a script that reads it. Does the script succeed when the user runs it? What if the script had the setuid bit and belonged to root?
+\end{exercise}
+\begin{solution}
+It fails: a script runs with the identity and permissions of the user who starts it, so it gets the same \enquote{Permission denied}. On Linux the setuid bit does not help, since it is ignored on scripts. The controlled way to let the user run this report as another user is a \texttt{sudo} rule for that exact script (which must then be writable only by root, or the user could change what it does).
+\end{solution}
