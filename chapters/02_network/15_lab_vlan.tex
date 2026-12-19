@@ -1,0 +1,217 @@
+% Source: Cerroni, lab deck Cerroni-05-VLAN-HandsOn (37 slides) with its command list, and
+%         Cerroni-05-Exercise-solution.txt (official solution of the lab exercise, alternative
+%         Part 1, sent to the tutor on 18 Dec); lab of 12 Dec 2026, afternoon, in person with
+%         remote students. The theory of slides 3-24 (about 0:26-1:16) is in sec:net-vlan; here the
+%         OVS and Linux commands (slides 23-24, 1:07-1:16), steps 1-2 (slides 27-32, 1:35-2:19),
+%         step 3 (slide 33, 2:19-2:32, summarised only), step 4 (slide 34, 2:32-2:37), OpenStack
+%         (2:37-2:41), the exercise of slides 35-37 with Cerroni's hints (2:42-2:49, 3:20-3:35) and
+%         the 2-minute tail recording (network design and redundancy). The solution of the
+%         exercise's first version (Part 1 of slide 35) is mine, not the instructors'.
+\section{Lab: VLANs with Open vSwitch}
+\label{sec:net-lab-vlan}
+
+The morning's attacks were possible because attacker and victim shared a broadcast domain. One way to stop them is to isolate the segments of a local network, which is what VLANs are for (\cref{sec:net-vlan}). The afternoon of 12 December configured VLANs on the lab network of \cref{sec:net-lab-config}, interconnected them with a router that filters the traffic, showed how a lazy configuration of the native VLAN breaks the isolation, and fixed it.
+
+\subsection{VLANs in Open vSwitch and Linux}
+
+\paragraph{Open vSwitch.} By default \emph{every OVS port is in trunk mode on every VLAN}, and the native VLAN has ID 0. It is a design choice for clouds, where many VLANs separate the traffic of different customers (tenants) and it is handy to have ports that accept all of them without configuring each one; but it must be used with care, as step 3 shows. The commands (slide 23):
+\begin{minted}{bash}
+ovs-vsctl set port v-ns12 tag=20                     # access mode on VLAN 20 (no tag on the wire)
+ovs-vsctl set port v-r13-1 trunks=0,20               # trunk mode, only VLANs 0 and 20
+ovs-vsctl set port v-r13-1 vlan_mode=native-untagged # plus one untagged (native) VLAN
+ovs-vsctl list port v-r13-1                          # show the port's configuration
+ovs-vsctl clear port v-r13-1 tag trunks vlan_mode    # back to the default
+\end{minted}
+Cerroni warned about the name: OVS calls \texttt{tag} the setting of an access port, which sends and receives frames \emph{without} a tag; it is a logical tag inside the switch.
+
+\paragraph{Sub-interfaces in Linux.} The Linux kernel supports 802.1Q: a sub-interface on an existing interface sends and receives the frames of one VLAN, tagged, and can be given its own address (slide 24).
+\begin{minted}{bash}
+ip link add link veth1 name veth1.20 type vlan id 20  # any name will do
+ip link del veth1.20
+vconfig add eth1 2           # older tool: creates eth1.2 (fixed name); vconfig rem eth1.2
+ip -d link show veth1.20     # -d (details) shows "vlan protocol 802.1Q id 20"
+\end{minted}
+\texttt{ip link add} is the same command that creates veth pairs, with another type. Both the main interface and its sub-interfaces appear in \texttt{ip addr}, as \texttt{veth1.20@veth1}.
+
+\subsection{Separating ns12 in VLAN 20}
+
+\paragraph{Step 1: the VLAN.} Starting from the network of the morning (steps 1--9 of \cref{sec:net-lab-config}), ns12 is moved to VLAN 20. Its switch port goes to access mode on VLAN 20: no sub-interface is needed on the host. ns12 must still reach the router, which must therefore be on VLAN 20 too, while staying on the native VLAN with the other hosts: its port becomes a trunk carrying VLAN 0 untagged and VLAN 20 tagged, and the router needs a matching sub-interface, since the configuration must be consistent at both ends of the cable.
+\begin{minted}{bash}
+ovs-vsctl set port v-ns12 tag=20
+ovs-vsctl set port v-r13-1 trunks=0,20 vlan_mode=native-untagged
+ip netns exec r13 ip link add link veth1 name veth1.20 type vlan id 20
+ip netns exec r13 ip link set veth1.20 up
+ovs-vsctl list port v-ns12
+ovs-vsctl list port v-r13-1
+\end{minted}
+To a question: by default the router's port already carried every VLAN; setting \texttt{trunks} limits it to the listed ones, so VLAN 0 must be listed explicitly, and \texttt{native-untagged} says that frames without a tag belong to it. The change is minimal: everything stays as it was, and VLAN 20 is added.
+
+\paragraph{Step 2: addresses.} The logical topology has changed: ns12 is in another broadcast domain, so it needs an address in another network, \texttt{10.20.20.0/24}, and r13's sub-interface becomes its gateway.
+\begin{minted}{bash}
+ip netns exec ns12 ip -4 addr flush dev veth12
+ip netns exec ns12 ip addr add 10.20.20.12/24 dev veth12
+ip netns exec ns12 ip route add default via 10.20.20.254
+ip netns exec r13 ip addr add 10.20.20.254/24 dev veth1.20
+ping 10.20.20.12                          # from the Kali host: works, through r13
+\end{minted}
+After the flush the routing table of ns12 is empty; adding the address brings back only the entry of the local network, and the default route must be added again. To a question on what would happen if ns12 kept its old address: it would believe it was still on \texttt{10.0.0.0/24}, and try to reach ns11 directly; its ARP request would reach the router but no further, since the router does not forward broadcasts and ns11 is in another VLAN; nobody would answer. The same network would be used in two broadcast domains, a wrong configuration.
+
+\paragraph{Where the tags are.} With the ping from the Kali host running, Wireshark showed plain Ethernet frames on the Kali host's interface and on ns12's (both access ports); on r13's port \texttt{v-r13-1} each echo request appeared twice, untagged as it came from VLAN 0 and then tagged with VLAN 20 as the router sent it on, and the replies likewise. \texttt{tcpdump} inside r13 on \texttt{veth1} showed the same; on \texttt{veth1.20} it showed one copy only, without the tag, which the kernel strips before handing the frame to the capture. The tags are added and removed by the switch, according to the mode of each port, and by the router's sub-interface. Pinging ns12 from ns31, the frames are untagged up to r13, tagged between r13 and s1, untagged again on ns12's port: in this topology the tag appears only on the link to the router, and only for VLAN 20.
+
+\paragraph{Securing VLAN 20.} With no filter, every host can still reach ns12 through r13. Two rules on r13 protect it (the full treatment of \texttt{iptables} was left to 9 January):
+\begin{minted}{bash}
+ip netns exec r13 iptables -A FORWARD -m state --state ESTABLISHED -j ACCEPT
+ip netns exec r13 iptables -A FORWARD -o veth1.20 -j DROP
+\end{minted}
+Packets that ns12 sends out enter r13 from \texttt{veth1.20}, so the second rule does not concern them, and they pass; the replies belong to a connection the router has already seen, so the first rule lets them in: a \textbf{stateful} filter. A packet coming from outside towards ns12 starts no known connection, so it reaches the second rule and is dropped. It is the typical protection of a private network: connections from inside to outside are allowed, attempts to come in are blocked. In class: ns12 could ping ns31, while ns31 and the Kali host could not ping ns12, and a capture on r13's port showed the untagged request arriving and no tagged copy leaving. To a question: with \texttt{DROP} the sender gets no answer; with \texttt{REJECT} the router would answer with an ICMP Destination Unreachable, an explicit indication of the refusal. Firewalls are usually configured with \texttt{DROP}, because an answer reveals the firewall's own address to whoever is probing (\cref{sec:net-firewalls-vpn}).
+
+\paragraph{Broadcast isolation.} The last check is at layer 2: broadcast ARP requests sent from the Kali host for ns12's address (\texttt{arping -b -I veth0 10.20.20.12}, while capturing on \texttt{v-ns12}) get no reply and never reach ns12. A capture on r13's port shows them arriving untagged: they stay in VLAN 0, the router does not forward them, and the switch does not deliver them to a port of VLAN 20.
+
+\subsection{The native VLAN, and how to configure it}
+
+\paragraph{Step 3: the weakness.} Slide 33, summarised here without the attack commands. The configuration above was, in Cerroni's words, lazy: the minimum needed to add a VLAN. The user ports were left in the native VLAN, and OVS ports accept by default frames tagged with any VLAN. A host on the native VLAN that sends frames carrying the tag of VLAN 20 therefore has them forwarded, tag included, through the switches, and delivered into VLAN 20 by s1, which strips the tag on ns12's access port: the router and its firewall are bypassed entirely. Cerroni showed broadcast ARP requests from the Kali host reaching ns12, and noted that with a forged sender address ns12 even answers. One cannot open connections this way, but can flood the isolated host or probe it. It is the VLAN hopping of \cref{sec:net-vlan}, in the form allowed by OVS's default. Discovering the VLAN ID is not easy (an attacker might try all of them, or learn it from an IT department's presentation that forgot to hide it, from social engineering, from a disgruntled former employee); but the defence must not rely on it. The same holds for any switch with a similar behaviour, or a bug in a specific version.
+
+\paragraph{Step 4: no hosts on the native VLAN.} The fix is to stop using the native VLAN for users: they move to an ordinary VLAN (100 in the lab) in access mode, the router's trunk carries it tagged, and the router's address moves to a new sub-interface. All the user ports must be reconfigured, the Kali host's included, so that whatever port the attacker uses, he is isolated.
+\begin{minted}{bash}
+ovs-vsctl set port v-kali tag=100
+ovs-vsctl set port v-ns11 tag=100
+ovs-vsctl set port v-ns21 tag=100
+ovs-vsctl set port v-r13-1 trunks=0,20,100
+ip netns exec r13 ip link add link veth1 name veth1.100 type vlan id 100
+ip netns exec r13 ip link set veth1.100 up
+ip netns exec r13 ip addr del 10.0.0.254/24 dev veth1
+ip netns exec r13 ip addr add 10.0.0.254/24 dev veth1.100
+\end{minted}
+Now an access port accepts only untagged frames, which belong to VLAN 100; a frame arriving with a tag is dropped by the switch, and the captures on ns12's port stay empty. The lesson, as Cerroni put it: do not be lazy, reconfigure everything that is needed.
+
+\paragraph{The cloud case.} OVS is used, for instance, by OpenStack, a platform for orchestrating virtual machines. Each tenant gets a VLAN, and its virtual machines are attached to the virtual switch on access ports of that VLAN only; the connections between the infrastructure's switches keep the default configuration, which needs no change when tenants are added. The point is that a tenant's machine must never be attached to a port with the default behaviour, or it could leak into other tenants' VLANs: Cerroni's group found exactly this possibility when studying OpenStack's networking. OVS is also chosen there because it can rewrite VLAN IDs, avoiding conflicts between the IDs a tenant uses in its own virtual networks and those of the infrastructure, which ordinary switches cannot do; and it can be driven by an SDN controller through OpenFlow.
+
+\subsection{The lab exercise}
+
+At the end of the session Cerroni gave an exercise in the style of the exam (deck 05, slides 35--37), which the students started in class; he later sent the solution of the alternative Part 1 to the tutor (\cref{sec:net-practical} for the exam).
+
+\begin{exercise}
+\label{ex:net-lab-vlan}
+Part 1: (1) build a layer-2 topology with switches sw1 and sw2 connected to each other, host h1 and router r1 on sw1, host h2 and router r2 on sw2, each with one cable; (2) configure the layer-3 topology in which r1 and r2 both connect LAN1 (\texttt{192.168.1.0/24}, with h1) and LAN2 (\texttt{192.168.2.0/24}, with h2), choosing the addresses. Alternative Part 1: the same, but r1 has two cables, one to sw1 and one to sw2. Part 2: (3) configure and verify with ping the forwarding rules: packets from h1 to h2 go through r1, packets from h2 to h1 through r2; (4) connect the Kali host to LAN2 and perform the ARP man-in-the-middle between h2 and r2.
+\end{exercise}
+\begin{solution}
+Cerroni's hints in class. First decide whether VLANs are needed. Here they are, in both versions: h1 and h2 must end up in two broadcast domains, but the link between the switches cannot simply be cut, because each router must reach both LANs. A router with a single cable needs two sub-interfaces, and its switch port must be a trunk.
+
+\emph{Alternative Part 1, the official solution} (\texttt{Cerroni-05-Exercise-solution.txt}). sw1 can stay as it is: everything on it (h1, r1's first interface) belongs to LAN1, so it needs no VLAN and LAN1 can be sw1's native VLAN. On sw2: h2 and r1's second interface in access mode on VLAN 20 (LAN2); r2's port a trunk on VLANs 10 (LAN1) and 20; the port towards sw1 in access mode on VLAN 10, because only LAN1 traffic crosses that link, and it leaves sw2 untagged into sw1's native VLAN.
+\begin{minted}{bash}
+ovs-vsctl add-br sw1
+ovs-vsctl add-br sw2
+for n in h1 h2 r1 r2; do ip netns add $n; done
+ip link add veth-h1 type veth peer name v-h1
+ip link set veth-h1 netns h1
+ip netns exec h1 ip link set veth-h1 up
+ip link set v-h1 up
+ip link add veth-h2 type veth peer name v-h2
+ip link set veth-h2 netns h2
+ip netns exec h2 ip link set veth-h2 up
+ip link set v-h2 up
+ip link add veth-r1-1 type veth peer name v-r1-1
+ip link add veth-r1-2 type veth peer name v-r1-2
+ip link set veth-r1-1 netns r1
+ip link set veth-r1-2 netns r1
+ip netns exec r1 ip link set veth-r1-1 up
+ip netns exec r1 ip link set veth-r1-2 up
+ip link set v-r1-1 up
+ip link set v-r1-2 up
+ip link add veth-r2-2 type veth peer name v-r2-2
+ip link set veth-r2-2 netns r2
+ip netns exec r2 ip link set veth-r2-2 up
+ip link set v-r2-2 up
+ovs-vsctl add-port sw1 v-h1
+ovs-vsctl add-port sw1 v-r1-1
+ovs-vsctl add-port sw2 v-h2
+ovs-vsctl add-port sw2 v-r1-2
+ovs-vsctl add-port sw2 v-r2-2
+ip link add v-sw1sw2 type veth peer name v-sw2sw1
+ip link set v-sw1sw2 up
+ip link set v-sw2sw1 up
+ovs-vsctl add-port sw1 v-sw1sw2
+ovs-vsctl add-port sw2 v-sw2sw1
+# layer 3
+ovs-vsctl set port v-h2 tag=20
+ovs-vsctl set port v-r1-2 tag=20
+ovs-vsctl set port v-r2-2 trunks=10,20
+ovs-vsctl set port v-sw2sw1 tag=10
+ip netns exec h1 ip addr add 192.168.1.1/24 dev veth-h1
+ip netns exec h2 ip addr add 192.168.2.2/24 dev veth-h2
+ip netns exec r1 ip addr add 192.168.1.251/24 dev veth-r1-1
+ip netns exec r1 ip addr add 192.168.2.251/24 dev veth-r1-2
+ip netns exec r2 ip link add link veth-r2-2 name vlan10 type vlan id 10
+ip netns exec r2 ip link add link veth-r2-2 name vlan20 type vlan id 20
+ip netns exec r2 ip link set vlan10 up
+ip netns exec r2 ip link set vlan20 up
+ip netns exec r2 ip addr add 192.168.1.252/24 dev vlan10
+ip netns exec r2 ip addr add 192.168.2.252/24 dev vlan20
+\end{minted}
+
+\emph{Part 1 of slide 35} (my solution, not the instructors'). Both routers have one cable, so both need sub-interfaces, and both LANs must exist on both switches: VLAN 10 and 20 everywhere, with the inter-switch link a trunk carrying both. (With OVS's default the link would carry them anyway, but Cerroni suggested configuring it explicitly, to keep everything under control.) The namespaces, h1 and h2's cables and the switch link are as above; each router has a single cable, \texttt{veth-r1}/\texttt{v-r1} on sw1 and \texttt{veth-r2}/\texttt{v-r2} on sw2.
+\begin{minted}{bash}
+ovs-vsctl set port v-h1 tag=10
+ovs-vsctl set port v-h2 tag=20
+ovs-vsctl set port v-r1 trunks=10,20
+ovs-vsctl set port v-r2 trunks=10,20
+ovs-vsctl set port v-sw1sw2 trunks=10,20
+ovs-vsctl set port v-sw2sw1 trunks=10,20
+for r in r1 r2; do
+  for v in 10 20; do
+    ip netns exec $r ip link add link veth-$r name vlan$v type vlan id $v
+    ip netns exec $r ip link set vlan$v up
+  done
+done
+ip netns exec h1 ip addr add 192.168.1.1/24 dev veth-h1
+ip netns exec h2 ip addr add 192.168.2.2/24 dev veth-h2
+ip netns exec r1 ip addr add 192.168.1.251/24 dev vlan10
+ip netns exec r1 ip addr add 192.168.2.251/24 dev vlan20
+ip netns exec r2 ip addr add 192.168.1.252/24 dev vlan10
+ip netns exec r2 ip addr add 192.168.2.252/24 dev vlan20
+\end{minted}
+
+\emph{Part 2, step 3} (official solution, valid for both versions). The forwarding rules are only a matter of default gateways: h1 sends everything for other networks to r1, h2 to r2. Each router is directly connected to both LANs, so it needs no route.
+\begin{minted}{bash}
+ip netns exec h1 ip route add default via 192.168.1.251
+ip netns exec h2 ip route add default via 192.168.2.252
+ip netns exec r1 sysctl -w net.ipv4.ip_forward=1
+ip netns exec r2 sysctl -w net.ipv4.ip_forward=1
+ip netns exec h1 traceroute -n 192.168.2.2     # first hop 192.168.1.251 (r1)
+ip netns exec h2 traceroute -n 192.168.1.1     # first hop 192.168.2.252 (r2)
+\end{minted}
+In class a student worried that a packet from h2 to h1 would go through r2 and then r1: it does not, since r2 delivers it directly on LAN1, and sw2 forwards it to sw1 at layer 2 without passing through r1. That is a forwarding question, not a switching one.
+
+\emph{Part 2, step 4.} The Kali host joins LAN2 on sw2, on VLAN 20, with an address of LAN2 and a route to LAN1 through r2 (official solution):
+\begin{minted}{bash}
+ip link add veth0 type veth peer name v-kali
+ip link set veth0 up
+ip link set v-kali up
+ovs-vsctl add-port sw2 v-kali
+ovs-vsctl set port v-kali tag=20
+ip addr add 192.168.2.200/24 dev veth0
+ip route add 192.168.1.0/24 via 192.168.2.252
+\end{minted}
+Then the host discovery and the ARP poisoning between h2 (\texttt{192.168.2.2}) and r2 (\texttt{192.168.2.252}) proceed as in the morning lab; these notes do not reproduce them.
+\end{solution}
+
+\paragraph{Starting from scratch.} Namespaces and veth pairs disappear when the machine restarts, but OVS keeps its switches and ports in its database, and after a reboot it lists ports whose interfaces no longer exist. To start an exercise (and the exam) from a clean machine, Cerroni suggested restarting it and removing the switches; a student whose switches did not reappear had not enabled the OVS service, which is needed for the saved configuration to be loaded. Without a reboot (my addition):
+\begin{minted}{bash}
+ip -all netns delete                            # removes the namespaces and their veth pairs
+for b in $(ovs-vsctl list-br); do ovs-vsctl del-br $b; done
+ip link del v-s1s2 2>/dev/null                  # veth pairs left in the main namespace
+ip link del v-kali 2>/dev/null
+iptables -t nat -F                              # NAT rules on the Kali host
+\end{minted}
+
+\paragraph{VLANs or not?} The last minutes of the session (in the tail recording) returned to network design: with the switches and routers available one may arrange different paths, with each router reaching one part of the network one way and the Internet another, and add redundancy, for instance a further interface on r1. To a student who would always use VLANs: one can, but a configuration that the purpose does not require is overdoing it, with more commands and configuration than needed. The question to ask each time is whether the layer-2 topology requires VLANs: in Part 1 they are needed on both switches, in the alternative version only on sw2, since sw1 carries a single broadcast domain that involves nothing else.
+
+\begin{summary}
+\begin{itemize}
+    \item OVS: every port is a trunk on every VLAN by default (native VLAN 0). \texttt{tag=}$n$ makes an access port, \texttt{trunks=} restricts a trunk, \texttt{vlan\_mode=native-untagged} adds an untagged VLAN. Linux sub-interfaces: \texttt{ip link add link} \emph{if} \texttt{name} \emph{if.n} \texttt{type vlan id} $n$.
+    \item Moving a host to a VLAN means a new IP network: new address and gateway, a sub-interface and address on the router, a trunk port towards it. Tags appear only on trunk links.
+    \item Two stateful rules on the router (accept established, drop new traffic out towards the VLAN) protect a VLAN while letting it open connections.
+    \item Hosts left on the native VLAN of switches that accept any tag can inject frames into other VLANs, bypassing the router. Fix: users on ordinary VLANs in access mode, no hosts on the native VLAN.
+    \item Decide from the layer-2 topology where VLANs are needed; set default gateways to steer forwarding.
+\end{itemize}
+\end{summary}

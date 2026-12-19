@@ -29,17 +29,46 @@
 %   Saturday" (the calendar has D'Angelo on Sat 19 Dec, so probably a later Cerroni day); routing
 %   security (Unit5 slides 40-50) at the start of the next lecture, Fri 18 Dec, in person ("next
 %   Friday then, but live"), before moving on to the transport layer.
+%   The 12 Dec lab with Cerroni (Sat, in person with remote students, Kali VM; 9:09-12:50 and
+%   14:10-17:48): morning, decks 03 (interface configuration) and 04 (namespaces, veth pairs, Open
+%   vSwitch, the lab network, NAT, then ARP poisoning and arpwatch); afternoon, the end of the ARP
+%   part, then deck 05 (VLAN theory, VLANs on OVS, the native-VLAN weakness and its fix) and the lab
+%   exercise. He announced the exam format and that iptables, firewalls and NAT would be the subject
+%   of his session of 9 Jan.
+%   The 18 Dec lecture (Fri 14:30-17:53, in person with remote students, Callegati's last; it
+%   started about 15 min late): routing security (Unit5 40-50), Unit4 (firewalls, overlays, VPNs,
+%   IPsec) and the new Unit6 (transport layer, up to slide 18 and a Wireshark capture). He said his
+%   part of the theory was complete and that all his slides, "even the transport part of today",
+%   were on the shared drive. At the end Cerroni, present in the room, said he had sent the tutor the
+%   solution of the lab exercise (for the alternative Part 1) and shared the practical exercises for
+%   the final exam, to be discussed in January; Sat 19 Dec is computer security with another
+%   lecturer.
+% Exam (Practical-Exercises-Final-Test.pdf, and Cerroni on 12 and 18 Dec): two sessions. (1) An
+%   online multiple-choice test on the whole course, 30 min, closed book (on 18 Dec: "half an hour
+%   test at the beginning of the exam session"). (2) One practical exercise drawn at random among
+%   six, done in front of the instructor in at most 30 min, open book; both parts of the exercise
+%   must be completed; the address plan is given at the exam, and handling prefixes other than /24
+%   is a plus; NAT and firewall rules may differ from the examples. Cerroni: three examiners in
+%   parallel, in person or online with screen sharing, 20-30 min each; notes, scripts and command
+%   lists allowed (AI may be used to prepare), but every command must be explained ("a practical
+%   exam with an oral part"); start from a clean machine.
+% Calendar still to come: Cerroni on Sat 9 Jan (iptables, firewall, NAT, port forwarding) and Sat 16
+%   Jan; calendar v20261116A also has Callegati on Sat 16 Jan morning, although on 18 Dec he spoke
+%   of that lecture as his last.
 % Slides: Unit0 (networking fundamentals), Unit1 (introduction to modern networking), Unit2 (LAN
 %   technologies), Unit3 (IP networking and forwarding, IPv4 and IPv6), and, uploaded 10-11 Dec,
 %   Unit4 (packet filters, firewalls, overlays, VPNs, IPsec), Unit5 (Internet routing), Common
 %   Attacks on IP Networks, a list of suggested textbooks (00-Textbooks), and Cerroni's lab decks
 %   03 (network interface configuration), 04 (configuration hands-on) and 05 (VLAN hands-on) with
-%   their command lists, which are not in these notes yet (lab of 12 Dec). The updated Unit3 he
-%   promised on 4 Dec has not appeared. Covered in class: on 28 Nov Unit0, Unit1, and Unit2 slides
-%   1-4, 8-17 and 27-29 (frame fields and Wi-Fi skipped; STP and VLANs, 30-48, not covered on 4 or
-%   11 Dec either); on 4 Dec Unit3 slides 1-102 (with gaps) and 106-112; on 11 Dec Unit3 115-190
-%   (with gaps), Common Attacks 2 and 5-15, Unit5 2-38 (with gaps). Unit4 not yet covered. The rest
-%   is written from the slides only (see the % Source: comment of each section).
+%   their command lists. New after 12 Dec: Unit6 (transport layer, 61 slides), the practical
+%   exercises for the final test (14 pages) and the official solution of the VLAN lab exercise.
+%   The updated Unit3 promised on 4 Dec has not appeared. Covered in class: on 28 Nov Unit0, Unit1,
+%   and Unit2 slides 1-4, 8-17 and 27-29 (STP, 30-36, never covered; the VLAN slides recalled by
+%   Cerroni in his lab); on 4 Dec Unit3 slides 1-102 (with gaps) and 106-112; on 11 Dec Unit3
+%   115-190 (with gaps), Common Attacks 2 and 5-15, Unit5 2-38 (with gaps); on 12 Dec Cerroni's
+%   decks 03-05; on 18 Dec Unit5 40-46 and 49-50, Unit4 2-56 (with gaps), Unit6 2-16 and 18. From
+%   the slides only: Unit6 17 and 19-60 (congestion control, TLS, IKEv2), and the rest listed in
+%   the % Source: comment of each section. The solutions of the practical exercises are mine.
 % Outcomes:
 %   - Programming network devices to implement segmented layer-2 and layer-3 internetworks.
 %   - Security issues in telecommunications and mitigation protocols (e.g., IPsec, TLS).
@@ -57,6 +86,9 @@
 \input{02_network/11_routing}
 \input{02_network/12_firewalls_vpn}
 \input{02_network/13_transport}
+\input{02_network/14_lab_netconfig}
+\input{02_network/15_lab_vlan}
+\input{02_network/16_practical_exercises}
 
 \ifSubfilesClassLoaded{\printbibliography[heading=bibintoc]}{}
 
