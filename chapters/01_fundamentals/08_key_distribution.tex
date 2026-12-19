@@ -243,7 +243,7 @@ A key exchange has \term{forward secrecy} (or perfect forward secrecy)\index{per
 
 \emph{Ephemeral} DH,\index{DH!ephemeral|idxmain} with fresh secrets for every session that are erased afterwards, gives forward secrecy: an attacker who records today's traffic and steals a server's long-term key next year still cannot recompute old session keys, because the secrets $x_A, x_B$ no longer exist. Transporting a session key encrypted with a long-term RSA key (as in older TLS versions) does not: the stolen private key decrypts every recorded session. This is why TLS~1.3 dropped RSA key transport and static DH (its certificate-based handshake always uses ephemeral (EC)DH), and it is the property missing in the personal mode of WPA and WPA2, where whoever learns the pre-shared key can decrypt recorded traffic (\cref{tab:wifi}).
 
-\paragraph{DH in practice.} Today DH is mostly used on elliptic curves (ECDH),\acro{ECDH}{Elliptic Curve Diffie--Hellman} typically X25519,\index{X25519} with 32-byte keys. The raw shared secret is not used directly as a key: it goes through a key derivation function\index{key derivation function} such as HKDF,\acro{HKDF}{HMAC-based Key Derivation Function} which turns it into uniformly random keys of the required length.
+\paragraph{DH in practice.} Today DH is mostly used on elliptic curves (ECDH),\acro{ECDH}{Elliptic Curve Diffie--Hellman} typically X25519,\index{X25519} with 32-byte keys. The raw shared secret is not used directly as a key: it goes through a key derivation function\index{key derivation function} such as HKDF,\acro{HKDF}{HMAC-Based Key Derivation Function} which turns it into uniformly random keys of the required length.
 
 \begin{minted}{python}
 from cryptography.hazmat.primitives import hashes

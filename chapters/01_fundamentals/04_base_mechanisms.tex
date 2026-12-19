@@ -213,7 +213,7 @@ Not every \enquote{hash} is cryptographic.\index{non-cryptographic hash} Python'
 \toprule
 Family (year) & Output (bits) & Design & Status \\
 \midrule
-MD5 (1992)\index{MD5|idxmain} & 128 & MD & Broken: collisions since 2004, today found in seconds on a laptop. Never use for security. \\
+MD5 (1992)\index{MD5|idxmain}\acro{MD5}{Message Digest 5} & 128 & MD & Broken: collisions since 2004, today found in seconds on a laptop. Never use for security. \\
 SHA-1 (1995)\index{SHA-1|idxmain} & 160 & MD & Broken: first collision published in 2017, with about $2^{63}$ hash computations instead of $2^{80}$. NIST deprecated it in 2011 and plans to retire it completely by 2030. \\
 SHA-2 (2001)\index{SHA-2|idxmain} & 224 to 512 & MD & Current standard (SHA-256,\index{SHA-256} SHA-512). No attack better than the generic ones. \\
 SHA-3 (2015)\index{SHA-3|idxmain} & 224 to 512 & Sponge\index{sponge construction} & Modern alternative with a different design, so that an attack on SHA-2 would not carry over. \\
@@ -237,7 +237,7 @@ A procedure that maps an arbitrarily large data item to a much shorter bit strin
 Linux distributions publish the SHA-256 of their ISO images.\index{checksum} After downloading, you hash the file and compare. Anyone on the path could have added or removed bits, but by the avalanche effect any change gives a different digest, and by second-preimage resistance nobody can craft a different file with the published digest.
 \end{example}
 
-The same idea gives message integrity:\index{integrity} Alice sends $m$ and $H(m)$; Bob recomputes $H(m)$ and compares. This works \emph{only if the hash reaches Bob through a channel the attacker cannot modify} (out of band, e.g.\ handed over in person, or a website served over HTTPS while the file comes from a mirror). If $m \concat H(m)$ travel together on the same insecure channel, an active attacker simply replaces both with $m' \concat H(m')$: the hash is public, anyone can compute it. A plain hash protects against accidental and in-transit modification \emph{only when its own integrity is protected}, and it says nothing about \emph{who} sent the message.
+The same idea gives message integrity:\index{integrity} Alice sends $m$ and $H(m)$; Bob recomputes $H(m)$ and compares. This works \emph{only if the hash reaches Bob through a channel the attacker cannot modify} (out of band, e.g.\ handed over in person, or a website served over HTTPS\acro{HTTPS}{Hypertext Transfer Protocol Secure} while the file comes from a mirror). If $m \concat H(m)$ travel together on the same insecure channel, an active attacker simply replaces both with $m' \concat H(m')$: the hash is public, anyone can compute it. A plain hash protects against accidental and in-transit modification \emph{only when its own integrity is protected}, and it says nothing about \emph{who} sent the message.
 
 \subsection{Message authentication codes}
 
