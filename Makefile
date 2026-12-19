@@ -41,6 +41,7 @@ clean:
 		-o -name "*.fls" -o -name "*.fdb_latexmk" \
 		-o -name "*.synctex.gz" -o -name "*.synctex(busy)" -o -name "*.xdv" \
 		-o -name "*.bbl" -o -name "*.blg" -o -name "*.bcf" -o -name "*.run.xml" \
+		-o -name "*.idx" -o -name "*.ind" -o -name "*.ilg" -o -name "*.loe" \
 		-o -name "*.pyg" -o -name "*.data.minted" \) -print -delete
 	find . -type d -name "_minted*" -exec rm -rf {} + 2>/dev/null || true
 
@@ -56,7 +57,7 @@ help:
 	@echo "  all              build out/main.pdf"
 	@echo "  watch            rebuild on every change"
 	@echo "  chapter name=XX  build a single chapter -> out/chapters/ (e.g. name=01)"
-	@echo "  check            build, then fail on errors, warnings, bad boxes or biber warnings"
+	@echo "  check            build, then fail on errors, warnings, bad boxes, biber or makeindex warnings"
 	@echo "  check-tools      verify that biber and latexminted run"
 	@echo "  clean            remove temp files (keep PDFs)"
 	@echo "  distclean        remove out/ entirely"

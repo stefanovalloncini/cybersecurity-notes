@@ -11,7 +11,7 @@ The module opened with the command line because it is the administrator's first 
 Many shells exist (\texttt{sh}, \texttt{bash}, \texttt{ksh}, \texttt{zsh}, \dots) with small differences. The lecture used \textbf{bash}, the default on most Linux distributions, and did not go into the differences.
 
 \begin{definition}[Shell]
-A \textbf{shell} is a user interface to a Unix operating system (also Linux and macOS) that processes a sequence of characters: it splits the command line into tokens and words, executes the commands with the given parameters, and combines and outputs the results. The shell is not the operating system, only an interface to it. It works as a \textbf{command processor}, reading commands typed on the command line, or as a \textbf{programming environment}, reading commands from a file called a \textbf{script}.
+A \term{shell} is a user interface to a Unix operating system (also Linux and macOS) that processes a sequence of characters: it splits the command line into tokens and words, executes the commands with the given parameters, and combines and outputs the results. The shell is not the operating system, only an interface to it. It works as a \textbf{command processor}, reading commands typed on the command line, or as a \textbf{programming environment}, reading commands from a file called a \term{script}.
 \end{definition}
 
 \paragraph{A first script.} The Hello World script of the slides shows all the components: comments, commands, and options.
@@ -26,10 +26,10 @@ echo "Running..."
 echo ".sh scripts in the current dir:"
 ls -ls *.sh
 \end{minted}
-Lines starting with \texttt{\#} are comments. The first line, the \emph{shebang} \texttt{\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\texttt{chmod +x hello.sh}, then \texttt{./hello.sh}). In class the scripts were run by naming the shell instead (\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \texttt{*.sh} is already an \emph{expansion}: the shell replaces it with the names of all files ending in \texttt{.sh} before \texttt{ls} runs (\cref{sec:shell-expansions}).
+Lines starting with \texttt{\#} are comments. The first line, the \emph{shebang}\index{shebang} \texttt{\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\texttt{chmod +x hello.sh}, then \texttt{./hello.sh}). In class the scripts were run by naming the shell instead (\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \texttt{*.sh} is already an \emph{expansion}: the shell replaces it with the names of all files ending in \texttt{.sh} before \texttt{ls} runs (\cref{sec:shell-expansions}).
 
 \begin{warning}[\texttt{sh} is not always bash]
-Beyond the slides. The slides and the lecture also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash}, a minimal POSIX shell that lacks several bash features used in this chapter:
+Beyond the slides. The slides and the lecture also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash},\idxcmd{dash} a minimal POSIX shell that lacks several bash features used in this chapter:
 \begin{itemize}
     \item substrings \texttt{\$\{v:0:7\}} (\enquote{Bad substitution}) and \texttt{source} (\enquote{not found}) are errors, and after a failed \texttt{source} the script simply carries on with the next line, without the variables it was supposed to load;
     \item brace expansion fails without any message: dash leaves the braces as they are, so \texttt{mkdir -p docs/\{2030,2031\}} creates a single directory literally called \texttt{\{2030,2031\}}.
@@ -39,7 +39,7 @@ Run bash scripts with \texttt{bash}, or make them executable with a \texttt{\#!/
 
 \subsection{Command-line structure}
 
-A command line consists of one or more \textbf{tokens} separated by metacharacters (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). The first word is the \textbf{command}; the others, if any, are its \textbf{arguments} (parameters). Before running anything, the shell goes through four steps:
+A command line consists of one or more \term[token]{tokens} separated by metacharacters (space, tab, newline, \texttt{;}, \texttt{(}, \texttt{)}, \texttt{<}, \texttt{>}, \texttt{|}, \texttt{\&}). The first word is the \textbf{command}; the others, if any, are its \textbf{arguments} (parameters). Before running anything, the shell goes through four steps:
 \begin{enumerate}
     \item \textbf{tokenization} of the input;
     \item \textbf{expansions}: tokens are transformed into the final list of command, arguments and file names (\cref{sec:shell-expansions});
@@ -50,16 +50,16 @@ Only after the expansions does the shell have the \enquote{complete} command, wi
 
 \paragraph{Kinds of commands.}
 \begin{itemize}
-    \item \textbf{Built-ins}: internal commands executed by the shell itself, without starting another program: \texttt{echo}, \texttt{printf}, \texttt{cd}, \texttt{pwd}, \texttt{history}, \texttt{kill}, \dots
+    \item \term[built-in command]{Built-ins}: internal commands executed by the shell itself, without starting another program: \texttt{echo}, \texttt{printf}, \texttt{cd}, \texttt{pwd}, \texttt{history}, \texttt{kill}, \dots
     \item \textbf{External} commands: executable files that the shell runs, usually as a child process (\texttt{ls}, \texttt{grep}, \texttt{cat}).
     \item \textbf{Functions}: a named sequence of commands, with parameters, defined in the shell or in a script.
-    \item \textbf{Aliases}: a string replaced by another one (\emph{alias expansion}), often used to define personal commands or to change the default behaviour of existing ones, e.g.\ \mintinline{bash}{alias ll='ls -l'}. Beyond the slides: bash expands aliases only in interactive shells, so an alias defined in \texttt{\textasciitilde/.bashrc} does not exist inside a script; scripts use functions instead.
+    \item \term[alias]{Aliases}: a string replaced by another one (\emph{alias expansion}), often used to define personal commands or to change the default behaviour of existing ones, e.g.\ \mintinline{bash}{alias ll='ls -l'}. Beyond the slides: bash expands aliases only in interactive shells, so an alias defined in \texttt{\textasciitilde/.bashrc} does not exist inside a script; scripts use functions instead.
 \end{itemize}
 Beyond the slides: \texttt{type -a} \emph{name} tells which kind a command is, and lists every definition in order (\texttt{type -a echo} shows both the built-in and \texttt{/bin/echo}).
 
-\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \textbf{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class, the options were shown to change the output of \texttt{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du}, whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: as the lecturer said, they are looked up in the documentation.
+\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \term{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class, the options were shown to change the output of \texttt{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du}, whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: as the lecturer said, they are looked up in the documentation.
 
-\paragraph{Help and manual.} \texttt{help} documents the bash built-ins: \texttt{help -s cd} prints a one-line synopsis (\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \texttt{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \texttt{-{}-help}.
+\paragraph{Help and manual.} \texttt{help} documents the bash built-ins: \texttt{help -s cd} prints a one-line synopsis (\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \texttt{man}\idxcmd{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \texttt{-{}-help}.
 
 \begin{remark}[Copying commands from the slides]
 In the PDF of the slides many options are typeset with an en dash instead of a hyphen (\enquote{\texttt{ls –l}}, \enquote{\texttt{grep –i}}). Copied into a terminal, the en dash is not an option marker: \texttt{ls} looks for a file called \enquote{–l} and fails. Retype the hyphens.
@@ -67,7 +67,7 @@ In the PDF of the slides many options are typeset with an en dash instead of a h
 
 \subsection{Variables}
 
-Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable is assigned with \texttt{NAME=value} and read with \texttt{\$NAME}, which is the simplest form of \emph{parameter expansion} (\cref{sec:shell-expansions}). Two syntax rules: there must be \textbf{no spaces} around \texttt{=}, and \textbf{no \texttt{\$}} on the left side.
+Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable is assigned with \texttt{NAME=value} and read with \texttt{\$NAME}, which is the simplest form of \emph{parameter expansion}\index{expansion!parameter} (\cref{sec:shell-expansions}). Two syntax rules: there must be \textbf{no spaces} around \texttt{=}, and \textbf{no \texttt{\$}} on the left side.
 
 \begin{minted}{bash}
 NAME=Angelo
@@ -92,7 +92,7 @@ For the same reason a value that contains spaces must be quoted, as in the exerc
 \end{itemize}
 \end{summary}
 
-\subsection*{Exercises}
+\exercises
 
 \begin{exercise}
 (Slides, \enquote{Exercise Hello World}.) Write a script that clears the terminal screen, stores the string \enquote{Hello World script:} in a variable, prints the value of the variable followed by a newline, and then prints the full content of the script itself.

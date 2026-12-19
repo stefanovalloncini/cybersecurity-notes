@@ -32,15 +32,21 @@
 \setlength{\headheight}{15pt}
 \pagestyle{fancy}
 \fancyhf{}
-% Running head: chapter on the left, current section on the right.
-\renewcommand{\chaptermark}[1]{\markboth{\thechapter\enspace #1}{}}
-\renewcommand{\sectionmark}[1]{\markright{\thesection\enspace #1}}
-% Contents and bibliography set both marks to the same text: print it once.
+% Running head: chapter on the left, current section on the right. Each mark carries the link
+% to its own heading (\@currentHref is the anchor of the heading just numbered), so the link
+% always goes where the text shown says.
+\renewcommand{\chaptermark}[1]{%
+    \markboth{\protect\hyperlink{\@currentHref}{\thechapter\enspace #1}}{}}
+\renewcommand{\sectionmark}[1]{%
+    \markright{\protect\hyperlink{\@currentHref}{\thesection\enspace #1}}}
+% Contents, bibliography and the lists at the end set both marks to the same text: print it once.
 \newcommand{\notes@rightmark}{%
     \protected@edef\notes@l{\leftmark}\protected@edef\notes@r{\rightmark}%
     \ifx\notes@l\notes@r\else\rightmark\fi}
-\fancyhead[L]{\small\nouppercase{\leftmark}}
-\fancyhead[R]{\small\color{black!60}\nouppercase{\notes@rightmark}}
+% The links of the head keep the colour of the head (the colour `.' is the current one).
+\newcommand{\notes@headlinks}{\hypersetup{linkcolor=.}}
+\fancyhead[L]{\small\notes@headlinks\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{black!60}\notes@headlinks\nouppercase{\notes@rightmark}}
 \fancyfoot[C]{\bfseries\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
@@ -146,6 +152,10 @@
 % =============================================================
 % Hyperlinks and cross-references
 % =============================================================
+% imakeidx must come before hyperref, which then adds the page links to the index entries. The
+% indexes are set up in notes-nav. makeindex is run by latexmk (noautomatic), and imakeidx need
+% not remind us of it with a warning at every run (quiet).
+\RequirePackage[noautomatic,quiet]{imakeidx}
 \RequirePackage[
     colorlinks=true,
     linkcolor=linkblue,
@@ -153,7 +163,8 @@
     urlcolor=linkblue,
     linktoc=all,
     bookmarksnumbered=true,
-    pdfdisplaydoctitle=true
+    pdfdisplaydoctitle=true,
+    pdflang=en-GB
 ]{hyperref}
 \RequirePackage{algorithm}
 \RequirePackage{algpseudocode}
@@ -262,8 +273,10 @@
 }
 
 % --- Section/chapter summary: \begin{summary}[Optional title] ... ---
+% Each summary has a bookmark with its title (\notes@summarybookmark, notes-nav).
 \newtcolorbox{summary}[1][Summary]{
     enhanced, breakable, sharp corners,
+    phantom={\notes@summarybookmark{#1}},
     colback=themeblue!4, colframe=themeblue!50, boxrule=0.5pt,
     left=10pt, right=10pt, top=6pt, bottom=6pt,
     before skip=\bigskipamount, after skip=\medskipamount,

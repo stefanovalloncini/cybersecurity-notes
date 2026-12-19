@@ -1,0 +1,288 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notes-nav}[2026/12/19 Finding aids: contents, bookmarks, index and lists]
+
+% The notes are read mostly on screen, so the finding aids are links first: short printed
+% contents, a contents list at the start of each chapter, PDF bookmarks down to \paragraph,
+% clickable running heads (set up in notes-main), an index, a list of acronyms and a list of
+% definitions and theorems.
+%
+% Marking the text for the index:
+%
+%   \term{broadcast storm}              prints the term in bold, exactly as \textbf does, and
+%                                       indexes it; its page number is bold in the index, as
+%                                       the place where the term is defined
+%   \term[VLAN!native]{native VLAN}     the same, when the index entry differs from the text
+%   \acro{STP}{Spanning Tree Protocol}  prints nothing: a line in the list of acronyms, the
+%                                       index entry "STP" (bold page number) and the index
+%                                       entry "Spanning Tree Protocol, see STP"
+%   \acro[MAC (authentication)]{MAC}{Message Authentication Code}
+%                                       the same, with another form for the entry in the index
+%   \idxcmd{iptables}                   prints nothing: an index entry in typewriter, for
+%                                       commands and tools; \idxcmd[PATH]{\$PATH} sets the sort key
+%   \index{packet!fragmentation}        prints nothing: any other entry, for the pages where a
+%                                       term is used again in a way worth finding
+%
+% Rules of use:
+%   - Entries are makeindex syntax: "!" separates sub-entries, "sortkey@text" sorts an entry
+%     under another spelling, "|" starts a page format. To use one of the characters ! @ | "
+%     literally, put a " before it. The optional argument of \acro is "text" or "sortkey@text".
+%   - What is written in an entry is typeset in the index, so the LaTeX special characters keep
+%     their usual backslash (\&, \_, \%, \#, \$). Characters such as / . - and digits need
+%     nothing (CSMA/CD, 802.1Q).
+%   - \term, \acro and \idxcmd write an entry in the same way wherever they are used. A plain
+%     \index does so in running text only: if its entry contains a command (\texttt, \$, \_),
+%     do not put it in the argument of another command, such as a footnote, where TeX writes
+%     the command with a space behind it and the entry shows up twice.
+%   - Give an entry always the same spelling (lower case and singular, unless it is a name),
+%     or it shows up twice.
+%   - Never use these macros in section titles, captions, titles of theorems and boxes, TikZ
+%     nodes or code.
+%   - \acro, \idxcmd and \index go directly after the word they belong to, with no space before
+%     them, and after its punctuation if there is one: "... (STP).\acro{STP}{...} The next".
+%     Between a word and its comma they would undo the kerning of the two.
+%   - Use \term and \acro where the term is defined, \acro once for each acronym. Do not add an
+%     \index for a term on the page where \term or \acro defines it: makeindex would print the
+%     page twice and warn, and `make check' fails on that warning.
+
+\RequirePackage{etoolbox}
+
+% =============================================================
+% Contents
+% =============================================================
+% The printed contents stop at sections. Subsections are listed at the start of their chapter
+% by \chaptercontents; everything down to \paragraph is in the bookmarks.
+\setcounter{tocdepth}{1}
+
+\RequirePackage{etoc}      % after tocloft: etoc then typesets the lines with the tocloft styles
+\RequirePackage{multicol}
+% With tocloft loaded, etoc would give the contents the title of tocloft instead of the
+% \chapter* of the class that they have had so far.
+\etocreportstyle
+% A chapter without sections gets no chapter contents at all, not an empty frame.
+\etocchecksemptiness
+
+% Destination of the "Contents" links and bookmark: \contentstarget goes right before
+% \tableofcontents. The destination does not exist when a chapter is built alone.
+\newcommand{\contentstarget}{%
+    \clearpage
+    \pdfbookmark[chapter]{\contentsname}{notes.contents}%
+    \hypertarget{notes.contents}{}}
+\newcommand{\notes@contentslink}{%
+    \ifSubfilesClassLoaded{}{%
+        \enspace{\footnotesize\scshape\hyperlink{notes.contents}{full contents}}}}
+
+% \chaptercontents: sections and subsections of the current chapter, in two columns. The lines
+% are those of the main contents (tocloft), set ragged right because the columns are narrow,
+% and with a minimum distance between a title and its page number: a title that just fits in
+% the line would otherwise touch the number.
+\newcommand{\chaptercontents}{%
+    \begingroup
+    \etocsettocstyle{\notes@chaptoc@start}{\notes@chaptoc@end}%
+    \etocsetnexttocdepth{subsection}%
+    \localtableofcontents
+    \endgroup}
+\newcommand{\notes@chaptoc@start}{%
+    \par
+    \setstretch{1}\small
+    \noindent{\normalfont\small\scshape\color{themeblue}In this chapter}\enspace
+    {\color{themeblue!30}\leaders\hrule height 2.7pt depth -2.3pt\hfill}%
+    \notes@contentslink\par
+    \nobreak\vspace{3pt}%
+    \setlength{\columnsep}{2em}%
+    \setlength{\multicolsep}{0pt}%
+    \begin{multicols}{2}%
+    \setlength{\cftsecindent}{0pt}%
+    \setlength{\cftsubsecindent}{1em}%
+    \setlength{\cftbeforesecskip}{3pt plus 1pt}%
+    \renewcommand{\@tocrmarg}{2em plus 1fil}%
+    \preto\cftsecleader{\nobreak\hskip 0.6em\relax}%
+    \preto\cftsubsecleader{\nobreak\hskip 0.6em\relax}}
+\newcommand{\notes@chaptoc@end}{%
+    \end{multicols}%
+    \nobreak\vspace{4pt}%
+    {\color{themeblue!30}\hrule height 0.4pt}%
+    \vspace{4pt}}
+
+% =============================================================
+% Bookmarks
+% =============================================================
+% Parts are open, so that the chapters show; the rest is collapsed, down to \paragraph.
+\RequirePackage{bookmark}
+\bookmarksetup{open, openlevel=0, depth=paragraph}
+
+% A variable in a title, such as $n$, goes into its bookmark as a plain n: hyperref drops the
+% dollars, and need not warn about it. Whatever else a bookmark cannot hold still gives a warning.
+\let\notes@pdfstringwarning\HyPsd@CatcodeWarning
+\pdfstringdefDisableCommands{%
+    \def\HyPsd@CatcodeWarning#1{%
+        \ifstrequal{#1}{math shift}{}{\notes@pdfstringwarning{#1}}}}
+
+% A bookmark at subsection level for something that has no entry in the contents. Its
+% destination is the place where the macro is used, raised by #1 so that the view starts above
+% the line. A private counter keeps the destination names unique.
+\newcounter{notes@nav}
+\newcommand{\notes@navbookmark}[2][\baselineskip]{%
+    \stepcounter{notes@nav}%
+    \ifvmode
+        \hyper@anchorstart{notes.nav.\the\c@notes@nav}\hyper@anchorend
+    \else
+        \smash{\raise\dimexpr#1\relax\hbox{%
+            \hyper@anchorstart{notes.nav.\the\c@notes@nav}\hyper@anchorend}}%
+    \fi
+    \bookmark[level=subsection, dest=notes.nav.\the\c@notes@nav]{#2}}
+
+% Bookmark of a summary box; called from the `phantom' key of the box (notes-main), which puts
+% it one line below the top of the frame. The title of the box sits above the frame.
+\newcommand{\notes@summarybookmark}[1]{\notes@navbookmark[\baselineskip+2em]{#1}}
+
+% \exercises: the unnumbered "Exercises" heading that closes a section, with a bookmark.
+\newcommand{\exercises}{\subsection*{\notes@navbookmark{Exercises}Exercises}}
+
+% =============================================================
+% Index and acronyms
+% =============================================================
+% imakeidx itself is loaded in notes-main, because it has to come before hyperref. The two
+% .idx files are sorted by makeindex with styles/notes-index.ist (run by latexmk, see latexmkrc).
+\makeindex[title=Index, intoc, columns=2]
+\makeindex[name=acronyms, title=Acronyms, intoc, columns=2]
+\indexsetup{othercode={\setstretch{1}\small}}
+
+% --- Macros used in the .idx and .ind files (no @ in their names: it is a makeindex operator) ---
+% Page number of the place where a term is defined.
+\newcommand{\idxmain}[1]{\textbf{\hyperpage{#1}}}
+% Heading of a letter group (notes-index.ist).
+\newcommand{\idxgroup}[1]{%
+    \par\penalty-50
+    \noindent{\normalfont\small\bfseries\color{themeblue}#1}\enspace
+    {\color{themeblue!30}\leaders\hrule height 2.7pt depth -2.3pt\hfill}\par
+    \nobreak\vspace{2pt}}
+% A line of the list of acronyms: the acronym in a box of fixed width, unless it is longer.
+\newlength{\notes@acrowidth}
+\setlength{\notes@acrowidth}{5.5em}
+\newcommand{\idxacro}[2]{%
+    \leavevmode\hangindent\notes@acrowidth
+    \setbox\z@\hbox{\textbf{#1}\enspace}%
+    \ifdim\wd\z@<\notes@acrowidth \makebox[\notes@acrowidth][l]{\box\z@}\else\box\z@\fi
+    #2}
+
+% --- Writing the entries ---
+% makeindex compares the entries character by character, and TeX does not always write a
+% command in the same way: read as the argument of another command (in a footnote, or after
+% an \item, where microtype reads ahead), \texttt{x} is written `\texttt {x}', and \$ `\$  '.
+% The same entry would then be listed twice. So the macros below write their entries
+% themselves, as characters: \notes@str{entry} gives the entry as TeX prints it unexpanded
+% (\detokenize), without the space that this puts after the name of a command when no letter
+% follows. That is the entry as it is typed, wherever it is typed, and as \index writes it
+% in running text.
+\begingroup\lccode`\!=`\@ \lccode`\|=`\\
+\lowercase{\endgroup
+    \def\notes@at{!}%
+    \def\notes@str#1{\expandafter\notes@canon\detokenize{#1}|\@nil}%
+    % #1 = the text up to the next backslash, #2 = what follows it; the last backslash is the
+    % one added by \notes@str
+    \def\notes@canon#1|#2\@nil{%
+        #1\ifstrempty{#2}{}{|\notes@canon@cs#2\@nil}}%
+    % after a backslash: #1 = the name of the command and the text behind it, up to the next
+    % backslash. Nothing in between: the command is \\ and the text behind it stays as it is.
+    \def\notes@canon@cs#1|#2\@nil{%
+        \ifstrempty{#1}%
+            {\ifstrempty{#2}{}{|\notes@canon#2\@nil}}%
+            {\notes@canon@seg#1 \@nil
+             \ifstrempty{#2}{}{|\notes@canon@cs#2\@nil}}}%
+    % The optional argument of \acro, `text' or `sortkey@text': \notes@acrokey sorts the
+    % acronym, also in the list of acronyms, and \notes@acrotext is what the "see" entry
+    % points to.
+    \def\notes@acroform#1{\notes@acrosplit#1!!\@nil}%
+    \def\notes@acrosplit#1!#2!#3\@nil{%
+        \def\notes@acrokey{#1}%
+        \ifstrempty{#2}{\def\notes@acrotext{#1}}{\def\notes@acrotext{#2}}}%
+}
+% #1 = up to the first space, #2 = behind it. The space goes if #1 is the name of a command
+% (letters only) and no letter follows.
+\def\notes@canon@seg#1 #2\@nil{%
+    \ifstrempty{#2}{#1}{\notes@canon@space{#1}#2\@nil}}
+\def\notes@canon@space#1#2 \@nil{%
+    #1%
+    \ifstrempty{#1}%
+        { }%
+        {\notes@ifletters#1\@nil
+            {\ifstrempty{#2}{}{\notes@ifletters@first#2\@nil{ }{}}}%
+            { }}%
+    #2}
+\def\notes@ifletters#1#2\@nil{%
+    \ifnumcomp{\catcode`#1}{=}{11}%
+        {\ifstrempty{#2}{\@firstoftwo}{\notes@ifletters#2\@nil}}%
+        {\@secondoftwo}}
+\def\notes@ifletters@first#1#2\@nil{\ifnumcomp{\catcode`#1}{=}{11}}
+
+% #1 = [index] or empty, #2 = entry, made of \notes@str and of what expands to characters,
+% #3 = page format with its |, or empty. The entry is passed in a macro, so that hyperref,
+% which looks for a | to add the page link, does not take a "| in the entry for it.
+\newcommand{\notes@index}[3]{%
+    \edef\notes@idxentry{#2}%
+    \index#1{\notes@idxentry#3}}
+
+% \term[index entry]{printed text}. The index entry is written inside \textbf, before the text.
+% \textbf looks at what comes before and after it to set the italic corrections: an entry in
+% front of \textbf or behind the text would hide that from it and shift the text a little.
+\DeclareRobustCommand{\term}{\@ifnextchar[{\notes@term}{\notes@term[]}}
+\def\notes@term[#1]#2{%
+    \textbf{%
+        \ifblank{#1}%
+            {\notes@index{}{\notes@str{#2}}{|idxmain}}%
+            {\notes@index{}{\notes@str{#1}}{|idxmain}}%
+        #2}}
+% At the start of a list item, of a footnote and of a paragraph in a list, microtype reads
+% ahead to the first letter, also through \textbf, to let it protrude into the margin. It must
+% read through \term in the same way (a command with an optional argument), or an item that
+% starts with \term would begin a fraction of a point further right than with \textbf.
+\ifdef{\MT@prot@check@cmds}%
+    {\ifdef{\MT@prot@check@C}{\gappto\MT@prot@check@cmds{{C\term}}}{}}{}
+
+% \acro[index form]{acronym}{expansion}. The list of acronyms is sorted by acronym and then by
+% expansion, so that an acronym with two meanings has two lines. The "see" entry is written
+% once, or makeindex would repeat it for every page.
+\DeclareRobustCommand{\acro}{\@bsphack\@ifnextchar[{\notes@acro}{\notes@acro[]}}
+\def\notes@acro[#1]#2#3{%
+    \begingroup     % each \index saves the space before it: keep that out of our \@bsphack
+        \edef\notes@acrokey{\notes@str{#2}}%
+        \let\notes@acrotext\notes@acrokey
+        \ifblank{#1}{}{%
+            \edef\notes@idxentry{\notes@str{#1}}%
+            \expandafter\notes@acroform\expandafter{\notes@idxentry}}%
+        \notes@index{[acronyms]}{\notes@acrokey\space\notes@str{#3}\notes@at
+            \string\idxacro{\notes@str{#2}}{\notes@str{#3}}}{}%
+        \ifblank{#1}%
+            {\notes@index{}{\notes@str{#2}}{|idxmain}}%
+            {\notes@index{}{\notes@str{#1}}{|idxmain}}%
+        \ifcsname notes@see@\detokenize{#3|#2}\endcsname\else
+            \csgdef{notes@see@\detokenize{#3|#2}}{}%
+            \notes@index{}{\notes@str{#3}}{|see{\notes@acrotext}}%
+        \fi
+    \endgroup
+    \@esphack}
+
+% \idxcmd[sort key]{command}
+\DeclareRobustCommand{\idxcmd}{\@ifnextchar[{\notes@idxcmd}{\notes@idxcmd[]}}
+\def\notes@idxcmd[#1]#2{%
+    \ifblank{#1}%
+        {\notes@index{}{\notes@str{#2}\notes@at\string\texttt{\notes@str{#2}}}{}}%
+        {\notes@index{}{\notes@str{#1}\notes@at\string\texttt{\notes@str{#2}}}{}}}
+
+% =============================================================
+% Definitions and theorems
+% =============================================================
+% thmtools typesets its list with \@dottedtocline; send the lines to the section line of the
+% contents instead, so that the list looks like them.
+\newcommand{\listofdefinitions}{%
+    \clearpage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{Definitions and Theorems}%
+    \begingroup
+    \setlength{\cftsecindent}{0pt}%
+    \renewcommand{\@dottedtocline}[5]{\l@section{##4}{##5}}%
+    \listoftheorems[ignoreall, show={definition,theorem}, swapnumber,
+        title={Definitions and Theorems}]%
+    \endgroup}
+
+\endinput

@@ -26,7 +26,7 @@ With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW
 In the lab a student asked whether a frame, having no time to live, could go round for ever. Cerroni's answer: frames stay local, exchanged between the two interfaces of one stretch of the path; in a mesh of switches the spanning tree is built precisely to avoid loops, and rather than circling for ever, a broadcast would be multiplied for ever, since every switch replicates it.
 
 \begin{definition}[Spanning Tree Protocol]
-STP (IEEE 802.1D; today Rapid STP, 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree} (\cref{fig:net-stp}). Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):
+STP\acro{STP}{Spanning Tree Protocol} (IEEE 802.1D; today Rapid STP, 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree} (\cref{fig:net-stp}). Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):
 \begin{enumerate}
     \item they elect the \textbf{root bridge}: the switch with the lowest Bridge ID, a configurable priority followed by the switch's MAC address (the priority decides, the MAC address breaks ties);
     \item each other switch keeps as \textbf{root port} its port with the lowest-cost path to the root;
@@ -197,7 +197,7 @@ Solution in the slides: SW1 needs no VLAN separation, all its ports (H1, H2, and
 \end{itemize}
 \end{summary}
 
-\subsection*{Exercises}
+\exercises
 
 \begin{exercise}
 Why does a loop between switches saturate a LAN, while a loop between IP routers only wastes a limited amount of capacity?

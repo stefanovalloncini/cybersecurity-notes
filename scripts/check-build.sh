@@ -33,15 +33,27 @@ bad_boxes_with_file() {
     ' "$log"
 }
 
+# Warnings and rejected entries in the makeindex logs: a heading line and a detail line each.
+makeindex_problems() {
+    awk '
+        /^(!!|##|\*\*) / { head = $0; next }
+        head != "" { sub(/^ +-- /, ""); print FILENAME ": " head " " $0; head = "" }
+    ' "$@"
+}
+
 report "Errors" "$(grep -E '^(! |[^ :]+:[0-9]+: )' "$log")"
 report "Warnings" "$(grep -E 'Warning: |pdfTeX warning|^Missing character' "$log" | sort -u)"
 report "Bad boxes" "$(bad_boxes_with_file)"
 if [ -f "$blg" ]; then
     report "Biber warnings and errors" "$(grep -E '(WARN|ERROR) - ' "$blg")"
 fi
+set -- "$(dirname "$base")"/*.ilg
+if [ -f "$1" ]; then
+    report "Makeindex warnings and rejected entries" "$(makeindex_problems "$@")"
+fi
 
 if [ "$problems" -gt 0 ]; then
     echo "Build check failed: $problems problem(s)."
     exit 1
 fi
-echo "Build check passed: no errors, warnings, bad boxes or biber warnings."
+echo "Build check passed: no errors, warnings, bad boxes, biber or makeindex warnings."
