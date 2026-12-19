@@ -1,0 +1,111 @@
+% Source: D'Angelo, "potpourri lesson" slides, "Remote access (securing)" part, slides 39-50;
+%         lecture of 19 Dec 2026, afternoon, in person with remote students: VPNs and exposure,
+%         slides 39-40 (1:08-1:11), SSH keys, slides 41-42 (1:11-1:16), the problems of
+%         passwordless SSH, slide 43 (1:16-1:21), multi-factor authentication and FIDO, slides 44-45
+%         (1:21-1:24), passkeys, slides 46-48 and the portability issue of slide 49 (1:24-1:27). The
+%         lecture ended there (1:28). From the slides only: the figures of slide 49 and slide 50
+%         (legal implications of biometric authentication). The sshd configuration and the commands
+%         marked "beyond the slides" are mine; the exercises and their solutions are mine.
+\section{Securing Remote Access}
+\label{sec:remote-access}
+
+The first rule for remote access is to reduce its visibility (slides 39--40): every service exposed on the Internet is attack surface, so SSH should not be exposed unless strictly necessary. \enquote{If possible\dots\ use a VPN!} It is much better to expose the socket of a VPN than SSH directly (\cref{sec:net-firewalls-vpn}). The lecturer recommended the new generation of \textbf{peer-to-peer VPNs}, now used by many people: they build a mesh of VPN links between one's own devices, and move between them without exposing SSH on the public Internet. They are typically based on \textbf{WireGuard}, which is implemented directly in the Linux kernel; a vulnerability in it would be a kernel vulnerability, but he considers its being in the kernel a good thing. Tailscale is a commercial implementation, and open alternatives exist.
+
+\subsection{SSH keys}
+
+If SSH must be exposed, avoid passwords, all the more with many users. The alternative is \textbf{passwordless authentication} with public-key cryptography (slide 41): the user generates a key pair, keeps the private key, and installs the public key on the server; at each login the client proves that it holds the private key, by signing a challenge, without revealing it (\cref{sec:signatures}).
+\begin{minted}{bash}
+ssh-keygen -t ed25519          # key pair: ~/.ssh/id_ed25519 (private) and ~/.ssh/id_ed25519.pub
+ssh-copy-id alice@server       # append the public key to ~alice/.ssh/authorized_keys on the server
+ssh alice@server               # from now on, authenticated with the key
+\end{minted}
+\texttt{ssh-copy-id} logs in once with the password, to install the key. Without \texttt{-t}, \texttt{ssh-keygen} generates a key of the default type, Ed25519 in recent versions; the option selects it explicitly, which is useful on older systems where the default is still RSA (slide 42). As the lecturer said, a computer whose SSH still defaults to RSA probably has worse problems than its cipher, and you should run away from it. Once key authentication works, password authentication can be disabled on the server, which ends the brute-forcing of passwords: any exposed SSH server receives probes every day from all over the world, trying combinations of user names and passwords.
+
+\begin{example}[Default credentials]
+For some years the Raspberry Pi was shipped with a default user and password (\texttt{pi}/\texttt{raspberry}) and SSH enabled by default. Automated attacks started trying exactly that combination, because many vulnerable devices could be found, and, the lecturer said, a device inside the University of Bologna was compromised that way. Today the setup leaves SSH disabled by default and forces the user to choose a user name and a password.
+\end{example}
+
+Beyond the slides, a minimal hardening of the server once the keys work, as a separate configuration file (Debian's \texttt{sshd\_config} includes the files of \texttt{sshd\_config.d}, and for each option the first value read wins):
+\begin{minted}{text}
+# /etc/ssh/sshd_config.d/10-hardening.conf
+PasswordAuthentication no          # keys only: password guessing becomes useless
+KbdInteractiveAuthentication no    # no other password prompts through PAM
+PermitRootLogin no                 # log in as a user, then escalate with sudo
+\end{minted}
+Check the syntax with \texttt{sudo sshd -t}, apply with \texttt{sudo systemctl reload ssh} (the service is called \texttt{sshd} on Fedora and Red Hat), and keep an open session while testing a new login from another terminal, so that a mistake cannot lock you out.
+
+\begin{remark}[Precision on Ed25519, P-256 and quantum computers]
+The lecturer said he had checked that the key type of the slide, Ed25519, is considered secure despite recent announcements, which he said concern the elliptic curve P-256, because Ed25519 is \enquote{longer}, and that it is also considered safe against quantum computers. Both points need correcting. Ed25519 uses Curve25519, a curve of the same size as P-256 (about 256 bits, about 128 bits of security): it differs in design, with rigid parameters and simpler constant-time implementations, not in length. And no elliptic curve resists a large quantum computer: Shor's algorithm solves the discrete logarithm problem on every curve, so Ed25519, P-256 and RSA keys would all be broken (\cref{sec:asymmetric}). OpenSSH already protects its \emph{key exchange} against traffic recorded today and decrypted later, with a hybrid post-quantum exchange (the default since version~9.0), but the keys that authenticate users and servers are still classical signatures.
+\end{remark}
+
+\subsection{The problems of passwordless SSH}
+
+\enquote{It's nice, what is the (increased) security risk of this solution?} (slide 43). As usual, it is a good exercise to ask whether a solution introduces new problems.
+\begin{itemize}
+    \item \textbf{The private key.} It sits in the home directory, readable by every program the user runs (\cref{sec:access-control}). If the system is compromised, so is the key, and with it every system the user can log into. Hence the advice not to rely on a single factor: even with keys, the server should ask for another factor, such as a one-time password, that is not compromised together with the key. The lecturer recalled the Morris worm, which made the Internet of the time collapse, and spread in part because hosts accepted logins from each other without passwords. It is a compromise: in terms of usability, he himself prefers frictionless authentication without a second factor.
+    \item \textbf{Encrypted homes.} To verify the signature, the server needs the user's public key, in \texttt{\textasciitilde/.ssh/authorized\_keys}. If the home directory is encrypted, the key is encrypted too, and unavailable until the user logs in, with a password. The usual solution is to move the public keys out of the encrypted home; but then they are no longer protected in terms of integrity, and whoever can modify them can add their own key and impersonate the user. \enquote{There is no easy solution}.
+    \item \textbf{The same key on many hosts.} Typically a really bad idea: if one host is compromised, all the others are. But one key pair for every pair of hosts makes management hard: rotating all the keys becomes a long job.
+\end{itemize}
+
+\begin{remark}[Precision on the Morris worm]
+The worm (1988) predates SSH. Among its methods of spreading was the trust between hosts of the Berkeley remote commands (\texttt{rsh}, with the \texttt{.rhosts} and \texttt{hosts.equiv} files), which let a user log into a trusted host without a password; it also used a buffer overflow in \texttt{fingerd}, the debug mode of \texttt{sendmail}, and password guessing. The lecturer's point holds for SSH keys: whoever holds a key, or controls a trusted host, moves to every host that trusts it without being asked anything.
+\end{remark}
+
+Beyond the slides, two mitigations for the private key. \texttt{ssh-keygen} asks for a \textbf{passphrase}, which encrypts the private key on disk: a stolen file is useless without it, and \texttt{ssh-agent} keeps the decrypted key in memory so that the passphrase is typed once per session. And \texttt{ssh-keygen -t ed25519-sk} creates a key whose private part stays in a FIDO hardware token: the file in \texttt{\textasciitilde/.ssh} is only a reference to it, and every login needs the token, often a touch on it too.
+
+\subsection{Multi-factor authentication and passkeys}
+
+A key aspect of SSH hardening is the use of multiple authentication factors (slide 44): a key pair, a password, a one-time password (a code generated by an app such as Google Authenticator or Microsoft Authenticator), a physical token. The golden rule, as the lecturer put it, is to avoid passwords and combine other factors (\cref{sec:user-auth}). The factors have different threat models, from the defender's point of view: a one-time code generated by an app differs from one received by SMS, and typing it in a browser differs from approving it on a phone; a phone differs from a physical token, and the new generation of tokens adds a fingerprint reader, a further factor. For critical uses, choose the strongest; for everything else, \enquote{please enable multi-factor authentication}: even a weak second factor is better than nothing, although it does not solve everything. Beyond the slides, OpenSSH can require two methods with \texttt{AuthenticationMethods publickey,keyboard-interactive}, where the second asks for a one-time code through a PAM module.
+
+The \textbf{FIDO Alliance}, the \enquote{Fast IDentity Online} alliance, is an open industry association that develops and promotes authentication standards to reduce the world's over-reliance on passwords (slide 45); its standards cover the hardware tokens, such as YubiKeys and Google's Titan keys.
+
+\paragraph{Passkeys} (slides 46--48), in the lecturer's words, are \enquote{the real solution for the problem}, although not flawless. Their technical description:
+\begin{itemize}
+    \item the goal is to replace traditional user names and passwords completely;
+    \item they are based on public-key cryptography: the private key never leaves the user's device or credential manager, and the server stores only the public key, which reduces the impact of server-side data breaches;
+    \item they are phishing resistant: each passkey is linked to the specific app or website it was created for;
+    \item they use local user verification (fingerprint, face recognition or device PIN) to authorise logins, with much better usability than passwords;
+    \item they are usually synced across devices through the credential manager, end-to-end encrypted, while device-bound passkeys (for example on hardware keys) never leave the device.
+\end{itemize}
+The \enquote{silver bullet} is the end of phishing: with no password, nobody can be tricked into typing it on a copy of the real site, because a passkey either matches the site or it does not. But there are drawbacks, and the lecturer, \enquote{a strong supporter of passkeys}, does not want to hide the dust under the carpet:
+\begin{itemize}
+    \item \textbf{recovery}: if the device that holds the passkeys breaks, there must be a way to recover them, and if that way is a user name and a password, we are back where we started. Imagine a phone holding a hundred passkeys breaking while you are abroad, when you need it most: recovering all of them is a nightmare;
+    \item \textbf{syncing}: passkeys synced by a password manager can be extracted from the device, and whoever compromises the password manager can impersonate the user;
+    \item \textbf{portability}: there is no simple way to move passkeys between password managers, and the standards are not good enough yet. Slide 49 gives the state of things: passkeys are widely deployed (about 5 billion in use, 36\% of sign-ins, according to the FIDO Alliance and the Passkey Index of 2026), but the exchange formats between credential managers are still immature (CXF is a Proposed Standard, CXP still a draft). It ends with \enquote{What about the threat model?}
+\end{itemize}
+Passkeys are possibly a good solution, but their implementation needs to be refined. Slide 50, not discussed in class, raises the \textbf{legal implications of biometric authentication}: authentication based on biometrics can have a different legal protection than passwords, and the slide asks what protects passkeys. (Beyond the slides: in some jurisdictions a person cannot be compelled to reveal a password, but can be compelled to put a finger on a sensor.)
+
+The lecture ended here. The lecturer said he would tell Prof.\ Prandini that the class had stopped at passkeys, and expected that Prandini, as in the previous year, would cover the remaining topics; the rest of this chapter is written from the slides only.
+
+\begin{summary}
+\begin{itemize}
+    \item Do not expose SSH if you can avoid it: a VPN (for example a WireGuard-based mesh VPN) exposes less.
+    \item If SSH is exposed, use keys (\texttt{ssh-keygen -t ed25519}, \texttt{ssh-copy-id}) and disable password authentication on the server.
+    \item Keys add problems: a compromised client gives away every server the key opens, public keys outside an encrypted home lose integrity, and one key for many hosts trades security for manageability. Protect the key with a passphrase or a hardware token, and add a second factor.
+    \item MFA combines factors with different threat models; even a weak one is better than nothing.
+    \item Passkeys (FIDO) remove passwords and phishing, but recovery, syncing through password managers and portability are still weak points.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+(Slide 43.) Passwordless SSH authentication is nice: what is the increased security risk? Discuss the three questions of the slide.
+\end{exercise}
+\begin{solution}
+(1)~The private key is a file in the user's home directory: whoever compromises the client, or any program of that user, gets access to every server that trusts the key, as the hosts of the Morris worm's time trusted each other. A passphrase, a hardware token (\texttt{ed25519-sk}) and a second factor on the server limit the damage. (2)~With an encrypted home directory on the server, \texttt{authorized\_keys} cannot be read before the user has logged in; moving it outside the encrypted home makes it readable, but its integrity is no longer protected, and an attacker who can write it can add their own key. (3)~The same private key on several hosts means that the compromise of one host compromises them all; separate keys limit the damage, but make rotation much more work.
+\end{solution}
+
+\begin{exercise}
+A small company exposes SSH on its only public server, with password authentication. List, in order, the changes you would make, and what each one protects against.
+\end{exercise}
+\begin{solution}
+First, stop exposing SSH: put it behind a VPN, so that only authenticated devices can reach port 22 (against the daily scans and brute force, and against unknown vulnerabilities of the SSH server). If it must stay exposed: give each administrator their own key pair, with a passphrase or on a hardware token, installed with \texttt{ssh-copy-id}; then disable password authentication and root logins (against password guessing and default or reused passwords), after testing from a second session; add a second factor, such as a one-time code, so that a stolen key is not enough; and remove the keys of people who leave, which is easier with one key per person than with a shared one.
+\end{solution}
+
+\begin{exercise}
+Why are passkeys phishing resistant, while a one-time code from an authenticator app is not? And why did the lecturer say that recovering passkeys with a user name and a password brings us back to square one?
+\end{exercise}
+\begin{solution}
+A passkey is created for one site and the browser or app uses it only on that site: on a look-alike domain there is simply no matching passkey, so the user cannot hand it over even by mistake (\cref{sec:user-auth}). A one-time code is a string the user reads and types: a fake site can ask for it and relay it to the real one within its validity. As for recovery: the security of an account is that of its weakest way in. If a lost passkey can be replaced by proving knowledge of a password, an attacker can phish that password and use the recovery procedure, so the passkey has added nothing against that attacker.
+\end{solution}

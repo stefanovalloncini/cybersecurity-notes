@@ -1,0 +1,118 @@
+% Source: D'Angelo, "potpourri lesson" slides, "Main utility commands" part, slides 62-103,
+%         written from the slides only (not reached in the lecture of 19 Dec 2026). Each command on
+%         the slides ends with "man <command>: let's check together if there is something
+%         interesting in the manual page"; the points taken from the manual pages, the precisions
+%         and the exercises with their solutions are mine. tar and diff were introduced in the shell
+%         lesson of 28 Nov (section on redirections and filters).
+\section{Main Utility Commands}
+\label{sec:utility-commands}
+
+The slides go through a set of everyday commands, each with examples and an invitation to read its manual page together, which is how the lecturer works: try the commands on your own Kali, and look in the manual for what the slides do not say. These commands complement those of the shell lesson (\cref{sec:shell-redirections}).
+
+\subsection{Disk usage: \texttt{du} and \texttt{df}}
+
+\textbf{\texttt{du}} (disk usage) reports the space used by files and directories, which makes it the tool for finding what fills a disk (slides 63--70):
+\begin{minted}{bash}
+du /etc/                         # space of /etc/ and of each subdirectory, in blocks (1 KiB in GNU du)
+du -b /etc/                      # in bytes
+du -h /etc/                      # in human-readable units (K, M, G)
+du -k /etc/                      # in kilobytes
+du -sh /etc/                     # only the grand total (summary) of /etc/
+du -ah /etc/                     # files too, not only directories
+du -ch /etc/ /var/log/           # one line per argument, plus a grand total on the last line
+du -ah --exclude="*.conf" /etc/  # skip the files that match the pattern
+\end{minted}
+Two precisions. \texttt{-b} is short for \texttt{-{}-apparent-size -{}-block-size=1}: it reports the sizes of the files in bytes, which differ from the space they occupy on disk (a file of one byte still takes a whole block; a sparse file takes less than its size). And \texttt{-c} is useful with several arguments, since with a single directory its total is the same as the last line. Slide 68 warns that \texttt{du -ch /} is not accurate, and asks why (\cref{ex:du-root}). Beyond the slides, the option most often needed is \texttt{-x}, which stays on one file system, and the usual way to find what fills a disk is \texttt{du -xh /var | sort -h | tail} (\cref{sec:shell-redirections}).
+
+\textbf{\texttt{df}} (disk free) shows, for each mounted file system, the device, its size, the used and available space, the percentage used, and the mount point (slides 71--76):
+\begin{minted}{bash}
+df -T                            # with the file system type
+df -aT                           # all file systems, including pseudo, duplicate and inaccessible ones
+df -hT                           # human-readable sizes
+df -Th /                         # only the file system that contains /
+df -Tk /                         # in 1K blocks; -Tm in 1M blocks
+\end{minted}
+\texttt{du} adds up the files it can see, while \texttt{df} asks the file system how many blocks are in use, so the two often disagree. Beyond the slides, a classic cause is a large file that has been deleted while a process still has it open, typically a log: its space is freed only when the process closes it, so \texttt{df} counts it and \texttt{du} cannot find it. \texttt{df -i} reports inodes, which can run out before the space does.
+
+\subsection{Compression and archives}
+
+\textbf{\texttt{gzip}} compresses a single file or stream, without loss (slides 77--80):
+\begin{minted}{bash}
+gzip test.txt                    # writes test.txt.gz and removes test.txt
+gzip -d test.txt.gz              # decompresses (as gunzip), removes the .gz
+gzip -k test.txt                 # keeps the original: compare the two sizes
+gzip -l test.txt.gz              # compressed and uncompressed size, ratio, name
+gzip -r testdir/                 # WARNING: compresses every file of the tree, one by one
+\end{minted}
+Slide 79 asks what you expected \texttt{gzip -r} to do (\cref{ex:gzip-r}). As seen in the shell lesson, Unix compressors work on one file at a time: \texttt{-r} replaces every file of the tree with its own \texttt{.gz}, in place, and does not create an archive. Run on the wrong directory, a configuration tree for example, it breaks every program that reads those files.
+
+\textbf{\texttt{bzip2}} is used mostly the same way as \texttt{gzip}; it is usually slower, with a better compression ratio (slides 81--82). Both are single-threaded; parallel implementations exist (\texttt{pigz}, \texttt{pbzip2}) but are not widely used. \textbf{\texttt{xz}} is again used like \texttt{gzip} (slides 83--85), and supports parallel compression and decompression (\texttt{-T}). In 2024 a backdoor was found in xz and its library liblzma (CVE-2024-3094): a supply-chain attack that targeted \texttt{sshd}, which on some distributions loads liblzma indirectly (\cref{sec:security-basics}). \textbf{\texttt{zstd}} (slides 86--88) is fast, with a ratio close to that of \texttt{xz}, and the slides call it usually the best trade-off between speed and ratio:
+\begin{minted}{bash}
+zstd file                        # writes file.zst (and, unlike gzip, keeps the original)
+unzstd file.zst                  # decompresses
+zstd -T0 -19 file                # all CPU cores (-T0), high compression level (-19)
+\end{minted}
+
+\textbf{\texttt{tar}} (tape archive) collects many files into one archive file, a \emph{tarball} (slides 89--92):
+\begin{minted}{bash}
+tar -cvf mozilla.tar .mozilla/        # create an archive of the hidden directory .mozilla/
+tar -cvzf mozilla.tar.gz .mozilla/    # compressed with gzip (.tar.gz and .tgz are the same)
+tar -cvjf mozilla.tar.bz2 .mozilla/   # with bzip2
+tar -cvJf mozilla.tar.xz .mozilla/    # with xz
+tar -xvf mozilla.tar -C /tmp/         # extract into /tmp/ (without -C: the current directory)
+\end{minted}
+The options are those of the shell lesson (\cref{sec:shell-redirections}): \texttt{c} create, \texttt{x} extract, \texttt{v} verbose, \texttt{f} the archive file (last in the group), \texttt{z}, \texttt{j}, \texttt{J} the compressor. With the appropriate switches extraction also works with compressed tarballs; beyond the slides, GNU \texttt{tar} recognises the compression by itself when extracting, so \texttt{tar -xvf mozilla.tar.xz} works without \texttt{J}. Since \texttt{.mozilla/} holds a browser profile, with its cookies and saved passwords, the resulting archive is exactly the kind of file that should not be left around unencrypted (\cref{sec:secure-files}).
+
+\subsection{Shell history}
+\label{subsec:history}
+
+\textbf{GNU history} keeps the list of the commands run from a terminal session (slides 93--97):
+\begin{minted}{bash}
+history                          # the commands of this session, and those saved from earlier ones
+!1                               # run command number 1 of the list again
+history | grep "keyword"         # search the history
+cat ~/.bash_history | grep "keyword"    # the same in the file where bash saves it
+\end{minted}
+The slides add a security warning, for operational security: the history file is saved in clear in the user's home directory. \texttt{history -d} \emph{line} deletes one entry and \texttt{history -c} clears the whole list, but the file is not securely erased (\cref{sec:secure-files}). A command typed with a leading space is not added to the history, but only if \texttt{HISTCONTROL} includes \texttt{ignorespace} (Debian's default \texttt{.bashrc} sets \texttt{ignoreboth}). The slides' solution is an encrypted file system, or an encrypted home directory: the point is not to keep secrets, such as a password typed by mistake on the command line, readable on disk.
+
+Beyond the slides, two details. The note on slide 93 (\enquote{the bash session that is saved is the one for the terminal that is closed the latest}) describes the default: each bash keeps its own list in memory and \emph{overwrites} the file when it exits, unless \texttt{shopt -s histappend} is set, as in Debian's default \texttt{.bashrc}, in which case each session appends to it. And Kali's default shell is zsh, whose history is in \texttt{\textasciitilde/.zsh\_history}. For a defender, the history is a useful clue but not an audit log: its owner can edit it, and logging the commands of a system reliably needs the audit subsystem of the kernel.
+
+\subsection{Comparing files, and identifying the system}
+
+\textbf{\texttt{diff}} computes and displays the differences between two files (slides 98--100; \cref{sec:shell-redirections}); \texttt{sdiff} shows them side by side, \texttt{vimdiff} in the Vim editor, and \texttt{meld} in a graphical interface. Comparing a configuration file with a known good copy is a quick integrity check.
+
+\textbf{\texttt{uname}} (Unix name) prints details about the machine and its operating system (slides 101--103): alone it is \enquote{not very verbose} (just \texttt{Linux}), while \texttt{uname -a} adds the host name, kernel release and version, and architecture. The name and version of the distribution are in \texttt{/etc/os-release}, standard on modern systems, and often in \texttt{/etc/issue}, the message shown before login. Knowing the exact kernel release is the first step to know which published vulnerabilities apply to a machine.
+
+\begin{summary}
+\begin{itemize}
+    \item \texttt{du} sums the space of files (\texttt{-h}, \texttt{-s}, \texttt{-a}, \texttt{-c}, \texttt{-x}, \texttt{-{}-exclude}); \texttt{df} shows the space of each file system (\texttt{-T}, \texttt{-h}); they can disagree.
+    \item \texttt{gzip}, \texttt{bzip2}, \texttt{xz}, \texttt{zstd} compress single files (\texttt{-k} keeps the original, \texttt{-r} works file by file); \texttt{tar} makes archives, compressed with \texttt{z}, \texttt{j}, \texttt{J}. The xz backdoor of 2024 was a supply-chain attack.
+    \item The shell history is a clear-text file: avoid typing secrets, and encrypt the home directory.
+    \item \texttt{diff}, \texttt{sdiff}, \texttt{vimdiff}, \texttt{meld} compare files; \texttt{uname -a} and \texttt{/etc/os-release} identify the system.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+\label{ex:du-root}
+(Slide 68.) Why is \texttt{du -ch /} not accurate as a measure of the space used on the disk?
+\end{exercise}
+\begin{solution}
+Several reasons. Run as an ordinary user, \texttt{du} cannot enter many directories (\enquote{Permission denied}) and silently skips them. Without \texttt{-x} it also descends into every other mounted file system: other disks, network shares, and pseudo file systems like \texttt{/proc} and \texttt{/sys}, whose \enquote{files} do not occupy disk space. It sums the blocks of the files it sees, not the space the file system uses for itself (metadata, journal, reserved blocks), and it cannot see deleted files still held open by a process. Hard links are counted once, and the file system keeps changing while \texttt{du} walks it. For the space actually used on a disk, \texttt{df} is the right tool; \texttt{sudo du -xh /} gives a consistent sum for the root file system only.
+\end{solution}
+
+\begin{exercise}
+\label{ex:gzip-r}
+(Slide 79.) What does \texttt{gzip -r testdir/} do, and what did you probably expect? How do you obtain that?
+\end{exercise}
+\begin{solution}
+It walks the tree and replaces every regular file with a compressed copy (\texttt{a.txt} becomes \texttt{a.txt.gz}), in place, one by one: no single archive is created, and the original files are gone. One probably expected a compressed archive of the directory, as with zip, which is \texttt{tar -czf testdir.tar.gz testdir/}. \texttt{gzip -dr testdir/} undoes the damage.
+\end{solution}
+
+\begin{exercise}
+A partition is 100\% full according to \texttt{df -h}, but \texttt{du -xsh} on its mount point reports only half of its size. Give two possible explanations and the commands to check them.
+\end{exercise}
+\begin{solution}
+(1)~Deleted files still open: a process (often a logger or a service writing a log that was deleted or rotated badly) keeps the space allocated. \texttt{sudo lsof +L1} lists open files with no links left; restarting the process frees the space. (2)~\texttt{du} was run without root and skipped unreadable directories: run it with \texttt{sudo}. Other causes: files hidden under a mount point (a directory that had content before another file system was mounted on it), and the blocks reserved for root on ext4, which make \texttt{df} show the partition full for ordinary users before it really is.
+\end{solution}

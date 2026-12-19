@@ -1,0 +1,93 @@
+% Source: D'Angelo, "potpourri lesson" slides, "Secure operations with files" part, slides
+%         51-61, written from the slides only: the lecture of 19 Dec 2026 stopped at slide 49-50.
+%         Secure erasure and encryption were anticipated in class in the morning (1:24-1:45 and
+%         2:07-2:16, see the section on users) and are cross-referenced. The explanations marked
+%         "beyond the slides", the commands other than those on the slides, and the exercises and
+%         their solutions are mine.
+\section{Secure Operations with Files}
+\label{sec:secure-files}
+
+This part of the slides was not reached in class; the lecturer expected Prof.\ Prandini to cover it. Two of its themes, that deleting a file does not erase it and that data should never be stored in clear, had already come up in the morning (\cref{sec:linux-users}).
+
+\subsection{Operational security}
+
+The \textbf{operational security} (OPSEC) of running commands on a computer must be carefully considered (slide 52):
+\begin{itemize}
+    \item the shell \textbf{history file} is stored in clear (\cref{subsec:history});
+    \item all the runtime parameters of executables can be seen by all users, and by every running process of the system;
+    \item if the executables get keys or passwords from a file, are those files stored in clear on the file system?
+\end{itemize}
+Beyond the slides: the command line of every process is readable in \texttt{/proc/}\emph{pid}\texttt{/cmdline}, which is what \texttt{ps} shows (\cref{sec:processes}), so a password passed as an option, as in \texttt{mysql -p}\emph{secret}, is visible to every user while the program runs (some programs, the MySQL client among them, blank it after starting, but there is a window before they do), and it ends up in the history file as well. Programs should read secrets from a prompt, from a file readable only by their owner (mode \texttt{600}), or from standard input. On a shared server, mounting \texttt{/proc} with the option \texttt{hidepid=2} hides other users' processes from ordinary users.
+
+\subsection{RAM disks}
+
+Some data can be placed in RAM, on a RAM drive, which removes the need to securely erase it from a physical disk (slide 53): when the machine is switched off, it is gone. On Linux this is the \textbf{tmpfs} file system type. It is very easy to use: \texttt{/dev/shm} is already a tmpfs on every Linux system. And \texttt{/tmp}, where many programs write temporary files, is a tmpfs by default on Debian~13 and Fedora, but on disk on Ubuntu:
+\begin{minted}{bash}
+findmnt /tmp                     # FSTYPE tmpfs: /tmp lives in RAM; no output: it is a directory on disk
+df -h /dev/shm                   # the tmpfs every system already has
+sudo mount -t tmpfs -o size=64M,mode=700 tmpfs /mnt/secret   # a private RAM disk of 64 MiB
+\end{minted}
+Beyond the slides: the pages of a tmpfs can be written to the swap area when memory runs short, so the guarantee holds only if swap is encrypted or disabled.
+
+\subsection{Secure erasure}
+
+The secure deletion of files is complicated, SSDs are bad for securely erasing data, and you should check your threat model carefully (slide 54). \textbf{\texttt{shred}} overwrites a file before deleting it, and its manual page is \enquote{interesting}:
+\begin{minted}{bash}
+shred -u -z secret.txt           # overwrite 3 times with random data, then zeros, then remove
+\end{minted}
+The manual page explains when \texttt{shred} does \emph{not} work: it assumes that the file system overwrites data in place, which is false for journalling file systems in some modes, copy-on-write file systems (Btrfs, ZFS), RAID arrays, snapshots, network file systems and compressed file systems. On an SSD, the controller writes new data to fresh cells and keeps the old ones until it erases them on its own schedule (wear levelling), so overwriting a file through the file system gives no guarantee at all. For a whole SSD, the slide points to \texttt{nvme-sanitize}, the NVMe command that makes the drive itself erase all its cells.
+
+After a file has been deleted the ordinary way, the free space of the file system can be overwritten with \textbf{\texttt{sfill}} (slide 55, package \texttt{secure-delete}): \texttt{sfill} \emph{mountpoint}. Its manual page is interesting too, and there are many other low- and high-level ways. As the lecturer said in the morning, both are repairs: it is better never to store sensitive data in clear.
+
+\subsection{Encrypted files}
+
+Encrypting a single file is often necessary, and many tools can do it; which one depends on the need, for example public-key or symmetric encryption (slides 56--58). With a passphrase:
+\begin{minted}{bash}
+gpg --symmetric --cipher-algo AES256 file.txt          # writes file.txt.gpg
+openssl enc -aes-256-cbc -e -pbkdf2 -iter 600000 -salt -in test.txt -out test.enc
+age -p -o file.txt.age file.txt                         # age, with a passphrase
+\end{minted}
+GnuPG asks for a passphrase and derives the key from it (\cref{sec:pgp}); \texttt{gpg -d file.txt.gpg} decrypts. The \texttt{openssl} line does the same with the OpenSSL implementation: \texttt{-pbkdf2 -iter 600000} derives the key from the passphrase with PBKDF2 and 600{,}000 iterations, to slow down guessing, and \texttt{-salt} adds a random salt; \texttt{-d} instead of \texttt{-e} decrypts. A modern alternative is \textbf{age} (Actually Good Encryption), which also encrypts to public keys (\texttt{age -r} \emph{recipient}) and supports plugins, one of them for YubiKeys.
+
+\begin{remark}[\texttt{openssl enc} does not authenticate]
+Beyond the slides. \texttt{openssl enc} with CBC encrypts but adds no MAC: a modified \texttt{test.enc} decrypts to partly garbled data, or fails only on the padding, and nothing reliably tells you that it was tampered with (\cref{sec:base-mechanisms}); \texttt{openssl enc} does not support authenticated modes such as GCM. GnuPG and age authenticate what they encrypt, so a modified file is rejected. For backups, where integrity matters as much as confidentiality (\cref{sec:linux-users}), prefer them.
+\end{remark}
+
+\subsection{File system, partition and full disk encryption}
+
+\paragraph{File system encryption} protects specific directories, for example the home directory (slide 59). The classic solution, \textbf{eCryptfs}, the one behind \texttt{adduser -{}-encrypt-home}, works very well, but it has been removed from the Ubuntu installer, being \enquote{buggy, under-maintained}, with some security concerns. The alternative is the native encryption of ext4, managed with \textbf{fscrypt}, which encrypts chosen directories with their own keys.
+
+\paragraph{Partition encryption.} An entire partition can be encrypted with \textbf{dm-crypt}, the kernel's block-device encryption, and managed with \textbf{LUKS}, the Linux Unified Key Setup (slide 60). On the downside, to boot the system the key must be provided \enquote{in some way}: a passphrase, a key file, or the TPM2 chip, through \texttt{systemd-cryptenroll}. On the upside, it works very well on top of RAID systems, software or hardware. Encrypting the \texttt{/boot} partition together with UEFI and Secure Boot is not easy. Beyond the slides, a few commands to inspect it:
+\begin{minted}{bash}
+lsblk -f                                     # FSTYPE crypto_LUKS marks an encrypted partition
+sudo cryptsetup luksDump /dev/nvme0n1p3      # LUKS header: version, cipher, key slots
+sudo systemd-cryptenroll --tpm2-device=auto /dev/nvme0n1p3   # also unlock it with the TPM
+\end{minted}
+LUKS keeps several \emph{key slots}, each holding the same master key encrypted under a different passphrase, key file or TPM binding, so a passphrase can be changed or revoked without re-encrypting the disk.
+
+\paragraph{Full disk encryption} (slide 61) is illustrated by a 2025 article on TPM-backed disk encryption in the installer of Ubuntu~25.10. The trade-off is the one of the morning (\cref{sec:linux-users}): a key released by the TPM lets a server or laptop boot unattended, but then a stolen machine also boots, and the protection rests on the login and on the integrity of the boot chain measured by the TPM.
+
+\begin{summary}
+\begin{itemize}
+    \item OPSEC: shell history and process arguments are visible; never put secrets on the command line, and keep secret files private.
+    \item RAM disks (tmpfs, \texttt{/dev/shm}) avoid writing sensitive data to disk; check whether \texttt{/tmp} is one (\texttt{findmnt /tmp}), and mind the swap.
+    \item \texttt{shred} and \texttt{sfill} overwrite files and free space, but not on SSDs, copy-on-write file systems or snapshots; encryption avoids the problem.
+    \item Single files: \texttt{gpg -{}-symmetric}, \texttt{openssl enc} (no integrity), \texttt{age}. Directories: eCryptfs (deprecated), fscrypt. Partitions and disks: dm-crypt with LUKS, unlocked by passphrase, key file or TPM.
+\end{itemize}
+\end{summary}
+
+\subsection*{Exercises}
+
+\begin{exercise}
+(Slide 54.) Read \texttt{man shred}. On which systems is \texttt{shred} useless, and what would you do instead on a laptop with an SSD and an ext4 file system?
+\end{exercise}
+\begin{solution}
+\texttt{shred} relies on overwriting the file's blocks in place. It is useless, or at least gives no guarantee, on journalling file systems that journal data, on copy-on-write file systems (Btrfs, ZFS), with snapshots and backups, on RAID, network and compressed file systems, and on SSDs and flash memory, whose controllers remap writes to fresh cells. On a laptop with an SSD the answer is encryption from the start (full disk encryption with LUKS, or at least an encrypted home), so that the deleted data was never in clear; to dispose of the drive, the drive's own sanitize command (\texttt{nvme-sanitize}) or cryptographic erasure, destroying the encryption keys.
+\end{solution}
+
+\begin{exercise}
+An administrator runs a nightly backup script with \texttt{mysqldump -u backup -pS3cret shop > dump.sql}. What do the OPSEC caveats of slide 52 say about it, and how would you fix it?
+\end{exercise}
+\begin{solution}
+The password is a runtime parameter: while the command runs, every user can read it with \texttt{ps} or in \texttt{/proc/}\emph{pid}\texttt{/cmdline}, at least until the program blanks it; it also sits in clear in the script, and in the shell history if the command was ever typed by hand. The dump itself is written in clear with the default umask, probably readable by everybody. A fix: put the credentials in an option file readable only by the backup user (\texttt{\textasciitilde/.my.cnf}, mode \texttt{600}), which the client reads without the password appearing on the command line; create the dump with \texttt{umask 077}; and encrypt it, with GnuPG or age to a public key, before it leaves the machine.
+\end{solution}

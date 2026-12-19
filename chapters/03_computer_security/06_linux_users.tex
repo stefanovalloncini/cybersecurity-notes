@@ -4,10 +4,14 @@
 %         disk encryption (1:19-1:45; break 1:45-2:06); deleting users and data, slides 24-25
 %         (2:07-2:16); /etc/passwd, shadow, group and sudoers on a Kali VM, slides 26-27
 %         (2:17-2:40); permission bits, chmod and chown, slides 28-29 (2:40-2:56); setuid and setgid,
-%         slide 30 (2:56-3:18). Slide 31 (sudo) was discussed at 1:22-1:24 and 2:34-2:37. The
-%         demo of a setuid copy of a shell left behind by an intruder (3:06-3:11) is summarised
-%         only. The commands are mine, written from the demos; the exercises and their solutions are
-%         mine.
+%         slide 30, ending with the setuid ping (2:56-3:18). Slide 31 (sudo) was discussed at
+%         1:22-1:24 and 2:34-2:37. Capabilities, slide 32: afternoon of the same day, whose recording
+%         (from 14:23) starts in the middle of the topic, with CAP_NET_ADMIN and CAP_NET_RAW
+%         (0:00-0:01), ping and getcap (0:01-0:07), the copy of ping (0:07-0:13), complexity and
+%         integrity checkers (0:13-0:22); the beginning of the topic was not recorded. The demo of a
+%         setuid copy of a shell left behind by an intruder (3:06-3:11), and the remark that a hidden
+%         capability can serve the same purpose (0:15), are summarised only. The commands are mine,
+%         written from the demos; the exercises and their solutions are mine.
 \section{Users and Permissions in Linux}
 \label{sec:linux-users}
 
@@ -165,7 +169,42 @@ sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec ls -l {} + 2>/d
 A student noticed that setting the setuid bit sometimes shows a capital \texttt{S}, and asked about the sticky bit. The lecturer did not remember; the answer, beyond the slides, is that each special bit is shown in the place of the corresponding \texttt{x}. A lowercase letter means that both the special bit and the execute bit are set; a capital letter means that the special bit is set \emph{without} the execute bit, which for setuid and setgid is useless, since the file cannot be executed. The \textbf{sticky bit} (octal \texttt{1000}, shown as \texttt{t} in the place of the others' \texttt{x}) matters on directories: in a sticky directory, a file can be deleted or renamed only by its owner, the directory's owner, or root. That is how \texttt{/tmp} (\texttt{drwxrwxrwt}, mode \texttt{1777}) can be writable by everybody without letting users delete each other's files. In octal, the special bits are a fourth digit in front: \texttt{chmod 4755} sets setuid, \texttt{2755} setgid, \texttt{1777} the sticky bit. Beyond the slides, Linux ignores the setuid bit on scripts (files starting with \texttt{\#!}), because their execution through an interpreter cannot be made safe.
 \end{remark}
 
-\paragraph{Before lunch: \texttt{ping}.} The morning ended with a teaser. \texttt{ping} used to be setuid root, because it needs a raw socket, and it is a program that sends packets and accepts data from outside the system: a buffer overflow in it would have given remote attackers root. It is good that it is no longer setuid, and every program that talks to the network should not be. The kernel gained several mechanisms to reduce setuid programs to the bare minimum, at the price of more complexity for the \enquote{poor system administrators}; but setuid is still used, \texttt{passwd} being the example. Those mechanisms were the topic of the afternoon.
+\subsection{Linux capabilities}
+\label{subsec:capabilities}
+
+The morning ended with a teaser. \texttt{ping} used to be setuid root, and it is a program that sends packets and accepts data from outside the system: a buffer overflow in it would have given remote attackers root. It is good that it is no longer setuid, and no program that talks to the network should be. The kernel gained several mechanisms to reduce setuid programs to the bare minimum, at the price of more complexity for the \enquote{poor system administrators}, although setuid is still used (\texttt{passwd} being the example). Those mechanisms opened the afternoon.
+
+\textbf{Capabilities} (from the POSIX 1003.1e draft) permit a fine-grained control of program binaries without needing to set the setuid and setgid bits (slide 32). The privileges of root are split into separate units, and a binary can be given only the ones it needs. The slide points to a tutorial on hardening Linux binaries by removing setuid, and to \texttt{man capabilities} for the full list. Two of them were discussed in class:
+\begin{itemize}
+    \item \texttt{CAP\_NET\_ADMIN}: modify the configuration of the network. Every user who joins a Wi-Fi network changes the network configuration, so the program that does it for them (NetworkManager) holds this capability, instead of being setuid root;
+    \item \texttt{CAP\_NET\_RAW}: use raw and packet sockets.
+\end{itemize}
+
+\paragraph{Why \texttt{ping} needed privileges.} Ordinary users communicate on the network without any privilege: the lecturer, as an ordinary user, opened a TCP connection to a web server with \texttt{telnet} and got a reply, and DNS uses UDP in the same way. Both are transport protocols, and the kernel lets any user use them. \texttt{ping} uses neither: it sends ICMP packets, which travel directly on IP without a transport layer (\cref{sec:net-icmp-dhcp-nat}). With the old Linux kernel, sending and receiving them required a \emph{raw} socket, which lets a program write its own packets below the transport layer, and is reserved to root, since otherwise a user could forge packets or impersonate services. So \texttt{ping} was setuid root. Today it should rely on capabilities instead, which \texttt{getcap} shows:
+\begin{minted}{bash}
+getcap /usr/bin/ping                # /usr/bin/ping cap_net_raw=ep
+sudo getcap -r / 2>/dev/null        # every file that has capabilities: audit them like setuid files
+\end{minted}
+\texttt{cap\_net\_raw=ep} means that the capability is in the \emph{permitted} set of the program and is \emph{effective} as soon as it starts: \texttt{ping} can open its raw socket, and nothing else that root could do. Beyond the slides, the tutorial's hardening of a setuid binary amounts to \texttt{chmod u-s} on it followed by \texttt{setcap cap\_net\_raw+ep} (as root), after checking which capabilities the program really needs.
+
+\begin{remark}[Precision on privileged ports]
+Explaining why \texttt{ping} needed root, the lecturer also mentioned the \enquote{low ports}, which he gave as 0 to 223. The privileged ports are 0--1023 (\cref{sec:net-addressing}), and binding a server to one of them is a different privilege, the capability \texttt{CAP\_NET\_BIND\_SERVICE}. What \texttt{ping} needs is \texttt{CAP\_NET\_RAW}, for the raw socket.
+\end{remark}
+
+\paragraph{A nasty question.} The lecturer then copied \texttt{ping} into his home directory, as an ordinary user. Copying keeps neither the setuid bit nor the capabilities, \enquote{otherwise I could make complete copies of the binaries that are setuid}, hide them, and defeat an administrator who wants to disable a function by removing its binary. (A student objected that root can copy a binary together with its attributes. True, beyond the slides: a plain \texttt{cp} drops them even for root, and only a copy that explicitly preserves mode and extended attributes, such as \texttt{cp -a} run by root, keeps them.) Would the copy, with neither setuid nor capabilities, still work? Most of the class bet that it would; on the Kali VM it did not. But, as he said, \enquote{I never said that I am not playing dirty}: the kernel can be configured to let it work, as one student had guessed. Beyond the slides: since version 3.0, Linux offers unprivileged ICMP \enquote{ping sockets}, which send only echo requests, to the groups listed in \texttt{net.ipv4.ping\_group\_range}. Many recent distributions open them to every group, and there \texttt{ping} needs neither setuid nor capabilities.
+\begin{minted}{bash}
+sysctl net.ipv4.ping_group_range    # "1 0" = nobody (the kernel default); "0 2147483647" = every group
+\end{minted}
+
+\paragraph{Complexity is the enemy of security.} This is one of the first lessons of the lecturer's cybersecurity courses, and the Linux kernel illustrates it. We still have many setuid binaries, and the only way to find them is to scan the whole file system periodically. Now we also have capabilities, and every binary must be scanned for those too: an intruder who wants persistence can hide a capability in a binary instead of a setuid bit. On top of that, the kernel has a few exceptions in which even capabilities can be bypassed. \enquote{The level of complexity is simply crazy}: the attack surface, instead of shrinking, grows every year, which is one reason why there are so many vulnerabilities, besides AI. As he put it, the Linux kernel is developed by wonderful programmers who are not security people (he suggested Linus Torvalds' e-mails on the mailing list about security people), and whose role is to balance performance, security, usability and manageability.
+
+\paragraph{Integrity checkers.} A student asked where capabilities are stored: in the inode, as an extended attribute of the file (\texttt{security.capability}), so their integrity is again the integrity of the file system. Since we are bad at preserving integrity, tools were developed to detect unauthorised modifications of the file system: \textbf{Tripwire} and \textbf{AIDE}, which the lecturer used for many years. They compute a fingerprint of every file, made of its hash and of its metadata (owner, permissions, capabilities, \dots), store it securely, and periodically compare the system with it: a modification raises an alert that also says \emph{where} it happened. \enquote{In theory, it's wonderful}. In the real world:
+\begin{itemize}
+    \item the database must be updated after every system update, and he installs updates three times a day, because so many critical ones arrive;
+    \item the checker is a binary on the system it checks: if the attacker controls the system, they can modify the checker too, so the check should be run with an external tool;
+    \item if the database is online, the attacker can modify it like anything else, so it must be offline; but then using it three times a day is hard.
+\end{itemize}
+The lesson to be learned is to \textbf{bound complexity}: without that, a decent level of security is impossible.
 
 \begin{summary}
 \begin{itemize}
@@ -174,6 +213,7 @@ A student noticed that setting the setuid bit sometimes shows a capital \texttt{
     \item Access control rests on the integrity of a few files: \texttt{/etc/passwd} (readable by all; UID 0 is root), \texttt{/etc/shadow} (the hashes, root and group \texttt{shadow} only), \texttt{/etc/group}, \texttt{/etc/sudoers} and \texttt{sudoers.d} (edit with \texttt{visudo}). Integrity is needed at rest (full disk encryption) and at runtime.
     \item Each file stores owner, group and 12 permission bits in its inode: \texttt{rwx} for owner, group and others, plus setuid, setgid and sticky. The default umask \texttt{022} makes new files readable by everybody.
     \item Setuid programs run as their owner: needed for \texttt{passwd}, dangerous everywhere else. Keep them few, audit them with \texttt{find -perm}, and forbid them with \texttt{nosuid} where they are not needed.
+    \item Capabilities split root's privileges: \texttt{ping} needs only \texttt{cap\_net\_raw} (\texttt{getcap}). They replace many setuid binaries, but add complexity: both must be audited, and integrity checkers such as AIDE work only if the checker and its database are out of the attacker's reach.
 \end{itemize}
 \end{summary}
 
