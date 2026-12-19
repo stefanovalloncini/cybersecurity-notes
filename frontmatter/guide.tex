@@ -1,0 +1,52 @@
+% Reading guide, after the contents: what the boxes mean and how to find things. One page, with
+% a bookmark but no line in the contents. The headings are starred, so that they add no
+% bookmarks either.
+\clearpage
+\pdfbookmark[chapter]{How to Read These Notes}{notes.guide}
+\chapter*{How to Read These Notes}
+\markboth{How to Read These Notes}{How to Read These Notes}
+
+The notes follow the lectures, one chapter for each module of the programme. They are meant to be read on screen: cross-references, page numbers in the lists and the running heads are links, and the \emph{Back} command of the viewer returns from them.
+
+\paragraph*{Boxes.} Each kind of content has its own box.
+
+% The sample boxes take the options of the real ones (notes-main). The theorem-like boxes have a
+% space after their label, the exercise and the solution an \enspace.
+\begingroup
+\newcommand{\guidelabel}[2]{\textbf{\textcolor{#1}{#2.}}}
+\begin{tcolorbox}[notebox=themegreen, colback=themegreen!7]
+    \guidelabel{themegreen}{Definition} A term that the course defines. Definitions are numbered and listed at the back.
+\end{tcolorbox}
+\begin{tcolorbox}[notebox=themeblue, colback=themeblue!7]
+    \guidelabel{themeblue}{Theorem} A statement that is proved or justified in the text.
+\end{tcolorbox}
+\begin{tcolorbox}[notebox=themeorange, colback=themeorange!6]
+    \guidelabel{themeorange}{Example} A worked case, often the one shown in the lecture.
+\end{tcolorbox}
+\begin{tcolorbox}[notebox=themegray!45, colback=white]
+    \guidelabel{themegray}{Remark} A side note: context, a consequence, a link to another module.
+\end{tcolorbox}
+\begin{tcolorbox}[notebox=themered, colback=themered!5]
+    \guidelabel{themered}{Warning} A mistake that breaks security in practice, or a classic trap.
+\end{tcolorbox}
+\begin{tcolorbox}[notebox=themeviolet, colback=themeviolet!5]
+    \guidelabel{themeviolet}{Exercise}\enspace A question in the style of the exam.
+\end{tcolorbox}
+\ifshowsolutions   % not in the edition without solutions
+\begin{tcolorbox}[notebox=themegreen, colback=white, left=10pt, right=0pt, top=2pt, bottom=4pt]
+    \guidelabel{themegreen}{Solution}\enspace The worked answer, directly below its exercise.
+\end{tcolorbox}
+\fi
+\endgroup
+
+Most sections close with a framed \textbf{Summary} and a set of exercises.
+
+\paragraph*{Beyond the slides.} A passage that opens with \enquote{Beyond the slides} adds something that was not said in the lecture: the mechanism behind a statement, a missing step, a correction.
+
+\paragraph*{Finding things.}
+\begin{itemize}
+    \item The contents list the chapters and sections. Each chapter opens with its own contents, down to subsections.
+    \item The bookmarks of the viewer go down to the titled paragraphs, and include the \emph{Summary} and \emph{Exercises} of the sections.
+    \item The running head leads to the start of the chapter (left) and of the section (right).
+    \item At the back are the list of definitions and theorems, the acronyms with their expansions, and the index. A bold page number in the index is the place where the term is defined.
+\end{itemize}
