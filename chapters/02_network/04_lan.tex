@@ -10,37 +10,37 @@
 \label{sec:net-lan}
 
 \begin{definition}[LAN]
-A \textbf{Local Area Network} covers a short distance, in the range of 100\,m--1\,km. Historically \enquote{local} also meant \emph{performance} (low latency thanks to short propagation delays, high bandwidth thanks to high-quality links) and few management issues: fewer hosts, a single owner, simpler management, short life cycle.
+A \textbf{Local Area Network}\acro{LAN}{Local Area Network} covers a short distance, in the range of 100\,m--1\,km. Historically \enquote{local} also meant \emph{performance} (low latency thanks to short propagation delays, high bandwidth thanks to high-quality links) and few management issues: fewer hosts, a single owner, simpler management, short life cycle.
 \end{definition}
 
 As the lecturer explained, when LANs were designed some thirty or more years ago, geographical networks offered a few kilobits per second, far too little for a distributed application, so locally people wanted at least megabits per second. A LAN is also private: nobody wants complex management at home. So LANs grew almost unregulated, aiming at high performance over a short range. After a period (the 1980s and 1990s) in which LAN research was hugely popular, two technologies dominate today:
 \begin{itemize}
     \item \textbf{wired}: Ethernet, over copper twisted pair and optical fibre;
-    \item \textbf{wireless}: Wi-Fi, which became practical only when processors could handle high-speed wireless transmission (in class: \enquote{roughly 20 years ago}; IEEE 802.11 dates from 1997, 802.11b and the Wi-Fi brand from 1999).
+    \item \textbf{wireless}: Wi-Fi,\index{Wi-Fi|idxmain} which became practical only when processors could handle high-speed wireless transmission (in class: \enquote{roughly 20 years ago}; IEEE\acro{IEEE}{Institute of Electrical and Electronics Engineers} 802.11 dates from 1997, 802.11b and the Wi-Fi brand from 1999).
 \end{itemize}
 Other technologies are used locally but are not general-purpose LANs: Bluetooth (personal area network, a star of peripherals around one host), Zigbee (short range, low power, IoT), LoRaWAN and Sigfox (long range, very low bit rate: sensors spread over kilometres, at a few kilobits or even a few bits per second), and Fibre Channel (storage area networks in data centres). In a LAN, by contrast, all computers are logically equal. LANs are today's access networks in the local environment; the geographical access network is mostly the mobile network.
 
 \subsection{Ethernet}
 
-Ethernet was born at Xerox PARC in 1973 (published in 1976). A consortium of Digital Equipment Corporation, Intel and Xerox published the DIX Ethernet standard in 1980, which became IEEE~802.3 in 1983. It was originally a \textbf{shared bus} with a collision management protocol, CSMA/CD.
+Ethernet was born at Xerox PARC in 1973 (published in 1976).\index{Ethernet|idxmain} A consortium of Digital Equipment Corporation, Intel and Xerox published the DIX Ethernet standard in 1980, which became IEEE~802.3\index{IEEE 802.3} in 1983. It was originally a \term{shared bus} with a collision management protocol, CSMA/CD.
 
-\paragraph{CSMA/CD.} The slides only name it. Beyond the slides, how it works: on a shared cable one station at a time can transmit, and nobody hands out the turns. With \emph{Carrier Sense Multiple Access with Collision Detection} a station listens first and transmits only when the cable is silent. Two stations may still start at almost the same instant: their signals overlap and both frames are lost, a \textbf{collision}. A station keeps listening while it transmits, so it notices the collision, stops, and tries again after a random wait, drawn from a range that doubles at every new collision of the same frame. The stations whose transmissions can collide form a \textbf{collision domain}: on a bus, all of them. Detection only works if the sender is still transmitting when the collision comes back from the far end of the cable, so a frame must last at least one round trip of the largest allowed network: this is where the minimum frame size of 64 bytes (512 bits) comes from. On today's full-duplex links between a card and a switch there is nothing to collide with, and CSMA/CD is switched off.
+\paragraph{CSMA/CD.} The slides only name it. Beyond the slides, how it works: on a shared cable one station at a time can transmit, and nobody hands out the turns. With \emph{Carrier Sense Multiple Access with Collision Detection}\acro{CSMA/CD}{Carrier Sense Multiple Access with Collision Detection} a station listens first and transmits only when the cable is silent. Two stations may still start at almost the same instant: their signals overlap and both frames are lost, a \term{collision}. A station keeps listening while it transmits, so it notices the collision, stops, and tries again after a random wait, drawn from a range that doubles at every new collision of the same frame. The stations whose transmissions can collide form a \term{collision domain}: on a bus, all of them. Detection only works if the sender is still transmitting when the collision comes back from the far end of the cable, so a frame must last at least one round trip of the largest allowed network: this is where the minimum frame size of 64 bytes (512 bits) comes from. On today's full-duplex links between a card and a switch there is nothing to collide with, and CSMA/CD is switched off.
 
 \paragraph{From coaxial cable to twisted pair.} The historical cabling types, all at 10\,Mbit/s, show how the network card became integrated. (Beyond the slides, the names read: 10\,Mbit/s, \emph{baseband} signalling, then the maximum segment length in hundreds of metres, 500 and about 200, or T for twisted pair.)
 \begin{itemize}
-    \item \textbf{10Base5} (\enquote{thick Ethernet}): a thick, rigid coaxial cable, usually yellow, with no plugs. A station was attached with a clamp that pierced the cable to reach the conductor, and a transceiver cable linked it to the card inside the computer. The lecturer described it as an extension of the card's internal bus, since the interface was built in two or three pieces (technically, an AUI cable to an external transceiver, the MAU, clamped on the coaxial cable);
-    \item \textbf{10Base2} (\enquote{thin Ethernet}): thin coaxial cable with BNC connectors, like a TV antenna plug. Still a bus, closed at both ends by \emph{terminators} so that the signal does not bounce back;
-    \item \textbf{10Base-T}: twisted pair to a central device; the whole interface is inside the computer and the cable is only a connection.
+    \item \term{10Base5} (\enquote{thick Ethernet}): a thick, rigid coaxial cable, usually yellow, with no plugs. A station was attached with a clamp that pierced the cable to reach the conductor, and a transceiver cable linked it to the card inside the computer. The lecturer described it as an extension of the card's internal bus, since the interface was built in two or three pieces (technically, an AUI cable to an external transceiver, the MAU, clamped on the coaxial cable);
+    \item \term{10Base2} (\enquote{thin Ethernet}): thin coaxial cable with BNC connectors, like a TV antenna plug. Still a bus, closed at both ends by \emph{terminators} so that the signal does not bounce back;
+    \item \term{10Base-T}: twisted pair to a central device; the whole interface is inside the computer and the cable is only a connection.
 \end{itemize}
 
-\paragraph{The frame.} The fields of the frame, in transmission order (written from the slides; \cref{fig:net-eth-frame}):
+\paragraph{The frame.} The fields of the frame, in transmission order (written from the slides; \cref{fig:net-eth-frame}):\index{Ethernet frame|idxmain}
 \begin{itemize}
-    \item \textbf{preamble}: 7 bytes \texttt{10101010}, used by the receiver to synchronise on the bit timing;
-    \item \textbf{start frame delimiter} (SFD): 1 byte, \texttt{10101011}, marks the start of the frame;
+    \item \term[Ethernet frame!preamble]{preamble}: 7 bytes \texttt{10101010}, used by the receiver to synchronise on the bit timing;
+    \item \textbf{start frame delimiter} (SFD)\acro{SFD}{Start Frame Delimiter}: 1 byte, \texttt{10101011}, marks the start of the frame;
     \item \textbf{destination} and \textbf{source address}: 6 bytes each;
-    \item \textbf{length/type}: 2 bytes. In IEEE 802.3, the length of the data field ($\le 1500$); in Ethernet (DIX), the type of payload ($\ge$ \texttt{0x0600}, e.g.\ \texttt{0x0800} = IPv4). The two uses can coexist because the ranges do not overlap: \texttt{0x0600} is 1536, more than any valid length;
-    \item \textbf{data}: 46--1500 bytes, the layer-3 packet (in 802.3, an LLC header and data); zero \textbf{padding} is added when the data are shorter than 46 bytes, so that the frame is at least 64 bytes;
-    \item \textbf{frame check sequence} (FCS): 4 bytes, a CRC-32 to detect transmission errors.
+    \item \term[Ethernet frame!length/type]{length/type}: 2 bytes. In IEEE 802.3, the length of the data field ($\le 1500$); in Ethernet (DIX), the type of payload ($\ge$ \texttt{0x0600}, e.g.\ \texttt{0x0800} = IPv4). The two uses can coexist because the ranges do not overlap: \texttt{0x0600} is 1536, more than any valid length;
+    \item \textbf{data}: 46--1500 bytes, the layer-3 packet (in 802.3, an LLC header and data); zero \term[Ethernet frame!padding]{padding} is added when the data are shorter than 46 bytes, so that the frame is at least 64 bytes;
+    \item \textbf{frame check sequence} (FCS)\acro{FCS}{Frame Check Sequence}: 4 bytes, a CRC-32 to detect transmission errors.
 \end{itemize}
 The size of a frame is counted from the destination address to the FCS, without preamble and SFD: from $14 + 46 + 4 = 64$ to $14 + 1500 + 4 = 1518$ bytes.
 
@@ -65,10 +65,10 @@ The size of a frame is counted from the destination address to the FCS, without 
 \subsection{MAC addresses}
 
 \begin{definition}[MAC address]
-A 48-bit (6-byte) address of the network card, written in hexadecimal (\texttt{00-60-b0-78-e8-fd}). The first three bytes identify the manufacturer, the last three are assigned by the manufacturer to each card (\cref{fig:net-mac}). It is meant to be globally unique (unless locally administered). Types:
+A 48-bit (6-byte) address of the network card, written in hexadecimal (\texttt{00-60-b0-78-e8-fd}).\index{MAC address|idxmain} The first three bytes identify the manufacturer, the last three are assigned by the manufacturer to each card (\cref{fig:net-mac}). It is meant to be globally unique (unless locally administered). Types:
 \begin{itemize}
-    \item \textbf{unicast}, e.g.\ \texttt{00-60-b0-78-e8-fd}: one card;
-    \item \textbf{multicast}: a group of cards. The least significant bit of the first byte (the I/G bit, individual/group) is 1. Each byte is sent least significant bit first, so this is the first bit on the wire;
+    \item \term{unicast}, e.g.\ \texttt{00-60-b0-78-e8-fd}: one card;
+    \item \term[multicast address]{multicast}: a group of cards. The least significant bit of the first byte (the I/G bit, individual/group)\index{I/G bit|idxmain} is 1. Each byte is sent least significant bit first, so this is the first bit on the wire;
     \item \textbf{broadcast}: \texttt{ff-ff-ff-ff-ff-ff}, all ones, every card of the LAN.
 \end{itemize}
 \end{definition}
@@ -107,19 +107,19 @@ Wireshark shows the manufacturer's name next to each MAC address, because it rea
 \paragraph{Hard-wired in theory.} The lecturer explained why the MAC address, although logically hard-wired, is in practice stored in a memory that can be rewritten. The chip maker writes its own code and a serial number into the chip, but the chip ends up in a computer built by someone else, and in his account the convention is that the manufacturer code is that of whoever produces the final product, so the code must be changed along the way and the memory cannot be strictly read-only. (In practice the prefix belongs to whoever programs the address: many laptops of other brands carry adapters with Intel's prefix.)
 
 \begin{warning}[MAC spoofing: an address is not a credential]
-If the address can be rewritten, two cards can be given the same address, or a card can impersonate another: \textbf{MAC spoofing}. In the past the MAC address was often used as an identification or even authentication code (the lecturer's image: a tattoo on your arm, which works until someone prints the same tattoo). Wi-Fi networks whose only protection was a filter on MAC addresses could be entered simply by copying an authorised address. Spoofing in general (rewriting addresses) was announced for the following lectures.
+If the address can be rewritten, two cards can be given the same address, or a card can impersonate another: \term{MAC spoofing}. In the past the MAC address was often used as an identification or even authentication code (the lecturer's image: a tattoo on your arm, which works until someone prints the same tattoo). Wi-Fi networks whose only protection was a filter on MAC addresses could be entered simply by copying an authorised address. Spoofing in general (rewriting addresses) was announced for the following lectures.
 
-Beyond the slides: an authorised address is easy to find, since MAC addresses travel unencrypted in every Wi-Fi frame, and spoofing does not even require rewriting the card's memory: the operating system can override the address in software (on Linux, \texttt{ip link set dev eth0 address \dots}). Such addresses should have the U/L bit set (\cref{fig:net-mac}), which marks them as \emph{locally administered}, though nothing enforces it. Modern phones and laptops use random locally administered addresses on Wi-Fi, different for each network, so that the MAC address cannot be used to track them.
+Beyond the slides: an authorised address is easy to find, since MAC addresses travel unencrypted in every Wi-Fi frame, and spoofing does not even require rewriting the card's memory: the operating system can override the address in software (on Linux, \texttt{ip link set dev eth0 address \dots}). Such addresses should have the U/L bit\index{U/L bit} set (\cref{fig:net-mac}), which marks them as \emph{locally administered}, though nothing enforces it. Modern phones and laptops use random locally administered addresses on Wi-Fi, different for each network, so that the MAC address cannot be used to track them.
 \end{warning}
 
 \subsection{Broadcast and the broadcast domain}
 
 The first LANs were \textbf{broadcast} by construction: on a bus, a transmission propagates in both directions and every station sees it. There was a single channel, shared over time by all stations, and intrinsically one-to-many. The lecturer explained the reason as \emph{cost}. Networking was not yet a market: applications were standalone, and asking customers to buy an extra central device would have been a hard sell. With just a cable and a card per computer, the cost was distributed: each professional in an office could decide whether to join. Every first-generation LAN followed this model (distributed medium, single channel, multiple access), and that choice, made some forty years ago, is a legacy we still manage.
 
-If every frame reaches everyone, every card would pass every packet to the operating system, which would check the IP address and discard what is not for it. On a busy network the number of interrupts approaches the number of packets on the network, and CPU performance suffers. This is why cards were given MAC addresses: the card itself checks whether a frame is for its computer, passes it up only if it is, and otherwise drops it without interrupting the CPU. To still allow sending to everyone, the all-ones \textbf{broadcast address} was defined: frames sent to it are read by every card and passed up.
+If every frame reaches everyone, every card would pass every packet to the operating system, which would check the IP address and discard what is not for it. On a busy network the number of interrupts approaches the number of packets on the network, and CPU performance suffers. This is why cards were given MAC addresses: the card itself checks whether a frame is for its computer, passes it up only if it is, and otherwise drops it without interrupting the CPU. To still allow sending to everyone, the all-ones \term{broadcast address} was defined: frames sent to it are read by every card and passed up.
 
 \begin{definition}[Broadcast domain]
-The set of hosts in a LAN that receive a given broadcast frame. In normal conditions a LAN is a single broadcast domain. Broadcast is a native feature of all LAN protocols, inherited from the physical characteristics of the oldest LAN topologies.
+The set of hosts in a LAN that receive a given broadcast frame.\index{broadcast domain|idxmain} In normal conditions a LAN is a single broadcast domain. Broadcast is a native feature of all LAN protocols, inherited from the physical characteristics of the oldest LAN topologies.
 \end{definition}
 
 \begin{remark}[Why the broadcast domain matters for security]
@@ -127,15 +127,15 @@ The lecturer called the broadcast domain \emph{the key to most network security 
 \end{remark}
 
 \begin{remark}[Promiscuous mode]
-In class this was described as \enquote{hacking} the card. Beyond the slides: no hack is needed, since practically every card supports \textbf{promiscuous mode}, in which it passes all frames to the operating system. Sniffers such as Wireshark and \texttt{tcpdump} switch it on (with administrator privileges). On a switched network, however, promiscuous mode shows only what the switch delivers to that port: broadcasts and multicasts, frames for unknown destinations, and the host's own traffic. That is why attacks such as MAC flooding (below) and ARP spoofing (\cref{subsec:net-arp}) aim at getting other hosts' frames delivered to the attacker's port.
+In class this was described as \enquote{hacking} the card. Beyond the slides: no hack is needed, since practically every card supports \term{promiscuous mode}, in which it passes all frames to the operating system. Sniffers\index{sniffing} such as Wireshark and \texttt{tcpdump}\idxcmd{tcpdump} switch it on (with administrator privileges). On a switched network, however, promiscuous mode shows only what the switch delivers to that port: broadcasts and multicasts, frames for unknown destinations, and the host's own traffic. That is why attacks such as MAC flooding (below) and ARP spoofing (\cref{subsec:net-arp}) aim at getting other hosts' frames delivered to the attacker's port.
 \end{remark}
 
 \subsection{From hubs to switches}
 
 Modern LANs have a central box, a network node built on purpose, with a cable from each computer's card. At first the box mimicked the old shared cable: whatever entered one port went out of all the others, so that broadcasting was preserved.
 \begin{itemize}
-    \item A \textbf{hub} emulates a bus: all its ports are a single collision domain, and the throughput is shared, equal to the speed of a single port. With 10\,Mbit/s links the hub handles 10\,Mbit/s in total: one communication at a time.
-    \item A \textbf{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}. Beyond the slides: the figures assume one-way, half-duplex exchanges. Switch ports normally work in full duplex, so each pair can send in both directions at once, and the same four ports can carry up to 40\,Mbit/s in and 40\,Mbit/s out.
+    \item A \term{hub} emulates a bus: all its ports are a single collision domain, and the throughput is shared, equal to the speed of a single port. With 10\,Mbit/s links the hub handles 10\,Mbit/s in total: one communication at a time.
+    \item A \term{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}. Beyond the slides: the figures assume one-way, half-duplex exchanges. Switch ports normally work in full duplex, so each pair can send in both directions at once, and the same four ports can carry up to 40\,Mbit/s in and 40\,Mbit/s out.
 \end{itemize}
 Once people accepted that a LAN needs a box, the question was: why keep broadcasting everything just because it was so before? The move from hubs to switches, in the late 1990s, required switches to read MAC addresses and made LANs much faster. The lecturer considers it one of the real reasons for Ethernet's lasting success: had it stayed bound to the hub, something else would have replaced it.
 
@@ -144,11 +144,11 @@ Once people accepted that a LAN needs a box, the question was: why keep broadcas
 Switches are still meant to be unmanaged: nobody wants to configure a home LAN. You buy a switch, plug it in, and it learns by itself.
 
 \begin{definition}[Learning switch]
-A switch keeps a \textbf{MAC address table} (forwarding database) mapping MAC addresses to ports.
+A switch keeps a \term{MAC address table} (forwarding database) mapping MAC addresses to ports.\index{learning switch|idxmain}
 \begin{itemize}
-    \item \textbf{Learning}: for every received frame, the \emph{source} address is stored with the input port.
-    \item \textbf{Forwarding decision} on the \emph{destination} address: if known and on another port, the frame goes only to that port (\emph{forwarding}); if known and on the input port, it is discarded (\emph{filtering}); if unknown, broadcast, or multicast, it goes out of all ports except the input one (\emph{flooding}).
-    \item \textbf{Aging}: entries expire if not refreshed (typically after 300\,s), so the table follows hosts that move.
+    \item \term[MAC address table!learning]{Learning}: for every received frame, the \emph{source} address is stored with the input port.
+    \item \term[switch!forwarding decision]{Forwarding decision} on the \emph{destination} address: if known and on another port, the frame goes only to that port (\emph{forwarding}); if known and on the input port, it is discarded (\emph{filtering}); if unknown, broadcast, or multicast, it goes out of all ports except the input one (\emph{flooding}).\index{flooding (switch)|idxmain}
+    \item \term[MAC address table!aging]{Aging}: entries expire if not refreshed (typically after 300\,s), so the table follows hosts that move.
 \end{itemize}
 It is transparent to hosts and needs no configuration (plug and play).
 \end{definition}
@@ -170,19 +170,19 @@ After a few frames the switch knows where every active host is: unicast traffic 
 \end{example}
 
 \begin{remark}[MAC flooding]
-From the slides: the table has a finite size. A \textbf{MAC flooding} attack sends frames with many fake source addresses until the table is full; frames for destinations not in the table are flooded, so the switch behaves like a hub and the attacker sees the traffic. Beyond the slides, the usual countermeasure is \emph{port security}, which limits the number of MAC addresses learned on each access port.
+From the slides: the table has a finite size. A \term{MAC flooding} attack sends frames with many fake source addresses until the table is full; frames for destinations not in the table are flooded, so the switch behaves like a hub and the attacker sees the traffic. Beyond the slides, the usual countermeasure is \emph{port security},\index{port security} which limits the number of MAC addresses learned on each access port.
 \end{remark}
 
 \subsection{Structured cabling}
 
-Buildings are cabled according to standards (EIA/TIA 568, ISO 11801), based on unshielded twisted pair (UTP) with RJ45 (or RJ11, for telephones) wall sockets, in a hierarchy:
+Buildings are cabled according to standards (EIA/TIA 568, ISO 11801),\index{structured cabling|idxmain} based on unshielded twisted pair (UTP)\acro{UTP}{Unshielded Twisted Pair} with RJ45 (or RJ11, for telephones) wall sockets, in a hierarchy:
 \begin{itemize}
-    \item \textbf{wall sockets}: the access points to the LAN, close to the users' workplaces;
-    \item \textbf{horizontal cabling}: from the wall sockets to the closest \textbf{network cabinet}, where each cable ends on the back of a \textbf{patch panel} (UTP connectors behind, RJ45 sockets in front), so that every wall socket corresponds to a socket on the panel;
+    \item \term[wall socket]{wall sockets}: the access points to the LAN, close to the users' workplaces;
+    \item \term{horizontal cabling}: from the wall sockets to the closest \term{network cabinet}, where each cable ends on the back of a \term{patch panel} (UTP connectors behind, RJ45 sockets in front), so that every wall socket corresponds to a socket on the panel;
     \item the cabinet also hosts the \emph{active} devices (switches, routers), e.g.\ a switch with three modules of 24 Fast Ethernet ports and one module with two fibre ports;
-    \item \textbf{vertical cabling}: interconnects cabinets (usually across floors, though the name holds even on one floor), often over fibre.
+    \item \term{vertical cabling}: interconnects cabinets (usually across floors, though the name holds even on one floor), often over fibre.
 \end{itemize}
-Connectivity is made with \textbf{patch cords}, short cables with two RJ45 plugs that connect a patch-panel socket (i.e.\ a wall socket) to a switch port (\cref{fig:net-cabling}). The switch and the patch panel should have a comparable number of ports, otherwise there are cables with nowhere to go or unused ports.
+Connectivity is made with \term[patch cord]{patch cords}, short cables with two RJ45 plugs that connect a patch-panel socket (i.e.\ a wall socket) to a switch port (\cref{fig:net-cabling}). The switch and the patch panel should have a comparable number of ports, otherwise there are cables with nowhere to go or unused ports.
 
 \begin{figure}[H]
 \centering
@@ -214,11 +214,11 @@ The second lesson concerns the broadcast domain. All ports of a switch, and ther
 
 \subsection{Wi-Fi}
 
-Written from the slides. IEEE 802.11 networks are organised in \textbf{service sets}:
+Written from the slides. IEEE 802.11\index{IEEE 802.11|idxmain} networks are organised in \term[service set]{service sets}:
 \begin{itemize}
-    \item \textbf{infrastructure BSS} (Basic Service Set): stations communicate through an \textbf{access point} (AP), which all of them must \enquote{see};
-    \item \textbf{independent BSS} (IBSS, ad hoc): stations talk peer to peer, which requires direct visibility;
-    \item \textbf{ESS} (Extended Service Set): several BSSs whose APs are joined by a \textbf{distribution system} (wired, or a \emph{wireless} distribution system), forming a single extended LAN.
+    \item \textbf{infrastructure BSS} (Basic Service Set)\acro{BSS}{Basic Service Set}: stations communicate through an \textbf{access point} (AP),\acro{AP}{Access Point} which all of them must \enquote{see};
+    \item \textbf{independent BSS} (IBSS, ad hoc)\acro{IBSS}{Independent Basic Service Set}: stations talk peer to peer, which requires direct visibility;
+    \item \textbf{ESS} (Extended Service Set)\acro{ESS}{Extended Service Set}: several BSSs whose APs are joined by a \term{distribution system} (wired, or a \emph{wireless} distribution system), forming a single extended LAN.
 \end{itemize}
 
 An 802.11 frame has up to four address fields, whose meaning depends on the \emph{To DS} and \emph{From DS} flags. On a radio link the transmitter and receiver of a frame are not necessarily its source and destination, hence the extra addresses (\cref{tab:net-wifi-addr}).

@@ -5,7 +5,7 @@
 \section{Layering and the Internet Model}
 \label{sec:net-layering}
 
-A packet-switched network must solve many different problems. The solution that emerged in practice from the 1970s on is to split them into sub-problems, each handled by a logical operational \textbf{layer}.
+A packet-switched network must solve many different problems. The solution that emerged in practice from the 1970s on is to split them into sub-problems, each handled by a logical operational \term{layer}.
 
 \subsection{Four problems, four layers}
 
@@ -33,17 +33,17 @@ Link & 2 & Ethernet, Wi-Fi, mobile, \dots & Local connectivity (link control) & 
 \end{tabularx}
 \end{table}
 
-The terminals implement all the layers, since they must go from the user down to the link. An Ethernet \textbf{switch} only implements the link layer; an IP \textbf{router} implements the network layer too, and has one link-layer implementation per type of link it connects (e.g.\ Ethernet on one side, PPP on the other).
+The terminals implement all the layers, since they must go from the user down to the link. An Ethernet \term{switch} only implements the link layer; an IP \term{router} implements the network layer too, and has one link-layer implementation per type of link it connects (e.g.\ Ethernet on one side, PPP on the other).
 
-Beyond the slides, a precision on the transport row: TLS runs on top of TCP, between the transport and the application layer, and SSL is its obsolete predecessor. The slides list them with the transport layer because they protect the end-to-end channel between the two terminals.
+Beyond the slides, a precision on the transport row: TLS\acro{TLS}{Transport Layer Security} runs on top of TCP, between the transport and the application layer, and SSL\acro{SSL}{Secure Sockets Layer} is its obsolete predecessor. The slides list them with the transport layer because they protect the end-to-end channel between the two terminals.
 
-\paragraph{Layer numbers.} The physical layer (connectors, voltages, currents) would be layer 1 and the logical control of the link layer 2, but the two are usually grouped together as the data link and called \textbf{layer 2}; then come the network layer (\textbf{layer 3}) and the transport layer (\textbf{layer 4}). In class the application layer was numbered \textbf{5}, as in the five-layer Internet model. Layers 2, 3 and 4 are the ones the module deals with: theory with Callegati, practical examples with Cerroni. Beyond the slides: the numbers come from the seven-layer OSI reference model (physical, data link, network, transport, session, presentation, application). OSI has two more layers, session (5) and presentation (6), between transport and application, so in common usage the application layer is \enquote{layer 7}; hence names such as \enquote{L7 firewall}.
+\paragraph{Layer numbers.} The physical layer (connectors, voltages, currents) would be layer 1 and the logical control of the link layer 2, but the two are usually grouped together as the data link and called \term{layer 2}; then come the network layer (\term{layer 3}) and the transport layer (\term{layer 4}). In class the application layer was numbered \textbf{5}, as in the five-layer Internet model. Layers 2, 3 and 4 are the ones the module deals with: theory with Callegati, practical examples with Cerroni. Beyond the slides: the numbers come from the seven-layer OSI reference model\acro{OSI}{Open Systems Interconnection} (physical, data link, network, transport, session, presentation, application). OSI has two more layers, session (5) and presentation (6), between transport and application, so in common usage the application layer is \enquote{layer 7}; hence names such as \enquote{L7 firewall}.
 
-Some problems are not addressed by the Internet model. The lecturer's example is the \textbf{presentation} problem (the job of OSI layer 6): the data format must be consistent between applications. Everyone has received an e-mail with strange symbols in place of accented letters (or German umlauts): somebody forgot to translate an encoding. The Internet leaves this to the user, who can usually still read the text.
+Some problems are not addressed by the Internet model. The lecturer's example is the \term[presentation layer]{presentation} problem (the job of OSI layer 6): the data format must be consistent between applications. Everyone has received an e-mail with strange symbols in place of accented letters (or German umlauts): somebody forgot to translate an encoding. The Internet leaves this to the user, who can usually still read the text.
 
 \subsection{Encapsulation}
 
-How does each layer do its job? By \emph{adding information}. Going down the stack, every layer adds a \textbf{header} (its signalling) to the data received from above, and the block takes a new name each time: message, segment, packet (or datagram), frame (\cref{fig:net-encapsulation}). The link layer must also mark where each block starts and ends (Ethernet uses a preamble at the start and simply stops transmitting at the end; other protocols use flag bytes), and usually adds a trailer with an error-detecting code (the Ethernet FCS). Going up, each layer strips its own header. The receiver's layer $N$ reads exactly what the sender's layer $N$ wrote.
+How does each layer do its job? By \emph{adding information}.\index{encapsulation|idxmain} Going down the stack, every layer adds a \textbf{header} (its signalling) to the data received from above, and the block takes a new name each time: message, segment, packet (or datagram), frame (\cref{fig:net-encapsulation}). The link layer must also mark where each block starts and ends (Ethernet uses a preamble at the start and simply stops transmitting at the end; other protocols use flag bytes), and usually adds a trailer with an error-detecting code (the Ethernet FCS). Going up, each layer strips its own header. The receiver's layer $N$ reads exactly what the sender's layer $N$ wrote.
 
 \begin{figure}[H]
 \centering
@@ -154,8 +154,8 @@ This is where network security lives. The lecturer insisted that most network at
 
 Two kinds of communication take place in a layered stack:
 \begin{itemize}
-    \item \textbf{vertical}, between adjacent layers of the same system: the \textbf{interfaces}. How a layer hands data to the one above or below is a \emph{local} matter of that computer. Interfaces need to be standardised only when building blocks must be interchangeable: a Wi-Fi dongle must speak USB to work with any PC, but a Wi-Fi module soldered on the motherboard can use whatever internal interface its maker likes;
-    \item \textbf{horizontal}, between the same layer in two remote systems (the dashed lines of \cref{fig:net-path}): the \textbf{protocols}. They involve remote entities that cannot coordinate otherwise, so they must be standardised with a very high level of detail, like a language that everybody must know.
+    \item \textbf{vertical}, between adjacent layers of the same system: the \term[layer interface]{interfaces}. How a layer hands data to the one above or below is a \emph{local} matter of that computer. Interfaces need to be standardised only when building blocks must be interchangeable: a Wi-Fi dongle must speak USB to work with any PC, but a Wi-Fi module soldered on the motherboard can use whatever internal interface its maker likes;
+    \item \textbf{horizontal}, between the same layer in two remote systems (the dashed lines of \cref{fig:net-path}): the \term[protocol]{protocols}. They involve remote entities that cannot coordinate otherwise, so they must be standardised with a very high level of detail, like a language that everybody must know.
 \end{itemize}
 A typical protocol standard starts from its goals, then states what data it needs to achieve them, and finally fixes exactly how they are written in the packet: how many bits, where, with what meaning. The module deals with protocols, not with interfaces, nor with how the software implementing them is written.
 

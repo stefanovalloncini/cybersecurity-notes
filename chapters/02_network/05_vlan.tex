@@ -15,10 +15,10 @@ Written from the Unit2 slides, which Callegati did not cover in class; Cerroni r
 
 \subsection{Loops and the Spanning Tree Protocol}
 
-Redundant links between switches improve reliability, but create \textbf{loops}. Ethernet frames have no time-to-live field, so a broadcast frame sent into a loop is flooded by every switch and circulates forever, copied at every switch:
+Redundant links between switches improve reliability, but create \term[switching loop]{loops}. Ethernet frames have no time-to-live field, so a broadcast frame sent into a loop is flooded by every switch and circulates forever, copied at every switch:
 \begin{itemize}
-    \item \textbf{broadcast storm}: the copies multiply and the LAN saturates within seconds;
-    \item MAC tables become unstable, since the same source address is seen on different ports (\textbf{MAC flapping});
+    \item \term{broadcast storm}: the copies multiply and the LAN saturates within seconds;
+    \item MAC tables become unstable, since the same source address is seen on different ports (\term{MAC flapping});
     \item hosts receive duplicated frames.
 \end{itemize}
 With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW1, which floods it on both links; SW2 floods each copy back on the other link, and the two copies keep circling in opposite directions, delivering a new copy to B at every turn.
@@ -26,12 +26,12 @@ With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW
 In the lab a student asked whether a frame, having no time to live, could go round for ever. Cerroni's answer: frames stay local, exchanged between the two interfaces of one stretch of the path; in a mesh of switches the spanning tree is built precisely to avoid loops, and rather than circling for ever, a broadcast would be multiplied for ever, since every switch replicates it.
 
 \begin{definition}[Spanning Tree Protocol]
-STP\acro{STP}{Spanning Tree Protocol} (IEEE 802.1D; today Rapid STP, 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree} (\cref{fig:net-stp}). Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):
+STP\acro{STP}{Spanning Tree Protocol} (IEEE 802.1D; today Rapid STP,\acro{RSTP}{Rapid Spanning Tree Protocol} 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \emph{tree} (\cref{fig:net-stp}). Switches exchange control frames called \textbf{BPDUs} (Bridge Protocol Data Units):\acro{BPDU}{Bridge Protocol Data Unit}
 \begin{enumerate}
-    \item they elect the \textbf{root bridge}: the switch with the lowest Bridge ID, a configurable priority followed by the switch's MAC address (the priority decides, the MAC address breaks ties);
-    \item each other switch keeps as \textbf{root port} its port with the lowest-cost path to the root;
-    \item on each link, one \textbf{designated port} forwards traffic: the one at the end closer to the root (so every port of the root is designated);
-    \item all other ports are \textbf{blocked}: they carry no data frames.
+    \item they elect the \term{root bridge}: the switch with the lowest Bridge ID,\index{Bridge ID|idxmain} a configurable priority followed by the switch's MAC address (the priority decides, the MAC address breaks ties);
+    \item each other switch keeps as \term{root port} its port with the lowest-cost path to the root;
+    \item on each link, one \term{designated port} forwards traffic: the one at the end closer to the root (so every port of the root is designated);
+    \item all other ports are \term[blocked port]{blocked}: they carry no data frames.
 \end{enumerate}
 If a link or switch fails, blocked ports are re-enabled (in seconds with RSTP).
 \end{definition}
@@ -57,11 +57,11 @@ If a link or switch fails, blocked ports are re-enabled (in seconds with RSTP).
 \begin{remark}[Costs, states and timers]
 Beyond the slides. The cost of a path is the sum of the costs of its links (the faster the link, the lower its cost); ties are broken by the lower Bridge ID, as on the SW2--SW3 link of \cref{fig:net-stp}. The default priority is the same on every switch (32768), so unless the administrator lowers it on the intended root, the switch with the lowest MAC address wins, which may be the oldest and slowest one.
 
-A port does not jump from blocked to forwarding, because even a short-lived loop starts a storm. In classic STP it first spends 15\,s \emph{listening} (it only exchanges BPDUs) and 15\,s \emph{learning} (it also fills the MAC table). The root sends a BPDU every 2\,s, and a switch that hears none for 20\,s considers the path lost: after a failure, part of the LAN can stay cut off for 30 to 50 seconds. RSTP replaces the timers with a handshake between neighbouring switches and keeps a ready replacement for the root port (the \emph{alternate} port), so it usually recovers within a second or two; ports declared as connected to hosts (\emph{edge} ports) forward at once.
+A port does not jump from blocked to forwarding, because even a short-lived loop starts a storm. In classic STP it first spends 15\,s \emph{listening} (it only exchanges BPDUs) and 15\,s \emph{learning} (it also fills the MAC table).\index{STP!port states|idxmain} The root sends a BPDU every 2\,s, and a switch that hears none for 20\,s considers the path lost: after a failure, part of the LAN can stay cut off for 30 to 50 seconds. RSTP replaces the timers with a handshake between neighbouring switches and keeps a ready replacement for the root port (the \emph{alternate} port), so it usually recovers within a second or two; ports declared as connected to hosts (\emph{edge} ports) forward at once.
 \end{remark}
 
 \begin{remark}[STP is not authenticated]
-BPDUs are not authenticated: a rogue device can send BPDUs claiming to be the root (with a lower Bridge ID) and pull traffic through itself, or force continuous recomputations. The countermeasures named in the slides are \textbf{BPDU guard} and \textbf{root guard}. Beyond the slides: BPDU guard shuts down an access port (where only hosts should be) as soon as it receives a BPDU; root guard lets a port take part in STP but never accepts a root bridge through it.
+BPDUs are not authenticated: a rogue device can send BPDUs claiming to be the root (with a lower Bridge ID) and pull traffic through itself, or force continuous recomputations. The countermeasures named in the slides are \term{BPDU guard} and \term{root guard}. Beyond the slides: BPDU guard shuts down an access port (where only hosts should be) as soon as it receives a BPDU; root guard lets a port take part in STP but never accepts a root bridge through it.
 \end{remark}
 
 \subsection{The broadcast domain problem}
@@ -77,25 +77,25 @@ With a single broadcast domain, a broadcast sent by one computer reaches all the
 \subsection{Virtual LANs}
 
 \begin{definition}[VLAN]
-A \textbf{Virtual LAN} lets a single switch implement several separate LANs: each VLAN is a different broadcast domain. If IP networks coincide with VLANs, the broadcasts of one network do not reach the hosts of another.
+A \textbf{Virtual LAN}\acro{VLAN}{Virtual LAN} lets a single switch implement several separate LANs: each VLAN is a different broadcast domain. If IP networks coincide with VLANs, the broadcasts of one network do not reach the hosts of another.
 \end{definition}
 
 VLAN membership can be:
 \begin{itemize}
-    \item \textbf{static} or \textbf{port-based}: each switch port is associated with a VLAN, and a host belongs to the VLAN of the port it is connected to. Moving a host to another VLAN means reconfiguring the VLAN of its port;
-    \item \textbf{dynamic}: membership depends on the host's address (MAC-based or IP-based), regardless of the port. Moving a host means changing the VLAN associated with its address.
+    \item \term[VLAN!static]{static} or \textbf{port-based}: each switch port is associated with a VLAN, and a host belongs to the VLAN of the port it is connected to. Moving a host to another VLAN means reconfiguring the VLAN of its port;
+    \item \term[VLAN!dynamic]{dynamic}: membership depends on the host's address (MAC-based or IP-based), regardless of the port. Moving a host means changing the VLAN associated with its address.
 \end{itemize}
 Static VLANs are the usual choice. In the lab Cerroni added that dynamic VLANs are more flexible, since ports need not be configured one by one, but trust the owner of the device: with root access one can change the IP address, and even send frames with a different MAC address, so dynamic VLANs are acceptable only where the end devices are fully under control. Beyond the slides, a security note: dynamic VLANs based on MAC or IP addresses trust an address that the host itself chooses, which can be spoofed (\cref{sec:net-lan}).
 
 \paragraph{VLANs across switches.} When a LAN is built with several switches, the same VLANs must exist on all of them, and a frame crossing the link between two switches must say which VLAN it belongs to.
 
 \begin{definition}[IEEE 802.1Q tag]
-A 4-byte \textbf{tag} inserted in the Ethernet header, between the source address and the type field (\cref{fig:net-dot1q}), so that the same VLANs can be used on several interconnected switches:
+A 4-byte \term[IEEE 802.1Q]{tag} inserted in the Ethernet header, between the source address and the type field (\cref{fig:net-dot1q}), so that the same VLANs can be used on several interconnected switches:
 \begin{itemize}
-    \item \textbf{TPID} (Tag Protocol Identifier), 16 bits, usually \texttt{0x8100}: it sits where the type field would be, so a receiver recognises a tagged frame;
-    \item \textbf{PCP} (Priority Code Point, IEEE 802.1p), 3 bits: the frame's priority;
-    \item \textbf{DEI} (Drop Eligible Indicator), 1 bit: the frame may be dropped first under congestion. Originally CFI (Canonical Format Indicator), the MAC address format;
-    \item \textbf{VID} (VLAN Identifier), 12 bits: the VLAN number, 1 to 4094 (0 and 4095 are reserved).
+    \item \textbf{TPID} (Tag Protocol Identifier),\acro{TPID}{Tag Protocol Identifier} 16 bits, usually \texttt{0x8100}: it sits where the type field would be, so a receiver recognises a tagged frame;
+    \item \textbf{PCP} (Priority Code Point, IEEE 802.1p),\acro{PCP}{Priority Code Point} 3 bits: the frame's priority;
+    \item \textbf{DEI} (Drop Eligible Indicator),\acro{DEI}{Drop Eligible Indicator} 1 bit: the frame may be dropped first under congestion. Originally CFI (Canonical Format Indicator),\acro{CFI}{Canonical Format Indicator} the MAC address format;
+    \item \textbf{VID} (VLAN Identifier),\acro{VID}{VLAN Identifier} 12 bits: the VLAN number, 1 to 4094 (0 and 4095 are reserved).
 \end{itemize}
 \end{definition}
 
@@ -130,7 +130,7 @@ A 4-byte \textbf{tag} inserted in the Ethernet header, between the source addres
 Beyond the slides: the tag makes the largest frame 4 bytes longer, 1522 bytes instead of 1518, while the MTU stays 1500. Since the header changes, a switch that adds or removes the tag recomputes the FCS.
 
 \begin{definition}[Access and trunk ports]
-An \textbf{access} port belongs to a single VLAN and needs no tagging: the typical mode for ports connected to hosts, which are unaware of VLANs. A \textbf{trunk} port carries multiple VLANs, so 802.1Q tagging tells the VLAN of each frame: the typical mode for ports connected to other switches and to routers. A trunk can carry one \emph{untagged} VLAN (the \textbf{native VLAN}) and several tagged ones at the same time.
+An \term[access port]{access} port belongs to a single VLAN and needs no tagging: the typical mode for ports connected to hosts, which are unaware of VLANs. A \term[trunk port]{trunk} port carries multiple VLANs, so 802.1Q tagging tells the VLAN of each frame: the typical mode for ports connected to other switches and to routers. A trunk can carry one \emph{untagged} VLAN (the \term[VLAN!native]{native VLAN}) and several tagged ones at the same time.
 \end{definition}
 
 In the lab Cerroni insisted on not confusing VLANs with tagging: a VLAN separates broadcast domains inside a switch; tagging identifies the VLAN of a frame where this is needed, that is, where frames of several VLANs share a link. A host port carries one VLAN only, so it needs no tag. A host could be configured to tag (any recent operating system can), but then every host would have to be configured, a useless burden for the administrator. Conversely, with one cable per VLAN between two switches no tagging is needed anywhere, VLANs or not; tagging only saves cables. Where it is used, the configuration must be consistent at both ends of the cable: a tagged frame reaching a device that does not expect the tag is lost. The native VLAN is the one all ports belong to when a switch is unboxed and switched on.
@@ -166,18 +166,18 @@ In \cref{fig:net-vlan-trunk} a frame from A to C enters SW1 untagged on an acces
 \end{figure}
 
 \begin{warning}[VLAN hopping]
-From the slides: a misconfigured native VLAN enables \textbf{VLAN hopping} by \emph{double tagging}. Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \emph{switch spoofing}, has the attacker's port negotiate itself into a trunk (Cisco's DTP); against it, disable trunk negotiation on access ports.
+From the slides: a misconfigured native VLAN enables \term{VLAN hopping} by \emph{double tagging}.\index{double tagging|idxmain} Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \emph{switch spoofing},\index{switch spoofing|idxmain} has the attacker's port negotiate itself into a trunk (Cisco's DTP);\acro{DTP}{Dynamic Trunking Protocol} against it, disable trunk negotiation on access ports.
 \end{warning}
 
 \subsection{Inter-VLAN routing}
 
-Different VLANs are different IP networks, so traffic between them must go through a router.
+Different VLANs are different IP networks, so traffic between them must go through a router.\index{inter-VLAN routing|idxmain}
 \begin{itemize}
     \item In principle the router has one interface dedicated to each VLAN, connected to an access port of that VLAN. This is inefficient and does not scale: $n$ VLANs need $n$ router interfaces and $n$ switch ports.
-    \item More efficient and scalable: \textbf{virtual interfaces} (sub-interfaces). A single physical interface supporting 802.1Q is connected to a trunk port, and $n$ virtual interfaces are configured on it, each using the VLAN ID of its VLAN and an IP address in that VLAN's network, which the hosts of the VLAN use as default gateway (R in \cref{fig:net-vlan-trunk}). The logical topology is the same as with $n$ physical interfaces. In the lab, to a question: the sub-interfaces work independently, separated by their tags, but they depend on the physical interface (shut it down and they all go down) and share its capacity. (Beyond the slides, this set-up is often called \enquote{router on a stick}; on Linux the sub-interfaces are by convention named after the VLAN ID, as in \texttt{eth0.10}.)
+    \item More efficient and scalable: \term[sub-interface]{virtual interfaces} (sub-interfaces). A single physical interface supporting 802.1Q is connected to a trunk port, and $n$ virtual interfaces are configured on it, each using the VLAN ID of its VLAN and an IP address in that VLAN's network, which the hosts of the VLAN use as default gateway (R in \cref{fig:net-vlan-trunk}). The logical topology is the same as with $n$ physical interfaces. In the lab, to a question: the sub-interfaces work independently, separated by their tags, but they depend on the physical interface (shut it down and they all go down) and share its capacity. (Beyond the slides, this set-up is often called \enquote{router on a stick};\index{router on a stick} on Linux the sub-interfaces are by convention named after the VLAN ID, as in \texttt{eth0.10}.)
 \end{itemize}
 
-\paragraph{Managing switches.} From the lab deck: VLANs and tagging are standard, but configuring a switch is not. A \emph{managed} switch offers an interface to enable and disable ports, run the spanning tree, configure VLANs and tagging, mirror the traffic of a port to another one (for a capture tool or an intrusion detection system), and more; it is reached through a command line over SSH or a serial port, a web interface, or management protocols such as SNMP, and syntax and procedures depend on the vendor. Some switches are also \emph{layer-3} switches: a router on top of the switch, able to route between VLANs. Virtual machines and containers are connected by software switches, such as the Linux bridge built into the kernel and Open vSwitch, used in the lab (\cref{sec:net-lab-vlan}).
+\paragraph{Managing switches.} From the lab deck: VLANs and tagging are standard, but configuring a switch is not. A \emph{managed} switch\index{managed switch|idxmain} offers an interface to enable and disable ports, run the spanning tree, configure VLANs and tagging, mirror the traffic of a port to another one\index{port mirroring|idxmain} (for a capture tool or an intrusion detection system), and more; it is reached through a command line over SSH or a serial port, a web interface, or management protocols such as SNMP,\acro{SNMP}{Simple Network Management Protocol} and syntax and procedures depend on the vendor. Some switches are also \emph{layer-3} switches: a router on top of the switch, able to route between VLANs. Virtual machines and containers are connected by software switches, such as the Linux bridge built into the kernel and Open vSwitch,\index{Open vSwitch} used in the lab (\cref{sec:net-lab-vlan}).
 
 \begin{example}[Two switches, three networks]
 \label{ex:net-vlan1}

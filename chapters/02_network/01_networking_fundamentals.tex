@@ -12,13 +12,13 @@ Why networking matters for security: when information moves from one place to an
 \subsection{Channels}
 
 \begin{definition}[Channel]
-A \textbf{channel} is a logical or physical entity that transports individual information flows between points (nodes) that are remote in space. It is a \emph{logical} concept: what matters is that it moves information, not how it is implemented (a cable, a radio link, \dots).
+A \term{channel} is a logical or physical entity that transports individual information flows between points (nodes) that are remote in space. It is a \emph{logical} concept: what matters is that it moves information, not how it is implemented (a cable, a radio link, \dots).
 \end{definition}
 
 Channels are classified by direction and by connectivity:
 \begin{itemize}
-    \item \textbf{simplex} (one direction only) or \textbf{duplex} (both directions). In class, \emph{full duplex} was added for channels that carry both directions \emph{at the same time} (beyond the slides: a duplex channel that carries one direction at a time, like a walkie-talkie, is \emph{half duplex});
-    \item \textbf{point-to-point} (a node is connected to a single other node) or \textbf{point-to-multipoint} (a node communicates with many others). Point-to-multipoint includes \textbf{broadcast} (simultaneously to all nodes of the network or area) and \textbf{multicast} (simultaneously to a subset of them). For multicast there must be a way to say which subset, which is a problem in itself.
+    \item \term{simplex} (one direction only) or \term{duplex} (both directions). In class, \emph{full duplex} was added for channels that carry both directions \emph{at the same time} (beyond the slides: a duplex channel that carries one direction at a time, like a walkie-talkie, is \emph{half duplex});
+    \item \term{point-to-point} (a node is connected to a single other node) or \term{point-to-multipoint} (a node communicates with many others). Point-to-multipoint includes \term{broadcast} (simultaneously to all nodes of the network or area) and \term{multicast} (simultaneously to a subset of them). For multicast there must be a way to say which subset, which is a problem in itself.
 \end{itemize}
 
 \subsection{Why a network}
@@ -28,15 +28,15 @@ Two users can build a channel over a physical medium in a static, predefined con
 \begin{definition}[Network components]
 \leavevmode
 \begin{itemize}
-    \item \textbf{Terminals}: the interface to the end user; they encode information in a form suitable for transfer. The user is not necessarily a human: it can be a computer or a sensor.
+    \item \term[terminal]{Terminals}: the interface to the end user; they encode information in a form suitable for transfer. The user is not necessarily a human: it can be a computer or a sensor.
     \item \textbf{Links}: transfer one or more information flows between remote points; they implement the channels.
-    \item \textbf{Switching nodes}: use the transmission media to create communication channels according to user requests; they make reconfiguration possible.
+    \item \term[switching node]{Switching nodes}: use the transmission media to create communication channels according to user requests; they make reconfiguration possible.
 \end{itemize}
 \end{definition}
 
-A network is described geometrically by its \textbf{topology}: nodes (where the switching nodes sit) and branches (the links), i.e.\ a \textbf{graph}, so graph theory and its algorithms apply. Links are built over transmission media (free space, copper cables, optical fibres); medium and topology determine how much information a link can carry and with what quality. The first switching node a terminal meets is its \emph{access node}.
+A network is described geometrically by its \term{topology}: nodes (where the switching nodes sit) and branches (the links), i.e.\ a \textbf{graph}, so graph theory and its algorithms apply. Links are built over transmission media (free space, copper cables, optical fibres); medium and topology determine how much information a link can carry and with what quality. The first switching node a terminal meets is its \emph{access node}.
 
-\paragraph{Multiplexing.} Typically a single link implements several channels at once: this is \textbf{multiplexing}. It is needed because, between switching nodes, one channel per link would be far too little (one conversation at a time for a thousand users on each side), while one channel per possible pair would be wasteful: users do not all talk at the same time, so sharing part of the infrastructure is normal.
+\paragraph{Multiplexing.} Typically a single link implements several channels at once: this is \term{multiplexing}. It is needed because, between switching nodes, one channel per link would be far too little (one conversation at a time for a thousand users on each side), while one channel per possible pair would be wasteful: users do not all talk at the same time, so sharing part of the infrastructure is normal.
 
 \begin{remark}[Multiplexing and security]
 Multiplexing means that different users have access to the \emph{same piece of infrastructure} at the same time. If everything works they stay separated, but if something goes wrong one user may be able to listen to another's communication. With physically separate cables an eavesdropper must physically reach the cable and tap it. The lecturer recalled that physical hacking of the telephone network, opening street cabinets and connecting wires, was a real practice not long ago; as a student he attended a seminar by a phone hacker. Someone particularly sensitive to security should therefore ask whether their channel travels together with others, and if so try to keep it separate.
@@ -44,8 +44,8 @@ Multiplexing means that different users have access to the \emph{same piece of i
 
 \paragraph{Topologies.} Building a topology is a trade-off between the number of links and resilience (\cref{fig:net-topologies}):
 \begin{itemize}
-    \item \textbf{full mesh}: every node connected to every other. With $n$ nodes it needs $n(n-1)/2$ links, one per pair (\enquote{roughly $n^2$} in class), but offers many alternative paths: if a link breaks, traffic goes another way;
-    \item \textbf{star}: every node connected to one central switching node. Only $n$ links for $n$ nodes around the centre, the cheapest possible, but the least resilient: if a link breaks, that node is cut off (and if the centre fails, everybody is).
+    \item \term{full mesh}: every node connected to every other. With $n$ nodes it needs $n(n-1)/2$ links, one per pair (\enquote{roughly $n^2$} in class), but offers many alternative paths: if a link breaks, traffic goes another way;
+    \item \term[star topology]{star}: every node connected to one central switching node. Only $n$ links for $n$ nodes around the centre, the cheapest possible, but the least resilient: if a link breaks, that node is cut off (and if the centre fails, everybody is).
 \end{itemize}
 
 \begin{figure}[H]
@@ -104,19 +104,19 @@ Real networks are compromises driven by the assets. Near the terminals, where no
 As an example of the fragility of the access part, the lecturer told how, while repaving his garden the summer before, the workers cut a large telephone cable that was not where it was supposed to be: the surrounding buildings were left without Internet access for a couple of days, because the star-shaped access network had no alternative path. Digging regularly cuts cables nobody remembered were there.
 
 \begin{definition}[Hierarchical network]
-Networks are organised in levels: terminals are connected to \textbf{edge} (peripheral) nodes, edge nodes are connected through intermediate nodes, and long-distance interconnection goes through \textbf{transit} nodes, typically in a full mesh. The part near the users is the \textbf{access network}; the core is the \textbf{transit} or \textbf{transport network} (backbone), whose links multiplex many channels and are therefore more important than access links.
+Networks are organised in levels: terminals are connected to \term[edge node]{edge} (peripheral) nodes, edge nodes are connected through intermediate nodes, and long-distance interconnection goes through \textbf{transit} nodes, typically in a full mesh.\index{hierarchical network|idxmain} The part near the users is the \term{access network}; the core is the \textbf{transit} or \term[transit network]{transport network} (backbone)\index{backbone|idxmain}, whose links multiplex many channels and are therefore more important than access links.
 \end{definition}
 
 \subsection{What the network must do}
 
 The goal of the network is to allow communication
 \begin{itemize}
-    \item between any combination of terminals, at the users' will: \textbf{dynamic reconfiguration} of the infrastructure;
-    \item with acceptable \textbf{quality of service} (QoS), through resource allocation and control of the channel. A phone call that goes through but in which you cannot understand the other person is useless.
+    \item between any combination of terminals, at the users' will: \term{dynamic reconfiguration} of the infrastructure;
+    \item with acceptable \textbf{quality of service} (QoS),\acro{QoS}{Quality of Service} through resource allocation and control of the channel. A phone call that goes through but in which you cannot understand the other person is useless.
 \end{itemize}
 
 \begin{definition}[End-to-end channel and path]
-The \textbf{end-to-end channel} is the communication channel that lets the source reach the destination, built by joining sub-channels on the various links. It follows an \textbf{end-to-end path} through the network devices. The path is the geometric description (Bologna, then Florence, then Naples); the channel is the logical carrier of the information over that path.
+The \term{end-to-end channel} is the communication channel that lets the source reach the destination, built by joining sub-channels on the various links. It follows an \term{end-to-end path} through the network devices. The path is the geometric description (Bologna, then Florence, then Naples); the channel is the logical carrier of the information over that path.
 \end{definition}
 
 The lecturer's analogy: to go from Bologna to Modena, the path is essentially a straight line along the Via Emilia; but the channel is not unique, since you can drive on the Via Emilia, take the motorway, or the train, each with its own multiplexing logic, performance, and cost. Building an end-to-end channel raises several questions: who chooses the path (the caller, the callee, both, a third party, or the infrastructure manager regardless of what the users want), which resources are dedicated to it and how, which channels are connected to create it, and who actually sets it up. The answers are \emph{conventions}: what looks like a simple action (\enquote{I call my friend}) hides many choices that could, one day, be made differently.
@@ -125,25 +125,25 @@ The lecturer's analogy: to go from Bologna to Modena, the path is essentially a 
 Every network performs four functions:
 \begin{itemize}
     \item \textbf{transmission}: physical transfer of the signal, point-to-point or point-to-multipoint;
-    \item \textbf{switching}: forwarding information through nodes and links according to user requests; in the most general sense, finding the resources to implement the channels;
-    \item \textbf{signalling}: exchange of the information needed to manage the communication and the network itself, both \emph{user-to-network} and \emph{internal to the network};
-    \item \textbf{management}: keeping everything operational: reconfiguration after faults or structural changes, connection of new users, billing.
+    \item \term{switching}: forwarding information through nodes and links according to user requests; in the most general sense, finding the resources to implement the channels;
+    \item \term{signalling}: exchange of the information needed to manage the communication and the network itself, both \emph{user-to-network} and \emph{internal to the network};
+    \item \term[network management]{management}: keeping everything operational: reconfiguration after faults or structural changes, connection of new users, billing.
 \end{itemize}
 \end{definition}
 
 Signalling is unavoidable because the network is \emph{distributed}: what is decided in one place is not known a priori elsewhere, so it must be communicated. This is why networks rest on very precisely specified rules, i.e.\ \textbf{standards}. The lecturer called networking one of the few human activities where standards really work, since without them there is no network; by contrast, humanity has managed to invent about ten different ways of putting two pins into a power socket. Translators between different \enquote{languages} exist (interconnection gateways), but used extensively they make everything too complicated: large areas must behave the same way.
 
-\paragraph{The network cube.} User communications are only part of what travels across a network. Besides the \textbf{user (data) plane}, carrying the end users' flows, there is a \textbf{control plane} (network signalling) that controls what happens in the data plane; since it is itself distributed, it needs its own communication system. Behind both lies a \textbf{management plane} with the same structure: reconfigurations, failures, and economic aspects (billing). The lecturer stressed that in real networks the control part is smaller in traffic volume but \emph{larger in complexity} than the data part, and is often forgotten. Whether control traffic shares the same physical resources as user data, or travels separately, is one of the big design questions of modern networks.
+\paragraph{The network cube.} User communications are only part of what travels across a network.\index{network cube|idxmain} Besides the \term[user plane]{user (data) plane}, carrying the end users' flows, there is a \term{control plane} (network signalling) that controls what happens in the data plane; since it is itself distributed, it needs its own communication system. Behind both lies a \term{management plane} with the same structure: reconfigurations, failures, and economic aspects (billing). The lecturer stressed that in real networks the control part is smaller in traffic volume but \emph{larger in complexity} than the data part, and is often forgotten. Whether control traffic shares the same physical resources as user data, or travels separately, is one of the big design questions of modern networks.
 
 \begin{remark}[Beyond the slides: in-band signalling and phone phreaking]
-The telephone network gives a classic example of why sharing resources between control and data planes matters for security. In the 1960s and 1970s the North American long-distance network signalled \emph{in band}: a 2600\,Hz tone on the voice channel meant \enquote{trunk idle}. Since control information travelled on the same channel as the user's voice, anyone who could play that tone (and the dialling tones that followed) into the handset with a \enquote{blue box} could seize the trunk and place free calls. The fix was \emph{out-of-band} signalling on a separate network (common-channel signalling, later SS7), which users cannot reach from the voice channel.
+The telephone network gives a classic example of why sharing resources between control and data planes matters for security.\index{phone phreaking|idxmain} In the 1960s and 1970s the North American long-distance network signalled \emph{in band}:\index{in-band signalling} a 2600\,Hz tone on the voice channel meant \enquote{trunk idle}. Since control information travelled on the same channel as the user's voice, anyone who could play that tone (and the dialling tones that followed) into the handset with a \enquote{blue box}\index{blue box} could seize the trunk and place free calls. The fix was \emph{out-of-band} signalling on a separate network (common-channel signalling, later SS7),\acro{SS7}{Signalling System 7} which users cannot reach from the voice channel.
 \end{remark}
 
 \subsection{Circuit switching and packet switching}
 
-The two traditional switching techniques map onto the two big networks of our era, the telephone network and the Internet, but they are logical concepts that could be applied either way. The slides also name \textbf{message switching}, the technique of the telegraph network, next to packet switching; beyond the slides, it is the same idea applied to whole messages of any length, where packet switching cuts the information into blocks of bounded size. A circuit can carry analogue or digital information, messages and packets only digital.
+The two traditional switching techniques map onto the two big networks of our era, the telephone network and the Internet, but they are logical concepts that could be applied either way. The slides also name \term{message switching}, the technique of the telegraph network, next to packet switching; beyond the slides, it is the same idea applied to whole messages of any length, where packet switching cuts the information into blocks of bounded size. A circuit can carry analogue or digital information, messages and packets only digital.
 
-\paragraph{Circuit switching.} The network creates a dedicated end-to-end channel, the \textbf{circuit}, reserved for the exclusive use of the calling and called terminals for as long as they need it. The time frame is:
+\paragraph{Circuit switching.} The network creates a dedicated end-to-end channel, the \term[circuit switching]{circuit}, reserved for the exclusive use of the calling and called terminals for as long as they need it. The time frame is:
 \begin{enumerate}
     \item \textbf{set-up}: the caller signals the network what circuit it wants and with whom; the network must also signal the \emph{callee} (the phone rings). This causes an initial delay, the call set-up time;
     \item \textbf{communication}: the network \enquote{disappears} and behaves like a direct physical link; users just see their reserved channel;
@@ -151,9 +151,9 @@ The two traditional switching techniques map onto the two big networks of our er
 \end{enumerate}
 The lecturer pointed out that network-to-user signalling is often forgotten: communication is not always driven by the user who wants to talk, the user being called must be reachable too. If the phone does not ring, the network is useless, and the same holds for programs, sensors, and actuators.
 
-\paragraph{Packet switching.} The network never builds anything for the users: it takes what they give it and tries to deliver. A \textbf{packet} is a block of information that carries in its \textbf{header} all the information needed to deliver it, so user data and signalling travel together. Packets share resources on an availability basis; in overload periods they queue in the nodes. It works like the postal service: you post a letter and lose track of it until it appears in the recipient's letterbox.
+\paragraph{Packet switching.} The network never builds anything for the users: it takes what they give it and tries to deliver.\index{packet switching|idxmain} A \term{packet} is a block of information that carries in its \term[packet header]{header} all the information needed to deliver it, so user data and signalling travel together. Packets share resources on an availability basis; in overload periods they queue in the nodes. It works like the postal service: you post a letter and lose track of it until it appears in the recipient's letterbox.
 
-\Cref{fig:net-switching} puts the two techniques on the same time axis. Beyond the slides, it also shows why packets are delayed even in an empty network: a node sends a packet on only after receiving all of it (\emph{store and forward}), so every hop adds the time needed to transmit the packet, plus the time spent in the queue when the outgoing link is busy.
+\Cref{fig:net-switching} puts the two techniques on the same time axis. Beyond the slides, it also shows why packets are delayed even in an empty network: a node sends a packet on only after receiving all of it (\emph{store and forward}),\index{store and forward|idxmain} so every hop adds the time needed to transmit the packet, plus the time spent in the queue when the outgoing link is busy.
 
 \begin{figure}[H]
 \centering
@@ -209,7 +209,7 @@ The lecturer pointed out that network-to-user signalling is often forgotten: com
 A letter written on three sheets can be posted in one envelope or in three. In one envelope, the sheets share their fate: all lost or all delivered, all fast or all slow. In three envelopes, one may be lost and two arrive, one may arrive at once and the others later. Splitting information into packets brings exactly these quality-of-service problems, which someone must handle (whether a missing sheet matters depends on what was written on it).
 \end{example}
 
-The slides compare the two techniques through two kinds of transparency, which they do not define. A network is \textbf{time transparent} if it delivers the information with the timing the source gave it, i.e.\ with a constant delay, and \textbf{semantically transparent} if it delivers it without errors. \Cref{tab:net-switching} collects the pros and cons from the slides and from the lecturer's comments.
+The slides compare the two techniques through two kinds of transparency, which they do not define. A network is \term[time transparency]{time transparent} if it delivers the information with the timing the source gave it, i.e.\ with a constant delay, and \term[semantic transparency]{semantically transparent} if it delivers it without errors. \Cref{tab:net-switching} collects the pros and cons from the slides and from the lecturer's comments.
 
 \begin{table}[H]
 \centering

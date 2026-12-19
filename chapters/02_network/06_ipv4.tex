@@ -11,23 +11,23 @@ The lecture of 4 December opened the second big part of the module: the network 
 The Internet architecture puts \textbf{IP} at the network layer (layer 3), with \textbf{ICMP} beside it for control and \textbf{ARP} between it and the link layer; above it, the transport protocols \textbf{TCP} and \textbf{UDP} (layer 4) and the applications (e-mail, FTP, Telnet, web, \dots). The link and physical layers are not specified by the Internet architecture: IP runs over Ethernet, Wi-Fi, and anything else.
 
 \begin{definition}[IPv4, RFC 791]
-The Internet Protocol, version 4:
+The Internet Protocol, version 4:\acro[IP (protocol)]{IP}{Internet Protocol}\index{IPv4|idxmain}
 \begin{itemize}
-    \item operates over packet switching in \textbf{connectionless} mode;
-    \item transmits packets, called \textbf{datagrams}, from source to destination across heterogeneous networks;
+    \item operates over packet switching in \term{connectionless} mode;
+    \item transmits packets, called \term[datagram]{datagrams}, from source to destination across heterogeneous networks;
     \item identifies hosts and routers with fixed-length addresses, grouped into IP networks (\cref{sec:net-forwarding});
     \item fragments and reassembles datagrams when needed;
-    \item provides a \textbf{best-effort} service: no mechanism increases the reliability of the end-to-end path, and there is no flow control or sequence control (no ARQ, automatic repeat request). Reliability, if needed, is left to higher layers (TCP).
+    \item provides a \term[best-effort service]{best-effort} service: no mechanism increases the reliability of the end-to-end path, and there is no flow control or sequence control (no ARQ, automatic repeat request).\acro{ARQ}{Automatic Repeat Request} Reliability, if needed, is left to higher layers (TCP).
 \end{itemize}
 \end{definition}
 
 The name \emph{datagram} was built after \emph{telegram}: the service is meant to behave like the old telegraph system, each message sent on its own, with no control of its delivery. On the way from one end host to the other, IP must solve two problems: find the end-to-end path (\cref{sec:net-forwarding}) and manage to use it, which is where fragmentation comes in.
 
-IPv4 addresses are 32 bits, written in dotted decimal notation (\cref{sec:net-addressing}). The theoretical maximum is $2^{32} = 4{,}294{,}967{,}296$ addresses, but the usable number is much lower. They are allocated by IANA to the Regional Internet Registries (RIRs).
+IPv4 addresses are 32 bits, written in dotted decimal notation (\cref{sec:net-addressing}). The theoretical maximum is $2^{32} = 4{,}294{,}967{,}296$ addresses, but the usable number is much lower. They are allocated by IANA to the Regional Internet Registries (RIRs).\acro{RIR}{Regional Internet Registry}
 
 \subsection{The header}
 
-\paragraph{Reading a header.} On the wire a packet is just a stream of bits, with nothing that shows where it starts, where it ends, or where one part of the header gives way to the next: a receiver needs a parser that knows the structure. Headers are printed as rows of 32 bits (\cref{fig:net-ipv4-header}) only because that is easier for humans to read; the bit after the end of one row is the first of the next. The \textbf{Version} comes first, as in most protocols with several versions in use at the same time: from the first few bits the receiver learns which version the packet follows, and therefore how to parse the rest, since header formats differ from one version to the next (compare IPv6, \cref{sec:net-ipv6}). Options are rare and were not discussed in class; without them the header is five 32-bit words, 20 bytes.
+\paragraph{Reading a header.} On the wire a packet is just a stream of bits, with nothing that shows where it starts, where it ends, or where one part of the header gives way to the next: a receiver needs a parser that knows the structure.\index{IPv4!header|idxmain} Headers are printed as rows of 32 bits (\cref{fig:net-ipv4-header}) only because that is easier for humans to read; the bit after the end of one row is the first of the next. The \textbf{Version} comes first, as in most protocols with several versions in use at the same time: from the first few bits the receiver learns which version the packet follows, and therefore how to parse the rest, since header formats differ from one version to the next (compare IPv6, \cref{sec:net-ipv6}). Options are rare and were not discussed in class; without them the header is five 32-bit words, 20 bytes.
 
 \begin{figure}[H]
 \centering
@@ -53,27 +53,27 @@ IPv4 addresses are 32 bits, written in dotted decimal notation (\cref{sec:net-ad
 \label{fig:net-ipv4-header}
 \end{figure}
 
-The fields (the protocol control information, PCI):
+The fields (the protocol control information, PCI):\acro{PCI}{Protocol Control Information}
 \begin{itemize}
-    \item \textbf{Version}: the header format, 4 for IPv4.
-    \item \textbf{IHL} (Internet Header Length): header length in 32-bit words; minimum 5 (20 bytes).
-    \item \textbf{Type of Service}: the requested type of service, also used as a sort of priority; today redefined as DSCP + ECN (RFC 2474, RFC 3168).
-    \item \textbf{Total Length}: length of the whole datagram in bytes; at most 65535, though not every implementation handles that size.
-    \item \textbf{Identification}: a value that associates the fragments of the same datagram. In class: 16 bits chosen at random whenever a datagram is created, a sort of name of the datagram, copied into all its fragments (see the remark below).
-    \item \textbf{Flags}: bit 0 always 0; bit 1 \textbf{DF} (Don't Fragment: 0 = fragmentation allowed, 1 = not allowed); bit 2 \textbf{MF} (More Fragments: 0 = last fragment, 1 = more follow).
-    \item \textbf{Fragment Offset}: position of this fragment in the original datagram, as a distance from the start in units of 64 bits (8 bytes).
-    \item \textbf{TTL} (Time To Live): the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram. The lecturer's example: starting from 10, the TTL becomes 9 at the first node, then 8, 7, \dots; a datagram that never reaches its destination, because of some error, is killed instead of travelling forever (and the node that kills it tells the source with an ICMP Time Exceeded message, \cref{sec:net-icmp-dhcp-nat}).
-    \item \textbf{Protocol}: the higher-layer protocol of the payload (beyond the slides: 1 = ICMP, 6 = TCP, 17 = UDP).
-    \item \textbf{Header Checksum}: error check on the header only, recomputed by every node, since the TTL changes. The header is what must be correct: an error in the address bits would send the datagram where it is not supposed to go.
+    \item \term[IPv4!version]{Version}: the header format, 4 for IPv4.
+    \item \textbf{IHL} (Internet Header Length):\acro{IHL}{Internet Header Length} header length in 32-bit words; minimum 5 (20 bytes).
+    \item \term[IPv4!type of service]{Type of Service}: the requested type of service, also used as a sort of priority; today redefined as DSCP + ECN (RFC 2474, RFC 3168).
+    \item \term[IPv4!total length]{Total Length}: length of the whole datagram in bytes; at most 65535, though not every implementation handles that size.
+    \item \term[IPv4!identification]{Identification}: a value that associates the fragments of the same datagram. In class: 16 bits chosen at random whenever a datagram is created, a sort of name of the datagram, copied into all its fragments (see the remark below).
+    \item \term[IPv4!flags]{Flags}: bit 0 always 0; bit 1 \textbf{DF} (Don't Fragment: 0 = fragmentation allowed, 1 = not allowed);\acro{DF}{Don't Fragment} bit 2 \textbf{MF} (More Fragments: 0 = last fragment, 1 = more follow).\acro{MF}{More Fragments}
+    \item \term[IPv4!fragment offset]{Fragment Offset}: position of this fragment in the original datagram, as a distance from the start in units of 64 bits (8 bytes).
+    \item \textbf{TTL} (Time To Live):\index{TTL} the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram. The lecturer's example: starting from 10, the TTL becomes 9 at the first node, then 8, 7, \dots; a datagram that never reaches its destination, because of some error, is killed instead of travelling forever (and the node that kills it tells the source with an ICMP Time Exceeded message, \cref{sec:net-icmp-dhcp-nat}).
+    \item \term[IPv4!protocol field]{Protocol}: the higher-layer protocol of the payload (beyond the slides: 1 = ICMP, 6 = TCP, 17 = UDP).
+    \item \term[IPv4!header checksum]{Header Checksum}: error check on the header only, recomputed by every node, since the TTL changes. The header is what must be correct: an error in the address bits would send the datagram where it is not supposed to go.
     \item \textbf{Source} and \textbf{Destination Address}.
-    \item \textbf{Options}: related to the transfer (route recording, security mechanisms), hence of variable length; \textbf{Padding} makes the header length a multiple of 32 bits.
+    \item \term[IPv4!options]{Options}: related to the transfer (route recording, security mechanisms), hence of variable length; \textbf{Padding} makes the header length a multiple of 32 bits.
 \end{itemize}
 
 In the lecturer's summary, the IPv4 header provides three main functions: \textbf{addressing} (source and destination), \textbf{fragmentation} (adapting the datagram size along the path), and \textbf{control} (the TTL removes packets that are not reaching their destination, mitigating malfunctions such as routing loops, and the header checksum detects errors in the header).
 
 \subsection{Fragmentation}
 
-The maximum payload a layer-2 frame can carry depends on the technology: the \textbf{MTU} (Maximum Transmission Unit), in bytes (1500 for Ethernet). As the lecturer put it, the MTU is the largest packet the layer-2 technology can carry, leaving aside its own header: the limit applies to the IP header plus the data. A datagram created on a network with a large MTU may have to cross one with a smaller MTU; in principle any node connected to different layer-2 technologies faces this problem. Link technologies are tailored to their links and stay independent of the layers above, so their MTUs vary a lot, and a source cannot know in advance whether its datagram will arrive intact: it must assume that fragmentation may happen.
+The maximum payload a layer-2 frame can carry depends on the technology: the \textbf{MTU} (Maximum Transmission Unit),\acro{MTU}{Maximum Transmission Unit} in bytes (1500 for Ethernet). As the lecturer put it, the MTU is the largest packet the layer-2 technology can carry, leaving aside its own header: the limit applies to the IP header plus the data. A datagram created on a network with a large MTU may have to cross one with a smaller MTU; in principle any node connected to different layer-2 technologies faces this problem. Link technologies are tailored to their links and stay independent of the layers above, so their MTUs vary a lot, and a source cannot know in advance whether its datagram will arrive intact: it must assume that fragmentation may happen.\index{fragmentation|idxmain}
 
 His first example: an Ethernet frame is at most 1514 bytes, 14 of header and 1500 of payload. At the home gateway, where the LAN meets the wide-area link to the Internet, the limit might be 800 bytes: the datagram must be split into two smaller ones, each with a copy of the header carrying the same source and destination address, so that both still travel to the same place and the destination can glue the data back together in the right order. (Precisely: 1514 bytes count the Ethernet header but not the 4-byte FCS; with it, the maximum is the 1518 bytes of \cref{fig:net-eth-frame}. The MTU is 1500 either way.)
 
@@ -91,7 +91,7 @@ The datagram's data are virtually divided into 8-byte blocks, numbered from 0; e
 
 \paragraph{The More Fragments flag.} In networking a flag is a one-bit message, true or false. MF = 1 means \enquote{a piece of a fragmented datagram, not the last}. MF = 0 means either a datagram that was never fragmented (then the offset is 0) or, if the offset is not 0, the last piece of one. A receiver still missing the piece with MF = 0 knows that something has yet to arrive.
 
-\paragraph{Reassembly.} IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received. Fragments of the same datagram share \emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete. Asked in class how a receiver knows it has everything, the lecturer summed up the roles: the identification says which pieces belong together, the offsets give their order, and MF says which piece is the last; with the Total Length of each piece the count is complete. (Precisely: a fragment's Total Length is the length of that fragment only. The size of the original data becomes known when the last fragment arrives: its offset times 8, plus its data length; add one header for the size of the original datagram.)
+\paragraph{Reassembly.} IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received.\index{reassembly|idxmain} Fragments of the same datagram share \emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete. Asked in class how a receiver knows it has everything, the lecturer summed up the roles: the identification says which pieces belong together, the offsets give their order, and MF says which piece is the last; with the Total Length of each piece the count is complete. (Precisely: a fragment's Total Length is the length of that fragment only. The size of the original data becomes known when the last fragment arrives: its offset times 8, plus its data length; add one header for the size of the original datagram.)
 
 \begin{example}[Offset computation, worked in class]
 A datagram with a 20-byte header and 80 bytes of data (offset 0) reaches node X, whose outgoing link has an MTU of 64 bytes (512 bits). At most $64 - 20 = 44$ data bytes fit, rounded down to a multiple of 8: 40. Node X sends two fragments of $20 + 40 = 60$ bytes, with offsets 0 and $40/8 = 5$; the first has MF = 1, the second MF = 0 (\cref{fig:net-frag-example}).
@@ -158,18 +158,18 @@ Every split costs one more 20-byte header, and the receiver reassembles 2284 byt
 \begin{remark}[Fragmentation and security]
 The lecturer's reason for spending an hour on fragmentation: most \emph{tunnelling} technologies add a header or other information to every packet, which changes its size and often requires fragmentation (the VXLAN link of the realistic example is one). That hurts performance, and so it is a subtle way to change the behaviour of a network; Cerroni will return to it later in the module. What to remember is that the problem exists.
 
-Beyond the slides. Fragments are a classic tool for attacks and evasion:
+Beyond the slides. Fragments are a classic tool for attacks and evasion:\index{fragmentation attack|idxmain}
 \begin{itemize}
-    \item fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \emph{Teardrop} attack);
+    \item fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \emph{Teardrop} attack);\index{Teardrop attack|idxmain}
     \item overlapping fragments with inconsistent content are used to evade firewalls and intrusion detection systems, which may reassemble differently from the target host;
     \item tiny fragments can split the TCP header across two fragments: the ports are always in the first one, but the flags (SYN, ACK) end up in the second, where a filter that inspects only the first fragment does not see them (RFC 1858);
     \item holding incomplete datagrams consumes the receiver's memory.
 \end{itemize}
 Modern systems drop overlapping fragments, and IPv6 forbids them.
 
-The Identification field has a security history of its own. RFC 791 does not ask for randomness, only for a value unique to that source, destination and protocol while the datagram may still be in the network, and many older stacks simply incremented a global counter for every datagram they sent. Anyone could then probe a host twice and learn from the difference how many datagrams it had sent in between, the basis of the \emph{idle scan}, a port scan bounced off an idle third host so that the target never sees the attacker's address. Modern stacks randomise the value or keep a separate counter per destination, closer to the lecturer's description.
+The Identification field has a security history of its own. RFC 791 does not ask for randomness, only for a value unique to that source, destination and protocol while the datagram may still be in the network, and many older stacks simply incremented a global counter for every datagram they sent. Anyone could then probe a host twice and learn from the difference how many datagrams it had sent in between, the basis of the \emph{idle scan},\index{idle scan|idxmain} a port scan bounced off an idle third host so that the target never sees the attacker's address. Modern stacks randomise the value or keep a separate counter per destination, closer to the lecturer's description.
 
-Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}), relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
+Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\emph{path MTU discovery}),\index{path MTU discovery|idxmain} relying on ICMP \enquote{fragmentation needed} messages (\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\cref{sec:net-ipv6}).
 \end{remark}
 
 \begin{summary}

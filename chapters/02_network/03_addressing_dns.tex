@@ -11,24 +11,24 @@ Many addressing schemes coexist, for different users: symbolic names, easy to re
 \subsection{Identifiers and locators, global and local}
 
 \begin{definition}[Identifier and locator]
-An \textbf{identifier} uniquely identifies a network resource: it says \emph{who}. A \textbf{locator} identifies the network location of the resource: it says \emph{where}. On the Internet the slides contrast the Uniform Resource Identifier (URI), an identifier, with the Uniform Resource Locator (URL), a locator. (Strictly, RFC 3986 makes URLs a subset of URIs, those that also say where the resource is; pure identifiers are URNs.)
+An \term{identifier} uniquely identifies a network resource: it says \emph{who}. A \term{locator} identifies the network location of the resource: it says \emph{where}. On the Internet the slides contrast the Uniform Resource Identifier (URI),\acro{URI}{Uniform Resource Identifier} an identifier, with the Uniform Resource Locator (URL),\acro{URL}{Uniform Resource Locator} a locator. (Strictly, RFC 3986 makes URLs a subset of URIs, those that also say where the resource is; pure identifiers are URNs.)
 \end{definition}
 
 It is exactly as in real life: the Italian tax code (\emph{codice fiscale}) says who you are, your home address says where you live. Which one a service needs depends on its purpose:
 \begin{itemize}
-    \item \textbf{mobility}: the terminal moves from one network section to another, so its locator changes; to reach a person wherever they are, an identifier is needed;
-    \item \textbf{multi-homing}: a terminal connected to several networks at once has several locators, but is logically one identifier. A phone with Wi-Fi and mobile data both active is, for the network, in two places at once.
+    \item \term{mobility}: the terminal moves from one network section to another, so its locator changes; to reach a person wherever they are, an identifier is needed;
+    \item \term{multi-homing}: a terminal connected to several networks at once has several locators, but is logically one identifier. A phone with Wi-Fi and mobile data both active is, for the network, in two places at once.
 \end{itemize}
 Some services map identifiers to locators automatically. In voice over IP, a location service answers \enquote{I want to talk with Franco Callegati} with \enquote{he is now on the University of Bologna Wi-Fi}; mobile phones rely on the same kind of function to receive calls wherever they are.
 
 \begin{definition}[Global and local address]
-A \textbf{global} address is valid throughout the network, so it must be unique, assigned by an addressing authority that guarantees there are no duplicates. A \textbf{local} address is valid only within a subset of the network (inside one terminal, or in one network domain), so it can be reused, and its authority can be local, without a global view.
+A \term[global address]{global} address is valid throughout the network, so it must be unique, assigned by an addressing authority that guarantees there are no duplicates. A \term[local address]{local} address is valid only within a subset of the network (inside one terminal, or in one network domain), so it can be reused, and its authority can be local, without a global view.
 \end{definition}
 \enquote{Viale Garibaldi 3} probably exists in every Italian city: it is a local address, meaningful only if you know which city you are in. Adding the city and postcode makes it global.
 
 \subsection{Addresses at each layer}
 
-Applications are local to the terminal, so some components of an address are local (the port number, the file-system path), while the host must be identified over the whole Internet, so part of the address must be global (the IP address). A URL is a \textbf{multi-layer address} that matches the network layers:
+Applications are local to the terminal, so some components of an address are local (the port number, the file-system path), while the host must be identified over the whole Internet, so part of the address must be global (the IP address). A URL is a \term{multi-layer address} that matches the network layers:
 \begin{center}
 \texttt{http://deisnet.deis.unibo.it:8080/prova/prova.html}
 \end{center}
@@ -40,19 +40,19 @@ Applications are local to the terminal, so some components of an address are loc
 \end{itemize}
 The whole URL is a locator; inside it, global and local addresses, locators and identifiers sit side by side.
 
-\paragraph{Transport: the port number.} A local address of 16 bits (0 to 65535). Each transport protocol has its own port space: TCP port 80 and UDP port 80 are different (RTP and RTCP, for real-time media, use UDP ports). Written as a plain decimal number.
+\paragraph{Transport: the port number.} A local address of 16 bits (0 to 65535).\index{port number|idxmain} Each transport protocol has its own port space: TCP port 80 and UDP port 80 are different (RTP and RTCP, for real-time media, use UDP ports). Written as a plain decimal number.
 
-\paragraph{Network: the IP address.} A fixed-size global address: 32 bits in IPv4 (about $4.3 \times 10^9$ addresses), written in \emph{dotted decimal} notation, one decimal number per byte:
+\paragraph{Network: the IP address.} A fixed-size global address:\index{IP address|idxmain} 32 bits in IPv4 (about $4.3 \times 10^9$ addresses), written in \emph{dotted decimal} notation,\index{dotted decimal notation} one decimal number per byte:
 \[
 \texttt{10001001 11001100 11010100 00000001} \;=\; \texttt{137.204.212.1},
 \]
 and 128 bits in IPv6 (about $3.4 \times 10^{38}$ addresses), written as eight groups of four hexadecimal digits, e.g.\ \texttt{2001:0db8:0000:0000:0000:0000:1428:57ab} (\cref{sec:net-ipv6}). The module mostly uses IPv4, the most widespread.
 
 \begin{remark}[An IP address belongs to an interface]
-IP addresses are given to \textbf{network interfaces}, not to hosts: the IP address is not a host identifier but a host \emph{locator} on a particular network. A host with two or more interfaces (multi-homed) has two or more IP addresses, and a router interconnecting $N$ networks has $N$ interfaces and $N$ IP addresses, one per interface.
+IP addresses are given to \term[network interface]{network interfaces}, not to hosts: the IP address is not a host identifier but a host \emph{locator} on a particular network. A host with two or more interfaces (multi-homed) has two or more IP addresses, and a router interconnecting $N$ networks has $N$ interfaces and $N$ IP addresses, one per interface.
 \end{remark}
 
-\paragraph{Link: the MAC address.} LAN technologies address the network cards with a \textbf{MAC address} of 48 bits (6 bytes), written in hexadecimal, e.g.\ \texttt{00-60-b0-78-e8-fd}; its structure is described in \cref{sec:net-lan}. The MAC address is technology dependent (it may be absent, depending on the link technology) and bound to manufacturing; the IP address is logical, an abstraction over physical addressing and the basis of a general forwarding strategy. Why we need both is explained in \cref{subsec:net-arp}.
+\paragraph{Link: the MAC address.} LAN technologies address the network cards with a \term{MAC address}\acro[MAC (link layer)]{MAC}{Media Access Control} of 48 bits (6 bytes), written in hexadecimal, e.g.\ \texttt{00-60-b0-78-e8-fd}; its structure is described in \cref{sec:net-lan}. The MAC address is technology dependent (it may be absent, depending on the link technology) and bound to manufacturing; the IP address is logical, an abstraction over physical addressing and the basis of a general forwarding strategy. Why we need both is explained in \cref{subsec:net-arp}.
 
 Why so many addresses? Because each level tells the network something different (\cref{tab:net-addresses}): that \emph{this} computer wants to reach \emph{that} one (network layer), that \emph{this} application wants to talk with \emph{that} application (transport layer), and what must happen on \emph{this} particular link (link layer). All of them are just bits; the decimal and hexadecimal notations exist only for humans (for the hexadecimal of MAC addresses, the lecturer said, there is no reason other than historical convention).
 
@@ -76,7 +76,7 @@ In class the lecturer also classified them. Well-known port numbers are \emph{id
 \subsection{Flows}
 
 \begin{definition}[Flow]
-Packets belong to the same \textbf{traffic flow} if they share four addresses: source IP, destination IP, source transport port, destination transport port, plus the transport protocol (the \textbf{5-tuple}). An (IP address, port) pair is an \textbf{endpoint}. If at least one of the numbers differs, the flow is a different one. The slides treat the two directions of a connection together, with the endpoints swapped; flow-monitoring tools such as NetFlow count each direction as a separate flow.
+Packets belong to the same \term[flow]{traffic flow} if they share four addresses: source IP, destination IP, source transport port, destination transport port, plus the transport protocol (the \term{5-tuple}). An (IP address, port) pair is an \term{endpoint}. If at least one of the numbers differs, the flow is a different one. The slides treat the two directions of a connection together, with the endpoints swapped; flow-monitoring tools such as NetFlow count each direction as a separate flow.
 \end{definition}
 
 \begin{example}[Three flows to one server]
@@ -102,7 +102,7 @@ The lecturer drew two conclusions. First, the final goal of addressing is to kee
 In the telephone network two assumptions hold: the phone rings, and the person who hears it knows that a call is coming. Humans are always \enquote{listening}. In computing this is not true: a program stored on disk receives nothing; it can receive a message only while it runs as a \emph{process}. The caller can simply start its program when it needs it (you open the browser to read a web page), but the callee cannot know in advance that someone will call. So a program that wants to be called must be \emph{activated in advance} and wait.
 
 \begin{definition}[Server and client]
-A \textbf{server} is an application that is available to be contacted by others to fulfil a task. It usually runs in the background and sends nothing until a client contacts it. A \textbf{client} is an application that calls a server to fulfil a task; it is activated when needed.
+A \term{server} is an application that is available to be contacted by others to fulfil a task. It usually runs in the background and sends nothing until a client contacts it. A \term{client} is an application that calls a server to fulfil a task; it is activated when needed.
 \end{definition}
 
 \begin{remark}[Server does not mean big]
@@ -112,17 +112,17 @@ In networking terms, the only difference is who waits and who calls. A temperatu
 To create a flow towards a server, a client needs four numbers. Its own address and port it knows (it picks a free port); it must find the server's \textbf{IP address} and \textbf{port}. The user provides only the name of the server and the type of application, so:
 \begin{itemize}
     \item the port depends statically on the application (or must be told to the user);
-    \item the IP address is obtained from a \textbf{directory service} that translates names into addresses.
+    \item the IP address is obtained from a \term{directory service} that translates names into addresses.
 \end{itemize}
 The lecturer compared it to the phone: as children we knew 20 or 30 numbers by heart, today nobody remembers numbers, not even their own, because the contacts app translates names into numbers.
 
 \subsection{Port numbers}
 
-Port numbers for servers are fixed by a public, essentially static \enquote{phone book}, maintained by the \textbf{IANA} (Internet Assigned Numbers Authority), which manages the numbering spaces of the Internet. The ranges are defined in RFC 6335:
+Port numbers for servers are fixed by a public, essentially static \enquote{phone book}, maintained by the \textbf{IANA} (Internet Assigned Numbers Authority),\acro{IANA}{Internet Assigned Numbers Authority} which manages the numbering spaces of the Internet. The ranges are defined in RFC 6335:
 \begin{itemize}
-    \item \textbf{system ports} (well-known ports), 0--1023, assigned by IANA via IETF review or IESG approval;
-    \item \textbf{user ports} (registered ports), 1024--49151, assigned by IANA via expert review;
-    \item \textbf{dynamic and/or private ports}, 49152--65535, never assigned: the \emph{ephemeral} ports chosen by clients.
+    \item \term[well-known port]{system ports} (well-known ports), 0--1023, assigned by IANA via IETF review or IESG approval;
+    \item \term[registered port]{user ports} (registered ports), 1024--49151, assigned by IANA via expert review;
+    \item \term[ephemeral port]{dynamic and/or private ports}, 49152--65535, never assigned: the \emph{ephemeral} ports chosen by clients.
 \end{itemize}
 
 \begin{remark}[Port ranges: two precisions]
@@ -154,7 +154,7 @@ Port & Transport & Protocol & Service \\
 \end{table}
 
 \begin{warning}[A non-standard port hides nothing]
-Beyond the slides. On an unusual port a server is out of the way of ordinary clients, not of attackers. A port scan tries all 65536 ports of a host in a few minutes at most, and Internet-wide scanners probe the whole IPv4 address space all the time. Moving a service to an unusual port (SSH away from 22, say) reduces the noise in the logs; it does not protect the service.
+Beyond the slides. On an unusual port a server is out of the way of ordinary clients, not of attackers. A port scan\index{port scan} tries all 65536 ports of a host in a few minutes at most, and Internet-wide scanners probe the whole IPv4 address space all the time. Moving a service to an unusual port (SSH away from 22, say) reduces the noise in the logs; it does not protect the service.
 \end{warning}
 
 \subsection{The Domain Name System}
@@ -162,10 +162,10 @@ Beyond the slides. On an unusual port a server is out of the way of ordinary cli
 For host names a static list is impossible. The port number is a local address, reused in every computer; the IP address is a locator and therefore intrinsically \emph{global}. Either one poor soul keeps track of all the names and numbers on Earth, or the job is split: each organisation manages its own names. The result is a \textbf{distributed} database.
 
 \begin{definition}[DNS]
-The \textbf{Domain Name System} is a hierarchical, distributed directory service. The name space is divided into non-overlapping zones called \textbf{domains}; each domain has a primary name server (and some back-ups) that knows the names and numbers of the hosts in that domain, a small subset of the whole Internet.
+The \textbf{Domain Name System}\acro{DNS}{Domain Name System} is a hierarchical, distributed directory service. The name space is divided into non-overlapping zones called \term[domain]{domains}; each domain has a primary name server (and some back-ups) that knows the names and numbers of the hosts in that domain, a small subset of the whole Internet.
 \end{definition}
 
-Names form a tree under the root (\cref{fig:net-dns-tree}): top-level domains (\texttt{edu}, \texttt{com}, \texttt{net}, \texttt{it}, \texttt{uk}, \dots), then second-level domains (\texttt{unibo} under \texttt{it}), then departments or sites, down to single computers. A host's name lists the labels from the leaf to the root, separated by dots: \texttt{deis174.deis.unibo.it} is host \texttt{deis174} in domain \texttt{deis} (the former Department of Electronics, since split into two departments) of \texttt{unibo} under \texttt{it}.
+Names form a tree under the root (\cref{fig:net-dns-tree}): top-level domains\index{top-level domain|idxmain} (\texttt{edu}, \texttt{com}, \texttt{net}, \texttt{it}, \texttt{uk}, \dots), then second-level domains (\texttt{unibo} under \texttt{it}), then departments or sites, down to single computers. A host's name lists the labels from the leaf to the root, separated by dots: \texttt{deis174.deis.unibo.it} is host \texttt{deis174} in domain \texttt{deis} (the former Department of Electronics, since split into two departments) of \texttt{unibo} under \texttt{it}.
 
 \begin{figure}[H]
 \centering
@@ -212,12 +212,12 @@ Names form a tree under the root (\cref{fig:net-dns-tree}): top-level domains (\
 \label{fig:net-dns-tree}
 \end{figure}
 
-Beyond the slides, on the vocabulary: a \emph{domain} is a whole subtree of names (everything that ends in \texttt{unibo.it}), while a \textbf{zone} is the part of a domain that one organisation manages itself, after \emph{delegating} some subdomains to others (\texttt{unibo.it} without \texttt{deis.unibo.it}, if the department runs its own servers). The name servers that hold the data of a zone are \textbf{authoritative} for it.
+Beyond the slides, on the vocabulary: a \emph{domain} is a whole subtree of names (everything that ends in \texttt{unibo.it}), while a \term{zone} is the part of a domain that one organisation manages itself, after \emph{delegating} some subdomains to others (\texttt{unibo.it} without \texttt{deis.unibo.it}, if the department runs its own servers). The name servers that hold the data of a zone are \term[authoritative name server]{authoritative} for it.
 
-\paragraph{Resolution.} The software that converts names into addresses is the \textbf{name resolver}, part of the operating system. It must know the IP address of the local name server (configured by hand or automatically, by DHCP, \cref{sec:net-icmp-dhcp-nat}), and may also hold static mappings in the \textbf{hosts file} (\texttt{/etc/hosts} on Linux). When an application needs an address, it calls the resolver, which asks the local name server. That server may not know \texttt{www.cs.ucla.edu}, but it must know how to reach the top of the hierarchy. Two strategies (\cref{fig:net-dns}):
+\paragraph{Resolution.} The software that converts names into addresses is the \term[DNS!resolver]{name resolver}, part of the operating system. It must know the IP address of the local name server (configured by hand or automatically, by DHCP, \cref{sec:net-icmp-dhcp-nat}), and may also hold static mappings in the \term{hosts file} (\texttt{/etc/hosts} on Linux). When an application needs an address, it calls the resolver, which asks the local name server. That server may not know \texttt{www.cs.ucla.edu}, but it must know how to reach the top of the hierarchy. Two strategies (\cref{fig:net-dns}):
 \begin{itemize}
-    \item \textbf{recursive}: each server asks the next one down on the client's behalf (\texttt{.edu}, then \texttt{.ucla.edu}, then \texttt{.cs.ucla.edu}) and the answer travels back along the chain;
-    \item \textbf{iterative}: a server that does not know the answer replies with a referral (\enquote{I don't know, ask \texttt{ucla.edu}}), and the local server asks the next one itself, until it reaches the authoritative server of the target's domain.
+    \item \term[recursive resolution]{recursive}: each server asks the next one down on the client's behalf (\texttt{.edu}, then \texttt{.ucla.edu}, then \texttt{.cs.ucla.edu}) and the answer travels back along the chain;
+    \item \term[iterative resolution]{iterative}: a server that does not know the answer replies with a referral (\enquote{I don't know, ask \texttt{ucla.edu}}), and the local server asks the next one itself, until it reaches the authoritative server of the target's domain.
 \end{itemize}
 In class the difference was presented as a matter of performance and load: with recursion the load concentrates on the upper servers, with iteration it is shared. Domains may use either; the result is the same.
 
@@ -270,31 +270,31 @@ In class the difference was presented as a matter of performance and load: with 
 \end{figure}
 
 \begin{remark}[How resolution works today]
-Beyond the slides. In today's Internet the two strategies are combined in a fixed way. The host's stub resolver sends a \emph{recursive} query to its local (recursive) resolver, which then resolves the name \emph{iteratively}: it starts from a root server and follows the referrals through the top-level domain down to the authoritative server. There are 13 root server names, \texttt{a.root-servers.net} to \texttt{m.root-servers.net}, each answered by many machines around the world; their addresses are preconfigured in every resolver. Root and top-level-domain servers do not perform recursion for others: they would be overloaded, and a server that fetches answers on behalf of anyone is an easier target for abuse.
+Beyond the slides. In today's Internet the two strategies are combined in a fixed way. The host's stub resolver sends a \emph{recursive} query to its local (recursive) resolver, which then resolves the name \emph{iteratively}: it starts from a root server and follows the referrals through the top-level domain down to the authoritative server. There are 13 root server names,\index{root server|idxmain} \texttt{a.root-servers.net} to \texttt{m.root-servers.net}, each answered by many machines around the world; their addresses are preconfigured in every resolver. Root and top-level-domain servers do not perform recursion for others: they would be overloaded, and a server that fetches answers on behalf of anyone is an easier target for abuse.
 \end{remark}
 
 \begin{remark}[What a DNS answer contains]
-Beyond the slides. An answer is a list of \emph{resource records}, each with a name, a type, a time-to-live (TTL) and a value. The types that come up in these notes: \texttt{A}, the IPv4 address of a name, and \texttt{AAAA}, its IPv6 address; \texttt{CNAME}, an alias for another name; \texttt{NS}, the name servers of a zone (a referral is a set of NS records, with the addresses of those servers); \texttt{MX}, the mail servers of a domain; \texttt{TXT}, free text. A query and its answer are normally one UDP packet each, to and from port 53; TCP port 53 is used when an answer is too large and to copy whole zones between servers.
+Beyond the slides. An answer is a list of \emph{resource records},\index{resource record|idxmain} each with a name, a type, a time-to-live (TTL)\acro{TTL}{Time to Live} and a value. The types that come up in these notes: \texttt{A}, the IPv4 address of a name, and \texttt{AAAA}, its IPv6 address; \texttt{CNAME}, an alias for another name; \texttt{NS}, the name servers of a zone (a referral is a set of NS records, with the addresses of those servers); \texttt{MX}, the mail servers of a domain; \texttt{TXT}, free text. A query and its answer are normally one UDP packet each, to and from port 53; TCP port 53 is used when an answer is too large and to copy whole zones between servers.
 \end{remark}
 
-\paragraph{Caching.} Resolving every name every time would be slow, so answers are kept in a cache for a while (beyond the slides: each record for its TTL, set by the administrator of its zone; referrals are cached too, so a busy resolver rarely has to start again from the top). A second request for the same name shortly afterwards is answered locally without any traffic. The lecturer noted that this is a recurring pattern: clients are typically \emph{stateless}, they know nothing when they start, so they must retrieve information at every level (names via DNS, MAC addresses via ARP, \cref{subsec:net-arp}), and caching that information in local tables is common sense.
+\paragraph{Caching.} Resolving every name every time would be slow, so answers are kept in a cache\index{DNS!caching|idxmain} for a while (beyond the slides: each record for its TTL, set by the administrator of its zone; referrals are cached too, so a busy resolver rarely has to start again from the top). A second request for the same name shortly afterwards is answered locally without any traffic. The lecturer noted that this is a recurring pattern: clients are typically \emph{stateless}, they know nothing when they start, so they must retrieve information at every level (names via DNS, MAC addresses via ARP, \cref{subsec:net-arp}), and caching that information in local tables is common sense.
 
 \subsection{Security: DNS as a threat and as an opportunity}
 
-DNS is one of the weak points of the whole architecture. Its messages travel \emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and, the lecturer added, very easy to do. (Beyond the slides: this is \emph{DNS spoofing}, or \emph{cache poisoning} when the forged answer lands in a resolver's cache and is served to all its clients; luring victims to a fake site this way is sometimes called \emph{pharming}. The attacks on DNS are taken up again in \cref{sec:net-attacks}.) There is a trend towards secure DNS, but most DNS traffic is still open.
+DNS is one of the weak points of the whole architecture. Its messages travel \emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and, the lecturer added, very easy to do. (Beyond the slides: this is \emph{DNS spoofing},\index{DNS spoofing|idxmain} or \emph{cache poisoning}\index{cache poisoning|idxmain} when the forged answer lands in a resolver's cache and is served to all its clients; luring victims to a fake site this way is sometimes called \emph{pharming}.\index{pharming} The attacks on DNS are taken up again in \cref{sec:net-attacks}.) There is a trend towards secure DNS, but most DNS traffic is still open.
 
 But DNS is also an \emph{opportunity}. Since every communication starts with a name resolution, DNS is almost always allowed through, even when everything else is blocked. On a pay-per-use Wi-Fi network (at an airport, say), DNS usually works before you pay, because you need it to reach the payment page. With a few tricks, you can hide additional data inside DNS queries addressed to a DNS server you control, which extracts the data and uses them to communicate: for example, a mail service reached not through the mail protocols but through DNS, letting you send e-mail without paying. The lecturer's point: if you know the \emph{logic} of a protocol, not even its packet format, you can see that something is always open and use it for what it was not meant to do.
 
 \begin{remark}[Tunnelling, not hijacking]
-In class this trick was called \enquote{DNS hijacking}; its usual name is \textbf{DNS tunnelling}. DNS hijacking means redirecting someone's name resolution (by changing the resolver they use or the answers they get), which is the threat described first. Beyond the slides: a tunnel works because recursive resolvers forward queries for a domain to that domain's authoritative server. The user registers a domain, runs its authoritative server, and encodes data in the query names (\texttt{<encoded-data>.t.example.com}); replies carry data back, e.g.\ in TXT records. The same channel is used by malware for command and control and data exfiltration, so defenders watch for unusual DNS volumes, very long or random-looking names, and unusual record types. Two protections against tampering also go beyond the slides: \textbf{DNSSEC} signs DNS records, giving authenticity and integrity but no confidentiality; DNS over TLS and DNS over HTTPS encrypt the path between the client and its resolver.
+In class this trick was called \enquote{DNS hijacking}; its usual name is \term{DNS tunnelling}. DNS hijacking means redirecting someone's name resolution (by changing the resolver they use or the answers they get),\index{DNS hijacking|idxmain} which is the threat described first. Beyond the slides: a tunnel works because recursive resolvers forward queries for a domain to that domain's authoritative server. The user registers a domain, runs its authoritative server, and encodes data in the query names (\texttt{<encoded-data>.t.example.com}); replies carry data back, e.g.\ in TXT records. The same channel is used by malware for command and control and data exfiltration, so defenders watch for unusual DNS volumes, very long or random-looking names, and unusual record types. Two protections against tampering also go beyond the slides: \term{DNSSEC} signs DNS records, giving authenticity and integrity but no confidentiality; DNS over TLS\index{DNS over TLS} and DNS over HTTPS\index{DNS over HTTPS} encrypt the path between the client and its resolver.
 \end{remark}
 
 \subsection{A real capture}
 
-At the end of the second hour the lecturer opened in Wireshark an old capture (made years ago, when traffic was still \enquote{clean} enough for teaching) of a client loading a web page:
+At the end of the second hour the lecturer opened in Wireshark\idxcmd{Wireshark} an old capture (made years ago, when traffic was still \enquote{clean} enough for teaching) of a client loading a web page:
 \begin{enumerate}
     \item The first packet goes from the client \texttt{192.168.10.199}, source port 1057, to \texttt{137.204.59.1}, port 53: a DNS \emph{query}. The client is the source of the first packet, as expected, but the destination is not yet the web server: it is the DNS server that somebody configured by hand on the client.
-    \item The reply comes from \texttt{137.204.59.1:53} to \texttt{192.168.10.199:1057}. It repeats the question, and the answer says that the requested name is an \textbf{alias} (a CNAME) for another name, which corresponds to \texttt{137.204.57.85}. Aliases let an administrator move the web server elsewhere without changing the published name.
+    \item The reply comes from \texttt{137.204.59.1:53} to \texttt{192.168.10.199:1057}. It repeats the question, and the answer says that the requested name is an \term[CNAME record]{alias} (a CNAME) for another name, which corresponds to \texttt{137.204.57.85}. Aliases let an administrator move the web server elsewhere without changing the published name.
     \item Then the client opens a connection from port 1058 to \texttt{137.204.57.85:80}, the web server. From here on, all packets carry the same pair of addresses, in one direction or the other.
 \end{enumerate}
 On the new source port, the lecturer remarked that he could have used 1057 again, but that it is better to change. In fact nobody chose: the operating system took the next free ephemeral port, and 1057 would not even have clashed, since the DNS query was UDP and the connection is TCP, two separate port spaces.
