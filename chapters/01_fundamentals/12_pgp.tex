@@ -3,7 +3,7 @@
 \section{Pretty Good Privacy}
 \label{sec:pgp}
 
-\textbf{PGP} (Pretty Good Privacy) is a program, written by Phil Zimmermann in 1991, that provides confidentiality and authentication for e-mail and file storage. It puts together everything seen so far: hashes, signatures, symmetric and public-key encryption, hybrid encryption, and a way of distributing public keys without a central authority.
+\textbf{PGP} (Pretty Good Privacy)\acro{PGP}{Pretty Good Privacy} is a program, written by Phil Zimmermann\index{Zimmermann, Phil} in 1991, that provides confidentiality and authentication for e-mail and file storage. It puts together everything seen so far: hashes, signatures, symmetric and public-key encryption, hybrid encryption, and a way of distributing public keys without a central authority.
 
 Its success came from a few choices:
 \begin{itemize}
@@ -12,7 +12,7 @@ Its success came from a few choices:
     \item the package, its documentation and source code were freely available, and an agreement with a company provided a compatible, low-cost commercial version for users who wanted vendor support;
     \item it was not developed by any government or standards organisation, which made it attractive to users who did not trust them.
 \end{itemize}
-PGP became an Internet standard, \textbf{OpenPGP}, first published by the IETF in 1998 (RFC 2440), then as RFC 4880 (2007) and RFC 9580 (2024). Its most widely used implementation is the free GnuPG (\texttt{gpg}). Beyond the slides: in the early 1990s strong cryptography was classified as a munition in the United States, and Zimmermann was under criminal investigation for three years because PGP had spread abroad over the Internet; the source code was later exported legally as a printed book.
+PGP became an Internet standard, \term{OpenPGP}, first published by the IETF in 1998 (RFC 2440), then as RFC 4880 (2007) and RFC 9580 (2024). Its most widely used implementation is the free GnuPG\index{GnuPG|idxmain} (\texttt{gpg}).\idxcmd{gpg} Beyond the slides: in the early 1990s strong cryptography was classified as a munition in the United States, and Zimmermann was under criminal investigation for three years because PGP had spread abroad over the Internet; the source code was later exported legally as a printed book.\index{export control}
 
 \subsection{PGP services}
 
@@ -39,7 +39,7 @@ E-mail compatibility & Radix-64 & The binary result is converted into ASCII char
     \item the receiver decrypts it with the sender's public key, recovering the hash;
     \item the receiver hashes the message itself and compares: if the two match, the message is accepted as authentic.
 \end{enumerate}
-PGP also supports \emph{detached signatures}, stored and sent separately from the document: useful when several people sign the same document, to sign software releases, or to keep a log of signatures.
+PGP also supports \emph{detached signatures},\index{detached signature|idxmain} stored and sent separately from the document: useful when several people sign the same document, to sign software releases, or to keep a log of signatures.
 
 \paragraph{Confidentiality} is hybrid encryption (\cref{sec:rsa-practice}):
 \begin{enumerate}
@@ -51,7 +51,7 @@ PGP also supports \emph{detached signatures}, stored and sent separately from th
 \end{enumerate}
 A fresh key for every message, carried inside the message, fits e-mail perfectly: it is store-and-forward, so the recipient may be offline, and an interactive key exchange such as Diffie--Hellman (\cref{sec:key-distribution}) would be impossible. Encrypting a message to several recipients only requires encrypting the same session key once per recipient.
 
-\paragraph{Both services} (\cref{fig:pgp-processing}). The sender first signs the plaintext and prepends the signature, then encrypts message and signature together with a session key, and finally encrypts the session key with the recipient's public key. Since the signature is encrypted too, it does not leak the hash of the message (\cref{sec:signatures}). The other pitfall discussed there, surreptitious forwarding, does apply: Davis's paper \cite{davis2001} uses PGP as one of its examples.
+\paragraph{Both services} (\cref{fig:pgp-processing}). The sender first signs the plaintext and prepends the signature, then encrypts message and signature together with a session key, and finally encrypts the session key with the recipient's public key. Since the signature is encrypted too, it does not leak the hash of the message (\cref{sec:signatures}). The other pitfall discussed there, surreptitious forwarding,\index{surreptitious forwarding} does apply: Davis's paper \cite{davis2001} uses PGP as one of its examples.
 
 \paragraph{Compression} happens after signing and before encryption.
 \begin{itemize}
@@ -68,7 +68,7 @@ The lecturer asked the question in class and collected three reasons.
 \end{itemize}
 \end{remark}
 
-\paragraph{E-mail compatibility.} Encryption produces arbitrary bytes, but e-mail historically carried only printable text. \textbf{Radix-64} (Base64) maps every 3 bytes to 4 printable characters, 6 bits each, so the message grows by a third (\enquote{ASCII armour}, the \texttt{-----BEGIN PGP MESSAGE-----} blocks).
+\paragraph{E-mail compatibility.} Encryption produces arbitrary bytes, but e-mail historically carried only printable text. \term[radix-64]{Radix-64} (Base64) maps every 3 bytes to 4 printable characters, 6 bits each, so the message grows by a third (\enquote{ASCII armour},\index{ASCII armour|idxmain} the \texttt{-----BEGIN PGP MESSAGE-----} blocks).
 
 \begin{figure}[H]
 \centering
@@ -126,30 +126,30 @@ Step & Sender & Receiver \\
 
 \subsection{Keys}
 
-PGP uses four kinds of keys: \textbf{one-time session keys} (symmetric), \textbf{public keys}, \textbf{private keys}, and \textbf{passphrase-based symmetric keys}. The last ones protect private keys at rest: a private key is stored encrypted with a key derived from the user's passphrase (\cref{sec:crypto-lab}), so a stolen key file is useless without the passphrase.
+PGP uses four kinds of keys: \textbf{one-time session keys} (symmetric), \textbf{public keys}, \textbf{private keys}, and \textbf{passphrase-based symmetric keys}. The last ones protect private keys at rest: a private key is stored encrypted with a key derived from the user's passphrase (\cref{sec:crypto-lab}), so a stolen key file is useless without the passphrase.\index{passphrase}
 
-\paragraph{Key identifiers.} A user may have several key pairs, so the receiver must know which one was used. Sending the whole public key with every message would waste space; instead each key has a \textbf{key ID}, its least significant 64 bits, unique with very high probability among the keys of a user. The key ID is carried in the encrypted message (which of the recipient's keys encrypted the session key) and in every signature (which of the sender's keys signed).
+\paragraph{Key identifiers.} A user may have several key pairs, so the receiver must know which one was used. Sending the whole public key with every message would waste space; instead each key has a \term{key ID}, its least significant 64 bits, unique with very high probability among the keys of a user. The key ID is carried in the encrypted message (which of the recipient's keys encrypted the session key) and in every signature (which of the sender's keys signed).
 
 \begin{remark}[Key IDs are not fingerprints]
-Beyond the slides. For the version 4 keys in general use, the key ID is the last 64 bits of the key's \emph{fingerprint}, a 160-bit SHA-1 hash of the public key (newer key versions use SHA-256). The full fingerprint is what users should compare to verify a key. Short 32-bit IDs, once common, are useless for identification: in 2014 the \enquote{Evil 32} project generated keys whose 32-bit IDs matched those of thousands of real keys. Matching a given 32-bit ID takes about $2^{32}$ attempts (a second-preimage search, \cref{sec:base-mechanisms}), which the project did in seconds per key on a GPU.
+Beyond the slides. For the version 4 keys in general use, the key ID is the last 64 bits of the key's \emph{fingerprint},\index{fingerprint} a 160-bit SHA-1 hash of the public key (newer key versions use SHA-256). The full fingerprint is what users should compare to verify a key. Short 32-bit IDs, once common, are useless for identification: in 2014 the \enquote{Evil 32} project\index{Evil 32 project} generated keys whose 32-bit IDs matched those of thousands of real keys. Matching a given 32-bit ID takes about $2^{32}$ attempts (a second-preimage search, \cref{sec:base-mechanisms}), which the project did in seconds per key on a GPU.
 \end{remark}
 
-\paragraph{Key rings.} Each user keeps two data structures: a \textbf{private key ring} with its own key pairs (private keys encrypted under the passphrase), and a \textbf{public key ring} with the public keys of the other users it knows, together with the trust information described below.
+\paragraph{Key rings.} Each user keeps two data structures: a \term[key ring!private]{private key ring} with its own key pairs (private keys encrypted under the passphrase), and a \term[key ring!public]{public key ring} with the public keys of the other users it knows, together with the trust information described below.\index{key ring|idxmain}
 
 \subsection{The web of trust}
 
-PGP certificates contain: version number, public key, key characteristics (algorithm, length, creation and expiration dates), the user's identity (name, e-mail address, possibly a photo), a \emph{self-signature} (the public key signed with its own private key, which proves that the owner holds the private key), the preferred symmetric algorithms, and \textbf{additional signatures} by other users.
+PGP certificates contain: version number, public key, key characteristics (algorithm, length, creation and expiration dates), the user's identity (name, e-mail address, possibly a photo), a \emph{self-signature}\index{self-signature|idxmain} (the public key signed with its own private key, which proves that the owner holds the private key), the preferred symmetric algorithms, and \textbf{additional signatures} by other users.
 
-Instead of certification authorities, PGP adopts the \textbf{web of trust}:
+Instead of certification authorities, PGP adopts the \term{web of trust}:
 \begin{itemize}
-    \item there is \emph{no centralised entity}: individuals sign each other's public keys, typically after meeting and checking an identity document and the key's fingerprint (\enquote{key signing parties});
+    \item there is \emph{no centralised entity}: individuals sign each other's public keys, typically after meeting and checking an identity document and the key's fingerprint (\enquote{key signing parties});\index{key signing party|idxmain}
     \item these signatures are certificates, stored with the keys in the key rings;
     \item PGP computes a trust level for each public key, depending on the number of signatures on it and on the trust assigned to each signer.
 \end{itemize}
 Two notions must be kept apart:
 \begin{itemize}
-    \item \textbf{key legitimacy}: am I sure that this key belongs to the person named in it?
-    \item \textbf{owner trust}: do I trust this person to check identities carefully before signing other people's keys? This is assigned by each user (unknown, none, marginal, full) and is personal, not shared.
+    \item \term{key legitimacy}: am I sure that this key belongs to the person named in it?
+    \item \term{owner trust}: do I trust this person to check identities carefully before signing other people's keys? This is assigned by each user (unknown, none, marginal, full) and is personal, not shared.
 \end{itemize}
 A key is legitimate if the user signed it personally, or if it is signed by enough trusted introducers. In GnuPG's default rule, one signature by a fully trusted key, or three by marginally trusted ones, suffice.
 
@@ -188,7 +188,7 @@ Weakness & Any trusted CA can certify any name & Hard to bootstrap, needs user e
 \end{tabularx}
 \end{table}
 
-\paragraph{Revocation.} A PGP key is revoked by publishing a \emph{revocation certificate}, signed with the key itself. Since a lost key can no longer sign anything, the revocation certificate should be generated in advance, at key creation time, and stored safely; GnuPG does this automatically.
+\paragraph{Revocation.} A PGP key is revoked by publishing a \emph{revocation certificate},\index{revocation certificate|idxmain} signed with the key itself. Since a lost key can no longer sign anything, the revocation certificate should be generated in advance, at key creation time, and stored safely; GnuPG does this automatically.
 
 \subsection{Hands-on: GnuPG}
 
@@ -210,11 +210,11 @@ gpg --verify msg.txt.sig msg.txt
 \end{minted}
 
 \begin{itemize}
-    \item \texttt{--full-generate-key} (or the shorter \texttt{--gen-key}) creates a key pair protected by a passphrase. Current GnuPG creates an Ed25519 key for signing and certifying with a Curve25519 subkey for encryption: separate keys for the two uses, as recommended in \cref{sec:secret-sharing}. It also writes the revocation certificate.
+    \item \texttt{--full-generate-key}\idxcmd{gpg --full-generate-key} (or the shorter \texttt{--gen-key}) creates a key pair protected by a passphrase. Current GnuPG creates an Ed25519 key for signing and certifying with a Curve25519 subkey for encryption: separate keys for the two uses, as recommended in \cref{sec:secret-sharing}. It also writes the revocation certificate.
     \item \texttt{--armor} produces radix-64 text instead of binary. \texttt{--export} prints a public key for others; \texttt{--import} adds theirs to the public key ring.
-    \item \texttt{--fingerprint} shows the fingerprint to compare over another channel (in person, by phone) before trusting an imported key. Until the key has been certified with \texttt{--sign-key}, GnuPG lists it as \texttt{[unknown]}, asks for confirmation before encrypting to it (in scripts it refuses: \texttt{There is no assurance this key belongs to the named user}), and adds to every signature it verifies \texttt{WARNING: This key is not certified with a trusted signature!}
-    \item \texttt{--encrypt -r} is hybrid encryption to recipient \texttt{-r}; with \texttt{--sign --encrypt} the message is also signed. \texttt{gpg --list-packets} on the result shows the nesting of \cref{fig:pgp-processing} from the outside in: a packet with the session key, encrypted for the key ID of the recipient's encryption subkey; the data encrypted with AES-256 in an authenticated mode (OCB); inside it a compressed packet; inside that the literal data and the signature. Current OpenPGP places the signature \emph{after} the data, with a short header before it, so that the receiver can hash while reading; \enquote{prepended} is the classic PGP layout of the slides.
-    \item Three kinds of signature: \texttt{--clearsign} (readable text plus signature; spelled \texttt{--clear-sign} in current versions, both work), \texttt{--sign} (binary, compressed signed file), \texttt{--detach-sign} (signature in a separate file). \texttt{--verify} prints \texttt{Good signature}, or \texttt{BAD signature} if even one character of the file has changed.
+    \item \texttt{--fingerprint}\idxcmd{gpg --fingerprint} shows the fingerprint to compare over another channel (in person, by phone) before trusting an imported key. Until the key has been certified with \texttt{--sign-key}, GnuPG lists it as \texttt{[unknown]}, asks for confirmation before encrypting to it (in scripts it refuses: \texttt{There is no assurance this key belongs to the named user}), and adds to every signature it verifies \texttt{WARNING: This key is not certified with a trusted signature!}
+    \item \texttt{--encrypt -r} is hybrid encryption to recipient \texttt{-r}; with \texttt{--sign --encrypt} the message is also signed. \texttt{gpg --list-packets}\idxcmd{gpg --list-packets} on the result shows the nesting of \cref{fig:pgp-processing} from the outside in: a packet with the session key, encrypted for the key ID of the recipient's encryption subkey; the data encrypted with AES-256 in an authenticated mode (OCB); inside it a compressed packet; inside that the literal data and the signature. Current OpenPGP places the signature \emph{after} the data, with a short header before it, so that the receiver can hash while reading; \enquote{prepended} is the classic PGP layout of the slides.
+    \item Three kinds of signature: \texttt{--clearsign}\idxcmd{gpg --clearsign} (readable text plus signature; spelled \texttt{--clear-sign} in current versions, both work), \texttt{--sign} (binary, compressed signed file), \texttt{--detach-sign}\idxcmd{gpg --detach-sign} (signature in a separate file). \texttt{--verify}\idxcmd{gpg --verify} prints \texttt{Good signature}, or \texttt{BAD signature} if even one character of the file has changed.
 \end{itemize}
 
 \paragraph{What went wrong in the class demo.} Two things, both instructive.
@@ -224,7 +224,7 @@ gpg --verify msg.txt.sig msg.txt
 \end{itemize}
 
 \begin{remark}[PGP today]
-Beyond the slides. PGP e-mail never became mainstream. Usability is a classic problem (\enquote{Why Johnny can't encrypt}, 1999): users struggle with keys, fingerprints, and trust settings. In 2018 the \emph{Efail} attacks showed that many e-mail clients could be tricked into leaking decrypted messages, combining the malleability of the old encryption mode (unauthenticated, as in \cref{subsec:ae}) with HTML that loads external content. Modern OpenPGP uses authenticated encryption, but the standard has split: RFC 9580 defines version 6 keys and its own authenticated packet, while GnuPG follows a separate specification (\emph{LibrePGP}), with version 5 keys and the OCB packet seen above. The two new formats are not compatible; version 4 keys and the older packets work everywhere. OpenPGP signatures remain widespread elsewhere: Linux distributions sign their packages with them, and developers sign software releases and Git commits.
+Beyond the slides. PGP e-mail never became mainstream. Usability is a classic problem (\enquote{Why Johnny can't encrypt}, 1999): users struggle with keys, fingerprints, and trust settings. In 2018 the \emph{Efail}\index{Efail} attacks showed that many e-mail clients could be tricked into leaking decrypted messages, combining the malleability of the old encryption mode (unauthenticated, as in \cref{subsec:ae}) with HTML that loads external content. Modern OpenPGP uses authenticated encryption, but the standard has split: RFC 9580 defines version 6 keys and its own authenticated packet, while GnuPG follows a separate specification (\emph{LibrePGP}),\index{LibrePGP} with version 5 keys and the OCB packet seen above. The two new formats are not compatible; version 4 keys and the older packets work everywhere. OpenPGP signatures remain widespread elsewhere: Linux distributions sign their packages with them, and developers sign software releases and Git commits.
 \end{remark}
 
 \begin{summary}

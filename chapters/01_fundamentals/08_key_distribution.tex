@@ -3,7 +3,7 @@
 \section{Key Distribution}
 \label{sec:key-distribution}
 
-Symmetric encryption only works if the two parties share the same key and nobody else knows it; public-key encryption only works if each party has the \emph{right} public key of the other. Neither cipher solves this by itself. A \emph{key distribution model} is the means of delivering a key to two parties who wish to exchange data, without letting anybody else see it. Keys should also be \textbf{changed frequently}: the less data a key protects, the less is lost when an attacker learns it.
+Symmetric encryption only works if the two parties share the same key and nobody else knows it; public-key encryption only works if each party has the \emph{right} public key of the other. Neither cipher solves this by itself. A \emph{key distribution model} is the means of delivering a key to two parties who wish to exchange data, without letting anybody else see it.\index{key distribution|idxmain} Keys should also be \textbf{changed frequently}: the less data a key protects, the less is lost when an attacker learns it.
 
 This section covers three problems in turn: distributing symmetric keys with a trusted third party, distributing symmetric keys with public-key techniques (including Diffie--Hellman), and distributing public keys, which leads to certificates.
 
@@ -18,7 +18,7 @@ For two parties $A$ and $B$ there are four ways to obtain a shared key:
 \end{enumerate}
 Options 1 and 2 are manual. They are reasonable between two devices that are physically connected (link encryption), but impossible end to end between thousands of users who have never met. Option 3 is a chain: if an attacker ever learns one key, every following key is revealed, since each one travels encrypted under its predecessor. Option 4 is the practical one, and the third party is called a \emph{key distribution centre}.
 
-\paragraph{Number of keys.} If every pair of $N$ endpoints needs its own key, the total is $N(N-1)/2$ (\cref{sec:crypto-intro}). The slide plots it on a log scale; it grows quadratically, while a KDC needs one key per endpoint (\cref{tab:key-count}).
+\paragraph{Number of keys.} If every pair of $N$ endpoints needs its own key, the total is $N(N-1)/2$ (\cref{sec:crypto-intro}).\index{symmetric cryptography!number of keys} The slide plots it on a log scale; it grows quadratically, while a KDC needs one key per endpoint (\cref{tab:key-count}).
 \begin{table}[H]
 \centering
 \caption{Keys to distribute by hand for $N$ endpoints: one per pair without a KDC, one per endpoint with it.}
@@ -38,10 +38,10 @@ The count matters most when encryption is done end to end at the application lev
 \subsection{The key distribution centre}
 
 \begin{definition}[Key distribution centre, master key, session key]
-A \textbf{key distribution centre} (KDC) is a trusted server that distributes keys to the entities of its domain. It relies on a \emph{hierarchy of keys}:
+A \textbf{key distribution centre} (KDC)\acro{KDC}{Key Distribution Centre} is a trusted server that distributes keys to the entities of its domain. It relies on a \emph{hierarchy of keys}:
 \begin{itemize}
-    \item each entity shares a long-term \textbf{master key} with the KDC, distributed once by some out-of-band means;
-    \item for each conversation the KDC generates a temporary \textbf{session key}, sends it to the two parties encrypted under their master keys, and the parties discard it at the end.
+    \item each entity shares a long-term \term{master key} with the KDC, distributed once by some out-of-band means;
+    \item for each conversation the KDC generates a temporary \term{session key}, sends it to the two parties encrypted under their master keys, and the parties discard it at the end.
 \end{itemize}
 \end{definition}
 
@@ -98,22 +98,22 @@ Steps 4 and 5 are an \emph{authentication} handshake: they convince $B$ that the
 \end{remark}
 
 \begin{remark}[A known weakness: replaying old tickets]
-Beyond the slides. This is essentially the Needham--Schroeder protocol of 1978 \cite{needham1978}. In 1981 Denning and Sacco \cite{denning1981} pointed out a gap: $N_1$ protects $A$, but nothing tells $B$ that the ticket of step 3 is fresh. An attacker who recorded an old run and, much later, learns that run's session key $K_s$ (e.g.\ from a compromised machine) can replay the old step 3, decrypt $B$'s challenge with the old $K_s$, answer it, and be accepted by $B$ as $A$. The fix is to put a \textbf{timestamp} (or a nonce chosen by $B$) inside the ticket and to give session keys a short lifetime. Kerberos (\cref{sec:kerberos}) takes exactly this route.
+Beyond the slides. This is essentially the Needham--Schroeder protocol of 1978 \cite{needham1978}.\index{Needham--Schroeder protocol|idxmain} In 1981 Denning and Sacco \cite{denning1981} pointed out a gap: $N_1$ protects $A$, but nothing tells $B$ that the ticket of step 3 is fresh. An attacker who recorded an old run and, much later, learns that run's session key $K_s$ (e.g.\ from a compromised machine) can replay the old step 3, decrypt $B$'s challenge with the old $K_s$, answer it, and be accepted by $B$ as $A$.\index{Denning--Sacco attack|idxmain} The fix is to put a \textbf{timestamp} (or a nonce chosen by $B$) inside the ticket and to give session keys a short lifetime. Kerberos (\cref{sec:kerberos}) takes exactly this route.
 \end{remark}
 
 \begin{remark}[The KDC is a single point of trust]
 The KDC generates every session key, so it can read every conversation, and whoever compromises it can do the same and impersonate any user. It is also a single point of failure: if it is down, nobody can start a new session. It must be protected, monitored, and usually replicated.
 \end{remark}
 
-\paragraph{Hierarchical key control.} A single KDC for a whole internetwork does not scale. Instead there are \textbf{local KDCs}, each responsible for a small domain (a LAN, a building), and a \textbf{global KDC} above them. Two entities in the same domain use their local KDC; if they are in different domains, the two local KDCs agree on a key through the global KDC. The hierarchy can have three or more levels. It has two advantages: most master keys are shared between a local KDC and its own entities, which makes them easy to distribute, and a faulty or subverted KDC only damages its own local area.
+\paragraph{Hierarchical key control.} A single KDC for a whole internetwork does not scale.\index{KDC!hierarchy|idxmain} Instead there are \term[KDC!local]{local KDCs}, each responsible for a small domain (a LAN, a building), and a \term[KDC!global]{global KDC} above them. Two entities in the same domain use their local KDC; if they are in different domains, the two local KDCs agree on a key through the global KDC. The hierarchy can have three or more levels. It has two advantages: most master keys are shared between a local KDC and its own entities, which makes them easy to distribute, and a faulty or subverted KDC only damages its own local area.
 
-\paragraph{Session key lifetime.} The more often session keys change, the more secure they are, since the attacker has less ciphertext per key to work with. But each distribution delays the start of the exchange and adds load on the network. A balance:
+\paragraph{Session key lifetime.} The more often session keys change, the more secure they are, since the attacker has less ciphertext per key to work with.\index{session key!lifetime|idxmain} But each distribution delays the start of the exchange and adds load on the network. A balance:
 \begin{itemize}
     \item \textbf{connection-oriented} protocols (e.g.\ TCP): one session key for as long as the connection stays open, a new one for each new connection (very long connections can be re-keyed periodically);
     \item \textbf{connectionless} protocols (e.g.\ UDP-based transactions): there is no natural session, so a key is used for a fixed period or a fixed number of transactions.
 \end{itemize}
 
-\paragraph{A toy KDC in Python.} The first exercise of the lab slides implements the KDC with Fernet (\cref{sec:crypto-lab}). The dictionary \texttt{kdc\_db} is the KDC's database; Alice and Bob each know only their own entry.
+\paragraph{A toy KDC in Python.} The first exercise of the lab slides implements the KDC with Fernet\index{Fernet} (\cref{sec:crypto-lab}). The dictionary \texttt{kdc\_db} is the KDC's database; Alice and Bob each know only their own entry.
 
 \begin{minted}{python}
 import secrets
@@ -151,13 +151,13 @@ The code follows \cref{fig:kdc} line by line: Alice checks her identity, Bob's i
 
 \subsection{Distributing symmetric keys with public-key cryptography}
 
-Public-key encryption is slow and works on small blocks, so one of its most important uses is to \textbf{encrypt secret keys for distribution} (hybrid encryption, \cref{sec:rsa-practice}). The simplest scheme, proposed by Merkle and drawn on the slide, needs no KDC and no keys set up in advance:
+Public-key encryption is slow and works on small blocks, so one of its most important uses is to \term[key distribution!public-key]{encrypt secret keys for distribution} (hybrid encryption, \cref{sec:rsa-practice}). The simplest scheme, proposed by Merkle\index{Merkle's scheme|idxmain} and drawn on the slide, needs no KDC and no keys set up in advance:
 \begin{enumerate}
     \item $A$ generates a fresh key pair, public key $PU_a$ and private key $PR_a$, and sends $B$ the public key and its identity: $PU_a \concat ID_A$.
     \item $B$ generates a session key $K_s$ and sends it back encrypted: $\Enc_{PU_a}(K_s)$.
     \item $A$ decrypts with $PR_a$. Both now share $K_s$, and $A$ discards the key pair.
 \end{enumerate}
-No key exists before the exchange and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \emph{active} attacker, however, the scheme fails (\cref{fig:merkle-mitm}). Darth intercepts message 1 and sends $B$ his own public key in $A$'s name, $PU_d \concat ID_A$; $B$ replies with $\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a private key, and Darth reads everything. The scheme only resists passive attacks.
+No key exists before the exchange and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \emph{active} attacker, however, the scheme fails (\cref{fig:merkle-mitm}). Darth intercepts message 1 and sends $B$ his own public key in $A$'s name, $PU_d \concat ID_A$; $B$ replies with $\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a private key, and Darth reads everything. The scheme only resists passive attacks.\index{MITM!on Merkle's scheme}
 
 \begin{figure}[H]
 \centering
@@ -178,16 +178,16 @@ No key exists before the exchange and none survives it, and an eavesdropper only
 
 \subsection{Diffie--Hellman key exchange}
 
-Diffie--Hellman (DH), published by Diffie and Hellman in 1976 \cite{diffie1976} together with the very idea of public-key cryptography, was the first public-key scheme. It is not a cipher: it cannot transport an arbitrary message. It lets two parties \textbf{establish a common secret} over a public channel, known only to them, because it depends on secret values that each of them chose. That secret is then used as (or turned into) a symmetric session key. DH and its elliptic-curve variant are used in TLS, SSH, IPsec, Signal, and WPA3.
+Diffie--Hellman (DH),\acro{DH}{Diffie--Hellman} published by Diffie and Hellman in 1976 \cite{diffie1976}\index{Diffie, Whitfield}\index{Hellman, Martin} together with the very idea of public-key cryptography, was the first public-key scheme. It is not a cipher: it cannot transport an arbitrary message. It lets two parties \textbf{establish a common secret} over a public channel, known only to them, because it depends on secret values that each of them chose. That secret is then used as (or turned into) a symmetric session key. DH and its elliptic-curve variant are used in TLS, SSH, IPsec, Signal, and WPA3.
 
 \begin{definition}[Discrete logarithm problem]
-Let $q$ be a large prime and $a$ a \textbf{primitive root} modulo $q$, i.e.\ a number whose powers $a^1, a^2, \dots, a^{q-1} \bmod q$ produce all the integers $1, \dots, q-1$. Given $y = a^x \bmod q$, computing $y$ from $x$ is fast (square-and-multiply), but finding $x$ from $y$, the \emph{discrete logarithm} of $y$, is believed infeasible for large $q$.
+Let $q$ be a large prime and $a$ a \term{primitive root} modulo $q$, i.e.\ a number whose powers $a^1, a^2, \dots, a^{q-1} \bmod q$ produce all the integers $1, \dots, q-1$. Given $y = a^x \bmod q$, computing $y$ from $x$ is fast (square-and-multiply), but finding $x$ from $y$, the \emph{discrete logarithm} of $y$, is believed infeasible for large $q$.\index{discrete logarithm problem|idxmain}
 \end{definition}
 
 \begin{definition}[Diffie--Hellman key exchange]
 \leavevmode
 \begin{enumerate}
-    \item \emph{Global public parameters}: a large prime $q$ and a primitive root $a$ modulo $q$, agreed by all users.
+    \item \emph{Global public parameters}: a large prime $q$ and a primitive root $a$ modulo $q$, agreed by all users.\index{DH!public parameters}
     \item Alice picks a secret $x_A < q$ and publishes $y_A = a^{x_A} \bmod q$. Bob picks a secret $x_B < q$ and publishes $y_B = a^{x_B} \bmod q$.
     \item Both compute the shared key:
     \[
@@ -228,22 +228,22 @@ An eavesdropper sees 353, 3, 40 and 248. To get the key it must find $x_A$ with 
 \end{example}
 
 \begin{remark}[Why a primitive root]
-If $a$ is not a primitive root, its powers cycle through only a subset of the values, and the key is confined to that subset. For instance $2^k \bmod 23$ takes only 11 of the 22 possible values, while $5^k \bmod 23$ takes all of them. A smaller set of possible keys is easier to search. Beyond the slides: real deployments use standardised groups (RFC 3526, RFC 7919) whose prime has the form $q = 2r + 1$ with $r$ also prime, so that the powers of any $a$ other than $1$ and $q-1$ take at least half of the values.
+If $a$ is not a primitive root, its powers cycle through only a subset of the values, and the key is confined to that subset.\index{primitive root} For instance $2^k \bmod 23$ takes only 11 of the 22 possible values, while $5^k \bmod 23$ takes all of them. A smaller set of possible keys is easier to search. Beyond the slides: real deployments use standardised groups (RFC 3526, RFC 7919) whose prime has the form $q = 2r + 1$ with $r$ also prime, so that the powers of any $a$ other than $1$ and $q-1$ take at least half of the values.
 
 The example worked in class, with $q = 7$: the powers of 2 are $2, 4, 1, 2, 4, 1, \dots$ (since $2^3 = 8 \equiv 1$), so 3, 5 and 6 are never reached and every key $K = 2^{m} \bmod 7$ is one of only three values. The powers of 3 are $3, 2, 6, 4, 5, 1$: all of $1, \dots, 6$, so 3 is a primitive root modulo 7. The same periodicity explains why the secrets are taken smaller than $q$: $a^{x}$ and $a^{x + (q-1)}$ are equal, so a larger exponent adds no new keys.
 \end{remark}
 
-The security of DH rests on the discrete logarithm: an attacker who could compute $x_A$ from $y_A$ would compute $K$ as Alice does. (Strictly, what is needed is the \emph{Diffie--Hellman problem}, computing $a^{x_A x_B}$ from $a^{x_A}$ and $a^{x_B}$, which is believed to be as hard.) Like factoring, the discrete logarithm has no proven lower bound, and \textbf{Shor's algorithm} solves it on a large quantum computer (\cref{sec:asymmetric}), so DH is not quantum-safe either.
+The security of DH rests on the discrete logarithm: an attacker who could compute $x_A$ from $y_A$ would compute $K$ as Alice does. (Strictly, what is needed is the \emph{Diffie--Hellman problem},\index{Diffie--Hellman problem} computing $a^{x_A x_B}$ from $a^{x_A}$ and $a^{x_B}$, which is believed to be as hard.) Like factoring, the discrete logarithm has no proven lower bound, and \textbf{Shor's algorithm} solves it on a large quantum computer (\cref{sec:asymmetric}), so DH is not quantum-safe either.
 
-\paragraph{Static or ephemeral keys.} The slides note two ways of using DH: users can create a new key pair $(x, y)$ for every communication, or publish a long-term $y$ in a directory for others to use. With long-term values, Alice and Bob get the \emph{same} key every time they talk, unless one of them changes key pair.
+\paragraph{Static or ephemeral keys.} The slides note two ways of using DH: users can create a new key pair $(x, y)$ for every communication, or publish a long-term $y$ in a directory for others to use.\index{DH!static|idxmain} With long-term values, Alice and Bob get the \emph{same} key every time they talk, unless one of them changes key pair.
 
 \begin{definition}[Forward secrecy]
-A key exchange has \textbf{forward secrecy} (or perfect forward secrecy) if the compromise of long-term keys does not compromise past session keys.
+A key exchange has \term{forward secrecy} (or perfect forward secrecy)\index{perfect forward secrecy|see{forward secrecy}} if the compromise of long-term keys does not compromise past session keys.
 \end{definition}
 
-\emph{Ephemeral} DH, with fresh secrets for every session that are erased afterwards, gives forward secrecy: an attacker who records today's traffic and steals a server's long-term key next year still cannot recompute old session keys, because the secrets $x_A, x_B$ no longer exist. Transporting a session key encrypted with a long-term RSA key (as in older TLS versions) does not: the stolen private key decrypts every recorded session. This is why TLS~1.3 dropped RSA key transport and static DH (its certificate-based handshake always uses ephemeral (EC)DH), and it is the property missing in the personal mode of WPA and WPA2, where whoever learns the pre-shared key can decrypt recorded traffic (\cref{tab:wifi}).
+\emph{Ephemeral} DH,\index{DH!ephemeral|idxmain} with fresh secrets for every session that are erased afterwards, gives forward secrecy: an attacker who records today's traffic and steals a server's long-term key next year still cannot recompute old session keys, because the secrets $x_A, x_B$ no longer exist. Transporting a session key encrypted with a long-term RSA key (as in older TLS versions) does not: the stolen private key decrypts every recorded session. This is why TLS~1.3 dropped RSA key transport and static DH (its certificate-based handshake always uses ephemeral (EC)DH), and it is the property missing in the personal mode of WPA and WPA2, where whoever learns the pre-shared key can decrypt recorded traffic (\cref{tab:wifi}).
 
-\paragraph{DH in practice.} Today DH is mostly used on elliptic curves (ECDH), typically X25519, with 32-byte keys. The raw shared secret is not used directly as a key: it goes through a key derivation function such as HKDF, which turns it into uniformly random keys of the required length.
+\paragraph{DH in practice.} Today DH is mostly used on elliptic curves (ECDH),\acro{ECDH}{Elliptic Curve Diffie--Hellman} typically X25519,\index{X25519} with 32-byte keys. The raw shared secret is not used directly as a key: it goes through a key derivation function\index{key derivation function} such as HKDF,\acro{HKDF}{HMAC-based Key Derivation Function} which turns it into uniformly random keys of the required length.
 
 \begin{minted}{python}
 from cryptography.hazmat.primitives import hashes
@@ -264,11 +264,11 @@ def session_key(shared):
 print(session_key(shared_a) == session_key(shared_b))
 \end{minted}
 
-Both lines print \texttt{True} (the shared secret is 32 bytes). Because of the quantum threat, major browsers and TLS servers already negotiate a \emph{hybrid} key exchange that combines X25519 with the post-quantum ML-KEM-768 (\cref{sec:asymmetric}): the session key stays safe as long as either of the two is unbroken.
+Both lines print \texttt{True} (the shared secret is 32 bytes). Because of the quantum threat, major browsers and TLS servers already negotiate a \emph{hybrid}\index{PQC!hybrid scheme} key exchange that combines X25519 with the post-quantum ML-KEM-768\index{ML-KEM} (\cref{sec:asymmetric}): the session key stays safe as long as either of the two is unbroken.
 
 \subsection{The man-in-the-middle attack}
 
-Diffie--Hellman as described resists eavesdropping, but not an active attacker who can intercept and replace messages (\cref{fig:dh-mitm}). Darth picks his own secret $x_D$ and computes $y_D = a^{x_D} \bmod q$.
+Diffie--Hellman as described resists eavesdropping, but not an active attacker who can intercept and replace messages (\cref{fig:dh-mitm}).\index{MITM!on Diffie--Hellman} Darth picks his own secret $x_D$ and computes $y_D = a^{x_D} \bmod q$.
 \begin{enumerate}
     \item He intercepts $y_A$ and sends $y_D$ to Bob in Alice's name; he intercepts $y_B$ and sends $y_D$ to Alice in Bob's name.
     \item Alice computes $K_1 = y_D^{\,x_A}$, believing it is shared with Bob; Darth computes the same $K_1 = y_A^{\,x_D}$. Bob computes $K_2 = y_D^{\,x_B}$, and Darth the same $K_2 = y_B^{\,x_D}$.
@@ -330,11 +330,11 @@ Diffie--Hellman & Nothing secret (only the public $q$ and $a$) & Succeeds, unles
 
 \subsection{Distributing public keys}
 
-Public keys are not secret, but they must be \emph{authentic}: using a forged public key is exactly the man-in-the-middle attack above. Virtually all proposed techniques fall into four schemes (compared in \cref{tab:pk-distribution}).
+Public keys are not secret, but they must be \emph{authentic}: using a forged public key is exactly the man-in-the-middle attack above.\index{public key!distribution|idxmain} Virtually all proposed techniques fall into four schemes (compared in \cref{tab:pk-distribution}).
 
-\paragraph{Public announcement.} Any participant sends its public key to the others or broadcasts it to the community (appended to e-mails, posted on a website or a mailing list). Convenient, but anyone can forge such an announcement: a user can pretend to be $A$ and publish a key in $A$'s name. Until $A$ notices and warns everybody, the forger reads all messages encrypted for $A$ and can sign in $A$'s name.
+\paragraph{Public announcement.} Any participant sends its public key to the others or broadcasts it to the community (appended to e-mails, posted on a website or a mailing list).\index{public key!announcement|idxmain} Convenient, but anyone can forge such an announcement: a user can pretend to be $A$ and publish a key in $A$'s name. Until $A$ notices and warns everybody, the forger reads all messages encrypted for $A$ and can sign in $A$'s name.
 
-\paragraph{Publicly available directory.} A trusted authority maintains a directory with a $\{\text{name}, \text{public key}\}$ entry for each participant.
+\paragraph{Publicly available directory.} A trusted authority maintains a directory with a $\{\text{name}, \text{public key}\}$ entry for each participant.\index{public key!directory|idxmain}
 \begin{enumerate}
     \item Each participant registers its public key \emph{in person} or through some secure, authenticated communication.
     \item A participant can replace its key at any time, e.g.\ because it has been used for long or the private key may be compromised.
@@ -342,7 +342,7 @@ Public keys are not secret, but they must be \emph{authentic}: using a forged pu
 \end{enumerate}
 This is more secure than announcements, but the directory becomes a target: an attacker who compromises it (or the authority's keys), or who tampers with the unauthenticated answers it sends, can hand out fake keys.
 
-\paragraph{Public-key authority.} Beyond the slides' detail: a stricter variant in which the authority is online and answers every request for a public key with a reply \emph{signed with its own private key}, including the original request and a timestamp, so that the answer cannot be forged or replayed. Every user only needs to know the authority's public key. The drawback is that the authority must be contacted for every new correspondent: it is a performance bottleneck and a single point of failure.
+\paragraph{Public-key authority.} Beyond the slides' detail: a stricter variant in which the authority is online and answers every request for a public key with a reply \emph{signed with its own private key}, including the original request and a timestamp, so that the answer cannot be forged or replayed.\index{public key!authority|idxmain} Every user only needs to know the authority's public key. The drawback is that the authority must be contacted for every new correspondent: it is a performance bottleneck and a single point of failure.
 
 \paragraph{Public-key certificates.} The authority signs, once, a document that binds a name to a public key (a \emph{certificate}). Participants exchange certificates directly and verify them offline with the authority's public key, with no need to contact the authority each time. Certificates are covered in \cref{sec:pki}.
 

@@ -7,26 +7,26 @@
 
 In most security contexts user authentication is the fundamental building block and the first line of defence: access control, accounting, and auditing all rely on knowing \emph{who} is acting. Authentication has two steps:
 \begin{itemize}
-    \item \textbf{identification}: presenting an identifier to the system (a username, an e-mail address). Identifiers must be assigned carefully, because authenticated identities are the basis of the other security services;
+    \item \term{identification}: presenting an identifier to the system (a username, an e-mail address). Identifiers must be assigned carefully, because authenticated identities are the basis of the other security services;
     \item \textbf{verification}: presenting or generating authentication information that corroborates the binding between the entity and the identifier (a password, a signature made with a private key).
 \end{itemize}
 
 \begin{definition}[Authentication factors]
 \leavevmode
 \begin{itemize}
-    \item Something the individual \textbf{knows}: password, PIN.
+    \item Something the individual \textbf{knows}: password, PIN.\index{authentication factor|idxmain}
     \item Something the individual \textbf{has}: cryptographic keys, smart cards, physical or electronic keys.
     \item Something the individual \textbf{is}: static biometrics (fingerprint, retina, face).
     \item Something the individual \textbf{does}: dynamic biometrics (voice pattern, handwriting, typing rhythm).
 \end{itemize}
-\textbf{Multi-factor authentication} (MFA) combines factors of \emph{different} kinds, so that stealing one is not enough.
+\textbf{Multi-factor authentication} (MFA)\acro{MFA}{Multi-Factor Authentication} combines factors of \emph{different} kinds, so that stealing one is not enough.
 \end{definition}
 
-Beyond the slides: a biometric is matched approximately, never exactly, so the system has a threshold and two error rates: the \emph{false acceptance rate} (FAR, an impostor is accepted) and the \emph{false rejection rate} (FRR, the real user is refused). A stricter threshold lowers the FAR and raises the FRR; the setting where the two are equal (the \emph{equal error rate}) is used to compare systems. A copied fingerprint cannot be replaced like a password, which is why a biometric is best used locally, to unlock a key on the user's own device, as FIDO2 does below.
+Beyond the slides: a biometric is matched approximately, never exactly, so the system has a threshold and two error rates: the \emph{false acceptance rate} (FAR, an impostor is accepted)\acro{FAR}{False Acceptance Rate} and the \emph{false rejection rate} (FRR, the real user is refused)\acro{FRR}{False Rejection Rate}. A stricter threshold lowers the FAR and raises the FRR; the setting where the two are equal (the \emph{equal error rate})\index{equal error rate|idxmain} is used to compare systems. A copied fingerprint cannot be replaced like a password, which is why a biometric is best used locally, to unlock a key on the user's own device, as FIDO2 does below.\index{biometrics|idxmain}
 
 \subsection{Mutual authentication and protocol attacks}
 
-\textbf{Mutual authentication} lets two parties convince each other of their identities and, usually, exchange session keys. Two issues are central:
+\term[mutual authentication]{Mutual authentication} lets two parties convince each other of their identities and, usually, exchange session keys. Two issues are central:
 \begin{itemize}
     \item \textbf{confidentiality}: identification and session-key information must travel encrypted, which requires secret or public keys to exist beforehand (\cref{sec:key-distribution});
     \item \textbf{timeliness}: replayed messages could let an opponent compromise a session key or impersonate a party.
@@ -34,15 +34,15 @@ Beyond the slides: a biometric is matched approximately, never exactly, so the s
 
 \paragraph{Replay attacks.}
 \begin{itemize}
-    \item \emph{Simple replay}: the opponent copies a message and replays it later.
+    \item \emph{Simple replay}: the opponent copies a message and replays it later.\index{replay attack|idxmain}
     \item \emph{Repetition that can be logged}: a timestamped message is replayed within its validity window.
     \item \emph{Repetition that cannot be detected}: the original message was suppressed, so only the replay arrives.
     \item \emph{Backward replay without modification}: the message is replayed back to its \emph{sender}, which is possible with symmetric encryption when the sender cannot tell from the content its own messages from those it receives.
 \end{itemize}
 Two countermeasures:
 \begin{itemize}
-    \item \textbf{Timestamps}: $A$ accepts a message as fresh only if it carries a timestamp close enough to $A$'s current time. Requires synchronised clocks, and an attacker who can tamper with clocks can exploit the tolerance window.
-    \item \textbf{Challenge/response}: $A$, expecting a fresh message from $B$, first sends a \textbf{nonce} (challenge) and accepts only a response that contains it. No clocks needed, but an extra round trip, and unsuitable for connectionless one-shot messages.
+    \item \term[timestamp]{Timestamps}: $A$ accepts a message as fresh only if it carries a timestamp close enough to $A$'s current time. Requires synchronised clocks, and an attacker who can tamper with clocks can exploit the tolerance window.
+    \item \term[challenge/response]{Challenge/response}: $A$, expecting a fresh message from $B$, first sends a \textbf{nonce} (challenge) and accepts only a response that contains it. No clocks needed, but an extra round trip, and unsuitable for connectionless one-shot messages.
 \end{itemize}
 The KDC protocol (\cref{fig:kdc}) uses nonces; the public-key authority (\cref{fig:pk-authority}) uses timestamps in the authority's replies and nonces between the two parties; Kerberos (\cref{sec:kerberos}) relies on timestamps.
 
@@ -56,24 +56,24 @@ The KDC protocol (\cref{fig:kdc}) uses nonces; the public-key authority (\cref{f
 
 \paragraph{Other attacks on authentication protocols.}
 \begin{itemize}
-    \item \textbf{Impersonation}: one entity pretends to be another.
-    \item \textbf{Interleaving}: the adversary combines information from previous or parallel runs of the protocol, possibly started by the adversary itself.
-    \item \textbf{Reflection}: an interleaving attack that sends information from an ongoing run back to its originator (e.g.\ answering $A$'s challenge by opening a parallel session in which $A$ is asked the same challenge).
-    \item \textbf{Forced delay}: the adversary intercepts a message (typically with a sequence number) and relays it later. It is not a replay, since the message is delivered only once.
-    \item \textbf{Chosen-text attack}: against challenge/response, the adversary chooses challenges strategically to extract information about the claimant's long-term key.
+    \item \term[impersonation]{Impersonation}: one entity pretends to be another.
+    \item \term[interleaving attack]{Interleaving}: the adversary combines information from previous or parallel runs of the protocol, possibly started by the adversary itself.
+    \item \term[reflection attack]{Reflection}: an interleaving attack that sends information from an ongoing run back to its originator (e.g.\ answering $A$'s challenge by opening a parallel session in which $A$ is asked the same challenge).
+    \item \term[forced-delay attack]{Forced delay}: the adversary intercepts a message (typically with a sequence number) and relays it later. It is not a replay, since the message is delivered only once.
+    \item \term[chosen-text attack]{Chosen-text attack}: against challenge/response, the adversary chooses challenges strategically to extract information about the claimant's long-term key.
 \end{itemize}
-Authentication protocols are either \emph{passive} (the same password every time) or \emph{active}: one-time passwords, challenge/response, zero-knowledge proofs. As explained in class, with a password you only prove that you \emph{know} something; with an active protocol you must also \emph{do} something: encrypt a challenge, compute the answer to an equation (zero knowledge), or fetch a code from your phone and type it in.
+Authentication protocols are either \emph{passive} (the same password every time) or \emph{active}: one-time passwords, challenge/response, zero-knowledge proofs.\index{zero-knowledge proof} As explained in class, with a password you only prove that you \emph{know} something; with an active protocol you must also \emph{do} something: encrypt a challenge, compute the answer to an equation (zero knowledge), or fetch a code from your phone and type it in.
 
 \subsection{Passwords}
 
-Passwords are by far the most common method. According to the slides, an average person has about 25 online accounts but only 54\% use different passwords across them: many choose convenience over security. For developers, transmitting and storing passwords securely is a burdensome overhead.
+Passwords are by far the most common method.\index{password|idxmain} According to the slides, an average person has about 25 online accounts but only 54\% use different passwords across them: many choose convenience over security. For developers, transmitting and storing passwords securely is a burdensome overhead.
 
-\paragraph{Choosing a password.} Current guidance (NIST SP 800-63B-4 \cite{nist80063b4}) has moved away from the old complexity rules:
+\paragraph{Choosing a password.} Current guidance (NIST SP 800-63B-4 \cite{nist80063b4})\index{NIST SP 800-63B} has moved away from the old complexity rules:\index{password policy|idxmain}
 \begin{itemize}
     \item no personal information, no sequences of adjacent keys, no simple manipulations (letters replaced by digits, which attackers anticipate);
-    \item \textbf{length matters more than character types}: prefer long passphrases. NIST requires at least 15 characters when a password is the only factor (8 when it is one factor of MFA), forbids composition rules, and asks services to accept at least 64 characters;
-    \item change a password \textbf{only when it may be compromised}: forced periodic rotation is no longer recommended, since it pushes users towards predictable variations;
-    \item check new passwords against lists of known leaked passwords, and use a \textbf{password manager}, so that every account can have a different random password.
+    \item \textbf{length matters more than character types}: prefer long passphrases.\index{passphrase} NIST requires at least 15 characters when a password is the only factor (8 when it is one factor of MFA), forbids composition rules, and asks services to accept at least 64 characters;
+    \item change a password \textbf{only when it may be compromised}: forced periodic rotation is no longer recommended,\index{password rotation} since it pushes users towards predictable variations;
+    \item check new passwords against lists of known leaked passwords, and use a \term{password manager}, so that every account can have a different random password.
 \end{itemize}
 The lecturer's warning about complexity rules: asked for an uppercase letter, a digit and a symbol, most people put the capital first, a digit at the end and a question or exclamation mark after it. Attackers know these patterns too.
 
@@ -81,10 +81,10 @@ The lecturer's warning about complexity rules: asked for an uppercase letter, a 
 Beyond the slides. A random password of 8 characters drawn from the 94 printable ASCII symbols is one of $94^8 \approx 6 \cdot 10^{15}$ (52 bits). A random string of 15 lowercase letters is one of $26^{15} \approx 1.7 \cdot 10^{21}$ (70 bits): about 275{,}000 times more, without a single digit or symbol. At $10^{10}$ guesses per second, which one high-end graphics card reaches against a fast hash such as SHA-256, the first space is searched completely in a week, the second in about 5{,}000 years. The numbers hold only for \emph{random} choices: a password chosen by a person, such as \texttt{Summer2026!}, is found by a dictionary with rules long before brute force gets there.
 \end{example}
 
-\paragraph{Passwords are shared secrets.} The service (the \emph{relying party}, RP) must know or be able to check the secret, so a password can be stolen from either side:
+\paragraph{Passwords are shared secrets.} The service (the \emph{relying party}, RP)\acro{RP}{Relying Party} must know or be able to check the secret, so a password can be stolen from either side:
 \begin{itemize}
-    \item \textbf{guessing}: users choose predictable passwords, so attackers try common ones against many accounts (\emph{password spraying}) or many guesses against one;
-    \item \textbf{credential stuffing}: passwords leaked by one service are tried on others, which works because of password reuse. Leaked credentials are traded in bulk, and services such as Have I Been Pwned let users check whether their accounts appear in known breaches;
+    \item \textbf{guessing}: users choose predictable passwords, so attackers try common ones against many accounts (\emph{password spraying})\index{password spraying|idxmain} or many guesses against one;
+    \item \term{credential stuffing}: passwords leaked by one service are tried on others, which works because of password reuse. Leaked credentials are traded in bulk, and services such as Have I Been Pwned\index{Have I Been Pwned} let users check whether their accounts appear in known breaches;
     \item \textbf{database theft}: an attacker who steals the RP's user table can attack the stored password hashes offline, at leisure;
     \item \textbf{phishing}: the user types the password into a fake site (\cref{sec:security-basics});
     \item \textbf{weak recovery}: reset questions (\enquote{your mother's name?}) can often be answered from social media, and reset links go to mailboxes that may already be compromised.
@@ -95,14 +95,14 @@ Under the GDPR, companies that do not properly protect user data can be fined he
 \begin{itemize}
     \item \textbf{Brute force} cannot be prevented in principle, since anyone can keep generating guesses. Against \emph{online} guessing, the simple defence is to limit attempts: after three wrong passwords the account is locked for a minute, then ten minutes, and so on. That does not help once the hashes have been stolen and are attacked offline.
     \item \textbf{Credential stuffing}: attackers rarely break into Google or Amazon. They breach a small site with weak security, and immediately try the same e-mail and password on Facebook, on the bank, and elsewhere. In class, a student who checked Have I Been Pwned found an address in eight breaches. The lecturer noted that appearing in a breach means the address is known, not necessarily that the password leaked.
-    \item \textbf{Dictionary attacks}: words and their usual transformations (\texttt{3} for \texttt{e}, \texttt{4} for \texttt{a}) are predictable, and computing hashes is cheap. Ready-made wordlists exist; Kali Linux ships \texttt{rockyou.txt}, millions of real passwords from a 2009 breach. A stolen table of plain hashes is cracked by hashing the list and looking up the results.
+    \item \term[dictionary attack]{Dictionary attacks}: words and their usual transformations (\texttt{3} for \texttt{e}, \texttt{4} for \texttt{a}) are predictable, and computing hashes is cheap. Ready-made wordlists exist; Kali Linux\index{Kali Linux} ships \texttt{rockyou.txt},\idxcmd{rockyou.txt} millions of real passwords from a 2009 breach. A stolen table of plain hashes is cracked by hashing the list and looking up the results.
 \end{itemize}
 
 \paragraph{Cracking stolen hashes.} The slides add three points to the discussion in class.
 \begin{itemize}
     \item \emph{Dictionary or brute force.} A dictionary attack has a small search space but succeeds only if the wordlist contains the password; brute force covers everything but may never end. Both can take days or months, depend on the hardware, and run well in parallel.
     \item \emph{Precomputation} trades memory for time: hash the whole wordlist once and store the results (32 hexadecimal characters per word with MD5); every hash stolen later is then a lookup.
-    \item \emph{Recognising the algorithm.} Before attacking, one must know which hash was used. Length, encoding and delimiters give it away (32 hexadecimal characters suggest MD5, a string starting with \texttt{\$2b\$} is bcrypt); the tool \texttt{hashid} automates the guess, and hashing a known password confirms it.
+    \item \emph{Recognising the algorithm.} Before attacking, one must know which hash was used. Length, encoding and delimiters give it away (32 hexadecimal characters suggest MD5, a string starting with \texttt{\$2b\$} is bcrypt); the tool \texttt{hashid}\idxcmd{hashid} automates the guess, and hashing a known password confirms it.
 \end{itemize}
 The precomputation loop of the slides, corrected:
 \begin{minted}{bash}
@@ -110,14 +110,14 @@ while read -r word; do
     printf '%s' "$word" | md5sum | cut -c 1-32
 done < wordlist.txt > precomputed.txt
 \end{minted}
-The slide pipes \mintinline{bash}{echo $WORD} into \texttt{md5sum}. Since \texttt{echo} appends a newline, that would hash the word plus a newline and match no real password hash.
+The slide pipes \mintinline{bash}{echo $WORD} into \texttt{md5sum}.\idxcmd{md5sum} Since \texttt{echo} appends a newline, that would hash the word plus a newline and match no real password hash.
 
-\paragraph{Storing passwords.} A service must never store passwords in clear, nor encrypted with a key it holds: it stores a \emph{hash}, and at login hashes the submitted password and compares (\cref{fig:auth-password-storage}). Since hashes are one-way (\cref{sec:base-mechanisms}), a stolen table does not directly reveal passwords, but an attacker can still hash candidate passwords and compare. Two defences make that expensive:
+\paragraph{Storing passwords.} A service must never store passwords in clear, nor encrypted with a key it holds: it stores a \emph{hash}, and at login hashes the submitted password and compares (\cref{fig:auth-password-storage}).\index{password storage|idxmain} Since hashes are one-way (\cref{sec:base-mechanisms}), a stolen table does not directly reveal passwords, but an attacker can still hash candidate passwords and compare. Two defences make that expensive:
 \begin{itemize}
-    \item a random \textbf{salt} per password (typically 16 random bytes), stored in clear next to the hash: identical passwords get different hashes, and tables of hashes precomputed once cannot be reused across users or services;
-    \item a deliberately \textbf{slow} (and ideally memory-hard) password-hashing function: bcrypt, scrypt, Argon2, or PBKDF2 with many iterations (\cref{sec:crypto-lab}). OWASP's current minimums are Argon2id with 19~MiB of memory and 2 iterations, bcrypt with cost 10, or PBKDF2-HMAC-SHA256 with 600{,}000 iterations.
+    \item a random \textbf{salt}\index{salt} per password (typically 16 random bytes), stored in clear next to the hash: identical passwords get different hashes, and tables of hashes precomputed once cannot be reused across users or services;
+    \item a deliberately \textbf{slow} (and ideally memory-hard) password-hashing function:\index{password hashing function|idxmain} bcrypt,\index{bcrypt} scrypt,\index{scrypt} Argon2,\index{Argon2} or PBKDF2\index{PBKDF2} with many iterations (\cref{sec:crypto-lab}). OWASP's current minimums are Argon2id with 19~MiB of memory and 2 iterations, bcrypt with cost 10, or PBKDF2-HMAC-SHA256 with 600{,}000 iterations.
 \end{itemize}
-Beyond the slides: NIST also recommends a \emph{pepper}, a secret key used for one more keyed hash of the result and kept outside the database (in an HSM or a secrets vault), so that the stolen table alone cannot be attacked at all.
+Beyond the slides: NIST also recommends a \emph{pepper},\index{pepper|idxmain} a secret key used for one more keyed hash of the result and kept outside the database (in an HSM or a secrets vault), so that the stolen table alone cannot be attacked at all.
 
 \begin{figure}[H]
 \centering
@@ -160,12 +160,12 @@ Salted SHA-256 is still a fast hash: one graphics card tests about $10^{10}$ can
 \end{warning}
 
 \begin{remark}[What the salt does, and what it does not]
-In class the salt was said to \enquote{not block a brute force or dictionary attack, it just makes it slower}. More precisely, the salt is public and does not slow down a single guess. What it removes is \emph{precomputation and sharing}: a table of hashes computed in advance is useless, and every user's password must be attacked separately. Slowing down each guess is the job of the slow password-hashing function. With a fast hash, a single targeted user's salted password falls almost as fast as an unsalted one: the attacker just hashes the wordlist again with that user's salt.
+In class the salt was said to \enquote{not block a brute force or dictionary attack, it just makes it slower}. More precisely, the salt is public and does not slow down a single guess.\index{salt} What it removes is \emph{precomputation and sharing}: a table of hashes computed in advance is useless, and every user's password must be attacked separately. Slowing down each guess is the job of the slow password-hashing function. With a fast hash, a single targeted user's salted password falls almost as fast as an unsalted one: the attacker just hashes the wordlist again with that user's salt.
 
 The lecturer also said that storing passwords in clear violates the GDPR. The GDPR does not mention hashing; it requires security \enquote{appropriate to the risk} (Article 32), and regulators treat plaintext passwords as a breach of it. In September 2024 the Irish Data Protection Commission fined Meta 91 million euros for keeping hundreds of millions of users' passwords in plaintext on internal systems.
 \end{remark}
 
-\paragraph{The John the Ripper exercise.} In the afternoon of 21 November the class tried John the Ripper, an open-source password cracker, on an exercise from the lab slides. The task was a set of unsalted MD5 hashes of passwords, each built from an English word with a simple transformation. The points to take away:
+\paragraph{The John the Ripper exercise.} In the afternoon of 21 November the class tried John the Ripper,\index{John the Ripper|idxmain} an open-source password cracker, on an exercise from the lab slides. The task was a set of unsalted MD5 hashes of passwords, each built from an English word with a simple transformation. The points to take away:
 \begin{itemize}
     \item A cracker never \enquote{reverses} a hash. It hashes candidate passwords and compares the results with the stolen ones, offline, where no lockout applies.
     \item It has three modes: \emph{single} (variations of the user's own data, such as the name), \emph{wordlist} (a dictionary of common passwords, from the small list shipped with the tool to the millions of entries of \texttt{rockyou.txt}), and \emph{incremental} (plain brute force, very slow).
@@ -178,13 +178,13 @@ The lecturer said that the exercises will not be in the exam.
 
 MFA blocks the large majority of attacks that use a stolen password, but factors differ in strength:
 \begin{itemize}
-    \item \textbf{SMS codes} are weak: with \emph{SIM swapping} an attacker convinces the mobile operator to move the victim's number to a new SIM, and receives the codes;
-    \item \textbf{authenticator apps} (one-time codes or push approvals) are better than SMS, but plain push approvals can be abused by \emph{MFA fatigue}: repeated requests until the tired user accepts one, as in the Uber breach of 2022. Showing a number that the user must type in the app (number matching) counters it;
-    \item one-time codes can still be relayed by a \emph{phishing proxy}, a fake site that forwards the password and the code to the real one in real time and steals the resulting session;
-    \item for high-value accounts, use \textbf{phishing-resistant MFA}: FIDO2 security keys or passkeys, where the credential is bound to the real site.
+    \item \textbf{SMS codes} are weak: with \emph{SIM swapping}\index{SIM swapping|idxmain} an attacker convinces the mobile operator to move the victim's number to a new SIM, and receives the codes;
+    \item \textbf{authenticator apps} (one-time codes or push approvals) are better than SMS, but plain push approvals can be abused by \emph{MFA fatigue}:\index{MFA fatigue|idxmain} repeated requests until the tired user accepts one, as in the Uber breach of 2022. Showing a number that the user must type in the app (number matching) counters it;
+    \item one-time codes can still be relayed by a \emph{phishing proxy},\index{phishing proxy|idxmain} a fake site that forwards the password and the code to the real one in real time and steals the resulting session;
+    \item for high-value accounts, use \term[MFA!phishing-resistant]{phishing-resistant MFA}: FIDO2 security keys or passkeys, where the credential is bound to the real site.
 \end{itemize}
 
-\paragraph{How one-time codes work.} Beyond the slides. At enrolment the service and the app share a random secret $K$ (the QR code). HOTP (RFC 4226) computes HMAC-SHA1 of a counter $C$ under $K$ and reduces the result to six decimal digits. TOTP (RFC 6238), which authenticator apps use, takes $C = \lfloor t/30 \rfloor$ with $t$ the Unix time in seconds, so the code changes every 30 seconds; the server accepts the current step and usually a neighbouring one, for clock drift. An old code is useless, which defeats replay. But $K$ is again a shared secret stored by the server, and nothing ties a code to the site where it is typed: this is why a phishing proxy can relay it.
+\paragraph{How one-time codes work.} Beyond the slides. At enrolment the service and the app share a random secret $K$ (the QR code).\index{one-time password|idxmain} HOTP (RFC 4226)\acro{HOTP}{HMAC-Based One-Time Password} computes HMAC-SHA1 of a counter $C$ under $K$ and reduces the result to six decimal digits. TOTP (RFC 6238),\acro{TOTP}{Time-Based One-Time Password} which authenticator apps use, takes $C = \lfloor t/30 \rfloor$ with $t$ the Unix time in seconds, so the code changes every 30 seconds; the server accepts the current step and usually a neighbouring one, for clock drift. An old code is useless, which defeats replay. But $K$ is again a shared secret stored by the server, and nothing ties a code to the site where it is typed: this is why a phishing proxy can relay it.
 
 \subsection{Passwordless authentication: FIDO2 and passkeys}
 
@@ -192,14 +192,14 @@ The root problem of passwords is that they are \emph{shared secrets}. Passwordle
 
 \paragraph{Benefits and drawbacks.} Greater security, better user experience, lower IT costs (fewer password resets), better visibility of credential usage; on the other side, implementation costs, the need for training and expertise, the authenticator as a single point of failure (hence recovery options), and scalability. Microsoft Entra ID (formerly Azure AD) is an example of a commercial deployment.
 
-\paragraph{Standards.} The \textbf{FIDO Alliance}, founded in 2012, published two protocols in 2014: FIDO UAF (passwordless) and FIDO U2F (second factor). In 2019 the W3C adopted \textbf{Web Authentication} (WebAuthn), the core of \textbf{FIDO2}, as a web standard. The components are:
+\paragraph{Standards.} The \term{FIDO Alliance}, founded in 2012, published two protocols in 2014: FIDO UAF (passwordless) and FIDO U2F (second factor). In 2019 the W3C adopted \textbf{Web Authentication} (WebAuthn),\acro{WebAuthn}{Web Authentication} the core of \term{FIDO2}, as a web standard. The components are:
 \begin{itemize}
-    \item the \textbf{authenticator}: \emph{roaming} (a USB or NFC security key) or \emph{platform} (built into the phone or laptop, unlocked with a PIN or biometric); it talks to the client through the CTAP protocol;
+    \item the \term{authenticator}: \emph{roaming} (a USB or NFC security key) or \emph{platform} (built into the phone or laptop, unlocked with a PIN or biometric); it talks to the client through the CTAP\acro{CTAP}{Client to Authenticator Protocol} protocol;
     \item the \textbf{client} (browser and operating system), which exposes the WebAuthn API to the site's JavaScript and, crucially, tells the authenticator the real \emph{origin} of the page;
     \item the \textbf{relying party} (the server), which stores public keys and verifies signatures, optionally checking the authenticator's attestation against the FIDO Metadata Service.
 \end{itemize}
 
-\paragraph{Registration.} The RP sends a random \textbf{challenge} (against replay), its identifier \texttt{rpID} (its domain, e.g.\ \texttt{example.com}), a random user handle, the acceptable public-key algorithms, the desired authenticator type, whether the credential should be discoverable (stored on the authenticator) and whether user verification (PIN or biometric) is required, a timeout, and whether it wants \emph{attestation}. The client checks that the page's origin matches \texttt{rpID}, the authenticator verifies the user's presence, generates a \textbf{new key pair for this RP}, stores the private key with \texttt{rpID} and a credential ID, and returns the public key, signed with its \emph{attestation} key: a key embedded by the manufacturer that lets the RP check which model of authenticator it is (identified by its AAGUID) and how secure it is. The RP verifies origin, challenge, and attestation, and stores user ID, credential ID, and public key.
+\paragraph{Registration.} The RP sends a random \textbf{challenge} (against replay), its identifier \texttt{rpID} (its domain, e.g.\ \texttt{example.com}), a random user handle, the acceptable public-key algorithms, the desired authenticator type, whether the credential should be discoverable (stored on the authenticator) and whether user verification (PIN or biometric) is required, a timeout, and whether it wants \emph{attestation}.\index{attestation|idxmain} The client checks that the page's origin matches \texttt{rpID}, the authenticator verifies the user's presence, generates a \textbf{new key pair for this RP}, stores the private key with \texttt{rpID} and a credential ID, and returns the public key, signed with its \emph{attestation} key: a key embedded by the manufacturer that lets the RP check which model of authenticator it is (identified by its AAGUID) and how secure it is. The RP verifies origin, challenge, and attestation, and stores user ID, credential ID, and public key.
 
 \paragraph{Authentication.} The RP sends a fresh challenge; the client adds the origin; the authenticator checks that the credential belongs to that \texttt{rpID}, asks for user presence or verification, and signs the challenge and the origin data with the credential's private key; the RP verifies origin, challenge, credential ID, and the signature with the stored public key.
 
@@ -208,7 +208,7 @@ The root problem of passwords is that they are \emph{shared secrets}. Passwordle
 \paragraph{Three uses.} FIDO2 can be a second factor after username and password; \emph{passwordless}, with just the username; or \emph{usernameless}, with a discoverable credential that also tells the RP who the user is.
 
 \begin{definition}[Passkey]
-A FIDO2 credential (a key pair), usually synchronised across the user's devices by the platform (Apple, Google, Microsoft, password managers). Signing in on another device works by scanning a QR code, with a Bluetooth check that the phone is physically nearby.
+A FIDO2 credential (a key pair), usually synchronised across the user's devices by the platform (Apple, Google, Microsoft, password managers).\index{passkey|idxmain} Signing in on another device works by scanning a QR code, with a Bluetooth check that the phone is physically nearby.
 \end{definition}
 
 The trade-off: synced passkeys are as safe as the account that synchronises them; hardware security keys, whose private keys cannot be exported, remain the strongest option.
@@ -229,7 +229,7 @@ The trade-off: synced passkeys are as safe as the account that synchronises them
 The lecturer said that passwordless is not two-factor authentication by itself, since everything rests on the private key. More precisely, the private key is something you \emph{have}, and the authenticator normally unlocks it only after a local PIN or biometric check (user verification), which is something you know or are. With user verification a passkey therefore combines two factors in one step, and NIST accepts passkeys at its multi-factor level (AAL2; the highest level, AAL3, requires a key that cannot be exported, so a synchronised passkey does not qualify). Without user verification, i.e.\ with only a touch of the security key, it is a single factor.
 \end{remark}
 
-\paragraph{Why FIDO2 resists phishing.} A user can be fooled by \texttt{examp1e.com}; the browser cannot. The authenticator only uses a credential for the \texttt{rpID} it was created for, and the signed data include the origin reported by the browser. A fake site gets no signature at all, or a signature bound to the wrong origin that the real RP rejects. The toy model below (Ed25519 standing in for the authenticator's key; real WebAuthn signs more data) shows the mechanism:
+\paragraph{Why FIDO2 resists phishing.} A user can be fooled by \texttt{examp1e.com}; the browser cannot.\index{FIDO2!phishing resistance|idxmain} The authenticator only uses a credential for the \texttt{rpID} it was created for, and the signed data include the origin reported by the browser. A fake site gets no signature at all, or a signature bound to the wrong origin that the real RP rejects. The toy model below (Ed25519 standing in for the authenticator's key; real WebAuthn signs more data) shows the mechanism:
 
 \begin{minted}{python}
 import hashlib, secrets
@@ -273,27 +273,27 @@ It prints \texttt{True} (normal sign-in), \texttt{None} (the look-alike domain h
 
 \paragraph{Centralised identity.} Each service keeps its own accounts. A central authority holds the identities (data breaches, single point of failure); usernames and passwords bring all the problems above; one identity per service is poor usability; and every provider must safeguard user data and is liable for it (GDPR).
 
-\paragraph{Federated identity.} Users reuse one identity across many services. The application does not keep credentials: it relies on an \textbf{identity provider} (IdP) that already holds the user's electronic identity, on the basis of trust relationships between the parties.
+\paragraph{Federated identity.} Users reuse one identity across many services. The application does not keep credentials: it relies on an \textbf{identity provider} (IdP)\acro{IdP}{Identity Provider} that already holds the user's electronic identity, on the basis of trust relationships between the parties.
 \begin{itemize}
-    \item \textbf{OAuth 2.0} (RFC 6749) is an \emph{authorisation} framework: it lets a service access data managed by another application on the user's behalf, receiving only the access it needs (e.g.\ a printing service reading your photos without your password).
-    \item \textbf{OpenID Connect} (OIDC) is a thin \emph{identity} layer on top of OAuth 2.0: it adds login and profile information about the user. An OIDC authorisation server is the IdP, and one login across many applications is \textbf{single sign-on} (SSO).
-    \item In practice: \textbf{SPID}, the Italian public digital identity, is a federation of accredited identity providers trusted by public and private service providers; \emph{social login} (\enquote{Sign in with Google}) is the same idea with commercial IdPs. Beyond the slides: SPID, and the login with the electronic identity card (CIE), were built on SAML~2.0, an older XML-based federation protocol with the same roles; OIDC was added later.
+    \item \term[OAuth]{OAuth 2.0} (RFC 6749) is an \emph{authorisation} framework: it lets a service access data managed by another application on the user's behalf, receiving only the access it needs (e.g.\ a printing service reading your photos without your password).
+    \item \textbf{OpenID Connect} (OIDC)\acro{OIDC}{OpenID Connect} is a thin \emph{identity} layer on top of OAuth 2.0: it adds login and profile information about the user. An OIDC authorisation server is the IdP, and one login across many applications is \textbf{single sign-on} (SSO).\acro{SSO}{Single Sign-On}
+    \item In practice: \textbf{SPID},\acro{SPID}{Sistema Pubblico di Identità Digitale} the Italian public digital identity, is a federation of accredited identity providers trusted by public and private service providers; \emph{social login} (\enquote{Sign in with Google}) is the same idea with commercial IdPs. Beyond the slides: SPID, and the login with the electronic identity card (CIE),\acro{CIE}{Carta d'Identità Elettronica} were built on SAML~2.0,\index{SAML} an older XML-based federation protocol with the same roles; OIDC was added later.
 \end{itemize}
 Limits: dependency on the IdP (if it is compromised or down, access fails); limited privacy (the IdP can see every service the user logs into, and personal data are centralised and shared); reduced user control over where data go.
 
 \paragraph{OAuth 2.0 step by step.} The lecturer's example, which he said is not yet in the slide PDF, comes from a well-known introductory talk on OAuth. \emph{Terrible Pun of the Day} is a site that wants to e-mail today's pun to all your contacts. Instead of giving it your Gmail password, you let it use Gmail on your behalf. The roles:
 \begin{itemize}
-    \item the \textbf{resource owner} is you, who owns the contacts;
+    \item the \term[OAuth!resource owner]{resource owner} is you, who owns the contacts;
     \item the \textbf{client} is Terrible Pun of the Day, the application that wants access (not the user, a common confusion);
-    \item the \textbf{authorisation server} is Google's login and consent service, and the \textbf{resource server} is the Gmail API that the client wants to call.
+    \item the \term[OAuth!authorisation server]{authorisation server} is Google's login and consent service, and the \term[OAuth!resource server]{resource server} is the Gmail API that the client wants to call.
 \end{itemize}
-Beforehand, the client must have registered with Google (on Google's developer pages). It received a \textbf{client ID} (public) and a \textbf{client secret} (shared with Google only) and declared a \textbf{redirect URI}. Without that prior agreement there is no OAuth. Then (\cref{fig:auth-oauth}):
+Beforehand, the client must have registered with Google (on Google's developer pages). It received a \term[OAuth!client ID]{client ID} (public) and a \term[OAuth!client secret]{client secret} (shared with Google only) and declared a \term[OAuth!redirect URI]{redirect URI}. Without that prior agreement there is no OAuth. Then (\cref{fig:auth-oauth}):
 \begin{enumerate}
-    \item The client sends your browser to the authorisation server with its client ID, the redirect URI, the response type (\texttt{code}) and the \textbf{scope}, i.e.\ the permissions it wants (e.g.\ read contacts, send e-mail).
+    \item The client sends your browser to the authorisation server with its client ID, the redirect URI, the response type (\texttt{code}) and the \term[OAuth!scope]{scope}, i.e.\ the permissions it wants (e.g.\ read contacts, send e-mail).
     \item You are now on Google's page, not the client's (check the address bar). You log in to Google, if not already logged in, and a consent screen lists the requested scope; you allow or deny. The client sees none of this.
-    \item Google redirects the browser to the redirect URI, with a short-lived \textbf{authorisation code} in the URL.
+    \item Google redirects the browser to the redirect URI, with a short-lived \term[OAuth!authorisation code]{authorisation code} in the URL.
     \item The client sends the code, its client ID and its client secret \emph{directly} to the authorisation server.
-    \item The authorisation server answers with an \textbf{access token}, valid for a limited time and only for the granted scope.
+    \item The authorisation server answers with an \term[OAuth!access token]{access token}, valid for a limited time and only for the granted scope.
     \item The client calls the Gmail API with the access token. It never learns your password, and it can do only what you allowed.
 \end{enumerate}
 
@@ -328,10 +328,10 @@ Beforehand, the client must have registered with Google (on Google's developer p
 \end{figure}
 
 \begin{remark}[Why the authorisation code? A question from class]
-A student asked why step 3 hands out a code instead of the access token itself, since the client already proves who it is with its secret. The lecturer's answer: the code ties the token to \emph{this} user's consent and \emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \emph{front channel}), where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \emph{back channel}), and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \emph{PKCE} (RFC 7636) instead: the client sends a hash of a random value in step 1 and reveals the value in step 4. Current best practice (RFC 9700) asks every client to use it. The request of step 1 also carries a random \texttt{state} value, which the client checks when the browser comes back, so that an attacker cannot make it accept a redirect it never started.
+A student asked why step 3 hands out a code instead of the access token itself, since the client already proves who it is with its secret. The lecturer's answer: the code ties the token to \emph{this} user's consent and \emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \emph{front channel}),\index{OAuth!front channel|idxmain} where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \emph{back channel}),\index{OAuth!back channel|idxmain} and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \emph{PKCE} (RFC 7636)\acro{PKCE}{Proof Key for Code Exchange} instead: the client sends a hash of a random value in step 1 and reveals the value in step 4. Current best practice (RFC 9700) asks every client to use it. The request of step 1 also carries a random \texttt{state} value, which the client checks when the browser comes back, so that an attacker cannot make it accept a redirect it never started.
 \end{remark}
 
-\paragraph{OpenID Connect: the ID token.} OAuth alone authorises; it does not tell the client who you are. With OIDC the client adds \texttt{openid} to the scope, and step 5 also returns an \textbf{ID token}: a JSON Web Token (header, claims, signature) \emph{signed by the IdP}. It says, in effect, \enquote{this is user 123 of Google}, with the IdP's stable identifier for you, the issuer, the audience (the client ID), and an expiry. The client uses that identifier to create or find your account. Names will not do, since there are many Mario Rossi; the IdP's identifier is unique, and the IdP vouches for it with its signature. If the scope is only \texttt{openid}, the access token is not needed at all. The access token is meant for the resource server; the client must not treat it as proof of identity, which is the ID token's job. Every later login goes through the IdP again, unless a session is still cached. And signing in with Apple on a site where you registered with Google gives you a second, separate account, unless the site links them.
+\paragraph{OpenID Connect: the ID token.} OAuth alone authorises; it does not tell the client who you are. With OIDC the client adds \texttt{openid} to the scope, and step 5 also returns an \term[OIDC!ID token]{ID token}: a JSON Web Token (header, claims, signature)\acro{JWT}{JSON Web Token} \emph{signed by the IdP}. It says, in effect, \enquote{this is user 123 of Google}, with the IdP's stable identifier for you, the issuer, the audience (the client ID), and an expiry. The client uses that identifier to create or find your account. Names will not do, since there are many Mario Rossi; the IdP's identifier is unique, and the IdP vouches for it with its signature. If the scope is only \texttt{openid}, the access token is not needed at all. The access token is meant for the resource server; the client must not treat it as proof of identity, which is the ID token's job. Every later login goes through the IdP again, unless a session is still cached. And signing in with Apple on a site where you registered with Google gives you a second, separate account, unless the site links them.
 
 \paragraph{The drawbacks discussed in class.}
 \begin{itemize}
@@ -339,28 +339,28 @@ A student asked why step 3 hands out a code instead of the access token itself, 
     \item If the IdP is down, you cannot log in to sites that are themselves working.
     \item Tracking: the IdP learns every site you log in to.
     \item A compromised IdP exposes every user's accounts. That is why IdPs are large companies, and why SPID providers are accredited and audited.
-    \item \textbf{Vendor lock-in}: your identity is the IdP's identifier, so moving away is hard. If the IdP closes your account, for whatever reason, you are locked out of everything that depends on it, unless you added another way to log in.
+    \item \term[vendor lock-in]{Vendor lock-in}: your identity is the IdP's identifier, so moving away is hard. If the IdP closes your account, for whatever reason, you are locked out of everything that depends on it, unless you added another way to log in.
 \end{itemize}
 
-\paragraph{Self-sovereign identity (SSI).} The latest stage: individuals hold their own identity data and decide when, if, and how to disclose them.
+\paragraph{Self-sovereign identity (SSI).} The latest stage: individuals hold their own identity data and decide when, if, and how to disclose them.\acro{SSI}{Self-Sovereign Identity}
 \begin{itemize}
-    \item A \textbf{decentralised identifier} (DID, a W3C standard) identifies a subject (a person, an organisation, a device). It resolves to a \textbf{DID document} with public keys, service endpoints, and authentication parameters. The subject proves control of the DID with the matching private key; the verifier fetches the DID document from a \textbf{verifiable data registry} (VDR), often, but not necessarily, a blockchain.
-    \item A \textbf{verifiable credential} (VC) is a set of claims (e.g.\ \enquote{born on \dots}, \enquote{holds a degree in \dots}) signed by an \emph{issuer}, kept by the \emph{holder} in a wallet on their device, and shown to a \emph{verifier}, who checks the issuer's signature without contacting the issuer.
-    \item \textbf{Selective disclosure}: the holder reveals only what the transaction needs; to buy alcohol, \enquote{over 18}, not name, address, and date of birth.
+    \item A \textbf{decentralised identifier} (DID, a W3C standard)\acro{DID}{Decentralised Identifier} identifies a subject (a person, an organisation, a device). It resolves to a \term[DID!document]{DID document} with public keys, service endpoints, and authentication parameters. The subject proves control of the DID with the matching private key; the verifier fetches the DID document from a \textbf{verifiable data registry} (VDR),\acro{VDR}{Verifiable Data Registry} often, but not necessarily, a blockchain.
+    \item A \textbf{verifiable credential} (VC)\acro{VC}{Verifiable Credential} is a set of claims (e.g.\ \enquote{born on \dots}, \enquote{holds a degree in \dots}) signed by an \emph{issuer}, kept by the \emph{holder} in a wallet on their device, and shown to a \emph{verifier}, who checks the issuer's signature without contacting the issuer.
+    \item \term[selective disclosure]{Selective disclosure}: the holder reveals only what the transaction needs; to buy alcohol, \enquote{over 18}, not name, address, and date of birth.
     \item VCs vs X.509 (\cref{sec:pki}): a certificate is a fixed format that binds data to a public key; a VC can carry any claim, as long as the verifier can interpret it.
 \end{itemize}
 
 \paragraph{More on SSI, from class.}
 \begin{itemize}
-    \item The \textbf{DID controller} is whoever controls the DID's keys. It is usually the subject itself, but not always: a car can have a DID, and its owner is the controller.
+    \item The \term[DID!controller]{DID controller} is whoever controls the DID's keys. It is usually the subject itself, but not always: a car can have a DID, and its owner is the controller.
     \item A DID is a random string, so it is pseudonymous. An organisation can still choose to be recognisable, by publishing its DID on its website or naming itself in the DID document.
     \item The registry holds DIDs and DID documents; the \emph{credentials} are not stored there but kept by the holder, in a wallet.
-    \item A credential is only worth as much as its issuer's authority over the claim. A self-signed claim means nothing, and nor does a degree certificate signed by your mother. A degree must be signed by the university, and \enquote{over 18} or a driving licence by the government or the licensing office. A VC is a JSON document, often a JWT (header, claims, signature); the holder shows it in a \emph{verifiable presentation}, and the verifier checks the signature with the issuer's public key from its DID document. Once issued, the issuer cannot stop the holder from presenting it to anyone.
+    \item A credential is only worth as much as its issuer's authority over the claim. A self-signed claim means nothing, and nor does a degree certificate signed by your mother. A degree must be signed by the university, and \enquote{over 18} or a driving licence by the government or the licensing office. A VC is a JSON document, often a JWT (header, claims, signature); the holder shows it in a \emph{verifiable presentation},\index{verifiable presentation|idxmain} and the verifier checks the signature with the issuer's public key from its DID document. Once issued, the issuer cannot stop the holder from presenting it to anyone.
     \item \textbf{Selective disclosure} can be done with separate single-claim credentials (one that only says \enquote{over 18}), or with cryptography that derives a proof from a richer credential, up to zero-knowledge proofs. A credential that is no longer valid (a licence withdrawn, an address changed) is \textbf{revoked} through a list published on the registry, as with certificates. Beyond the slides: the W3C standard uses a compressed bitstring, one bit per credential, so that checking a credential does not reveal which one is being checked.
-    \item In Italy the wallet already exists inside the IO app. A driving licence stored there carries a QR code that a police officer scans to verify it, i.e.\ a signed credential. The lecturer expects such wallets to replace SPID eventually. The same model is being explored for \emph{AI agents}: a credential signed by you can authorise an agent to buy or access a service on your behalf.
+    \item In Italy the wallet already exists inside the IO app. A driving licence stored there carries a QR code that a police officer scans to verify it, i.e.\ a signed credential. The lecturer expects such wallets to replace SPID eventually. The same model is being explored for \emph{AI agents}:\index{AI agent} a credential signed by you can authorise an agent to buy or access a service on your behalf.
 \end{itemize}
 
-\paragraph{Europe: eIDAS 2.0.} Regulation (EU) 2024/1183, in force since May 2024, creates the European Digital Identity Framework. Every member state must offer citizens a free \textbf{EU Digital Identity Wallet} by the end of 2026 (its use is optional). The wallet stores identity data and attested attributes with selective disclosure, i.e.\ the SSI model; public services must accept it, and acceptance by large private services (banks, telecoms, big platforms) follows. It also lets users create qualified electronic signatures (\cref{sec:signatures}).
+\paragraph{Europe: eIDAS 2.0.} Regulation (EU) 2024/1183, in force since May 2024, creates the European Digital Identity Framework.\index{eIDAS} Every member state must offer citizens a free \term{EU Digital Identity Wallet} by the end of 2026 (its use is optional). The wallet stores identity data and attested attributes with selective disclosure, i.e.\ the SSI model; public services must accept it, and acceptance by large private services (banks, telecoms, big platforms) follows. It also lets users create qualified electronic signatures (\cref{sec:signatures}).
 
 \begin{summary}
 \begin{itemize}

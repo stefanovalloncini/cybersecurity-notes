@@ -7,7 +7,7 @@ At the beginning the goal of cryptography was confidentiality. Over public netwo
 \begin{itemize}
     \item \textbf{Integrity}: the receiver can verify that the content of the received message is the content that was sent.
     \item \textbf{Authentication}: the receiver can verify the identity of the sender.
-    \item \textbf{Digital signature}: a composite property, needed when sender and receiver \emph{do not trust each other}, that plays the role of a handwritten signature.
+    \item \textbf{Digital signature}: a composite property, needed when sender and receiver \emph{do not trust each other}, that plays the role of a handwritten signature.\index{digital signature}
 \end{itemize}
 Integrity comes from hash functions (\cref{def:hash-properties}): easy to compute, preimage resistant (\enquote{hiding}), second-preimage resistant, and collision resistant, with arbitrary-size input, fixed-size output, and outputs spread evenly over all possible digests (\emph{balanced} or \emph{dispersal}). Preimages and collisions can always be found by brute force, so the digest must be long enough to make it infeasible: about $2^n$ operations for a preimage of an $n$-bit digest, but only $\sqrt{2^n} = 2^{n/2}$ for a collision (birthday bound). Authentication with a shared key is what MACs provide (\cref{sec:base-mechanisms}). This section is about the third property.
 
@@ -31,7 +31,7 @@ A handwritten signature on paper has five properties: only one person can produc
 \begin{definition}[Properties of a digital signature]
 \leavevmode
 \begin{itemize}
-    \item \textbf{Authentic}: it proves that the signer deliberately signed the document.
+    \item \textbf{Authentic}: it proves that the signer deliberately signed the document.\index{digital signature!properties|idxmain}
     \item \textbf{Not reusable}: it belongs to one document and cannot be moved to another.
     \item \textbf{Unalterable}: once signed, the document cannot be altered without invalidating the signature.
     \item \textbf{Non-repudiable}: the signer cannot claim not to have signed.
@@ -43,12 +43,12 @@ A key-generation algorithm produces a key pair for the signer $A$; then
 \[
     \Sign(m, k_A^{\mathrm{priv}}) \mapsto \sigma, \qquad \Vrfy(m, \sigma, k_A^{\mathrm{pub}}) \mapsto \{\text{true}, \text{false}\}.
 \]
-Only the holder of the private key can sign; anyone with the public key can verify. The slides of this section write $A$'s keys as $k_A^{\mathrm{priv}}$ and $k_A^{\mathrm{pub}}$; the next sections call them $PR_a$ and $PU_a$. (The slides also write $\mathrm{Verify}(\sigma, A)$: the message is either an explicit input or recovered from $\sigma$, as in textbook RSA.)
+Only the holder of the private key can sign; anyone with the public key can verify.\index{digital signature!scheme|idxmain} The slides of this section write $A$'s keys as $k_A^{\mathrm{priv}}$ and $k_A^{\mathrm{pub}}$; the next sections call them $PR_a$ and $PU_a$. (The slides also write $\mathrm{Verify}(\sigma, A)$: the message is either an explicit input or recovered from $\sigma$, as in textbook RSA.)
 \end{definition}
 
 \subsection{Hash-then-sign}
 
-Signatures are computed on a \emph{digest} of the message, not on the message itself (\cref{fig:sign-process}): the digest is short and has fixed size, so signing is fast whatever the length of the document, and RSA only works on values smaller than the modulus. The price is that the signature is only as strong as the hash: if an attacker finds two documents with the same digest, a signature on one is valid for the other, so the hash must be \emph{collision resistant} (\cref{sec:base-mechanisms}).
+Signatures are computed on a \emph{digest} of the message, not on the message itself (\cref{fig:sign-process}): the digest is short and has fixed size, so signing is fast whatever the length of the document, and RSA only works on values smaller than the modulus.\index{hash-then-sign|idxmain} The price is that the signature is only as strong as the hash: if an attacker finds two documents with the same digest, a signature on one is valid for the other, so the hash must be \emph{collision resistant} (\cref{sec:base-mechanisms}).
 
 \begin{example}[The contract, from class]
 I draft a contract $M_1$ saying that you owe me 100 euros. You read it, hash it, sign the digest, and send the signature back. But I wrote $M_1$, and in advance I also prepared $M_2$, saying 1000 euros, with $H(M_2) = H(M_1)$. I take $M_2$ to a lawyer: your signature verifies on it, and nobody can tell which document you actually signed. Since the attacker chose \emph{both} documents, the property at stake is collision resistance, which is the easier one to break (about $2^{n/2}$ work).
@@ -98,7 +98,7 @@ If instead $M_1$ is fixed (you wrote it, and I cannot touch it), I need a \emph{
 \label{fig:sign-process}
 \end{figure}
 
-\paragraph{Signing and encrypting.} The slides combine a signature with confidentiality. With $H$ the hash, $\Enc$/$\Dec$ the RSA operations, and $A$ sending to $B$:
+\paragraph{Signing and encrypting.} The slides combine a signature with confidentiality. With $H$ the hash, $\Enc$/$\Dec$ the RSA operations, and $A$ sending to $B$:\index{digital signature!sign and encrypt|idxmain}
 \begin{center}
 \begin{tabular}{@{}l@{\qquad}l@{}}
 \toprule
@@ -117,7 +117,7 @@ Writing the signature as \enquote{decrypting the digest with the private key}, a
 Beyond the slides; both are discussed by Davis \cite{davis2001}.
 \begin{itemize}
     \item \emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\Enc(s, k_A^{\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \enquote{yes} or \enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. Schemes other than textbook RSA do not reveal the digest, but the attacker can still run $\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \Enc(m \concat s, k_B^{\mathrm{pub}})$.
-    \item \emph{Surreptitious forwarding.} After decrypting, $B$ holds $m$ and $A$'s valid signature on it, and can re-encrypt both for Carol. Carol sees a message signed by $A$ and believes $A$ wrote it to her (e.g.\ \enquote{I accept your offer}). The signature says nothing about the intended recipient; the fix is to sign the recipient's name too: $s = \Sign(B \concat m, k_A^{\mathrm{priv}})$.
+    \item \emph{Surreptitious forwarding.} After decrypting, $B$ holds $m$ and $A$'s valid signature on it, and can re-encrypt both for Carol.\index{surreptitious forwarding|idxmain} Carol sees a message signed by $A$ and believes $A$ wrote it to her (e.g.\ \enquote{I accept your offer}). The signature says nothing about the intended recipient; the fix is to sign the recipient's name too: $s = \Sign(B \concat m, k_A^{\mathrm{priv}})$.
 \end{itemize}
 \end{remark}
 
@@ -130,7 +130,7 @@ With hash-then-sign:
     \item \textbf{Unalterable?} Modifying the message would require a new signature, which only $A$ can produce, \emph{provided} that the hash is collision resistant and second-preimage resistant.
     \item \textbf{Non-repudiable?} $A$ cannot deny the signature, since only $A$ knows $k_A^{\mathrm{priv}}$, \emph{provided} that this is true.
 \end{itemize}
-The question marks on the slides are deliberate. A signature proves that \emph{a key} signed, not who owns the key, nor that its owner was in control of it. If the private key is stolen, the thief signs in $A$'s name; and $A$ can always claim that the key was stolen, sometimes truthfully. Non-repudiation therefore also needs a trusted binding between key and identity (certificates, \cref{sec:pki}), a way to revoke compromised keys, and a trusted record of \emph{when} a document was signed, to tell whether it happened before or after the key was reported stolen.
+The question marks on the slides are deliberate. A signature proves that \emph{a key} signed, not who owns the key, nor that its owner was in control of it. If the private key is stolen, the thief signs in $A$'s name; and $A$ can always claim that the key was stolen, sometimes truthfully. Non-repudiation therefore also needs a trusted binding between key and identity\index{non-repudiation} (certificates, \cref{sec:pki}), a way to revoke compromised keys, and a trusted record of \emph{when} a document was signed, to tell whether it happened before or after the key was reported stolen.
 
 \subsection{Signatures in practice}
 \label{sec:sign-practice}
@@ -141,12 +141,12 @@ The question marks on the slides are deliberate. A signature proves that \emph{a
 \]
 where the \emph{encoded message} $\mathrm{EM}$ is as long as the modulus: 256 bytes for a 2048-bit key, of which a SHA-256 digest fills only 32. The verifier computes $\sigma^{e} \bmod n$ and checks that the result is a correct encoding of the digest of the message it received. Two encodings are standard (PKCS\#1, RFC 8017):
 \begin{itemize}
-    \item \textbf{PKCS\#1 v1.5}: constant filler bytes, an identifier of the hash algorithm, the digest. It is deterministic. Old, but still the most common in certificates.
-    \item \textbf{PSS}: the digest is hashed again together with a fresh random \emph{salt}, so two signatures of the same message differ. It has a security proof and is the one to choose today (\cref{sec:crypto-lab}); the TLS~1.3 handshake accepts no other RSA signature.
+    \item \term{PKCS\#1 v1.5}: constant filler bytes, an identifier of the hash algorithm, the digest. It is deterministic. Old, but still the most common in certificates.
+    \item \textbf{PSS}: the digest is hashed again together with a fresh random \emph{salt}, so two signatures of the same message differ.\index{PSS} It has a security proof and is the one to choose today (\cref{sec:crypto-lab}); the TLS~1.3 handshake accepts no other RSA signature.
 \end{itemize}
-The padding gives the signed value a rigid format, which removes the algebraic structure of textbook RSA (\cref{sec:rsa-practice}): without it, the product of two signatures is a valid signature on the product of the two signed values.
+The padding gives the signed value a rigid format, which removes the algebraic structure of textbook RSA\index{textbook RSA} (\cref{sec:rsa-practice}): without it, the product of two signatures is a valid signature on the product of the two signed values.
 
-\paragraph{Other schemes} do not encrypt anything, not even as a mental model. A DSA, ECDSA, or EdDSA signature is a pair of numbers, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \enquote{recovered} from the signature. \Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\cref{sec:asymmetric}), have much larger signatures.
+\paragraph{Other schemes} do not encrypt anything, not even as a mental model. A DSA,\acro{DSA}{Digital Signature Algorithm} ECDSA,\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} or EdDSA signature\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} is a pair of numbers, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \enquote{recovered} from the signature. \Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\cref{sec:asymmetric}), have much larger signatures.
 
 \begin{table}[H]
 \centering
@@ -157,7 +157,7 @@ The padding gives the signed value a rigid format, which removes the algebraic s
 Scheme & Hard problem & Signature & Notes \\
 \midrule
 RSA (v1.5 or PSS) & Factoring & 256 bytes & 2048-bit key; verifying is much faster than signing \\
-DSA & Discrete logarithm & 40--64 bytes & The US \emph{Digital Signature Standard} (DSS) of 1994; no longer approved for new signatures (FIPS 186-5, 2023) \\
+DSA & Discrete logarithm & 40--64 bytes & The US \emph{Digital Signature Standard} (DSS)\acro{DSS}{Digital Signature Standard} of 1994; no longer approved for new signatures (FIPS 186-5, 2023) \\
 ECDSA & Elliptic-curve DL & 64 bytes & 256-bit curve; TLS certificates, Bitcoin \\
 EdDSA & Elliptic-curve DL & 64 bytes & Ed25519; the default for new SSH and GnuPG keys \\
 ML-DSA & Lattices & 2420 bytes & Post-quantum, FIPS 204; size of ML-DSA-44 \\
@@ -167,7 +167,7 @@ SLH-DSA & Hash functions & 7856 bytes & Post-quantum, FIPS 205; its smallest var
 \end{table}
 
 \begin{warning}[Never repeat a DSA or ECDSA nonce]
-These schemes need a \textbf{fresh, secret random number for every signature}. If it is repeated or predictable, the private key is revealed: that is how Sony's PlayStation~3 signing key was recovered in 2010.
+These schemes need a \textbf{fresh, secret random number for every signature}. If it is repeated or predictable, the private key is revealed: that is how Sony's PlayStation~3 signing key was recovered in 2010.\index{ECDSA!nonce reuse|idxmain}\index{Sony PlayStation 3}
 
 Beyond the slides, the reason. With private key $d$, group order $n$, message digest $z$ and per-signature secret $k$, ECDSA computes $r = (kG)_x \bmod n$ and $s = k^{-1}(z + r\,d) \bmod n$, and the signature is $(r, s)$. Two signatures with the same $k$ have the same $r$, which is visible, and
 \[
@@ -200,14 +200,14 @@ The first line prints \texttt{64 True}: an Ed25519 signature is 64 bytes, and si
 
 \begin{itemize}
     \item Non-repudiation needs a trusted binding between a public key and an identity: \textbf{certificates} (\cref{sec:pki}). As the lecturer put it, anybody can generate a key pair and announce the public key as Paolo Rossi's; nothing in the key itself ties it to a real person, company, or website.
-    \item In the EU, the eIDAS Regulation distinguishes simple, advanced, and \textbf{qualified electronic signatures}. A qualified signature is created with a qualified signature-creation device (a smart card, a token, or a remote signing service run by a qualified provider) and based on a qualified certificate; it has the \emph{same legal value as a handwritten signature} in every member state. The Italian \emph{firma digitale} is of this kind.
+    \item In the EU, the eIDAS\acro{eIDAS}{Electronic Identification, Authentication and Trust Services} Regulation distinguishes simple, advanced, and \term[qualified electronic signature]{qualified electronic signatures}. A qualified signature is created with a qualified signature-creation device (a smart card, a token, or a remote signing service run by a qualified provider) and based on a qualified certificate; it has the \emph{same legal value as a handwritten signature} in every member state. The Italian \emph{firma digitale}\index{firma digitale|see{qualified electronic signature}} is of this kind.
     \item A signature is only as trustworthy as the \textbf{key generation}: in October 2026 some keys of the certification authority eMudhra turned out to be tiny numbers (4, 56, 66, \dots), so anybody could sign in its name (\cref{sec:base-mechanisms}).
 \end{itemize}
 
 \subsection{Remaining issues}
 
 \begin{itemize}
-    \item \textbf{Replay.} A signed \enquote{Transfer \$100 from A to B's account} stays valid forever: B can present it twice. A signature guarantees origin and integrity, not freshness. The signed content must include something that makes it unique: a \textbf{timestamp}, a sequence number, or a nonce, which the receiver checks and records. For long-term evidence, a trusted \emph{time-stamping authority} can countersign the signature with the time (RFC 3161), proving that it existed before a given date.
+    \item \textbf{Replay.} A signed \enquote{Transfer \$100 from A to B's account} stays valid forever: B can present it twice. A signature guarantees origin and integrity, not freshness.\index{replay attack} The signed content must include something that makes it unique: a \textbf{timestamp}, a sequence number, or a nonce, which the receiver checks and records. For long-term evidence, a trusted \emph{time-stamping authority}\index{time-stamping authority|idxmain} can countersign the signature with the time (RFC 3161), proving that it existed before a given date.
     \item \textbf{Obtaining public keys.} Verifying requires the signer's authentic public key: with a forged one, anyone can produce \enquote{valid} signatures. This is the public-key distribution problem of \cref{sec:key-distribution}, solved by certificates.
 \end{itemize}
 
