@@ -79,14 +79,20 @@
 % from the left edge): the label, the title and the subtitle, and at the foot a hex dump. The
 % author and the academic year are printed only there, in its text column. The title and the rest
 % come from config/config.tex. \notes@covertitley is the baseline of the title, in mm from the
-% top of the page (a third of the way down); the label and the subtitle follow it.
+% top of the page (a third of the way down); the label and the subtitle follow it. The dump is
+% scaled to the width of the title, within limits that keep it legible and clear of the strip.
 \newcommand{\notes@covertitley}{100}
 \newcommand{\notes@coverlabel}{Course notes}
+\newcommand{\notes@covertitle}{\notes@sans{bx}{33}\textls[40]{\MakeUppercase{\@thesistitle}}}
+\newlength{\notes@dumpwidth}
 \newcommand{\notes@sans}[2]{\fontfamily{lmss}\fontseries{#1}\fontsize{#2}{#2}\selectfont}
 
 \renewcommand{\maketitle}{%
     \hypersetup{pageanchor=false}%
     \begin{titlepage}%
+    \settowidth{\notes@dumpwidth}{\notes@covertitle}%
+    \ifdim\notes@dumpwidth<95mm \setlength{\notes@dumpwidth}{95mm}\fi
+    \ifdim\notes@dumpwidth>118mm \setlength{\notes@dumpwidth}{118mm}\fi
     \notes@background{%
         \fill[coverbg] (-5,-5) rectangle (215,302);
         \notes@strip{0}{covercell}{coverkey}
@@ -94,23 +100,25 @@
             \node[text=coverkey] at (190,\notes@covertitley-18)
                 {\notes@sans{m}{9}\textls[220]{\MakeUppercase{\notes@coverlabel}}};
             \node[text=covertext] at (190,\notes@covertitley)
-                {\notes@sans{bx}{33}\textls[40]{\MakeUppercase{\@thesistitle}}};
+                {\notes@covertitle};
             \node[text=coversoft] at (190,\notes@covertitley+12.5)
                 {\notes@sans{m}{17.5}\@thesissubtitle};
             \node[anchor=south east, text=coverdump] at (190,271)
-                {\notes@coverdump};
+                {\resizebox{\notes@dumpwidth}{!}{\notes@coverdump}};
         \end{scope}}%
     \null
     \end{titlepage}%
     \hypersetup{pageanchor=true}}
 
-% The hex dump, as `xxd' prints it: offset, sixteen bytes in eight groups, the same bytes as ASCII
-% with a dot for anything else. The bytes are those of a short text file describing the notes:
-% full title, label, author, academic year, repository (if set), licence and the date of the
-% build, one per line. Each line is expanded to characters (\text_purify:n turns \& into &, for
-% instance) and taken byte by byte; pdfTeX keeps a UTF-8 letter as its bytes, so a name with
-% accents is dumped as UTF-8 and shows dots in the ASCII column, as in a real dump. In that
-% column the author and the academic year are in white, the rest in the colour of the subtitle.
+% The hex dump, as `xxd' prints it: offset, the bytes in groups of two, the same bytes as ASCII
+% with a dot for anything else. The bytes are those of a short text file with what the cover does
+% not print elsewhere: author, academic year, repository (if set), licence and the date of the
+% build, one per line. A row has sixteen bytes, as in xxd, or as many as the author's name if
+% that is longer (`xxd -c 18'), so that the name, which comes first, stays on one row. Each line
+% is expanded to characters (\text_purify:n turns \& into &, for instance) and taken byte by
+% byte; pdfTeX keeps a UTF-8 letter as its bytes, so a name with accents is dumped as UTF-8 and
+% shows dots in the ASCII column, as in a real dump. In that column the author and the academic
+% year are in white, the rest in the colour of the subtitle.
 \ExplSyntaxOn
 \seq_new:N \l__notes_dump_seq      % the bytes, as numbers
 \seq_new:N \l__notes_dump_mark_seq % for each byte, 1 if its character stands out
@@ -121,6 +129,7 @@
 \tl_new:N \l__notes_dump_offset_tl
 \tl_new:N \l__notes_dump_column_tl
 \int_new:N \l__notes_dump_byte_int
+\int_new:N \l__notes_dump_cols_int   % the bytes in a row
 
 % Adds the bytes of #2 and a line feed. With #1 = 1 its characters stand out in the dump.
 \cs_new_protected:Npn \__notes_dump_line:nn #1#2
@@ -162,9 +171,13 @@
   {
     \seq_clear:N \l__notes_dump_seq
     \seq_clear:N \l__notes_dump_mark_seq
-    \__notes_dump_line:nn { 0 } { \notestitle }
-    \__notes_dump_line:nn { 0 } { \notes@coverlabel }
     \__notes_dump_line:nn { 1 } { \@authorname }
+    % as many bytes in a row as the name has, in pairs: 16 as in xxd, or more, up to 24
+    \int_set:Nn \l__notes_dump_cols_int
+      {
+        \int_min:nn { 24 }
+          { \int_max:nn { 16 } { 2 * \int_div_truncate:nn { \seq_count:N \l__notes_dump_seq } { 2 } } }
+      }
     \__notes_dump_line:nn { 1 } { \@academicyear }
     \tl_if_empty:NF \@repourl { \__notes_dump_line:nn { 0 } { \@repourl } }
     % the licence as notes-cstm sets up doclicense: CC BY-NC-SA 4.0
@@ -179,12 +192,12 @@
         - \two@digits { \c_sys_month_int } - \two@digits { \c_sys_day_int }
       }
     \tl_clear:N \l__notes_dump_tl
-    \int_step_variable:nnnNn { 0 } { 16 } { \seq_count:N \l__notes_dump_seq - 1 }
+    \int_step_variable:nnnNn { 0 } { \l__notes_dump_cols_int } { \seq_count:N \l__notes_dump_seq - 1 }
       \l__notes_dump_offset_tl
       {
         \tl_clear:N \l__notes_dump_hex_tl
         \tl_clear:N \l__notes_dump_ascii_tl
-        \int_step_variable:nNn { 16 } \l__notes_dump_column_tl
+        \int_step_variable:nNn { \l__notes_dump_cols_int } \l__notes_dump_column_tl
           {
             % past the end, two spaces, so that the ASCII column stays in place
             \int_compare:nNnTF
