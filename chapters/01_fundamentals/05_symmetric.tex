@@ -550,6 +550,8 @@ Dan suspects that $P_2 = \texttt{Kimberly} = \texttt{4b 69 6d 62 65 72 6c 79}$ (
 Bob's software computes $E_K(P^{*} \xor R) = E_K(G \xor C_1 \xor R \xor R) = E_K(G \xor C_1)$, because XORing $R$ twice cancels it. If the guess is right, $G \xor C_1 = P_2 \xor C_1$ and the output is exactly $C_2 = \texttt{f3 3c 02 a7\dots}$; otherwise it is unrelated. Dan never learns the key, but he can \emph{confirm} guesses about secret plaintext (\cref{fig:beast}). (The numbers can be reproduced: the slides use the 8-byte DES key \texttt{password} and the IV \texttt{01 23 45 67 89 ab cd ef}.)
 \end{example}
 
+Beyond the slides. In the real attack the party that encrypts the injected blocks is the victim's browser, driven by the attacker's JavaScript, and the secret is a session cookie. Guessing a whole block at once would be hopeless ($2^{64}$ candidates for 8 unknown bytes), so the attacker pads the request until a block holds known bytes plus \emph{one} unknown byte of the cookie: at most 256 guesses reveal it, then the boundary is moved by one byte and the next byte is attacked.
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
@@ -584,8 +586,6 @@ Bob's software computes $E_K(P^{*} \xor R) = E_K(G \xor C_1 \xor R \xor R) = E_K
 \caption{The BEAST check. $R$ cancels out inside Dan's block, so the block cipher receives $G \xor C_1$; its output equals the intercepted $C_2$ exactly when the guess $G$ is the secret block $P_2$. The key is never needed.}
 \label{fig:beast}
 \end{figure}
-
-Beyond the slides. In the real attack the party that encrypts the injected blocks is the victim's browser, driven by the attacker's JavaScript, and the secret is a session cookie. Guessing a whole block at once would be hopeless ($2^{64}$ candidates for 8 unknown bytes), so the attacker pads the request until a block holds known bytes plus \emph{one} unknown byte of the cookie: at most 256 guesses reveal it, then the boundary is moved by one byte and the next byte is attacked.
 
 The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). The lecturer said not to memorise the byte-level details; what matters is the principle: \emph{a predictable IV lets the attacker make the server encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}.
 
