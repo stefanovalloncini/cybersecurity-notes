@@ -14,13 +14,35 @@ The second part of the module was a \enquote{potpourri} lesson by Prof.\ D'Angel
 
 \subsection{Access control principles}
 
-Slide 5 shows the general scheme of access control:
+Slide 5 shows the general scheme of access control (\cref{fig:access-control-scheme}):
 \begin{itemize}
     \item a \textbf{user} first goes through \textbf{authentication}, by means of credentials, biometrics or any other method (\cref{sec:user-auth});
     \item an \term{access control function} then maps the users to the \textbf{system resources}, deciding whether each request is allowed; in a modern operating system it is part of the kernel (or, in a micro-kernel, a dedicated service);
     \item the mapping is kept in an \term[authorisation database]{authorization database}, managed by a \term{security administrator}, who adds users and resources, sets their mapping, and revokes rights;
     \item \term{auditing} watches over the whole process.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[st/.style={block=#1, minimum width=20mm, minimum height=9mm, inner xsep=8pt}, st/.default=blue]
+    \node[st=muted]  (U)   at (-0.7,0)    {User};
+    \node[st]        (Au)  at (4.1,0)   {Authentication};
+    \node[st=strong] (ACF) at (8.3,0)   {Access control\\function};
+    \node[st=muted]  (R)   at (12.3,0)  {System\\resources};
+    \node[data, minimum width=20mm, minimum height=9mm, inner xsep=8pt] (DB) at (8.3,-2.0) {Authorization\\database};
+    \node[st]        (SA)  at (4.1,-2.0) {Security\\administrator};
+    \node[st]        (Aud) at (6.2,1.9) {Auditing};
+    \draw[flow] (U) -- node[lbl, above] {credentials} (Au);
+    \draw[flow] (Au) -- node[lbl, above] {request} (ACF);
+    \draw[flow] (ACF) -- node[lbl, above] {allowed} (R);
+    \draw[flow] (DB) -- node[lbl, right] {mapping} (ACF);
+    \draw[flow] (SA) -- node[lbl, above] {manages} (DB);
+    \draw[flow weak] (Au.north) |- (Aud.west);
+    \draw[flow weak] (ACF.north) |- (Aud.east);
+\end{tikzpicture}
+\caption{The general scheme of access control, after slide 5. The access control function decides on each request of an authenticated user by looking up the mapping kept in the authorization database, managed by the security administrator; auditing watches over both steps.}
+\label{fig:access-control-scheme}
+\end{figure}
 Two remarks from class. The \enquote{database} is a logical concept: in many cloud services it is an actual database, but on a Linux laptop there is no database at all, and the authorization information is scattered across the file system itself, in a few configuration files and in the metadata of every file (\cref{sec:linux-users}). And auditing must be \emph{external} to the system it audits: an attacker who compromises the system and can also tamper with its audit trail leaves no trace, so in practice the auditing function is only external if an attacker cannot reach it.
 
 The lecturer also stressed that almost every system is multi-user under the hood, even when a single person uses it. A smartphone has one user, but its operating system runs every application separately from the others, for security reasons, which closely resembles having one user per application.
@@ -86,7 +108,7 @@ Mobile operating systems do better: each application runs in its own space, so a
     \item it is \enquote{military-level} security, because it comes from the military, and it requires a strict classification of subjects and objects into security levels;
     \item its drawback is rigidity: in this pure form it is applicable to very few environments.
 \end{itemize}
-In the figure of the slide, information \enquote{can flow} upwards and not downwards: a subject with \textsc{secret} clearance can read \textsc{secret}, \textsc{confidential} and \textsc{unclassified} data, and only a \textsc{top secret} subject can read everything. This is exactly the leak that DAC allowed in the demo, when the owner made a file public: in MAC it is structurally impossible. The number of levels depends on how expressive the policy must be, from a handful to hundreds.
+In the figure of the slide, information \enquote{can flow} upwards and not downwards: a subject with \textsc{secret} clearance can read \textsc{secret}, \textsc{confidential} and \textsc{unclassified} data, and only a \textsc{top secret} subject can read everything (\cref{fig:mac-dominance}a). This is exactly the leak that DAC allowed in the demo, when the owner made a file public: in MAC it is structurally impossible. The number of levels depends on how expressive the policy must be, from a handful to hundreds.
 
 \begin{definition}[Clearance, compartment, dominance]
 A \term{clearance} indicates that a person is trusted to access information up to a certain level of sensitivity. A \term{compartment} is a project with which classified information may be associated; each piece of information may belong to one or more compartments. For a subject $s$ and an object $o$, $s$ \term[dominance]{dominates} $o$, written $o \le s$, if and only if
@@ -98,8 +120,50 @@ A subject can read an object if the subject dominates the object.
 
 In practice the subject is a process, not a person: a process inherits the clearance of the user who runs it. The levels give a \emph{vertical} separation; compartments add a \emph{horizontal} one. The lecturer's example was an intelligence agency: an analyst with \textsc{secret} clearance who works on Europe should not read \textsc{secret} information about Singapore, and with levels alone nothing would stop them. With one compartment per region, both conditions must hold. On a computer, compartments separate the parts of a system: a high clearance for the networking components should not grant the same over storage.
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    lv/.style={lbl, anchor=west, font=\footnotesize\scshape},
+    ob/.style={data, font=\footnotesize, minimum width=13mm, minimum height=5mm},
+    el/.style={tone=#1, ellipse, line width=0.5pt, inner sep=0pt},
+    it/.style={lbl, inner sep=1pt},
+    ttl/.style={lbl, anchor=west}]
+    % (a) levels: arrows go from the object read to the subject, the way information flows
+    \node[ttl] at (-0.1,0.75) {(a)\enspace levels};
+    \begin{scope}[on background layer]
+        \foreach \y in {0,-1.5} \fill[themegray!7] (-0.1,\y+0.36) rectangle (6.9,\y-0.36);
+    \end{scope}
+    \foreach \y/\n in {0/top secret, -0.75/secret, -1.5/confidential, -2.25/unclassified}
+        \node[lv] at (-0.05,\y) {\n};
+    \foreach \y/\n in {0/ts, -0.75/s, -1.5/c, -2.25/u} \node[ob] (o\n) at (6.1,\y) {object};
+    \node[block, font=\footnotesize, minimum height=5mm, inner ysep=1pt] (sub) at (3.3,-0.75) {subject};
+    \draw[flow] (os) -- (sub);
+    \draw[flow] (oc.west) -- ([xshift=-1mm]sub.south east);
+    \draw[flow] (ou.west) -- (sub.south);
+    \draw[flow, draw=themered] (ots.west) -- (sub.north east)
+        node[pos=0.45, text=themered, font=\small\bfseries, inner sep=0pt] {$\times$};
+    \node[note, anchor=west] at (-0.05,-2.95) {information flows only upwards};
+    % (b) compartments, at the same level
+    \node[ttl] at (8.0,0.75) {(b)\enspace compartments};
+    \node[el=blue, minimum width=46mm, minimum height=13mm] (s1) at (10.9,-0.35) {};
+    \node[el=plain, minimum width=17mm, minimum height=7mm] (o1) at (9.85,-0.35) {};
+    \node[it] at (9.85,-0.35) {Singapore};
+    \node[it] at (11.55,-0.35) {Norway};
+    \node[it] at (12.6,-0.35) {Italy};
+    \node[lbl, text=themegreen!70!black, anchor=west] at (13.25,-0.35) {read};
+    \node[el=plain, minimum width=46mm, minimum height=13mm] (o2) at (10.9,-2.05) {};
+    \node[el=blue, minimum width=11mm, minimum height=7mm] (s2) at (12.0,-2.05) {};
+    \node[it] at (9.85,-2.05) {1};
+    \node[it] at (12.0,-2.05) {2};
+    \node[lbl, text=themered, anchor=west] at (13.25,-2.05) {denied};
+    \node[note, anchor=west] at (8.2,-2.95) {blue: the subject's compartments; white: the object's};
+\end{tikzpicture}
+\caption{Mandatory access control. (a) A subject with \textsc{secret} clearance reads objects at its own level and below; reading a \textsc{top secret} object would move information downwards, and is refused. (b) The compartments of the object must also be a subset of those of the subject: an object labelled Singapore can be read by a subject cleared for Singapore, Norway and Italy, while an object in $\{1,2\}$ cannot be read by a subject in $\{2\}$, although the two sets overlap.}
+\label{fig:mac-dominance}
+\end{figure}
+
 \begin{remark}[Precision on the compartment check]
-Answering questions from the class, the lecturer described the check on compartments as an \emph{intersection}: access is denied if the compartments of the subject and of the object have nothing in common, so a \textsc{secret} subject in compartment 2 could read a \textsc{secret} object in compartments 1 and 2. The rule of slide 19 is stricter, and it is the standard one: the compartments of the object must be a \emph{subset} of those of the subject. An object in compartments $\{1,2\}$ may contain information about project 1, and the subject is not cleared for project 1, so $\{1,2\} \not\subseteq \{2\}$ and access is denied. His other example agrees with the rule: a subject cleared for Singapore, Norway and Italy can read an object labelled Singapore only.
+Answering questions from the class, the lecturer described the check on compartments as an \emph{intersection}: access is denied if the compartments of the subject and of the object have nothing in common, so a \textsc{secret} subject in compartment 2 could read a \textsc{secret} object in compartments 1 and 2. The rule of slide 19 is stricter, and it is the standard one: the compartments of the object must be a \emph{subset} of those of the subject (\cref{fig:mac-dominance}b). An object in compartments $\{1,2\}$ may contain information about project 1, and the subject is not cleared for project 1, so $\{1,2\} \not\subseteq \{2\}$ and access is denied. His other example agrees with the rule: a subject cleared for Singapore, Norway and Italy can read an object labelled Singapore only.
 \end{remark}
 
 \begin{remark}[Reading up and writing down]
@@ -117,9 +181,36 @@ Beyond the slides. The rule \enquote{read only what you dominate} (no read up) i
 
 \subsection{Role-based access control}
 
-In \term{RBAC} access rights are assigned to \term[role]{roles} rather than to individual users, and users are assigned to roles according to what they do in the organisation (slide 21). Where DAC has a single matrix of subjects and objects with the permissions in the cells, RBAC splits it into two relations: users to roles, and roles to resources. Rights do not belong to Gabriele D'Angelo but to Gabriele as a teacher, and every teacher of the university has the same rights on the resources of teaching. An analysis of an organisation identifies its typical roles; each user has at least one role, very likely more.
+In \term{RBAC} access rights are assigned to \term[role]{roles} rather than to individual users, and users are assigned to roles according to what they do in the organisation (slide 21). Where DAC has a single matrix of subjects and objects with the permissions in the cells, RBAC splits it into two relations: users to roles, and roles to resources (\cref{fig:rbac-roles}). Rights do not belong to Gabriele D'Angelo but to Gabriele as a teacher, and every teacher of the university has the same rights on the resources of teaching. An analysis of an organisation identifies its typical roles; each user has at least one role, very likely more.
 
 The lecturer's own example explains why this helps. He teaches, does research, does paperwork, handles his personal matters, and plays games, often on the same computer. With DAC, a single identity does all of it: the user that enters marks into the university's database is the same one that plays games, a clear lack of separation. Using a different user for each activity, as he does, is a way to approximate roles in DAC, but it is not how DAC is normally used. RBAC does this systematically: when he teaches, he \enquote{wears the teaching cap} and can access only the teaching resources; when he switches to research, he should no longer be able to reach the marks database. A compromise while he is in class is then limited to the teaching resources.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    us/.style={block=muted, font=\footnotesize, minimum width=31mm, minimum height=6.5mm},
+    ro/.style={block=strong, font=\footnotesize, minimum width=22mm, minimum height=6.5mm},
+    rs/.style={data, font=\footnotesize, minimum width=30mm, minimum height=6.5mm}]
+    \node[heading] at (0,1.05) {Users};
+    \node[heading] at (5.1,1.05) {Roles};
+    \node[heading] at (9.7,1.05) {Resources};
+    \node[us] (OT) at (0,0.3)   {other teachers};
+    \node[us] (G)  at (0,-0.6)  {Gabriele D'Angelo};
+    \node[ro] (T)  at (5.1,0.3) {teacher};
+    \node[ro] (Rr) at (5.1,-1.5) {researcher};
+    \node[rs] (TR) at (9.7,0.3) {teaching resources,\\marks database};
+    \node[rs] (RR) at (9.7,-1.5) {research resources};
+    \draw[flow] (OT) -- (T);
+    \draw[flow] (G.east) -- node[lbl, above, sloped] {active} (T.south west);
+    \draw[flow weak] (G.east) -- node[lbl, below, sloped] {not active} (Rr.north west);
+    \draw[flow] (T) -- (TR);
+    \draw[flow] (Rr) -- (RR);
+    \node[note] at (2.55,-2.3) {users to roles};
+    \node[note] at (7.4,-2.3) {roles to resources};
+\end{tikzpicture}
+\caption{Role-based access control in the lecturer's example. Rights belong to roles, not to users, and every teacher gets the same rights on the resources of teaching. While Gabriele has only the teacher role active, he cannot reach the research resources, and as a researcher he would not reach the marks database.}
+\label{fig:rbac-roles}
+\end{figure}
 
 \paragraph{Dynamic roles and constraints.} Roles are activated \textbf{dynamically}, only for the time they are needed. Rules on roles can enforce an organisation's policies:
 \begin{itemize}

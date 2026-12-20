@@ -45,7 +45,41 @@ By default a Linux installation is not encrypted, which hurts all three properti
 
 \subsection{Deleting users, and data}
 
-\texttt{deluser} leaves the home directory on disk; \texttt{-{}-remove-home} removes it too. Is the user then securely removed? \enquote{NO!} (slide 25).\index{secure deletion|idxmain} A traditional file system deletes a file by removing the reference to it: the inode and the data blocks are marked as free, but the data stays in the blocks until the operating system reuses them for another file, and there is no guarantee on when that happens. Physical access, or sometimes just access to the storage, is enough to read it back. Virtual machines are a typical case: the virtual disk is a file on another file system, and the unreferenced data is still inside it. The physical layer adds its own translation: an SSD avoids rewriting the same cells, since their write cycles are limited.
+\texttt{deluser} leaves the home directory on disk; \texttt{-{}-remove-home} removes it too. Is the user then securely removed? \enquote{NO!} (slide 25).\index{secure deletion|idxmain} A traditional file system deletes a file by removing the reference to it: the inode and the data blocks are marked as free, but the data stays in the blocks until the operating system reuses them for another file (\cref{fig:file-deletion}), and there is no guarantee on when that happens. Physical access, or sometimes just access to the storage, is enough to read it back. Virtual machines are a typical case: the virtual disk is a file on another file system, and the unreferenced data is still inside it. The physical layer adds its own translation: an SSD avoids rewriting the same cells, since their write cycles are limited.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    en/.style={data=#1, font=\footnotesize, minimum width=26mm, minimum height=6.5mm},
+    en/.default=plain,
+    in/.style={block=#1, font=\footnotesize, minimum width=22mm, minimum height=6.5mm},
+    in/.default=blue,
+    bk/.style={field=#1, font=\footnotesize, minimum width=12mm, minimum height=6.5mm, anchor=west},
+    bk/.default=plain,
+    ttl/.style={lbl, anchor=west}]
+    \foreach \y/\t in {0/(a)\enspace a file, -1.65/(b)\enspace after the deletion}
+        \node[ttl] at (-1.45,\y+0.65) {\t};
+    % (a)
+    \node[en] (e1) at (0,0) {directory entry};
+    \node[in] (i1) at (3.7,0) {inode};
+    \node[bk] (b1) at (6.4,0) {data};
+    \node[bk] (b2) at (b1.east) {data};
+    \node[bk] (b3) at (b2.east) {data};
+    \draw[flow] (e1) -- (i1);
+    \draw[flow] (i1) -- (b1);
+    \node[lbl, right=2pt of b3] {blocks in use};
+    % (b)
+    \node[en=muted, dashed] (e2) at (0,-1.65) {entry removed};
+    \node[in=muted] (i2) at (3.7,-1.65) {inode, free};
+    \node[bk=orange] (c1) at (6.4,-1.65) {data};
+    \node[bk=orange] (c2) at (c1.east) {data};
+    \node[bk=orange] (c3) at (c2.east) {data};
+    \node[lbl, right=2pt of c3] {blocks marked free};
+    \node[note, anchor=north] at (c2.south) {still readable until reused};
+\end{tikzpicture}
+\caption{Deleting a file in a traditional file system. Only the reference is removed and the inode and the blocks are marked as free: the content stays on the disk until the operating system happens to reuse the blocks.}
+\label{fig:file-deletion}
+\end{figure}
 
 Once a file has been deleted in the standard way, the only way to make it likely that its content is overwritten is to fill \emph{all} the free space of the file system with new data (slide 55, \texttt{sfill}).\idxcmd{sfill} The lecturer prefers prevention to repair, and design to implementation: either erase sensitive data properly in the first place, by overwriting it (slide 54, \texttt{shred}),\idxcmd{shred} or, better, never store it in clear, using encryption or a RAM disk.
 
@@ -58,11 +92,40 @@ Beyond the slides. On disk, a file records the numeric user ID of its owner, not
 
 \enquote{The whole access control mechanism is based on the integrity of some text files (and inodes) stored in the host file system} (slide 26): \texttt{/etc/passwd}, \texttt{/etc/shadow}, \texttt{/etc/sudoers} and the directory \texttt{/etc/sudoers.d}. The lecturer showed them on a Kali VM, since he did not want to show those of his own laptop.
 
-\paragraph{\texttt{/etc/passwd}} has one line per user, with seven fields separated by colons: name, password, user ID, group ID, a description, home directory, and login shell.\idxcmd[etc/passwd]{/etc/passwd} The line of the Kali user was
+\paragraph{\texttt{/etc/passwd}} has one line per user, with seven fields separated by colons: name, password, user ID, group ID, a description, home directory, and login shell (\cref{fig:passwd-line}).\idxcmd[etc/passwd]{/etc/passwd} The line of the Kali user was
 \begin{minted}{text}
 kali:x:1000:1000:Kali,,,:/home/kali:/usr/bin/zsh
 \end{minted}
 The \texttt{x} says that the password is elsewhere. When the lecturer was a student, \texttt{/etc/passwd} contained the hashed passwords of every user, professors included, readable by everybody. The file must remain readable by everybody: many programs read it (tracing their system calls with \texttt{strace}\idxcmd{strace} shows it) to translate user IDs into names, and restricting its permissions breaks the system. A student asked why an ordinary user should be able to read it at all. The lecturer agreed that there is no rational reason, only a long tradition of programs that rely on it, which nobody wants to break.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    pf/.style={field=#1, font=\footnotesize\ttfamily, minimum height=6.5mm, anchor=west},
+    pf/.default=plain,
+    sep/.style={lbl, font=\footnotesize\ttfamily, inner sep=0pt, anchor=west},
+    fl/.style={lbl, anchor=north, font=\scriptsize, text height=1.5ex, text depth=0.4ex}]
+    \node[pf=strong, minimum width=13mm] (f1) at (0,0) {kali};
+    \node[sep] (c1) at (f1.east) {\,:\,};
+    \node[pf=muted, minimum width=13mm] (f2) at (c1.east) {x};
+    \node[sep] (c2) at (f2.east) {\,:\,};
+    \node[pf, minimum width=13mm] (f3) at (c2.east) {1000};
+    \node[sep] (c3) at (f3.east) {\,:\,};
+    \node[pf, minimum width=13mm] (f4) at (c3.east) {1000};
+    \node[sep] (c4) at (f4.east) {\,:\,};
+    \node[pf, minimum width=17mm] (f5) at (c4.east) {Kali,,,};
+    \node[sep] (c5) at (f5.east) {\,:\,};
+    \node[pf, minimum width=21mm] (f6) at (c5.east) {/home/kali};
+    \node[sep] (c6) at (f6.east) {\,:\,};
+    \node[pf, minimum width=24mm] (f7) at (c6.east) {/usr/bin/zsh};
+    \foreach \i/\t in {1/name, 2/password, 3/user ID, 4/group ID, 5/description, 6/home directory, 7/login shell}
+        \node[fl] at (f\i.south) {\t};
+    \node[note, anchor=north] at ([yshift=-3.5mm]f2.south) {elsewhere};
+    \node[note, anchor=north] at ([yshift=-3.5mm]f3.south) {0 = root};
+\end{tikzpicture}
+\caption{The line of the user \texttt{kali} in \texttt{/etc/passwd}: seven fields separated by colons. The \texttt{x} says that the password hash is not here but in \texttt{/etc/shadow}; the kernel identifies the user only by the numeric user ID.}
+\label{fig:passwd-line}
+\end{figure}
 
 The \term[root user]{root} user is the one with user ID 0 and group ID 0, home \texttt{/root}. \enquote{Please remember}: the kernel checks only the numeric user ID, so \emph{every} user with UID 0 is root, whatever its name. Ordinary users start from 1000 on Debian-based systems; the many other entries belong to system users, one per service (database, message broker, \dots).
 
@@ -154,7 +217,30 @@ The third special bit, the \emph{sticky} bit, was not on the slides (see the rem
 $ ls -l /usr/bin/passwd
 -rwsr-xr-x 1 root root ... /usr/bin/passwd
 \end{minted}
-The \texttt{s} in place of the owner's \texttt{x} is the setuid bit: \texttt{passwd} runs with the user ID of its owner, root, whoever starts it, and so it can write the new hash into \texttt{/etc/shadow}. In the improvised demo, a copy of \texttt{passwd} in the home directory of \texttt{kali} failed to change the password: the copy belongs to \texttt{kali} and has no setuid bit, so it runs as \texttt{kali} and cannot touch \texttt{/etc/shadow}.
+The \texttt{s} in place of the owner's \texttt{x} is the setuid bit: \texttt{passwd} runs with the user ID of its owner, root, whoever starts it, and so it can write the new hash into \texttt{/etc/shadow}. In the improvised demo, a copy of \texttt{passwd} in the home directory of \texttt{kali} failed to change the password: the copy belongs to \texttt{kali} and has no setuid bit, so it runs as \texttt{kali} and cannot touch \texttt{/etc/shadow} (\cref{fig:setuid-passwd}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    fi/.style={data, font=\footnotesize, minimum height=10mm},
+    pr/.style={block=strong, font=\footnotesize, minimum width=29mm, minimum height=10mm}]
+    \node[block=muted, font=\footnotesize, minimum height=10mm] (K) at (0,-0.9) {user\\\texttt{kali}};
+    \node[fi] (P) at (3.5,0.1)   {\texttt{/usr/bin/passwd}\\\texttt{-rwsr-xr-x root root}};
+    \node[fi] (C) at (3.5,-1.9)  {copy in the home of \texttt{kali}\\owner \texttt{kali}, no setuid bit};
+    \node[pr] (PP) at (7.4,0.1)  {process\\running as root};
+    \node[pr] (PC) at (7.4,-1.9) {process\\running as \texttt{kali}};
+    \node[fi] (S) at (11.9,-0.9) {\texttt{/etc/shadow}\\\texttt{-rw-r-{}-{}-{}-{}- root shadow}};
+    \draw[flow] (K.east) -- node[lbl, above, sloped] {runs} (P.west);
+    \draw[flow] (K.east) -- node[lbl, below, sloped] {runs} (C.west);
+    \draw[flow] (P) -- (PP);
+    \draw[flow] (C) -- (PC);
+    \draw[flow] (PP.east) -| node[lbl, above, pos=0.35] {writes the hash} (S.north);
+    \draw[flow, draw=themered] (PC.east) -| (S.south)
+        node[pos=0.35, text=themered, font=\small\bfseries, inner sep=0pt] {$\times$};
+\end{tikzpicture}
+\caption{The setuid bit of \texttt{passwd}. Whoever starts it, the process runs with the user ID of the file's owner, root, and can write the new hash into \texttt{/etc/shadow}. The copy belongs to \texttt{kali} and has no setuid bit, so its process runs as \texttt{kali} and is refused.}
+\label{fig:setuid-passwd}
+\end{figure}
 
 \paragraph{Why setuid is dangerous.} Every setuid program is \enquote{incredibly dangerous}: if an attacker finds a way to make it do something it was not designed for, or a vulnerability such as a buffer overflow that runs their own code, that code runs as the owner of the program, typically root. A setuid program that also reads data from the network exposes a root privilege escalation to remote attackers, and decades ago this was normal (the mail server \texttt{sendmail} was setuid root and listening on a socket). The rules: keep setuid programs as few as possible, only for very specific and carefully hardened programs, and design the system for \term{compartmentalisation} (containers, virtual machines), so that a compromise stays local. As he put it, it is much better to avoid a loss of integrity than to try to rebuild it afterwards.
 
@@ -166,8 +252,42 @@ sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec ls -l {} + 2>/d
 \texttt{-perm -4000}\idxcmd{find -perm} matches files that have \emph{at least} the setuid bit; \texttt{-xdev} keeps \texttt{find} on the file system where it starts (out of \texttt{/proc} and network mounts), so it is repeated for each mounted file system. The more modern answer is to forbid setuid files where they are not needed, typically in the users' home directories and in \texttt{/tmp}, with the \texttt{nosuid} mount option\idxcmd{nosuid}. Beyond the slides, most distributions do not set it by default; it goes in \texttt{/etc/fstab},\idxcmd[etc/fstab]{/etc/fstab} and \texttt{findmnt -o TARGET,OPTIONS}\idxcmd{findmnt} shows where it is active. File-integrity monitors such as AIDE automate the comparison: they keep a database of the hashes, owners and permissions of the system files, and report any change. The lecturer called a design in which a single bit is enough for a privilege escalation \enquote{a mess}, even as \enquote{a Linux guy}.
 
 \begin{remark}[\texttt{s} and \texttt{S}, \texttt{t} and \texttt{T}]
-A student noticed that setting the setuid bit sometimes shows a capital \texttt{S}, and asked about the sticky bit. The lecturer did not remember; the answer, beyond the slides, is that each special bit is shown in the place of the corresponding \texttt{x}. A lowercase letter means that both the special bit and the execute bit are set; a capital letter means that the special bit is set \emph{without} the execute bit, which for setuid and setgid is useless, since the file cannot be executed. The \term{sticky bit} (octal \texttt{1000}, shown as \texttt{t} in the place of the others' \texttt{x}) matters on directories: in a sticky directory, a file can be deleted or renamed only by its owner, the directory's owner, or root. That is how \texttt{/tmp} (\texttt{drwxrwxrwt}, mode \texttt{1777}) can be writable by everybody without letting users delete each other's files. In octal, the special bits are a fourth digit in front: \texttt{chmod 4755} sets setuid, \texttt{2755} setgid, \texttt{1777} the sticky bit. Beyond the slides, Linux ignores the setuid bit on scripts (files starting with \texttt{\#!}), because their execution through an interpreter cannot be made safe.
+A student noticed that setting the setuid bit sometimes shows a capital \texttt{S}, and asked about the sticky bit. The lecturer did not remember; the answer, beyond the slides, is that each special bit is shown in the place of the corresponding \texttt{x}. A lowercase letter means that both the special bit and the execute bit are set; a capital letter means that the special bit is set \emph{without} the execute bit, which for setuid and setgid is useless, since the file cannot be executed. The \term{sticky bit} (octal \texttt{1000}, shown as \texttt{t} in the place of the others' \texttt{x}) matters on directories: in a sticky directory, a file can be deleted or renamed only by its owner, the directory's owner, or root. That is how \texttt{/tmp} (\texttt{drwxrwxrwt}, mode \texttt{1777}) can be writable by everybody without letting users delete each other's files. In octal, the special bits are a fourth digit in front (\cref{fig:permission-bits}): \texttt{chmod 4755} sets setuid, \texttt{2755} setgid, \texttt{1777} the sticky bit. Beyond the slides, Linux ignores the setuid bit on scripts (files starting with \texttt{\#!}), because their execution through an interpreter cannot be made safe.
 \end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    nm/.style={field=muted, font=\scriptsize, minimum width=10.5mm, minimum height=5.5mm},
+    bt/.style={field=#1, font=\footnotesize\ttfamily, minimum width=10.5mm, minimum height=5.5mm},
+    bt/.default=plain,
+    ls/.style={lbl, font=\footnotesize\ttfamily, inner sep=1pt, text height=1.5ex, text depth=0.3ex}]
+    \foreach \g/\a/\b/\c in {0/setuid/setgid/sticky, 1/\texttt{r}/\texttt{w}/\texttt{x}, 2/\texttt{r}/\texttt{w}/\texttt{x}, 3/\texttt{r}/\texttt{w}/\texttt{x}} {
+        \node[nm] (n\g0) at ({\g*3.45},0) {\a};
+        \node[nm] (n\g1) at ({\g*3.45+1.05},0) {\b};
+        \node[nm] (n\g2) at ({\g*3.45+2.1},0) {\c};
+    }
+    \foreach \g/\a/\b/\c in {0/1/0/0, 1/1/1/1, 2/1/0/1, 3/1/0/1} {
+        \node[bt] (b\g0) at ({\g*3.45},-0.55) {\a};
+        \node[bt] (b\g1) at ({\g*3.45+1.05},-0.55) {\b};
+        \node[bt] (b\g2) at ({\g*3.45+2.1},-0.55) {\c};
+    }
+    \node[bt=orange] at (b00) {1};
+    \foreach \g/\t in {0/special: \texttt{4}, 1/owner: \texttt{7}, 2/group: \texttt{5}, 3/others: \texttt{5}}
+        \draw[brace mirror] ([yshift=-3pt]b\g0.south west) -- node[lbl, below=4pt] {\t} ([yshift=-3pt]b\g2.south east);
+    % what ls -l shows: the special bits take the place of an x
+    \node[lbl, anchor=east, font=\footnotesize] at ([xshift=0.15cm]n02.east |- 0,0.75) {\texttt{ls -l} shows};
+    \foreach \g/\a/\b/\c in {1/r/w/s, 2/r/-/x, 3/r/-/x} {
+        \node[ls] at ({\g*3.45},0.75) {\a};
+        \node[ls] at ({\g*3.45+1.05},0.75) {\b};
+        \node[ls] (l\g2) at ({\g*3.45+2.1},0.75) {\c};
+    }
+    \node[ls, text=themeorange!70!black, font=\footnotesize\ttfamily\bfseries] at (l12) {s};
+    \draw[flow weak] (n00.north) |- ++(0,1.0) -| (l12.north);
+\end{tikzpicture}
+\caption{The 12 permission bits of \texttt{/usr/bin/passwd}, mode \texttt{4755}. Each group of three bits is one octal digit; the special bits are the first one. \texttt{ls -l} has no column of its own for them: the setuid bit appears as the \texttt{s} in the place of the owner's \texttt{x}, lowercase because that \texttt{x} bit is set too, giving \texttt{rwsr-xr-x}.}
+\label{fig:permission-bits}
+\end{figure}
 
 \subsection{Linux capabilities}
 \label{subsec:capabilities}

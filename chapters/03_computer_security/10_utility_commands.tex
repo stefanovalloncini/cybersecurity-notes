@@ -32,7 +32,32 @@ df -hT                           # human-readable sizes
 df -Th /                         # only the file system that contains /
 df -Tk /                         # in 1K blocks; -Tm in 1M blocks
 \end{minted}
-\texttt{du} adds up the files it can see, while \texttt{df} asks the file system how many blocks are in use, so the two often disagree. Beyond the slides, a classic cause is a large file that has been deleted while a process still has it open, typically a log: its space is freed only when the process closes it, so \texttt{df} counts it and \texttt{du} cannot find it. \texttt{df -i} reports inodes, which can run out before the space does.
+\texttt{du} adds up the files it can see, while \texttt{df} asks the file system how many blocks are in use, so the two often disagree. Beyond the slides, a classic cause is a large file that has been deleted while a process still has it open, typically a log: its space is freed only when the process closes it, so \texttt{df} counts it and \texttt{du} cannot find it (\cref{fig:du-df-deleted}). \texttt{df -i} reports inodes, which can run out before the space does.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ino/.style={block, font=\footnotesize, minimum width=15mm, minimum height=6.5mm},
+    bk/.style={field=#1, minimum width=7mm, minimum height=6.5mm, anchor=west},
+    bk/.default=plain]
+    \node[data, font=\footnotesize, minimum width=37mm, minimum height=6.5mm] (n) at (0,0) {name in a directory};
+    \node[block=strong, font=\footnotesize, minimum width=37mm, minimum height=6.5mm] (p) at (0,-1.3) {process writing a log};
+    \node[ino] (i1) at (3.9,0) {inode};
+    \node[ino] (i2) at (3.9,-1.3) {inode};
+    \node[bk] (a1) at (5.6,0) {}; \node[bk] (a2) at (a1.east) {}; \node[bk] (a3) at (a2.east) {};
+    \node[bk=orange] (b1) at (5.6,-1.3) {}; \node[bk=orange] (b2) at (b1.east) {};
+    \node[bk=orange] (b3) at (b2.east) {}; \node[bk=orange] (b4) at (b3.east) {};
+    \draw[flow] (n) -- (i1);
+    \draw[flow] (p) -- node[lbl, above] {open} (i2);
+    \draw[flow] (i1) -- (a1);
+    \draw[flow] (i2) -- (b1);
+    \node[note, anchor=north] at (i2.south) {deleted: no name left};
+    \draw[brace] ([xshift=3mm]b4.east |- a3.north) -- node[lbl, right=5pt] {\texttt{du} counts} ([xshift=3mm]b4.east |- a3.south);
+    \draw[brace] ([xshift=23mm]b4.east |- a3.north) -- node[lbl, right=5pt] {\texttt{df} counts} ([xshift=23mm]b4.south east);
+\end{tikzpicture}
+\caption{Why \texttt{du} and \texttt{df} disagree. \texttt{du} adds up the files it reaches through their names; a log deleted while a process still has it open has no name, but its blocks stay in use until the process closes it, and \texttt{df}, which asks the file system, counts them.}
+\label{fig:du-df-deleted}
+\end{figure}
 
 \subsection{Compression and archives}
 

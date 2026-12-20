@@ -29,7 +29,31 @@
 sudo aa-status                  # loaded profiles, their mode, and the confined processes
 ls /etc/apparmor.d/             # the profiles, one file per program
 \end{minted}
-In enforce mode a forbidden action is blocked immediately, and the application, unable to complete the operation, typically fails (often with a segmentation fault). In complain mode the action is allowed and a line is written to the log. Applications that do not work in enforce mode are left in complain mode, to collect enough information to write a profile that works. The same is done for a new profile: first log what the application does, then write a coarse profile, and then restrict it step by step. A large number of profiles in enforce mode means nothing by itself: a profile can be enforced and allow everything. \enquote{The real metric is how strict the jail around the application is}, the quality of the profiles rather than their quantity.
+In enforce mode a forbidden action is blocked immediately, and the application, unable to complete the operation, typically fails (often with a segmentation fault). In complain mode the action is allowed and a line is written to the log (\cref{fig:apparmor-modes}). Applications that do not work in enforce mode are left in complain mode, to collect enough information to write a profile that works. The same is done for a new profile: first log what the application does, then write a coarse profile, and then restrict it step by step. A large number of profiles in enforce mode means nothing by itself: a profile can be enforced and allow everything. \enquote{The real metric is how strict the jail around the application is}, the quality of the profiles rather than their quantity.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    out/.style={block=#1, font=\footnotesize, minimum width=46mm, minimum height=9.5mm, anchor=west},
+    br/.style={lbl, above, pos=0.75}]
+    \node[block, font=\footnotesize, minimum height=10mm] (A) at (-0.3,0) {application\\with a profile};
+    \node[op, font=\footnotesize, minimum height=10mm] (K) at (4.0,0) {does the profile\\allow the action?};
+    \node[out=green] (ok)  at (9.5,1.25)  {action performed};
+    \node[out=red]   (no)  at (9.5,0)     {action blocked:\\the application typically fails};
+    \node[out=green] (log) at (9.5,-1.25) {action performed,\\and a line written to the log};
+    \draw[flow] (A) -- node[lbl, above] {action} (K);
+    \coordinate (j) at ($(K.east)+(0.75,0)$);
+    \draw[wire] (K.east) -- (j);
+    \draw[flow] (j) |- node[br] {yes} (ok.west);
+    \draw[flow] (j) -- node[lbl, above, pos=0.55] {no, enforce mode} (no.west);
+    \draw[flow] (j) |- node[br] {no, complain mode} (log.west);
+    \begin{scope}[on background layer]
+        \node[zone, fit=(K), inner xsep=8pt, inner ysep=12pt, label={[heading]above:kernel (AppArmor)}] {};
+    \end{scope}
+\end{tikzpicture}
+\caption{What AppArmor does with each action of a confined application. An action the profile allows is performed; a forbidden one is blocked in enforce mode, and in complain mode it is performed and logged, which is how the log for writing a profile is collected.}
+\label{fig:apparmor-modes}
+\end{figure}
 
 Among the profiles: the document viewer \texttt{evince} (his favourite example), NetworkManager, CUPS, the printing system (he avoids installing it, since \enquote{every week there is a new vulnerability}), the DHCP client, snaps (Ubuntu's self-contained packages, which often bundle obsolete libraries that nobody updates), Thunderbird, VLC (a few years ago a crafted MP4 file could exploit a buffer overflow in it and run code on the machine playing the video), and \texttt{tcpdump}. A PDF reader is incredibly dangerous: it processes content from outside, runs as the user, and has no sandbox around it; reading PDFs in the browser, inside its sandbox, is better. With a profile, a malicious PDF that exploits \texttt{evince} is still jailed: it cannot read, for example, the shell history, which may contain passwords. \texttt{tcpdump} is often run as root, the hardcore alternative to Wireshark, and it parses everything that arrives from the network, so a vulnerability in it is very dangerous.
 
@@ -80,7 +104,43 @@ Beyond the slides, the first commands on a system with SELinux: \texttt{getenfor
 
 His problem with it is that Firejail itself is setuid root: a vulnerability in Firejail is immediately root, with no need to chain a kernel vulnerability. He admitted this is a matter of perception rather than rational, since with a hundred kernel vulnerabilities a month the extra attack surface is small; but running other applications through a setuid program does not feel comfortable to him.
 
-\paragraph{Which one?} His advice: consider your threat model and the performance of the solutions, and combine them. Something really dangerous, such as access to valuable data, should run in a \term{virtual machine}, not in a container: with compartmentalisation the kernel is shared, and full separation needs full virtualisation, which is costly. Since containers and Firejail are cheap, it makes sense to use them \emph{inside} a virtual machine as well. This works on computers; smartphones generally offer no virtualisation, so a vulnerable kernel lets a malicious game reach a banking app, and the lecturer keeps his banking app on a different device from his games, because he does not trust the logical separation of the kernel, SELinux included. Only you can decide what is best for you, depending on the value you protect and the risks you face.
+\paragraph{Which one?} His advice: consider your threat model and the performance of the solutions, and combine them. Something really dangerous, such as access to valuable data, should run in a \term{virtual machine}, not in a container: with compartmentalisation the kernel is shared, and full separation needs full virtualisation, which is costly (\cref{fig:shared-kernel-vm}). Since containers and Firejail are cheap, it makes sense to use them \emph{inside} a virtual machine as well. This works on computers; smartphones generally offer no virtualisation, so a vulnerable kernel lets a malicious game reach a banking app, and the lecturer keeps his banking app on a different device from his games, because he does not trust the logical separation of the kernel, SELinux included. Only you can decide what is best for you, depending on the value you protect and the risks you face.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ap/.style={block=#1, font=\footnotesize, minimum width=23mm, minimum height=10mm},
+    ap/.default=blue,
+    bar/.style={block=strong, font=\footnotesize, minimum height=6.5mm},
+    ttl/.style={lbl, anchor=base west},
+    hit/.style={flow, draw=themered}]
+    % (a) compartments on a shared kernel
+    \node[ttl] at (-1.15,2.35) {(a)\enspace compartments on one kernel};
+    \node[ap=red] (a1) at (0,1.3)   {compromised\\application};
+    \node[ap]     (a2) at (2.65,1.3) {application\\with a profile};
+    \node[ap]     (a3) at (5.3,1.3) {container};
+    \node[bar, minimum width=76mm] (k) at (2.65,0) {kernel};
+    \draw[hit] (a1.south) -- (a1.south |- k.north);
+    \draw[hit] (a2.south |- k.north) -- (a2.south);
+    \draw[hit] (a3.south |- k.north) -- (a3.south);
+    \node[note, anchor=base] at (2.65,-1.9) {one kernel bug reaches every compartment};
+    % (b) a virtual machine
+    \node[ttl] at (8.15,2.35) {(b)\enspace a virtual machine};
+    \node[ap=red] (v1) at (9.65,1.3) {compromised\\application};
+    \node[bar, minimum width=27mm] (gk) at (9.65,0) {guest kernel};
+    \node[ap, minimum width=20mm, minimum height=23mm] (h) at (12.95,0.65) {rest of\\the system};
+    \node[bar, minimum width=61mm] (hv) at (11.3,-1.15) {hypervisor};
+    \draw[hit] (v1.south) -- (v1.south |- gk.north);
+    \draw[hit] (gk.south) -- (gk.south |- hv.north);
+    \draw[hit] (h.south |- hv.north) -- (h.south);
+    \begin{scope}[on background layer]
+        \node[zone, fit=(v1)(gk), inner sep=5pt] (vm) {};
+    \end{scope}
+    \node[note, anchor=base] at (11.3,-1.9) {the attacker must break the guest kernel and the hypervisor};
+\end{tikzpicture}
+\caption{Logical and full separation. (a) AppArmor, SELinux, Firejail and containers are all enforced by the one kernel the applications share: a kernel vulnerability defeats all of them at once. (b) An application in a virtual machine runs on its own kernel, and reaching the rest of the system also needs a vulnerability in the hypervisor.}
+\label{fig:shared-kernel-vm}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}

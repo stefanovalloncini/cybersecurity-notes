@@ -58,7 +58,28 @@ tar -czf backup.tar.gz /etc/ &   # archive /etc/ in the background
 jobs                             # the background jobs of this shell, numbered [1], [2], ...
 fg %1                            # bring job 1 back to the foreground
 \end{minted}
-A program already running in the foreground is sent to the background with \texttt{Ctrl-Z} (which suspends it) followed by \texttt{bg} (which\idxcmd{bg} resumes it in the background).\index{job control} \texttt{fg} takes\idxcmd{fg} the job number listed by \texttt{jobs};\idxcmd{jobs} beyond the slides, the standard notation is \texttt{\%}\emph{n}, although bash also accepts the bare number.
+A program already running in the foreground is sent to the background with \texttt{Ctrl-Z} (which suspends it) followed by \texttt{bg} (which\idxcmd{bg} resumes it in the background; \cref{fig:job-control}).\index{job control} \texttt{fg} takes\idxcmd{fg} the job number listed by \texttt{jobs};\idxcmd{jobs} beyond the slides, the standard notation is \texttt{\%}\emph{n}, although bash also accepts the bare number.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stt/.style={block=#1, font=\footnotesize, minimum width=34mm, minimum height=8mm},
+    stt/.default=blue,
+    cmd/.style={lbl, font=\footnotesize\ttfamily}]
+    \node[stt] (F) at (0,0)    {running in the foreground};
+    \node[stt] (B) at (7.8,0)    {running in the background};
+    \node[stt=muted] (S) at (3.9,-1.7) {stopped (suspended)};
+    \node[dot] (s1) at (-3.9,0) {};
+    \node[dot] (s2) at (12.3,0) {};
+    \draw[flow] (s1) -- node[cmd, above] {command} (F);
+    \draw[flow] (s2) -- node[cmd, above] {command \&} (B);
+    \draw[flow] (F.south) |- node[cmd, below, pos=0.75] {Ctrl-Z} (S.west);
+    \draw[flow] (S.east) -| node[cmd, below, pos=0.25] {bg} (B.south);
+    \draw[flow] (B) -- node[cmd, above] {fg \%1} (F);
+\end{tikzpicture}
+\caption{Job control in the shell. A command ending with \texttt{\&} starts in the background; one started in the foreground is suspended with \texttt{Ctrl-Z} and resumed in the background with \texttt{bg}; \texttt{fg} brings a background job back to the foreground.}
+\label{fig:job-control}
+\end{figure}
 
 \paragraph{\texttt{nohup} and \texttt{screen}.} When you log out, the background processes of the session are killed (slides 124--127): more precisely, closing the terminal sends them \texttt{SIGHUP}, the \enquote{hang up} signal, whose default action is to terminate. \textbf{\texttt{nohup}}\idxcmd{nohup} (no hang up) runs a command immune to it:
 \begin{minted}{bash}
@@ -70,7 +91,23 @@ screen -r                        # reattach to it later
 
 \subsection{Memory: \texttt{vmstat} and \texttt{free}}
 
-\textbf{\texttt{vmstat}}\idxcmd{vmstat} collects and displays summary information about memory, processes, interrupts, paging and block I/O (slides 129--130). \texttt{vmstat} alone reports averages since the last reboot; \texttt{vmstat} \emph{seconds} adds a line every given number of seconds, the first line still being the averages since boot. \textbf{\texttt{free}}\idxcmd{free} displays the amount of free and used physical memory and swap, information it gathers by parsing \texttt{/proc/meminfo} (slides 131--132). Beyond the slides: \texttt{free -h} prints readable units, and the column to look at is \emph{available}, not \emph{free}. Linux uses otherwise unused memory as a cache for files, so \emph{free} is normally small; the cache is released when programs need memory, and \emph{available} estimates how much they can get. In \texttt{vmstat}, non-zero \texttt{si} and \texttt{so} columns (swap in and out) on every line mean that the machine is short of memory.
+\textbf{\texttt{vmstat}}\idxcmd{vmstat} collects and displays summary information about memory, processes, interrupts, paging and block I/O (slides 129--130). \texttt{vmstat} alone reports averages since the last reboot; \texttt{vmstat} \emph{seconds} adds a line every given number of seconds, the first line still being the averages since boot. \textbf{\texttt{free}}\idxcmd{free} displays the amount of free and used physical memory and swap, information it gathers by parsing \texttt{/proc/meminfo} (slides 131--132). Beyond the slides: \texttt{free -h} prints readable units, and the column to look at is \emph{available}, not \emph{free}. Linux uses otherwise unused memory as a cache for files, so \emph{free} is normally small; the cache is released when programs need memory, and \emph{available} estimates how much they can get (\cref{fig:free-memory}). In \texttt{vmstat}, non-zero \texttt{si} and \texttt{so} columns (swap in and out) on every line mean that the machine is short of memory.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[mem/.style={field=#1, font=\footnotesize, minimum height=8mm, anchor=west}]
+    \node[mem=strong, minimum width=55mm] (u) at (0,0) {used by programs};
+    \node[mem=muted, minimum width=50mm] (c) at (u.east) {cache for files};
+    \node[mem, minimum width=16mm] (f) at (c.east) {free};
+    \draw[brace] ([yshift=3pt]u.north west) -- node[lbl, above=5pt] {physical memory} ([yshift=3pt]f.north east);
+    \draw[brace mirror] ([yshift=-3pt]f.south west) -- node[lbl, below=5pt] {\emph{free}} ([yshift=-3pt]f.south east);
+    \draw[brace mirror] ([xshift=4mm, yshift=-11mm]c.south west) -- node[lbl, below=5pt] {\emph{available}: an estimate of what programs can get} ([yshift=-11mm]f.south east);
+    \draw[lifeline] ([xshift=4mm]c.south west) -- ++(0,-1.0);
+    \draw[lifeline] (f.south east) -- ++(0,-1.0);
+\end{tikzpicture}
+\caption{The memory reported by \texttt{free}. Linux fills otherwise unused memory with a cache for files, so the \emph{free} column is small; the cache is released when programs need memory, which is why \emph{available}, not \emph{free}, says how much they can still get.}
+\label{fig:free-memory}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}

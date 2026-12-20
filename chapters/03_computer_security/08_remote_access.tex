@@ -19,7 +19,34 @@ ssh-keygen -t ed25519          # key pair: ~/.ssh/id_ed25519 (private) and ~/.ss
 ssh-copy-id alice@server       # append the public key to ~alice/.ssh/authorized_keys on the server
 ssh alice@server               # from now on, authenticated with the key
 \end{minted}
-\texttt{ssh-copy-id} logs in\idxcmd{ssh-copy-id} once with the password, to install the key. Without \texttt{-t}, \texttt{ssh-keygen} generates\idxcmd{ssh-keygen} a key of the default type, Ed25519 in recent versions; the option selects it explicitly, which is useful on older systems where the default is still RSA (slide 42). As the lecturer said, a computer whose SSH still defaults to RSA probably has worse problems than its cipher, and you should run away from it. Once key authentication works, password authentication can be disabled on the server, which ends the brute-forcing of passwords: any exposed SSH server receives probes every day from all over the world, trying combinations of user names and passwords.
+\texttt{ssh-copy-id} logs in\idxcmd{ssh-copy-id} once with the password, to install the key (\cref{fig:ssh-key-login}). Without \texttt{-t}, \texttt{ssh-keygen} generates\idxcmd{ssh-keygen} a key of the default type, Ed25519 in recent versions; the option selects it explicitly, which is useful on older systems where the default is still RSA (slide 42). As the lecturer said, a computer whose SSH still defaults to RSA probably has worse problems than its cipher, and you should run away from it. Once key authentication works, password authentication can be disabled on the server, which ends the brute-forcing of passwords: any exposed SSH server receives probes every day from all over the world, trying combinations of user names and passwords.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
+        kf/.style={data=#1, font=\footnotesize, minimum height=5.5mm}, kf/.default=plain]
+    \node[party, minimum width=30mm] (C) at (0,0)  {Client};
+    \node[party, minimum width=30mm] (S) at (9,0)  {Server};
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\when in {-0.5/-2.85/once, -3.15/-5.45/at each login} {
+            \fill[themegray!7, rounded corners=3pt] (-2.4,\top) rectangle (12.9,\bot);
+            \node[note, anchor=east] at (12.8,{(\top+\bot)/2}) {\when};
+        }
+    \end{scope}
+    \foreach \n in {C, S} \draw[lifeline] (\n.south) -- ++(0,-5.2);
+    \node[kf=orange, anchor=east] at (-0.1,-0.9) {\texttt{id\_ed25519}};
+    \node[kf, anchor=west] at (0.1,-0.9) {\texttt{id\_ed25519.pub}};
+    \node[lbl, fill=themegray!7, inner sep=1.5pt] at (0,-1.4) {key pair from \texttt{ssh-keygen}};
+    \draw[msg] (0,-2.15) -- node[m] {\texttt{ssh-copy-id}: login with the password, then the public key} (9,-2.15);
+    \node[kf, anchor=west] at (9.1,-2.5) {\texttt{authorized\_keys}};
+    \draw[msg] (0,-3.6) -- node[m] {\texttt{ssh alice@server}} (9,-3.6);
+    \draw[msg] (9,-4.3) -- node[m] {challenge} (0,-4.3);
+    \draw[msg] (0,-5.0) -- node[m] {challenge signed with the private key} (9,-5.0);
+    \node[kf=green, anchor=west] at (9.1,-5.0) {verified};
+\end{tikzpicture}
+\caption{Passwordless SSH login. The key pair is generated on the client, and \texttt{ssh-copy-id} appends the public key to \texttt{\textasciitilde alice/.ssh/authorized\_keys} on the server. At each login the client proves that it holds the private key, in orange, by signing a challenge; the private key never leaves the client.}
+\label{fig:ssh-key-login}
+\end{figure}
 
 \begin{example}[Default credentials]
 For some years the Raspberry Pi was shipped with a default user and password (\texttt{pi}/\texttt{raspberry}) and SSH enabled by default.\index{default credentials} Automated attacks started trying exactly that combination, because many vulnerable devices could be found, and, the lecturer said, a device inside the University of Bologna was compromised that way. Today the setup leaves SSH disabled by default and forces the user to choose a user name and a password.
