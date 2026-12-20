@@ -233,7 +233,7 @@ Beyond the slides: the commands of this section are what the slides' conclusion 
 \begin{minted}{text}
 Nov 28 10:15:01 web1 sshd[1201]: Failed password for invalid user admin from 203.0.113.5 port 52211 ssh2
 \end{minted}
-The number of fields before the address varies (\enquote{for root} or \enquote{for invalid user admin}), but the address is always the fourth field from the end: the \texttt{rev}--\texttt{cut}--\texttt{rev} trick seen in class extracts it.
+The number of fields before the address varies (\enquote{for root} or \enquote{for invalid user admin}), but the address is always the fourth field from the end: the \texttt{rev}--\texttt{cut}--\texttt{rev} trick seen in class extracts it (\cref{fig:shell-rev-cut-rev}).
 \begin{minted}{bash}
 grep "Failed password" /var/log/auth.log | rev | cut -d' ' -f4 | rev \
     | sort | uniq -c | sort -rn | head -n 5
@@ -242,6 +242,36 @@ grep "Failed password" /var/log/auth.log | rev | cut -d' ' -f4 | rev \
 \end{minted}
 The result is the list of the addresses with the most failed attempts, the first sign of a password-guessing attack (\cref{sec:user-auth}). On systems that log through \texttt{systemd}, \texttt{journalctl -u ssh}\idxcmd{journalctl} (\texttt{sshd} on Red Hat systems) produces the same lines.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    st/.style={block=#1, font=\footnotesize, text width=28mm, minimum height=6.5mm},
+    st/.default=blue,
+    w/.style={data=#1, font=\footnotesize\ttfamily, minimum width=0pt, minimum height=5.5mm, inner xsep=3pt,
+        text height=7pt, text depth=2pt},
+    w/.default=plain,
+    rest/.style={lbl, font=\footnotesize\ttfamily, text=themegray},
+    ix/.style={font=\scriptsize, text=themegray, inner sep=1.5pt, anchor=south}]
+    \def\row#1{\coordinate (last) at (1.85,#1);}
+    \def\W#1#2{\node[w=#1, right=1mm of last] (last) {#2};}
+    \def\N#1{\node[ix] at (last.north) {#1};}
+    \node[st=muted] (s0) at (0,0)     {a line of \texttt{auth.log}};
+    \node[st]       (s1) at (0,-1.1) {\texttt{rev}};
+    \node[st]       (s2) at (0,-2.2)  {\texttt{cut -d\textquotesingle\ \textquotesingle\ -f4}};
+    \node[st]       (s3) at (0,-3.3) {\texttt{rev}};
+    \foreach \a/\b in {s0/s1, s1/s2, s2/s3} \draw[flow] (\a) -- (\b);
+    \node[rest, anchor=west] (last) at (1.95,0) {Nov 28 \dots\ invalid user admin};
+    \W{plain}{from}\N{5} \W{orange}{203.0.113.5}\N{4} \W{plain}{port}\N{3} \W{plain}{52211}\N{2} \W{plain}{ssh2}\N{1}
+    \row{-1.1}
+    \W{plain}{2hss}\N{1} \W{plain}{11225}\N{2} \W{plain}{trop}\N{3} \W{orange}{5.311.0.302}\N{4} \W{plain}{morf}\N{5}
+    \node[rest, anchor=west, right=1mm of last] {nimda resu dilavni \dots\ 82 voN};
+    \row{-2.2}  \W{plain}{5.311.0.302}
+    \row{-3.3} \W{orange}{203.0.113.5}
+\end{tikzpicture}
+\caption{The \texttt{rev}--\texttt{cut}--\texttt{rev} trick on the line of the example. The small numbers count the fields from the end of the line, and after \texttt{rev} from its start: the address is the fourth field from the end whatever comes before it, so after \texttt{rev} it is field 4, which \texttt{cut} can select. The second \texttt{rev} turns it the right way round.}
+\label{fig:shell-rev-cut-rev}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}

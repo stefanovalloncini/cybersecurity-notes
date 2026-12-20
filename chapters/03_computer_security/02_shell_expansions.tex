@@ -133,7 +133,32 @@ echo ${MSG:+"MSG is defined"}   # MSG is defined
 echo ${WELCOME:="Benvenuti"}    # Benvenuti            (and assigns it)
 echo $WELCOME                   # Benvenuti
 \end{minted}
-Points that came up: \texttt{\$MSG2} is not an error, just the empty value of an undefined variable; the shell prints an empty line. \texttt{\{\$MSG\}} keeps the braces because parameter expansion is \texttt{\$\{} followed by the name: a brace \emph{before} the \texttt{\$} is an ordinary character, and \texttt{\{\$MSG\}} is not a brace expression either, since it has no comma and no \texttt{..}. The value of \texttt{\$\{MSG:7\}} starts with a space, but the unquoted expansion is split into words, so \texttt{echo} does not print it (\texttt{echo "[\$\{MSG:7\}]"} shows it).
+Points that came up: \texttt{\$MSG2} is not an error, just the empty value of an undefined variable; the shell prints an empty line. \texttt{\{\$MSG\}} keeps the braces because parameter expansion is \texttt{\$\{} followed by the name: a brace \emph{before} the \texttt{\$} is an ordinary character, and \texttt{\{\$MSG\}} is not a brace expression either, since it has no comma and no \texttt{..}. The value of \texttt{\$\{MSG:7\}} starts with a space (\cref{fig:shell-substring}), but the unquoted expansion is split into words, so \texttt{echo} does not print it (\texttt{echo "[\$\{MSG:7\}]"} shows it).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ch/.style={field=#1, font=\footnotesize\ttfamily, minimum width=6mm, minimum height=6mm,
+        text height=7pt, text depth=2pt},
+    ch/.default=plain,
+    ix/.style={font=\scriptsize, text=themegray, inner sep=1.5pt, anchor=south},
+    ex/.style={lbl, below=5pt}]
+    \foreach \c [count=\i from 0] in {W,e,l,c,o,m,e,\textvisiblespace,t,o,\textvisiblespace,B,a,s,h,.} {
+        \node[ch] (c\i) at (\i*0.6,0) {\c};
+        \node[ix] at (c\i.north) {\i};
+    }
+    \node[ch=orange] at (c7) {\textvisiblespace};
+    \node[lbl, anchor=east] at ([xshift=-2mm]c0.west) {\texttt{MSG}};
+    \draw[brace mirror] ([yshift=-3pt]c0.south west) -- node[ex]
+        {\texttt{\$\{MSG:0:7\}} $\to$ \texttt{Welcome}\\[1pt]\scriptsize\itshape\color{themegray} from offset 0, 7 characters}
+        ([xshift=-1pt, yshift=-3pt]c6.south east);
+    \draw[brace mirror] ([xshift=1pt, yshift=-3pt]c7.south west) -- node[ex]
+        {\texttt{\$\{MSG:7\}} $\to$ \texttt{\textvisiblespace to Bash.}\\[1pt]\scriptsize\itshape\color{themegray} from offset 7 to the end}
+        ([yshift=-3pt]c15.south east);
+\end{tikzpicture}
+\caption{Substrings of \texttt{MSG="Welcome to Bash."}, with the offset of each character above it. The first number is an offset counted from 0, the second a length; without it the substring runs to the end. \texttt{\$\{MSG:7\}} starts with the space at offset 7.}
+\label{fig:shell-substring}
+\end{figure}
 
 \begin{remark}[\texttt{:+} never assigns]
 In class the \texttt{:+} form was at first described as overwriting the variable, and the lecturer corrected himself right away. It never assigns: of the four forms only \texttt{:=} changes the variable. \texttt{:-} and \texttt{:=} are used when the variable is \emph{missing} (a default file name, say). \texttt{:+} is used to produce something only when the variable \emph{is} set, for example an option that appears only if a value was given: \mintinline{bash}{grep ${IGNORE:+-i} "$WORD" file}. Beyond the slides, a fifth form is handy in scripts: \texttt{\$\{param:?message\}} stops the script with \texttt{message} if \texttt{param} is unset or empty.
@@ -207,8 +232,39 @@ Beyond the slides. An unquoted \texttt{\$var} or \texttt{\$(command)} is split i
 After the expansions, the unquoted \texttt{\textbackslash}, \texttt{\textquotesingle} and \texttt{"} characters are removed (\emph{quote removal}),\index{quote removal|idxmain} the redirections are set up (\cref{sec:shell-redirections}), and the command to execute is searched in this order: (1)~functions, (2)~built-ins, (3)~executables in the directories listed in \texttt{\$PATH}.\idxcmd[PATH]{\$PATH}\index{command look-up|idxmain} Then it runs.
 
 \begin{warning}[\texttt{PATH} and privileged scripts]
-Beyond the slides. Because external commands are found through \texttt{\$PATH}, whoever controls a directory early in \texttt{PATH} controls what \texttt{ls} or \texttt{cp} means.\index{PATH hijacking} If a script run by root inherits a \texttt{PATH} that contains \texttt{.} or a directory writable by other users, an attacker can place a program called \texttt{ls} there and have it run with root privileges. Scripts that run with privileges (from \texttt{cron}, at boot, through \texttt{sudo}) should set \texttt{PATH} explicitly or call commands by absolute path.
+Beyond the slides. Because external commands are found through \texttt{\$PATH}, whoever controls a directory early in \texttt{PATH} controls what \texttt{ls} or \texttt{cp} means.\index{PATH hijacking} If a script run by root inherits a \texttt{PATH} that contains \texttt{.} or a directory writable by other users, an attacker can place a program called \texttt{ls} there and have it run with root privileges (\cref{fig:shell-path-lookup}). Scripts that run with privileges (from \texttt{cron}, at boot, through \texttt{sudo}) should set \texttt{PATH} explicitly or call commands by absolute path.
 \end{warning}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    st/.style={op=#1, font=\footnotesize, minimum height=7mm, inner xsep=5pt},
+    st/.default=strong,
+    dir/.style={field=#1, font=\footnotesize\ttfamily, minimum height=7mm, minimum width=25mm, anchor=west},
+    dir/.default=plain,
+    num/.style={stepno, anchor=south, yshift=1.5mm}]
+    \node[data, font=\footnotesize\ttfamily, minimum height=7mm] (cmd) at (0,0) {ls};
+    \node[st] (fn) at (2.3,0) {functions};
+    \node[st] (bi) at (4.95,0) {built-ins};
+    \node[dir] (d1) at (7.1,0) {.};
+    \node[dir] (d2) at (d1.east) {/usr/bin};
+    \node[dir] (d3) at (d2.east) {/bin};
+    \node[num] at (fn.north) {1};
+    \node[num] at (bi.north) {2};
+    \node[num] (n3) at (d1.north) {3};
+    \node[lbl, anchor=west] at (n3.east) {\texttt{PATH=.:/usr/bin:/bin}, left to right};
+    \draw[flow] (cmd) -- (fn);
+    \draw[flow] (fn) -- (bi);
+    \draw[flow] (bi) -- (d1);
+    \node[block=red, font=\footnotesize, anchor=north] (evil) at ([yshift=-10mm]d1.south) {\texttt{ls} of\\the attacker};
+    \node[block=muted, font=\footnotesize, anchor=north, minimum height=9.4mm] (real) at ([yshift=-10mm]d2.south) {the real \texttt{ls}};
+    \draw[flow bad] (d1.south) -- node[lbl, left, align=right] {first match:\\runs as root} (evil.north);
+    \draw[flow weak] (d2.south) -- (real.north);
+    \node[note, anchor=north] at (real.south) {never reached};
+\end{tikzpicture}
+\caption{How the command \texttt{ls} is found, with a \texttt{PATH} that starts with \texttt{.} in a script run by root. Functions and built-ins are tried first; then the directories of \texttt{PATH} are searched from left to right, and the first \texttt{ls} found runs. A program placed in the current directory is found before the real one.}
+\label{fig:shell-path-lookup}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}

@@ -77,9 +77,43 @@ NAME = 8        # NAME: command not found
 $NAME=8         # Angelo=8: command not found
 echo $NAME      # Angelo   (unchanged)
 \end{minted}
-The class went through this example line by line. \texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above. A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist (the result of an expansion is never read again as an assignment).
+The class went through this example line by line. \texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above (\cref{fig:shell-assignment-or-command}). A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist (the result of an expansion is never read again as an assignment).
 
 For the same reason a value that contains spaces must be quoted, as in the exercise below: \mintinline{bash}{MSG="Hello World"}. Without the quotes, \texttt{MSG=Hello World} is the command \texttt{World}, run with \texttt{MSG=Hello} in its environment: \enquote{World: command not found}, and \texttt{MSG} stays unset.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    w/.style={data=#1, font=\footnotesize\ttfamily, minimum width=0pt, minimum height=5.5mm, inner xsep=3pt,
+        text height=7pt, text depth=2pt},
+    w/.default=plain,
+    hd/.style={heading, anchor=west},
+    res/.style={lbl, anchor=west, align=left, font=\footnotesize\frenchspacing}]
+    \def\row#1#2{\coordinate (last) at (#1,#2);}
+    \def\W#1#2{\node[w=#1, right=1mm of last] (last) {#2};}
+    \node[hd] at (-0.1,0.65) {words as typed};
+    \node[hd] at (4.4,0.65) {after the expansions};
+    \node[hd] at (8.75,0.65) {result};
+    \foreach \y in {0, -0.85, -1.7, -2.55} {
+        \draw[flow] (3.35,\y) -- (4.35,\y);
+        \draw[flow] (7.65,\y) -- (8.6,\y);
+    }
+    \row{-0.1}{0}     \W{violet}{NAME=Angelo}
+    \row{4.4}{0}      \W{violet}{NAME=Angelo}
+    \node[res] at (8.75,0) {\texttt{NAME} holds \texttt{Angelo}};
+    \row{-0.1}{-0.85} \W{strong}{NAME} \W{plain}{=} \W{plain}{8}
+    \row{4.4}{-0.85}  \W{strong}{NAME} \W{plain}{=} \W{plain}{8}
+    \node[res] at (8.75,-0.85) {\texttt{NAME: command not found}};
+    \row{-0.1}{-1.7}  \W{strong}{\$NAME=8}
+    \row{4.4}{-1.7}   \W{strong}{Angelo=8}
+    \node[res] at (8.75,-1.7) {\texttt{Angelo=8: command not found}};
+    \row{-0.1}{-2.55} \W{violet}{MSG=Hello} \W{strong}{World}
+    \row{4.4}{-2.55}  \W{violet}{MSG=Hello} \W{strong}{World}
+    \node[res] at (8.75,-2.55) {\texttt{World: command not found},\\\texttt{MSG} stays unset};
+\end{tikzpicture}
+\caption{Assignment or command. The role of each word is decided on the words as typed, before the expansions: violet words are assignments, the blue one is the command, and the others are its arguments. \texttt{\$NAME=8} does not start with a name, so it is a command, and its expansion \texttt{Angelo=8} is not read again as an assignment.}
+\label{fig:shell-assignment-or-command}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}

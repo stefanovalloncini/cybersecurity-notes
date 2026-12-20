@@ -163,7 +163,7 @@ Beyond the slides. If the directory contains no \texttt{.txt} file, bash leaves 
 \end{remark}
 
 \begin{remark}[Reading a file line by line]
-Beyond the slides. A log is processed one line at a time with \texttt{while read}. The input must be redirected into the loop, not piped: with a pipe the loop runs in a subshell (\cref{sec:shell-redirections}) and the variables it sets are lost.
+Beyond the slides. A log is processed one line at a time with \texttt{while read}. The input must be redirected into the loop, not piped: with a pipe the loop runs in a subshell (\cref{sec:shell-redirections}) and the variables it sets are lost (\cref{fig:shell-while-read}).
 \begin{minted}{bash}
 n=0
 cat auth.log | while read -r line; do n=$((n+1)); done
@@ -172,6 +172,33 @@ while read -r line; do n=$((n+1)); done < auth.log
 echo $n                                             # the number of lines
 \end{minted}
 \end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    pr/.style={block=#1, font=\footnotesize, minimum height=10mm},
+    pr/.default=blue,
+    ttl/.style={lbl, anchor=west}]
+    % (a) through a pipe
+    \node[ttl] at (-0.35,0.95) {(a)\enspace\texttt{cat auth.log | while read \dots}};
+    \node[pr=strong] (sh) at (3.6,0) {shell\\\texttt{n=0}\\\texttt{echo \$n}: \texttt{0}};
+    \node[pr] (c1) at (1.3,-2.2) {subshell\\\texttt{cat auth.log}};
+    \node[pr] (c2) at (5.9,-2.2) {subshell running the loop\\its own \texttt{n}: 1, 2, \dots};
+    \draw[flow] (c1) -- node[lbl, above] {pipe} (c2);
+    \draw[flow weak, -] (sh.south) -- node[lbl, right] {starts} ++(0,-0.6) coordinate (t);
+    \draw[flow weak] (t) -| (c1.north);
+    \draw[flow weak] (t) -| (c2.north);
+    \node[note, anchor=north] at (c2.south) {lost when the loop ends};
+    % (b) with a redirection
+    \node[ttl] at (9.15,0.95) {(b)\enspace\texttt{while read \dots\ done < auth.log}};
+    \node[pr=strong] (sh2) at (12.9,0) {shell, running the loop itself\\\texttt{n}: 1, 2, \dots\\\texttt{echo \$n}: the number of lines};
+    \node[data, font=\footnotesize\ttfamily, minimum height=10mm] (f) at (12.9,-2.2) {auth.log};
+    \draw[flow] (f) -- node[lbl, right] {standard input} (sh2);
+    \node[note, anchor=north] at (f.south) {no subshell};
+\end{tikzpicture}
+\caption{Counting the lines of \texttt{auth.log} with \texttt{while read}. (a) Each command of the pipeline runs in a subshell, so the loop increments a copy of \texttt{n} that disappears with it, and the shell still has \texttt{n=0}. (b) With the file redirected into the loop, the loop runs in the shell itself and the count stays in its \texttt{n}.}
+\label{fig:shell-while-read}
+\end{figure}
 
 As a final consideration, the lecturer noted that a chatbot can write these scripts for you. The point of the lecture is to know what each piece does, since the scripts you will write for computer and network security are the ones whose details matter. The slides close with the classic book on the subject \cite{newham2005bash}, and announce that processes and permissions come in the next lessons.
 
