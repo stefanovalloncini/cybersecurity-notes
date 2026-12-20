@@ -117,7 +117,7 @@ Asked whether quantum computers threaten the blockchain, the lecturer answered t
 
 Proof of work discourages Byzantine miners and denial of service: proposing blocks costs real resources. The miner who succeeds is rewarded with newly created bitcoins (the \emph{block reward}\index{block reward|idxmain}) plus the transaction fees. The reward started at 50~BTC in 2009 and halves every 210{,}000 blocks (about four years):\index{halving|idxmain} it has been 3.125~BTC since April 2024 (one slide still shows the previous 6.25), and the next halving is expected in 2028. Every 2016 blocks (about two weeks) the target is adjusted so that, whatever the total computing power, a block is found every 10 minutes on average.\index{proof of work!difficulty adjustment|idxmain}
 
-\paragraph{Forks.} A miner either solves the puzzle first, appends its block, and broadcasts it, or receives a valid block from another miner first, stops, and appends that. But in an asynchronous network a block may arrive at any moment, and two miners may solve the puzzle almost simultaneously: nodes then keep both branches, a \term{fork}. The rule is that the \term{longest chain} (strictly, the one with the most accumulated work) is the valid one. When one branch gets ahead, the blocks of the other become \emph{orphans}\index{orphan block|idxmain} (the slides' term; Bitcoin developers call them \emph{stale} blocks), and their transactions return to the pool of transactions to be included.
+\paragraph{Forks.} A miner either solves the puzzle first, appends its block, and broadcasts it, or receives a valid block from another miner first, stops, and appends that. But in an asynchronous network a block may arrive at any moment, and two miners may solve the puzzle almost simultaneously: nodes then keep both branches, a \term{fork} (\cref{fig:bc-forks}a). The rule is that the \term{longest chain} (strictly, the one with the most accumulated work) is the valid one. When one branch gets ahead, the blocks of the other become \emph{orphans}\index{orphan block|idxmain} (the slides' term; Bitcoin developers call them \emph{stale} blocks), and their transactions return to the pool of transactions to be included.
 
 In class the question was how a miner should choose between two competing blocks. Not by timestamp: in an asynchronous system clocks are not shared, and anyone can set their own clock to look first. Not by order of arrival either, since that says nothing about what the rest of the network has. The only option is to keep both and wait. The forks then resolve themselves through the miners' self-interest: the reward is a transaction inside the block, and it counts only if the block ends up in the longest chain. So every miner builds on the longest branch it knows, since that is the one most likely to be kept. As soon as one branch gets ahead, everybody moves to it.
 
@@ -127,7 +127,52 @@ The lecturer's example: a car dealer accepts one bitcoin for a car. A careful de
 
 \paragraph{51\% attack.} An entity controlling more than half of the computing power can build a secret chain faster than everyone else, then publish it: being longer, it replaces the public chain, and with it the transactions the attacker wants to undo (e.g.\ a payment already used to obtain goods).\index{51\% attack|idxmain} In 2014 the mining pool Ghash.io briefly controlled more than 50\% of Bitcoin's computing power.
 
-In the dealer's example, the attacker pays, waits while the dealer counts six blocks, and drives away. Meanwhile, in secret, he has been mining his own branch from the block \emph{before} the payment, without the payment in it. With most of the computing power his branch grows faster. When it is longer, he publishes it. The other nodes cannot treat late blocks as malicious, since in an asynchronous network they may just have been delayed, so they switch to the longer chain. The payment disappears: the attacker has the car and still has the coin. Against Bitcoin this is out of reach today, because nobody has that much computing power; against small blockchains it has happened (Bitcoin Gold in 2018, Ethereum Classic in 2019 and 2020).
+In the dealer's example (\cref{fig:bc-forks}b), the attacker pays, waits while the dealer counts six blocks, and drives away. Meanwhile, in secret, he has been mining his own branch from the block \emph{before} the payment, without the payment in it. With most of the computing power his branch grows faster. When it is longer, he publishes it. The other nodes cannot treat late blocks as malicious, since in an asynchronous network they may just have been delayed, so they switch to the longer chain. The payment disappears: the attacker has the car and still has the coin. Against Bitcoin this is out of reach today, because nobody has that much computing power; against small blockchains it has happened (Bitcoin Gold in 2018, Ethereum Classic in 2019 and 2020).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+        blk/.style={data=#1, font=\scriptsize, minimum width=6.5mm, minimum height=5mm, inner sep=1pt,
+            text height=1.5ex, text depth=0.4ex}, blk/.default=blue,
+        ptr/.style={flow, shorten >=0.5pt}]
+    % (a) a fork, resolved by the longest chain
+    \node[heading, anchor=west] at (-0.9,1.1) {(a) A fork};
+    \node[lbl] (a0) at (-0.6,0) {$\cdots$};
+    \foreach \i/\x in {1/0.5, 2/1.7} \node[blk] (a\i) at (\x,0) {};
+    \foreach \i/\x in {3/3.2, 4/4.4, 5/5.6} \node[blk] (u\i) at (\x,0.45) {};
+    \node[blk=muted] (o3) at (3.2,-0.45) {};
+    \coordinate (ja) at ($(a2.east)+(0.45,0)$);
+    \draw[ptr] (a1) -- (a0);
+    \draw[ptr] (a2) -- (a1);
+    \draw[wire] (u3.west) -| (ja) |- (o3.west);
+    \draw[ptr] (ja) -- (a2.east);
+    \draw[ptr] (u4) -- (u3);
+    \draw[ptr] (u5) -- (u4);
+    \node[lbl, anchor=west] at ([xshift=1mm]u5.east) {longest chain: kept};
+    \node[lbl, anchor=west] at ([xshift=1mm]o3.east) {orphan: its transactions return to the pool};
+    % (b) the 51% attack in the dealer's example
+    \begin{scope}[yshift=-2.55cm]
+        \node[heading, anchor=west] at (-0.9,1.1) {(b) A 51\% attack};
+        \node[lbl] (b0) at (-0.6,0) {$\cdots$};
+        \node[blk] (b1) at (0.5,0) {};
+        \node[blk=orange] (p0) at (2.0,0.45) {pay};
+        \foreach \i in {1,...,6} \node[blk] (p\i) at ({2.0+1.2*\i},0.45) {\i};
+        \foreach \i in {1,...,8} \node[blk=red] (s\i) at ({0.8+1.2*\i},-0.45) {};
+        \coordinate (jb) at ($(b1.east)+(0.45,0)$);
+        \draw[ptr] (b1) -- (b0);
+        \draw[wire] (p0.west) -| (jb);
+        \draw[wire, draw=themered] (s1.west) -| (jb);
+        \draw[ptr] (jb) -- (b1.east);
+        \foreach \a/\b in {0/1, 1/2, 2/3, 3/4, 4/5, 5/6} \draw[ptr] (p\b) -- (p\a);
+        \foreach \a/\b in {1/2, 2/3, 3/4, 4/5, 5/6, 6/7, 7/8} \draw[flow bad, shorten >=0.5pt] (s\b) -- (s\a);
+        \node[lbl, anchor=west] at ([xshift=1mm]p6.east) {public chain: the dealer counts six blocks};
+        \node[lbl, anchor=west, text=themered!90!black] at ([xshift=1mm]s8.east) {secret branch, without the payment};
+        \draw[brace mirror] ([yshift=-1.5mm]s1.south west) -- node[note, below=4pt] {published when it is longer: the nodes switch to it, and the payment disappears} ([yshift=-1.5mm]s8.south east);
+    \end{scope}
+\end{tikzpicture}
+\caption{Forks and the longest-chain rule. Each arrow points to the previous block. (a) Two blocks found almost at once create two branches; when one gets ahead, the other block becomes an orphan. (b) The attacker mines in secret from the block before the payment; with most of the computing power the secret branch overtakes the public one, which is then abandoned with the payment in it.}
+\label{fig:bc-forks}
+\end{figure}
 
 \paragraph{Consensus, revisited.} Nakamoto consensus does not escape the FLP theorem; it relaxes agreement:
 \begin{itemize}
@@ -156,7 +201,27 @@ Bitcoin does not store \enquote{coins} or balances: it stores every transaction.
 \end{itemize}
 An output that has not been spent yet is an \textbf{unspent transaction output} (UTXO)\acro{UTXO}{Unspent Transaction Output}; the sum of all UTXOs is the total supply at that moment.
 
-The lecturer's analogy is a banknote's life. The European Central Bank prints it, a bank receives it, Mario withdraws it, and Mario pays Paolo with it. Paolo may spend it because he holds it. If every hand-over were written down, Paolo's right to spend would follow from the record alone, with no physical note: that record is the ledger. His example of a transaction: to pay 1~BTC, I point to two earlier payments to my address, of 0.5 and 0.7~BTC, as inputs. The outputs are 1~BTC to you and, say, 0.15 back to my own address as change. The remaining 0.05 is unclaimed and goes to the miner as a fee. The larger the fee, the sooner a miner will include my transaction, since a block has room for a limited number of them.
+The lecturer's analogy is a banknote's life. The European Central Bank prints it, a bank receives it, Mario withdraws it, and Mario pays Paolo with it. Paolo may spend it because he holds it. If every hand-over were written down, Paolo's right to spend would follow from the record alone, with no physical note: that record is the ledger. His example of a transaction (\cref{fig:bc-transaction}): to pay 1~BTC, I point to two earlier payments to my address, of 0.5 and 0.7~BTC, as inputs. The outputs are 1~BTC to you and, say, 0.15 back to my own address as change. The remaining 0.05 is unclaimed and goes to the miner as a fee. The larger the fee, the sooner a miner will include my transaction, since a block has room for a limited number of them.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[amt/.style={data=#1, font=\footnotesize, minimum width=36mm}, amt/.default=plain]
+    \node[amt=muted] (i1) at (0,0.55)  {earlier payment to me\\0.5 BTC};
+    \node[amt=muted] (i2) at (0,-0.75) {earlier payment to me\\0.7 BTC};
+    \node[op, minimum width=26mm, minimum height=22mm] (tx) at (4.5,-0.1) {transaction\\(signed by me)};
+    \node[amt=green, anchor=west, minimum width=42mm] (o1) at (7.6,0.55)  {1 BTC to you};
+    \node[amt, anchor=west, minimum width=42mm] (o2) at (7.6,-0.2) {0.15 BTC to me (change)};
+    \node[amt=orange, anchor=west, minimum width=42mm] (o3) at (7.6,-1.05) {0.05 BTC unclaimed};
+    \foreach \i in {i1, i2} \draw[flow] (\i.east) -- (\i.east -| tx.west);
+    \foreach \o in {o1, o2} \draw[flow] (\o.west -| tx.east) -- (\o.west);
+    \draw[flow weak] (o3.west -| tx.east) -- (o3.west);
+    \node[lbl, anchor=west] at ([xshift=1mm]o3.east) {the fee, for the miner};
+    \node[heading] at (i1.north |- 0,1.45) {inputs: 1.2 BTC};
+    \node[heading] at (o1.north |- 0,1.45) {outputs: 1.15 BTC};
+\end{tikzpicture}
+\caption{The lecturer's transaction. The inputs point to two earlier outputs paid to my address; the outputs pay 1 BTC to you and 0.15 BTC back to me. The 0.05 BTC that no output claims is the fee, collected by the miner who includes the transaction.}
+\label{fig:bc-transaction}
+\end{figure}
 
 \begin{remark}[What is in the exam]
 The lecturer went through transactions quickly. He said this part (the structure of transactions and how they are validated) will not be in the exam, and that for the blockchain only the part covered in class counts.
@@ -308,7 +373,7 @@ Permissionless & Tokenised & Bitcoin, Ethereum & Ripple, Stellar & \emph{applica
     \item \textbf{Ledger}: on each peer, the \emph{blockchain} (the history of all transactions of the channel) and the \emph{world state}\index{Hyperledger Fabric!world state} (the current value of every variable, for fast reads).
 \end{itemize}
 
-\paragraph{Transaction flow} (execute, order, validate):\index{Hyperledger Fabric!transaction flow|idxmain}
+\paragraph{Transaction flow} (execute, order, validate; \cref{fig:bc-fabric-flow}):\index{Hyperledger Fabric!transaction flow|idxmain}
 \begin{enumerate}
     \item the client sends a transaction proposal to the endorsing peers required by the policy;
     \item each endorser \emph{simulates} the transaction on its copy of the state, without updating the ledger;
@@ -318,6 +383,35 @@ Permissionless & Tokenised & Bitcoin, Ethereum & Ripple, Stellar & \emph{applica
     \item the block is distributed to all peers, which check the endorsements against the policy and that the data read during simulation have not changed in the meantime, then commit it;
     \item the client is notified of the outcome.
 \end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
+        act/.style={data=#1, font=\footnotesize}, act/.default=plain,
+        party/.append style={text height=1.6ex, text depth=.5ex}]
+    \node[party] (C) at (0,0)    {Client};
+    \node[party] (E) at (4.3,0)  {Endorsing peers};
+    \node[party] (O) at (8.6,0)  {Orderer};
+    \node[party] (P) at (12.7,0) {All peers};
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\what in {-0.5/-2.85/execute, -3.1/-4.6/order, -4.85/-7.15/validate} {
+            \fill[themegray!7, rounded corners=3pt] (-1.3,\top) rectangle (14.75,\bot);
+            \node[note, anchor=north west] at (-1.25,\top-0.05) {\what};
+        }
+    \end{scope}
+    \foreach \n in {C, E, O, P} \draw[lifeline] (\n.south) -- ++(0,-6.9);
+    \draw[msg] (0,-1.0) -- node[m] {(1) proposal} (4.3,-1.0);
+    \node[act] at (4.3,-1.65) {(2) simulates, without\\updating the ledger};
+    \draw[msg] (4.3,-2.55) -- node[m, pos=0.55] {(3) signed result} (0,-2.55);
+    \draw[msg] (0,-3.6) -- node[m, pos=0.3] {(4) endorsed transaction} (8.6,-3.6);
+    \node[act] at (8.6,-4.15) {(5) orders, builds a block};
+    \draw[msg] (8.6,-5.35) -- node[m] {(6) block} (12.7,-5.35);
+    \node[act=green] at (12.7,-6.0) {checks endorsements\\and read data; commits};
+    \draw[flow weak] (12.7,-6.85) -- node[m, pos=0.75] {(7) outcome} (0,-6.85);
+\end{tikzpicture}
+\caption{The transaction flow of Hyperledger Fabric. The endorsing peers execute the transaction without changing the ledger, the orderer only puts transactions in order, and every peer validates the block before committing it.}
+\label{fig:bc-fabric-flow}
+\end{figure}
 
 \paragraph{Consensus.} Fabric relies on \emph{deterministic} consensus: a block validated by a peer is final and correct, with no forks. Determinism comes from the ordering service, normally \term{Raft}, which is crash fault tolerant (not Byzantine fault tolerant: it assumes the orderers do not lie; recent Fabric versions also offer a BFT ordering service). Have we solved consensus? No: Fabric has \emph{deterministic agreement but probabilistic termination}. By the FLP theorem, in an asynchronous network Raft may in principle keep electing leaders without deciding; in practice it terminates with high probability. Bitcoin makes the opposite choice: it always makes progress, but agreement is only probabilistic.
 

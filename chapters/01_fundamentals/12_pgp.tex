@@ -160,7 +160,7 @@ In class owner trust was described as \enquote{how much I trust that this key is
 \paragraph{Why it fits e-mail, as explained in class.} Most e-mail goes between people who know each other, directly or through a friend. So you start by collecting the keys of people you know physically, and add keys that institutions advertise. In the past, books and newspapers printed their authors' keys, and an office could give you its key over the counter. The lecturer pointed to the GnuPG key linked in the footer of Prof.\ Prandini's university e-mails (in class the link returned \enquote{not found}). Signing a friend's public key is a public way of vouching for it: whoever trusts you can then trust your friend's key too. It is also free. A certificate from a CA, such as the one behind an Italian \emph{firma digitale}, costs money. PGP suits a restricted group that wants authenticated communication without any central entity. He could, he said, have shown his own key on screen for students to copy down: they could see it was him, \enquote{unless I'm a deep fake}.
 
 \begin{example}[Zimmermann's trust diagram]
-In the slide's figure, \enquote{You} signed the keys of $a$ to $f$ directly, so they are all legitimate. You also gave full trust to $d$, $e$, $f$ (and to $l$) and marginal trust to $a$ and $b$. Then:
+In the slide's figure (\cref{fig:pgp-web-of-trust}), \enquote{You} signed the keys of $a$ to $f$ directly, so they are all legitimate. You also gave full trust to $d$, $e$, $f$ (and to $l$) and marginal trust to $a$ and $b$. Then:
 \begin{itemize}
     \item the key of $h$, signed by both $a$ and $b$, is legitimate: in this example two marginal signatures suffice;
     \item the key of $g$, signed only by $a$, is not;
@@ -170,6 +170,44 @@ In the slide's figure, \enquote{You} signed the keys of $a$ to $f$ directly, so 
     \item keys signed only by unknown users (\enquote{?}), like $s$, are not legitimate.
 \end{itemize}
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    key/.style={vertex=#1, font=\footnotesize}, key/.default=green,
+    sig/.style={flow, shorten >=0.5pt},
+    tr/.style={note, font=\scriptsize, text=themeblue!55!black}]
+    \node[block=strong, font=\small\bfseries] (you) at (6.6,0) {You};
+    % keys You signed
+    \foreach \k/\x in {a/0.9, b/3.2, c/5.2, d/7.6, e/10.1, f/12.4}
+        \node[key] (\k) at (\x,-1.7) {$\k$};
+    % keys signed by others
+    \foreach \k/\x/\t in {g/0.2/muted, h/2.1/green, i/4.4/muted, j/5.2/muted, k/6.0/muted,
+                          l/7.6/green, m/9.3/green, n/10.1/green, o/10.9/green}
+        \node[key=\t] (\k) at (\x,-3.4) {$\k$};
+    \node[key=muted] (u1) at (11.8,-3.4) {?};
+    \node[key=muted] (u2) at (12.9,-3.4) {?};
+    \foreach \k/\x/\t in {p/7.1/green, q/8.1/green, r/10.9/muted, s/12.9/muted}
+        \node[key=\t] (\k) at (\x,-5.1) {$\k$};
+    % owner trust given by You
+    \foreach \k in {a, b} \node[tr, anchor=east] at ([xshift=-0.5mm]\k.west) {marginal};
+    \foreach \k in {d, e, f, l} \node[tr, anchor=west] at ([xshift=0.5mm]\k.east) {full};
+    % signatures: an arrow from the signer to the key it signed
+    \foreach \k in {a, b, c, d, e, f} \draw[sig] (you) -- (\k);
+    \foreach \s/\k in {a/g, a/h, b/h, c/i, c/j, c/k, d/l, e/m, e/n, e/o, l/p, l/q, n/r, u1/r, u2/s}
+        \draw[sig] (\s) -- (\k);
+    % legend
+    \node[key, minimum size=4mm] (lg1) at (0.6,-6.3) {};
+    \node[lbl, anchor=west] (lt1) at ([xshift=0.5mm]lg1.east) {legitimate key};
+    \node[key=muted, minimum size=4mm, right=4.5mm of lt1] (lg2) {};
+    \node[lbl, anchor=west] (lt2) at ([xshift=0.5mm]lg2.east) {not legitimate};
+    \draw[sig] ([xshift=4.5mm]lt2.east) -- ++(0.8,0) node[lbl, right] (lt3) {signed the key of};
+    \node[tr, anchor=west, right=4.5mm of lt3] (lg4) {full, marginal};
+    \node[lbl, anchor=west] at (lg4.east) {owner trust given by You};
+\end{tikzpicture}
+\caption{Zimmermann's trust diagram, as described in the example. A key is legitimate if You signed it, or if it carries the signature of a key You trust fully, or of two keys You trust marginally. The signatures of $c$ and $n$ count for nothing: their keys are legitimate, but You gave them no owner trust.}
+\label{fig:pgp-web-of-trust}
+\end{figure}
 
 \begin{table}[H]
 \centering

@@ -201,7 +201,39 @@ The root problem of passwords is that they are \emph{shared secrets}. Passwordle
 
 \paragraph{Registration.} The RP sends a random \textbf{challenge} (against replay), its identifier \texttt{rpID} (its domain, e.g.\ \texttt{example.com}), a random user handle, the acceptable public-key algorithms, the desired authenticator type, whether the credential should be discoverable (stored on the authenticator) and whether user verification (PIN or biometric) is required, a timeout, and whether it wants \emph{attestation}.\index{attestation|idxmain} The client checks that the page's origin matches \texttt{rpID}, the authenticator verifies the user's presence, generates a \textbf{new key pair for this RP}, stores the private key with \texttt{rpID} and a credential ID, and returns the public key, signed with its \emph{attestation} key: a key embedded by the manufacturer that lets the RP check which model of authenticator it is (identified by its AAGUID) and how secure it is. The RP verifies origin, challenge, and attestation, and stores user ID, credential ID, and public key.
 
-\paragraph{Authentication.} The RP sends a fresh challenge; the client adds the origin; the authenticator checks that the credential belongs to that \texttt{rpID}, asks for user presence or verification, and signs the challenge and the origin data with the credential's private key; the RP verifies origin, challenge, credential ID, and the signature with the stored public key.
+\paragraph{Authentication.} The RP sends a fresh challenge; the client adds the origin; the authenticator checks that the credential belongs to that \texttt{rpID}, asks for user presence or verification, and signs the challenge and the origin data with the credential's private key; the RP verifies origin, challenge, credential ID, and the signature with the stored public key. \Cref{fig:auth-fido2} shows both exchanges.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
+        act/.style={data=#1, font=\footnotesize}, act/.default=plain,
+        party/.append style={text height=1.6ex, text depth=.5ex}]
+    \node[party] (U) at (0,0)    {Authenticator};
+    \node[party] (C) at (5.4,0)  {Client (browser)};
+    \node[party] (R) at (11.4,0) {Relying party};
+    \begin{scope}[on background layer]
+        \foreach \top/\bot/\what in {-0.45/-4.2/{registration:\\once per site}, -4.45/-8.2/{authentication:\\every login}} {
+            \fill[themegray!7, rounded corners=3pt] (-1.9,\top) rectangle (14.7,\bot);
+            \node[note, anchor=east] at (14.6,{(\top+\bot)/2}) {\what};
+        }
+    \end{scope}
+    \foreach \n in {U, C, R} \draw[lifeline] (\n.south) -- ++(0,-7.9);
+    % registration
+    \draw[msg] (11.4,-1.0) -- node[m] {challenge, \texttt{rpID}, user handle, options} (5.4,-1.0);
+    \draw[msg] (5.4,-1.65) -- node[m] {if the origin matches \texttt{rpID}} (0,-1.65);
+    \node[act=orange] at (0,-2.4) {user presence;\\new key pair for \texttt{rpID}};
+    \draw[msg] (0,-3.2) -- node[m, pos=0.55] {public key and credential ID, signed with the attestation key} (11.4,-3.2);
+    \node[act=green] at (11.4,-3.75) {verifies; stores user ID,\\credential ID, public key};
+    % authentication
+    \draw[msg] (11.4,-5.0) -- node[m] {fresh challenge} (5.4,-5.0);
+    \draw[msg] (5.4,-5.65) -- node[m] {challenge and origin} (0,-5.65);
+    \node[act=orange] at (0,-6.4) {credential for \texttt{rpID}?\\user presence or verification};
+    \draw[msg] (0,-7.2) -- node[m, pos=0.58] {signature on challenge and origin data, with the private key} (11.4,-7.2);
+    \node[act=green] at (11.4,-7.75) {verifies with the\\stored public key};
+\end{tikzpicture}
+\caption{FIDO2 registration and authentication. The private key is created inside the authenticator and never leaves it; the relying party stores only the public key. Since the client reports the real origin, a credential is used only for the site it was created for.}
+\label{fig:auth-fido2}
+\end{figure}
 
 \paragraph{Binding the credential to a person.} Registration ties a credential to an account, but someone must decide which person that account is: trust on first use, an invitation, identity proofing (checking a document), or binding to an existing credential. Users should register several authenticators, so that losing one does not lock them out.
 
@@ -345,10 +377,26 @@ A student asked why step 3 hands out a code instead of the access token itself, 
 \paragraph{Self-sovereign identity (SSI).} The latest stage: individuals hold their own identity data and decide when, if, and how to disclose them.\acro{SSI}{Self-Sovereign Identity}
 \begin{itemize}
     \item A \textbf{decentralised identifier} (DID, a W3C standard)\acro{DID}{Decentralised Identifier} identifies a subject (a person, an organisation, a device). It resolves to a \term[DID!document]{DID document} with public keys, service endpoints, and authentication parameters. The subject proves control of the DID with the matching private key; the verifier fetches the DID document from a \textbf{verifiable data registry} (VDR),\acro{VDR}{Verifiable Data Registry} often, but not necessarily, a blockchain.
-    \item A \textbf{verifiable credential} (VC)\acro{VC}{Verifiable Credential} is a set of claims (e.g.\ \enquote{born on \dots}, \enquote{holds a degree in \dots}) signed by an \emph{issuer}, kept by the \emph{holder} in a wallet on their device, and shown to a \emph{verifier}, who checks the issuer's signature without contacting the issuer.
+    \item A \textbf{verifiable credential} (VC)\acro{VC}{Verifiable Credential} is a set of claims (e.g.\ \enquote{born on \dots}, \enquote{holds a degree in \dots}) signed by an \emph{issuer}, kept by the \emph{holder} in a wallet on their device, and shown to a \emph{verifier}, who checks the issuer's signature without contacting the issuer (\cref{fig:auth-ssi}).
     \item \term[selective disclosure]{Selective disclosure}: the holder reveals only what the transaction needs; to buy alcohol, \enquote{over 18}, not name, address, and date of birth.
     \item VCs vs X.509 (\cref{sec:pki}): a certificate is a fixed format that binds data to a public key; a VC can carry any claim, as long as the verifier can interpret it.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[role/.style={party=#1, minimum width=26mm}, role/.default=blue]
+    \node[role] (I) at (0,0)    {Issuer};
+    \node[role] (H) at (6.3,0)  {Holder (wallet)};
+    \node[role] (V) at (12.6,0) {Verifier};
+    \node[block=muted, minimum width=40mm] (G) at (6.3,-2.3) {verifiable data registry};
+    \draw[flow] (I) -- node[lbl, above] {signed credential} node[note, below] {e.g.\ \enquote{over 18}} (H);
+    \draw[flow] (H) -- node[lbl, above] {presentation} node[note, below] {only the claims needed} (V);
+    \draw[flow weak] (I.south) |- node[lbl, pos=0.25, right=1mm] {publishes its DID document\\and revocation list} (G.west);
+    \draw[flow] (G.east) -| node[lbl, pos=0.75, left=1mm] {issuer's DID document,\\with its public key} (V.south);
+\end{tikzpicture}
+\caption{The roles of self-sovereign identity. The issuer signs a credential and the holder keeps it; the holder presents it to a verifier, who checks the signature with the public key in the issuer's DID document, read from the registry. The credential itself is not stored in the registry.}
+\label{fig:auth-ssi}
+\end{figure}
 
 \paragraph{More on SSI, from class.}
 \begin{itemize}

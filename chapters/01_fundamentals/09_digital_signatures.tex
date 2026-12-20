@@ -117,9 +117,25 @@ Writing the signature as \enquote{decrypting the digest with the private key}, a
 Beyond the slides; both are discussed by Davis \cite{davis2001}.
 \begin{itemize}
     \item \emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\Enc(s, k_A^{\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \enquote{yes} or \enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. Schemes other than textbook RSA do not reveal the digest, but the attacker can still run $\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \Enc(m \concat s, k_B^{\mathrm{pub}})$.
-    \item \emph{Surreptitious forwarding.} After decrypting, $B$ holds $m$ and $A$'s valid signature on it, and can re-encrypt both for Carol.\index{surreptitious forwarding|idxmain} Carol sees a message signed by $A$ and believes $A$ wrote it to her (e.g.\ \enquote{I accept your offer}). The signature says nothing about the intended recipient; the fix is to sign the recipient's name too: $s = \Sign(B \concat m, k_A^{\mathrm{priv}})$.
+    \item \emph{Surreptitious forwarding.} After decrypting, $B$ holds $m$ and $A$'s valid signature on it, and can re-encrypt both for Carol (\cref{fig:sign-forwarding}).\index{surreptitious forwarding|idxmain} Carol sees a message signed by $A$ and believes $A$ wrote it to her (e.g.\ \enquote{I accept your offer}). The signature says nothing about the intended recipient; the fix is to sign the recipient's name too: $s = \Sign(B \concat m, k_A^{\mathrm{priv}})$.
 \end{itemize}
 \end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[act/.style={data=#1, font=\footnotesize}, act/.default=plain]
+    \node[party] (A) at (0,0)   {$A$};
+    \node[party=red] (B) at (6,0) {$B$};
+    \node[party] (C) at (12,0)  {Carol};
+    \foreach \n in {A, B, C} \draw[lifeline] (\n.south) -- ++(0,-3.1);
+    \draw[msg] (0,-1.0) -- node[lbl, above] {$\langle A, c, s \rangle$, \ $c = \Enc(m, k_B^{\mathrm{pub}})$} (6,-1.0);
+    \node[act=red] at (6,-1.65) {decrypts: holds $m$ and $s$};
+    \draw[flow bad] (6,-2.45) -- node[lbl, above] {$m$ and $s$, encrypted for Carol} (12,-2.45);
+    \node[act] at (12,-3.05) {$s$ verifies with $k_A^{\mathrm{pub}}$};
+\end{tikzpicture}
+\caption{Surreptitious forwarding. $B$ forwards $A$'s message with its valid signature to Carol, who concludes that $A$ wrote it to her: nothing in the signed content names the recipient.}
+\label{fig:sign-forwarding}
+\end{figure}
 
 \subsection{The properties, and their limits}
 
