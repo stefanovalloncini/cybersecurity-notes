@@ -229,7 +229,30 @@ Can we build a \enquote{perfect} cipher, i.e.\ one whose confidentiality is alwa
 \end{itemize}
 \end{definition}
 
-Shannon (1949)\index{Shannon, Claude} proved that perfect secrecy is achievable, but only if the key is \textbf{truly random}, \textbf{at least as long as the message}, and \textbf{never reused}: the one-time pad\index{one-time pad} (\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible. A ciphertext can decrypt to at most as many different plaintexts as there are keys; if the keys are fewer than the possible messages, the ciphertext rules some messages out, and that is information about the plaintext. An adversary with unlimited resources exploits it by brute force, trying keys until the text \enquote{makes sense}.
+Shannon (1949)\index{Shannon, Claude} proved that perfect secrecy is achievable, but only if the key is \textbf{truly random}, \textbf{at least as long as the message}, and \textbf{never reused}: the one-time pad\index{one-time pad} (\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible. A ciphertext can decrypt to at most as many different plaintexts as there are keys; if the keys are fewer than the possible messages, the ciphertext rules some messages out (\cref{fig:perfect-secrecy}), and that is information about the plaintext. An adversary with unlimited resources exploits it by brute force, trying keys until the text \enquote{makes sense}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[pm/.style={data=#1, minimum width=9mm}, pm/.default=plain]
+    \foreach \px/\n/\title in {0/a/{(a) One-time pad: as many keys as messages}, 8.6/b/{(b) Fewer keys than messages}} {
+        \node[heading, anchor=base] at (\px,1.1) {\title};
+        \node[data] (c\n) at (\px,0.3) {$c$};
+    }
+    % (a) every plaintext comes out of some key
+    \foreach \i/\x in {1/-2.1, 2/-0.7, 3/0.7, 4/2.1} {
+        \node[pm] (a\i) at (\x,-1.55) {$m_\i$};
+        \draw[flow] (ca.south) -- node[lbl on, pos=0.5] {$k_\i$} (a\i.north);
+    }
+    % (b) two keys, four messages
+    \foreach \i/\x/\t in {1/-2.1/plain, 2/-0.7/muted, 3/0.7/plain, 4/2.1/muted}
+        \node[pm=\t] (b\i) at (8.6+\x,-1.55) {$m_\i$};
+    \draw[flow] (cb.south) -- node[lbl on, pos=0.5] {$k_1$} (b1.north);
+    \draw[flow] (cb.south) -- node[lbl on, pos=0.5] {$k_2$} (b3.north);
+    \foreach \i in {2,4} \node[note, below=1pt of b\i] {ruled out};
+\end{tikzpicture}
+\caption{Decrypting one ciphertext $c$ with every possible key: each arrow is $\Dec_{k_i}(c)$, and the bottom row holds the possible plaintexts. With a one-time pad (a) every plaintext comes out of some key, so $c$ says nothing about which was sent. With fewer keys (b) some plaintexts come out of no key, and $c$ rules them out.}
+\label{fig:perfect-secrecy}
+\end{figure}
 
 \begin{remark}[What \enquote{perfect} means]
 The lecturer stressed this point: perfect secrecy does \emph{not} mean that brute force is impossible. You can still try every key, but with a one-time pad every plaintext of the right length comes out of some key, so all candidates are equally plausible and the ciphertext reveals nothing about which one was sent. The one-time pad is impractical: the key must be exchanged securely, it must be as long as all the traffic, and it must be truly random rather than pseudo-random, which needs a physical entropy source and is slow to produce in large quantities (\cref{sec:base-mechanisms}).
@@ -356,9 +379,36 @@ Non-repudiation needs asymmetric cryptography. With a shared symmetric key (e.g.
 \begin{itemize}
     \item A large quantum computer\index{quantum computer} running \term{Shor's algorithm} (1994) could factor integers and compute discrete logarithms efficiently, breaking today's public-key cryptography (RSA, Diffie--Hellman, ECC). Longer keys do not help.
     \item \textbf{Symmetric ciphers} are much less affected: Grover's algorithm\index{Grover's algorithm|idxmain} only gives a quadratic speed-up on key search (about $2^{k/2}$ steps for a $k$-bit key instead of $2^k$), so \emph{doubling the key length} (AES-128 $\to$ AES-256) restores the security level.
-    \item \term[harvest now, decrypt later]{Harvest now, decrypt later}: adversaries are \emph{already} recording encrypted traffic, to decrypt it once a powerful enough quantum computer exists. The problem is not \enquote{in 20 years we will need to adapt}: data that must stay confidential for many years is at risk today.
+    \item \term[harvest now, decrypt later]{Harvest now, decrypt later}: adversaries are \emph{already} recording encrypted traffic, to decrypt it once a powerful enough quantum computer exists. The problem is not \enquote{in 20 years we will need to adapt}: data that must stay confidential for many years is at risk today (\cref{fig:harvest-now}).
     \item No such machine exists today. The answer is \textbf{post-quantum cryptography}:\index{PQC} public-key algorithms for ordinary computers, based on problems that quantum computers are not known to solve. NIST published the first three standards in August 2024: ML-KEM (FIPS 203)\index{ML-KEM}\acro{FIPS}{Federal Information Processing Standard} for key establishment, ML-DSA (FIPS 204)\index{ML-DSA} and SLH-DSA (FIPS 205)\index{SLH-DSA} for signatures (\cref{sec:asymmetric}). Its transition schedule, final since October 2026, deprecates RSA, Diffie--Hellman and ECC after 2030 and disallows them after 2035 \cite{nistir8547}.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[seg/.style={tone=#1, line width=0.5pt}]
+    \draw[flow] (-0.3,0) -- (14.6,0);
+    \node[note, anchor=north east] at (14.6,-0.05) {time};
+    \foreach \x/\l in {0/{today: the adversary\\records the ciphertexts}, 8.6/{a powerful enough\\quantum computer exists}} {
+        \draw[wire, draw=themegray, line width=0.4pt] (\x,0) -- (\x,0.35);
+        \node[dot] at (\x,0) {};
+        \node[lbl, anchor=south] at (\x,0.35) {\l};
+    }
+    \begin{scope}[on background layer]
+        \draw[lifeline] (8.6,0) -- (8.6,-2.05);
+    \end{scope}
+    % data that must stay secret for a long time
+    \path[seg=blue] (0,-0.55) rectangle (8.6,-1.05);
+    \path[seg=red] (8.6,-0.55) rectangle (13.2,-1.05);
+    \node[lbl] at (4.3,-0.8) {long-lived secret: still confidential};
+    \node[lbl] at (10.9,-0.8) {decrypted};
+    % data that only needs to stay secret for a short time
+    \path[seg=blue] (0,-1.45) rectangle (5.2,-1.95);
+    \node[lbl] at (2.6,-1.7) {short-lived secret};
+    \node[note, anchor=west] at (5.3,-1.7) {no longer sensitive\\when it can be read};
+\end{tikzpicture}
+\caption{Harvest now, decrypt later. Ciphertexts recorded today become readable once a powerful enough quantum computer exists. Data whose confidentiality must outlast that date is exposed already.}
+\label{fig:harvest-now}
+\end{figure}
 
 \begin{remark}[AI and cryptanalysis]
 The lecturer also noted that AI is being applied to the mathematical problems behind public-key cryptography (e.g.\ factoring). To be precise, what would break RSA is an efficient \emph{factoring} algorithm, not a way of generating primes: generating large primes is already easy, and is exactly how RSA keys are made. A proof that P\,=\,NP with a practical algorithm would also break it. No such result exists today. What AI has already done is speed up the \emph{engineering}: in September 2026 two RSA challenge numbers (RSA-260 and RSA-896) were factored with GPU versions of the classical number field sieve written with the help of AI coding agents (\cref{sec:asymmetric}). That moves the record, but it is not a new algorithm, and 2048-bit keys remain far out of reach.

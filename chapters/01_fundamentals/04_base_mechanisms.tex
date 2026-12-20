@@ -33,13 +33,37 @@ The lecture showed two 100-bit strings:
 000001100001           & 010101010101
 \end{tabular}
 \end{center}
-Most people pick the right-hand one: the left one has suspicious long runs (\texttt{11111111}, \texttt{000000}) that \enquote{don't look random}. Both have 50 ones and 50 zeros, so single bits cannot tell them apart; pairs can. In a random string each bit differs from the previous one with probability $1/2$, so among the 99 adjacent pairs we expect about 25 each of $00$, $01$, $10$, $11$, i.e.\ about 50 changes of value, with a standard deviation of $\sqrt{99}/2 \approx 5$.
+Most people pick the right-hand one: the left one has suspicious long runs (\texttt{11111111}, \texttt{000000}) that \enquote{don't look random}. Both have 50 ones and 50 zeros, so single bits cannot tell them apart; pairs can (\cref{fig:pair-counts}). In a random string each bit differs from the previous one with probability $1/2$, so among the 99 adjacent pairs we expect about 25 each of $00$, $01$, $10$, $11$, i.e.\ about 50 changes of value, with a standard deviation of $\sqrt{99}/2 \approx 5$.
 \begin{itemize}
     \item The right string changes value 74 times (37 $01$, 37 $10$, only 13 $00$ and 12 $11$), almost five standard deviations too many: this happens by chance to fewer than one random string in a million. It alternates too often, so an attacker who sees a $0$ can bet that a $1$ follows and win about three times out of four.
     \item The left string changes value 37 times (19 $01$, 18 $10$, 31 $00$, 31 $11$): somewhat clumpy, 2.5 standard deviations below the mean, which happens to roughly one random string in a hundred. Unusual, but plausible.
 \end{itemize}
 The \textbf{left} string is the random one.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[y=0.065cm, bar/.style={tone=strong, line width=0.5pt}]
+    \foreach \px/\title/\a/\b/\c/\d/\ch in {
+        0/{(a) Left string}/31/19/18/31/37,
+        7.6/{(b) Right string}/13/37/37/12/74} {
+        \begin{scope}[xshift=\px cm]
+            \node[heading, anchor=base] at (2,42) {\title};
+            \foreach \i/\p/\v in {0/00/\a, 1/01/\b, 2/10/\c, 3/11/\d} {
+                \path[bar] (\i+0.2,0) rectangle (\i+0.8,\v);
+                \node[lbl, anchor=north] at (\i+0.5,\v-0.6) {\v};
+                \node[lbl, anchor=north, font=\footnotesize\ttfamily] at (\i+0.5,-0.5) {\p};
+            }
+            \draw[wire] (0,0) -- (4,0);
+            \draw[wire, draw=themegray, dashed] (0,24.75) -- (4,24.75)
+                node[note, anchor=west] {expected:\\about 25};
+            \node[lbl, anchor=base] at (2,-13) {\ch\ changes of value};
+        \end{scope}
+    }
+\end{tikzpicture}
+\caption{Overlapping pairs of adjacent bits in the two strings of \cref{ex:which-random}, 99 pairs each. The left string has more $00$ and $11$ pairs than expected, which is unusual but plausible; the right one alternates far too often.}
+\label{fig:pair-counts}
+\end{figure}
 
 \begin{remark}[The slide's histogram]
 The slide's bar chart gives 18--19 occurrences of every pair for the left string. Those numbers count \emph{non-overlapping} occurrences (what Python's \mintinline{python}{str.count} returns), which undercounts runs: \texttt{0000} contains three overlapping $00$ pairs, but is counted as two. $01$ and $10$ cannot overlap themselves, so their counts are the same either way. The conclusion does not change, but the left string's pairs are not \enquote{all about equal}: the honest test is the number of changes of value (a \emph{runs test}).\index{runs test|idxmain}
@@ -237,7 +261,7 @@ A procedure that maps an arbitrarily large data item to a much shorter bit strin
 Linux distributions publish the SHA-256 of their ISO images.\index{checksum} After downloading, you hash the file and compare. Anyone on the path could have added or removed bits, but by the avalanche effect any change gives a different digest, and by second-preimage resistance nobody can craft a different file with the published digest.
 \end{example}
 
-The same idea gives message integrity:\index{integrity} Alice sends $m$ and $H(m)$; Bob recomputes $H(m)$ and compares. This works \emph{only if the hash reaches Bob through a channel the attacker cannot modify} (out of band, e.g.\ handed over in person, or a website served over HTTPS\acro{HTTPS}{Hypertext Transfer Protocol Secure} while the file comes from a mirror). If $m \concat H(m)$ travel together on the same insecure channel, an active attacker simply replaces both with $m' \concat H(m')$: the hash is public, anyone can compute it. A plain hash protects against accidental and in-transit modification \emph{only when its own integrity is protected}, and it says nothing about \emph{who} sent the message.
+The same idea gives message integrity:\index{integrity} Alice sends $m$ and $H(m)$; Bob recomputes $H(m)$ and compares. This works \emph{only if the hash reaches Bob through a channel the attacker cannot modify} (out of band, e.g.\ handed over in person, or a website served over HTTPS\acro{HTTPS}{Hypertext Transfer Protocol Secure} while the file comes from a mirror). If $m \concat H(m)$ travel together on the same insecure channel, an active attacker simply replaces both with $m' \concat H(m')$ (\cref{fig:hash-vs-mac}a): the hash is public, anyone can compute it. A plain hash protects against accidental and in-transit modification \emph{only when its own integrity is protected}, and it says nothing about \emph{who} sent the message.
 
 \subsection{Message authentication codes}
 
@@ -247,7 +271,53 @@ Message authentication\index{message authentication|idxmain} ensures that the re
 A \textbf{message authentication code}\acro[MAC (authentication)]{MAC}{Message Authentication Code} is a short, fixed-length tag\index{authentication tag|idxmain} $t = \MAC_k(m)$ computed from the message $m$ and a secret key $k$ shared by sender and receiver. Since only the holders of $k$ can compute a valid tag, it authenticates the sender and protects integrity.
 \end{definition}
 
-Protocol: Alice sends $(m, t)$ with $t = \MAC_k(m)$. Bob recomputes $\MAC_k(m)$ on the received message and compares it with $t$. If they coincide, the message is unmodified and was produced by someone who knows $k$, i.e.\ Alice (or Bob himself). An attacker who changes $m$ cannot produce the matching tag without $k$.
+Protocol: Alice sends $(m, t)$ with $t = \MAC_k(m)$. Bob recomputes $\MAC_k(m)$ on the received message and compares it with $t$. If they coincide, the message is unmodified and was produced by someone who knows $k$, i.e.\ Alice (or Bob himself). An attacker who changes $m$ cannot produce the matching tag without $k$ (\cref{fig:hash-vs-mac}b).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cell/.style={field=#1, font=\small, minimum height=6.5mm, anchor=west}, cell/.default=plain]
+    % (a) a plain hash travelling with the message
+    \node[heading, anchor=base west] at (-0.1,0.95) {(a) Plain hash on the same channel};
+    \node[cell, minimum width=9mm] (am) at (0,0) {$m$};
+    \node[cell, minimum width=26mm] (ah) at (am.east) {$H(m)$};
+    \node[block=red] (ax) at (5.0,0) {attacker};
+    \node[cell=red, minimum width=9mm] (am2) at (6.6,0) {$m'$};
+    \node[cell=red, minimum width=26mm] (ah2) at (am2.east) {$H(m')$};
+    \node[op, minimum width=29mm] (ac) at (12.0,0) {$H(m') \stackrel{?}{=} H(m')$};
+    \node[data=red, anchor=west] (ar) at (14.5,0) {$m'$ accepted};
+    \draw[flow] (ah.east) -- (ax);
+    \draw[flow bad] (ax) -- (am2.west);
+    \draw[flow] (ah2.east) -- (ac);
+    \draw[flow] (ac) -- node[lbl, above] {yes} (ar);
+    \node[note, anchor=north] at ($(am.south west)!0.5!(ah.south east)$) {sent by Alice};
+    \node[note, below=1pt of ax] {computes $H(m')$:\\$H$ is public};
+    \node[note, anchor=north] at ($(am2.south west)!0.5!(ah2.south east)$) {received by Bob};
+    % (b) a MAC: the tag needs the key
+    \begin{scope}[yshift=-3.6cm]
+        \node[heading, anchor=base west] at (-0.1,1.75) {(b) MAC with the shared key $k$};
+        \node[cell, minimum width=9mm] (bm) at (0,0) {$m$};
+        \node[cell, minimum width=26mm] (bt) at (bm.east) {$t = \MAC_k(m)$};
+        \node[block=red] (bx) at (5.0,0) {attacker};
+        \node[cell=red, minimum width=9mm] (bm2) at (6.6,0) {$m'$};
+        \node[cell, minimum width=26mm] (bt2) at (bm2.east) {$t$};
+        \node[op, minimum width=29mm] (bc) at (12.0,0) {$\MAC_k(m') \stackrel{?}{=} t$};
+        \node[data=red, anchor=west] (br) at (14.5,0) {rejected};
+        \node[data=orange] (bk) at (bt.north) [anchor=south, yshift=4mm] {$k$};
+        \node[data=orange] (bk2) at (bc.north) [anchor=south, yshift=4mm] {$k$};
+        \draw[flow] (bk) -- (bt);
+        \draw[flow] (bk2) -- (bc);
+        \draw[flow] (bt.east) -- (bx);
+        \draw[flow bad] (bx) -- (bm2.west);
+        \draw[flow] (bt2.east) -- (bc);
+        \draw[flow] (bc) -- node[lbl, above] {no} (br);
+        \node[note, anchor=north] at ($(bm.south west)!0.5!(bt.south east)$) {sent by Alice};
+        \node[note, below=1pt of bx] {has no $k$:\\keeps $t$};
+        \node[note, anchor=north] at ($(bm2.south west)!0.5!(bt2.south east)$) {received by Bob};
+    \end{scope}
+\end{tikzpicture}
+\caption{A plain hash and a MAC sent with the message over an insecure channel. In (a) the attacker replaces both parts, and Bob's check passes. In (b) the attacker can change $m$ but cannot compute the tag of $m'$ without $k$, so Bob's check fails.}
+\label{fig:hash-vs-mac}
+\end{figure}
 
 \begin{remark}
 \leavevmode

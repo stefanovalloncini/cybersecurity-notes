@@ -328,8 +328,33 @@ Ring 0 is the kernel, ring 3 user space.\index{protection ring|idxmain} Below ri
 \paragraph{Cyber warfare.} Cyberspace is considered the \enquote{fifth domain} of military operations, after land, sea, air, and space (the slides date the expression to 2009 and count 6{,}200 US \enquote{cyber soldiers}).\index{cyber warfare|idxmain} States use cyber operations to steal information, disrupt services, and influence politics: US intelligence attributed to Russia the theft of the Democratic National Committee's e-mails before the 2016 election, and in 2017 election officials in 21 states were told that Russian hackers had targeted them during the campaign.
 
 \begin{example}[Stuxnet]
-Malware attributed to US and Israeli intelligence, discovered in 2010, built to sabotage uranium enrichment at Natanz, Iran.\index{Stuxnet|idxmain} The centrifuge control systems were air-gapped,\index{air gap} so the attack worked on two levels. First, the malware spread as a \emph{worm},\index{worm} staying completely silent, until it reached the laptops of the technicians who maintained the plant (the lecture spoke of millions of infected computers; Symantec counted about 100{,}000 by September 2010, some 60\% of them in Iran). Carried in on USB drives, it infected the Windows engineering workstations running Siemens' PLC software, and from there reprogrammed the programmable logic controllers (PLCs)\acro{PLC}{Programmable Logic Controller} that drove the centrifuges, while showing the operators normal readings. Second, since PLCs come from a handful of vendors and run refineries and power grids everywhere, the payload checked whether it was running in the Natanz configuration and activated only there, to avoid collateral catastrophes. Beyond the slides: Stuxnet used four Windows zero-day vulnerabilities\index{zero-day vulnerability} (\cref{sec:vulnerabilities-defence}) and drivers signed with stolen certificates, a measure of the resources behind it.
+Malware attributed to US and Israeli intelligence, discovered in 2010, built to sabotage uranium enrichment at Natanz, Iran.\index{Stuxnet|idxmain} The centrifuge control systems were air-gapped,\index{air gap} so the attack worked on two levels (\cref{fig:stuxnet}). First, the malware spread as a \emph{worm},\index{worm} staying completely silent, until it reached the laptops of the technicians who maintained the plant (the lecture spoke of millions of infected computers; Symantec counted about 100{,}000 by September 2010, some 60\% of them in Iran). Carried in on USB drives, it infected the Windows engineering workstations running Siemens' PLC software, and from there reprogrammed the programmable logic controllers (PLCs)\acro{PLC}{Programmable Logic Controller} that drove the centrifuges, while showing the operators normal readings. Second, since PLCs come from a handful of vendors and run refineries and power grids everywhere, the payload checked whether it was running in the Natanz configuration and activated only there, to avoid collateral catastrophes. Beyond the slides: Stuxnet used four Windows zero-day vulnerabilities\index{zero-day vulnerability} (\cref{sec:vulnerabilities-defence}) and drivers signed with stolen certificates, a measure of the resources behind it.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[st/.style={block=#1, font=\footnotesize, minimum height=9mm}, st/.default=red]
+    \node[st] (w) at (-0.55,0) {Stuxnet\\worm};
+    \node[st] (l) at (2.7,0) {technicians'\\laptops};
+    \node[st] (ws) at (7.3,0) {engineering\\workstations};
+    \node[st] (plc) at (11.0,0) {PLCs};
+    \node[st=blue] (c) at (13.9,0) {centrifuges};
+    \node[host] (op) at (11.0,-1.9) {operators};
+    \draw[flow bad] (w) -- node[lbl, above] {spreads} (l);
+    \draw[flow bad] (l) -- node[lbl, above, pos=0.35] {USB drives} (ws);
+    \draw[flow bad] (ws) -- node[lbl, above] {reprograms} (plc);
+    \draw[flow bad] (plc) -- node[lbl, above] {drive} (c);
+    \draw[flow bad] (plc) -- node[lbl, left] {normal readings} (op);
+    \node[note, below=2pt of w] {stays completely\\silent};
+    \node[note, below=2pt of ws] (wsn) {Windows, Siemens\\PLC software};
+    \node[note, below=2pt of c] (cn) {sabotaged only\\in the Natanz\\configuration};
+    \begin{scope}[on background layer]
+        \node[zone, fit=(ws)(wsn)(c)(cn)(op), label={[heading]above:The plant, air-gapped}] {};
+    \end{scope}
+\end{tikzpicture}
+\caption{How Stuxnet crossed the air gap. The worm spread silently until it reached the laptops of the plant's technicians; USB drives carried it to the engineering workstations, which reprogrammed the PLCs while the operators kept seeing normal readings.}
+\label{fig:stuxnet}
+\end{figure}
 
 \paragraph{Physical theft.} Stealing a laptop or a disk is easy, and it bypasses both the monitoring of network traffic and the protections of the operating system: confidentiality and availability are lost at once (brute destruction hits availability alone).\index{physical theft} Once a device leaves your physical protection it is at the attacker's mercy, so sensitive data must be encrypted and protected by strong access control even if the system seems unreachable from outside. The device most at risk is the smartphone: it holds data of immediate value, and it is the control point for access to its owner's other services (authenticator apps, confirmation text messages).
 
