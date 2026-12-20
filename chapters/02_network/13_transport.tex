@@ -101,13 +101,85 @@ Beyond the slides. Slide 11 describes the urgent pointer as a \enquote{request t
 
 \paragraph{Sliding window.} The transmitter can send \emph{at most} $W$ packets without receiving the related acknowledgement.\index{sliding window|idxmain} Numbering is typically modulo a power of 2, with $n$-bit counters. A new packet may be transmitted if and only if the reception of the first packet of the window is confirmed: the numbering slides in time, hence the name. In class the counter was pictured as a clock with numbers 0 to 7 and the window as an arrow covering a few of them, moving one place at every acknowledgement (in the slide, $W = 4$: send 0--3, ACK 1 lets 4 go, ACK 2 lets 5 go).
 
-\paragraph{Error recovery.} Packet 5 is lost (slide 14, $W = 3$). The receiver does not acknowledge 5; it discards 6 and 7, which are correct in content but wrong in sequence, and does not acknowledge them either. Both sides are stuck, and without some action the communication would stop for ever. So the transmitter starts a \textbf{retransmission timeout} (RTO)\acro[RTO (retransmission)]{RTO}{Retransmission Timeout} for every packet sent: when the one of packet 5 expires it sends 5 again, then 6 and 7 as their timeouts expire; this time 5 arrives, $R$ goes to 6, then 7, and the transmission goes on with 8, 9 and so on. Starting again from the first packet lost is called \term{go-back-N}. Pros: easy to understand and to implement. Cons: not very efficient, it can be improved. In class: it looks stupid, but if few packets are lost it has been shown to be very efficient, and it is what TCP uses.
+\paragraph{Error recovery.} Packet 5 is lost (slide 14, $W = 3$; \cref{fig:net-go-back-n}). The receiver does not acknowledge 5; it discards 6 and 7, which are correct in content but wrong in sequence, and does not acknowledge them either. Both sides are stuck, and without some action the communication would stop for ever. So the transmitter starts a \textbf{retransmission timeout} (RTO)\acro[RTO (retransmission)]{RTO}{Retransmission Timeout} for every packet sent: when the one of packet 5 expires it sends 5 again, then 6 and 7 as their timeouts expire; this time 5 arrives, $R$ goes to 6, then 7, and the transmission goes on with 8, 9 and so on. Starting again from the first packet lost is called \term{go-back-N}. Pros: easy to understand and to implement. Cons: not very efficient, it can be improved. In class: it looks stupid, but if few packets are lost it has been shown to be very efficient, and it is what TCP uses.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[m/.style={lbl on, pos=0.07}, a/.style={lbl on, pos=0.45}, side/.style={note, align=left}]
+    \node[party] (t) at (0,0) {Transmitter};
+    \node[party] (r) at (7.5,0) {Receiver};
+    \foreach \n in {t, r} \draw[lifeline] (\n.south) -- ++(0,-6.75);
+    \node[side, anchor=west] at (7.65,-0.9) {expects 5 ($R = 5$)};
+    % the first window: 5 is lost, 6 and 7 arrive out of sequence
+    \draw[wire] (0,-0.9) -- node[m] {5} (3.6,-1.332);
+    \node[text=themegray, font=\small] at (3.6,-1.332) {$\boldsymbol{\times}$};
+    \node[note, anchor=south west] at (3.75,-1.3) {lost};
+    \draw[msg] (0,-1.45) -- node[m] {6} (7.5,-2.35);
+    \draw[msg] (0,-2.0) -- node[m] {7} (7.5,-2.9);
+    \node[side, anchor=west] at (7.65,-2.6) {out of sequence:\\discarded, not acknowledged};
+    \draw[brace] (-0.2,-3.6) -- node[lbl, left=5pt] {RTO of 5} (-0.2,-0.9);
+    % the retransmissions and their acknowledgements
+    \draw[msg] (0,-3.6) -- node[m] {5} (7.5,-4.5);
+    \draw[msg] (0,-4.15) -- node[m] {6} (7.5,-5.05);
+    \draw[msg] (0,-4.7) -- node[m] {7} (7.5,-5.6);
+    \draw[msg] (7.5,-4.5) -- node[a] {$R = 6$} (0,-5.4);
+    \draw[msg] (7.5,-5.05) -- node[a] {$R = 7$} (0,-5.95);
+    \draw[msg] (7.5,-5.6) -- node[a] {$R = 8$} (0,-6.5);
+    \node[side, anchor=east, align=right] at (-0.2,-4.4) {6 and 7 follow\\as their RTOs expire};
+    \node[side, anchor=east, align=right] at (-0.2,-6.5) {then 8, 9, \dots};
+\end{tikzpicture}
+\caption{Go-back-N with $W = 3$, after slide 14. Packet 5 is lost; 6 and 7 arrive but are out of sequence, so the receiver discards them and acknowledges nothing. When the timeout of 5 expires the transmitter sends 5, 6 and 7 again, and the acknowledgements let the transmission go on.}
+\label{fig:net-go-back-n}
+\end{figure}
 
 \begin{remark}[Precisions on the model]
 Three simplifications of slides 12--14. First, TCP numbers bytes, not packets, as the lecturer said himself later on (below); the packet counters are a model. Second, with $n$-bit counters go-back-N works only with $W \le 2^n - 1$, not $W = 2^n$ as slide 13 has it: with $W = 2^n$, if all the acknowledgements of a window are lost the receiver cannot tell the retransmitted window from the next one, which carries the same numbers. Third, TCP is not strictly go-back-N: receivers normally keep out-of-order segments and answer with duplicate acknowledgements, three of which make the sender retransmit just the missing segment (\emph{fast retransmit}),\index{fast retransmit} and SACK tells the sender exactly which blocks arrived. Only after a timeout does the sender restart from the first unacknowledged byte.
 \end{remark}
 
-\paragraph{Flow control comes for free.} A fast transmitter talks to a slow receiver that needs $T_e$ seconds to process a packet and acknowledges each packet as soon as it is processed (slide 18, $W = 4$). The transmitter sends the first window back to back; the receiver queues it and processes one packet at a time; each acknowledgement lets one new packet go. After the first window the transmitter sends one packet every $T_e$: the speeds of transmitter and receiver are equalised automatically, modulated by the acknowledgements. In class: the only requirement is that the receiver can queue a whole window. If it can hold two packets and not four, two are lost and everything starts again, a mess; so the window must be small enough for the receiver, and the receiver can say so before the transfer starts.
+\paragraph{Flow control comes for free.} A fast transmitter talks to a slow receiver that needs $T_e$ seconds to process a packet and acknowledges each packet as soon as it is processed (slide 18, $W = 4$; \cref{fig:net-flow-control}). The transmitter sends the first window back to back; the receiver queues it and processes one packet at a time; each acknowledgement lets one new packet go. After the first window the transmitter sends one packet every $T_e$: the speeds of transmitter and receiver are equalised automatically, modulated by the acknowledgements. In class: the only requirement is that the receiver can queue a whole window. If it can hold two packets and not four, two are lost and everything starts again, a mess; so the window must be small enough for the receiver, and the receiver can say so before the transfer starts.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[y=0.75cm, a/.style={lbl on, pos=0.5}, side/.style={note, align=left}]
+    \node[party] (t) at (0,0) {Transmitter};
+    \node[party] (r) at (7,0) {Receiver};
+    \foreach \n in {t, r} \draw[lifeline] (\n.south) -- (\n |- 0,-7.50);
+    \draw[msg] (0,-0.90) -- (7,-1.70);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-0.90) {0};
+    \draw[msg] (0,-1.35) -- (7,-2.15);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-1.35) {1};
+    \draw[msg] (0,-1.80) -- (7,-2.60);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-1.80) {2};
+    \draw[msg] (0,-2.25) -- (7,-3.05);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-2.25) {3};
+    \draw[msg] (0,-3.70) -- (7,-4.50);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-3.70) {4};
+    \draw[msg] (0,-4.90) -- (7,-5.70);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-4.90) {5};
+    \draw[msg] (0,-6.10) -- (7,-6.90);
+    \node[lbl, anchor=east, inner sep=1pt] at (-0.1,-6.10) {6};
+    \draw[tone=strong, line width=0.5pt] (6.93,-1.70) rectangle (7.07,-2.90);
+    \draw[msg] (7,-2.90) -- node[a] {ACK 1} (0,-3.70);
+    \draw[tone=strong, line width=0.5pt] (6.93,-2.90) rectangle (7.07,-4.10);
+    \draw[msg] (7,-4.10) -- node[a] {ACK 2} (0,-4.90);
+    \draw[tone=strong, line width=0.5pt] (6.93,-4.10) rectangle (7.07,-5.30);
+    \draw[msg] (7,-5.30) -- node[a] {ACK 3} (0,-6.10);
+    \draw[tone=strong, line width=0.5pt] (6.93,-5.30) rectangle (7.07,-6.50);
+    \draw[msg] (7,-6.50) -- node[a] {ACK 4} (0,-7.30);
+    \draw[tone=strong, line width=0.5pt] (6.93,-6.50) -- (6.93,-7.50) (7.07,-6.50) -- (7.07,-7.50);
+    \fill[themeblue!22] (6.94,-6.50) rectangle (7.06,-7.50);
+    \node[side, anchor=west] at (7.95,-2.30) {processes 0;\\1, 2, 3 wait in the queue};
+    \node[side, anchor=west] at (7.95,-3.50) {processes 1};
+    \node[side, anchor=west] at (7.95,-4.70) {processes 2};
+    \node[side, anchor=west] at (7.95,-5.90) {processes 3};
+    \node[side, anchor=west] at (7.95,-7.00) {processes 4};
+    \draw[brace mirror] (7.17,-2.90) -- node[lbl, right=5pt] {$T_e$} (7.17,-4.10);
+    \draw[brace] (-0.45,-4.90) -- node[lbl, left=5pt] {$T_e$} (-0.45,-3.70);
+    \node[side, anchor=east] at (-0.1,-7.30) {7, and so on};
+\end{tikzpicture}
+\caption{Flow control from the acknowledgements, after slide 18 ($W = 4$). The transmitter sends the first window back to back; the receiver processes one packet every $T_e$ and acknowledges it, and each acknowledgement lets one new packet go. From then on the transmitter sends one packet every $T_e$, at the receiver's speed.}
+\label{fig:net-flow-control}
+\end{figure}
 
 \subsection{Connections and the three-way handshake}
 
@@ -212,7 +284,34 @@ Written from the slides (19--34, not covered in class). The relevant quantities:
 
 \paragraph{Losses.} When the RTO of a segment expires, either the network slowed down and the ACK is still on its way (the RTO was underestimated), or the segment was lost and the ACK will never come. In today's networks a loss is usually due to congestion: the queue of a router filled up and packets were dropped. Whether TCP is in slow start or in congestion avoidance, it restarts with slow start from $W = 1$, and sets ssthr $= \max(W/2, 2\,\mathrm{MSS})$. In a reliable network the time spent in slow start is much smaller than that in congestion avoidance, so to a first approximation a connection is a series of congestion-avoidance sections: CW grows linearly, and when an RTO expires it drops abruptly, divided by a constant, typically 2: a sawtooth.
 
-\paragraph{AIMD.} This strategy is called \textbf{additive increase, multiplicative decrease}\acro{AIMD}{Additive Increase, Multiplicative Decrease}. Call $r$ the bit rate of the connection, related to its window. Additive increase: $r(t_{i+1}) = r(t_i) + c$, with $c \ll r_{max}$. Multiplicative decrease: $r(t_{i+1}) = a \cdot r(t_i)$, with $a < 1$. Why AIMD (slide 34): two connections share a path of bandwidth $B$. While both increase, $r_1(t) = r_1(0) + ct$ and $r_2(t) = r_2(0) + ct$: the \emph{difference} between them stays constant. When $r_1 + r_2$ reaches $B$ both are cut, $r_1 \to a\,r_1$ and $r_2 \to a\,r_2$: the \emph{ratio} stays constant, so the difference shrinks by the factor $a$. Cycle after cycle the two rates converge to the fair share, $B/2$ each.
+\paragraph{AIMD.} This strategy is called \textbf{additive increase, multiplicative decrease}\acro{AIMD}{Additive Increase, Multiplicative Decrease}. Call $r$ the bit rate of the connection, related to its window. Additive increase: $r(t_{i+1}) = r(t_i) + c$, with $c \ll r_{max}$. Multiplicative decrease: $r(t_{i+1}) = a \cdot r(t_i)$, with $a < 1$. Why AIMD (slide 34): two connections share a path of bandwidth $B$. While both increase, $r_1(t) = r_1(0) + ct$ and $r_2(t) = r_2(0) + ct$: the \emph{difference} between them stays constant. When $r_1 + r_2$ reaches $B$ both are cut, $r_1 \to a\,r_1$ and $r_2 \to a\,r_2$: the \emph{ratio} stays constant, so the difference shrinks by the factor $a$. Cycle after cycle the two rates converge to the fair share, $B/2$ each (\cref{fig:net-aimd}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[inc/.style={->, line width=0.9pt, draw=themeblue}, dec/.style={inc, dashed}]
+    \draw[->, themegray] (0,0) -- (6.5,0) node[lbl, anchor=west] {$r_1$};
+    \draw[->, themegray] (0,0) -- (0,6.5) node[lbl, anchor=south] {$r_2$};
+    \foreach \v/\t in {3.0/{B/2}, 6.0/B} {
+        \draw[themegray] (\v,0) -- (\v,-0.08) node[note, below] {$\t$};
+        \draw[themegray] (0,\v) -- (-0.08,\v) node[note, left] {$\t$};
+    }
+    \draw[wire, themegray] (6.0,0) -- (0,6.0) node[lbl, anchor=south west, pos=0.06] {$r_1 + r_2 = B$};
+    \draw[dashed, themegray] (0,0) -- (5.4,5.4) node[note, anchor=south west] {fair: $r_1 = r_2$};
+    \draw[inc] (0.480,3.120) -- (1.680,4.320);
+    \draw[dec] (1.680,4.320) -- (0.840,2.160);
+    \draw[inc] (0.840,2.160) -- (2.340,3.660);
+    \draw[dec] (2.340,3.660) -- (1.170,1.830);
+    \draw[inc] (1.170,1.830) -- (2.670,3.330);
+    \node[dot] at (0.480,3.120) {};
+    \node[lbl, anchor=north] at (0.480,3.120) {start};
+    \node[circle, fill=themeorange, inner sep=0pt, minimum size=4pt] at (3.0,3.0) {};
+    % legend in the empty corner
+    \draw[inc] (4.4,3.4) -- (5.0,3.4) node[lbl, anchor=west] {additive increase: both $+\,c$};
+    \draw[dec] (4.4,2.9) -- (5.0,2.9) node[lbl, anchor=west] {multiplicative decrease: both $\times\,a$};
+\end{tikzpicture}
+\caption{AIMD for two connections sharing a path of bandwidth $B$, with $a = 1/2$ (an illustration of the argument of slide 34). Additive increase moves the pair of rates parallel to the fairness line, so their difference stays the same; each cut at $r_1 + r_2 = B$ moves it towards the origin and halves the difference. The rates converge to $B/2$ each.}
+\label{fig:net-aimd}
+\end{figure}
 
 \begin{remark}[Which TCP]
 Beyond the slides. Restarting from $W = 1$ at every loss is the behaviour of the old TCP Tahoe. Since TCP Reno, a loss detected by three duplicate ACKs triggers fast retransmit and \emph{fast recovery}, which halves the window instead of collapsing it; only a timeout restarts slow start. Today's default in Linux, CUBIC, grows the window along a cubic curve rather than linearly, and the initial window is 10 segments (RFC 6928); slides 26--27 are in Italian in the deck.
@@ -232,7 +331,7 @@ Slides 50--53, not detailed here, list the risks for HTTPS when an attacker is a
 
 Written from the slides (54--60, not covered in class), completing the IKE of \cref{sec:net-firewalls-vpn}.\index{IKEv2|idxmain} The documents: RFC 2407 defined the IPsec domain of interpretation for ISAKMP, RFC 2408 ISAKMP itself, RFC 2409 IKE; RFC 4306 introduced IKEv2, RFC 4718 clarified some open details, RFC 5996 merged them, and RFC 7296 made IKEv2 an Internet Standard (October 2014). A security association establishes agreed security attributes for a secure data exchange between two entities; in practice, most often, a symmetric key for encryption. IKEv2:
 \begin{itemize}
-    \item works over UDP port 500, as a request-response protocol: usually two request-response pairs create the SA, i.e.\ the IKE SA and the first IPsec SA (a \emph{child} SA: ESP, AH or IPComp) in four messages, the child SA during messages 3 and 4;
+    \item works over UDP port 500, as a request-response protocol: usually two request-response pairs create the SA, i.e.\ the IKE SA and the first IPsec SA (a \emph{child} SA: ESP, AH or IPComp) in four messages (\cref{fig:net-ikev2}), the child SA during messages 3 and 4;
     \item authenticates with public signature keys, and hides both identities from a passive attacker;
     \item creates further child SAs, or rekeys the IKE SA, in two messages;
     \item numbers its messages in sequence (IKEv1 used random message IDs); the initiator retransmits if it gets no reply; several requests may be in transit (for instance to set up many child SAs in parallel), up to a window size that is stated, not negotiated, and may differ in the two directions;

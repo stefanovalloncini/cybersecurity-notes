@@ -46,8 +46,38 @@ vif() { nx $1 ip link add link $2 name $2.$3 type vlan id $3; nx $1 ip link set 
 \end{minted}
 For example, \texttt{mkhost ns11 s1} is exactly the four commands of step 3 of the lab plus the \texttt{add-port} of step 4. The routers are created with \texttt{ip netns add} and given one \texttt{plug} per cable. In every exercise the routers also need forwarding (\texttt{nx r1 sysctl -w net.ipv4.ip\_forward=1}), and a final check of addresses and tables (\texttt{ip -all netns exec ip -4 addr}, \texttt{ip -all netns exec ip route}) is worth showing.
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize}, two/.style={link, transform canvas={yshift=#1}}]
+    \node[switch] (s1) at (0,0) {s1};
+    \node[router] (r1) at (2.7,0) {r1};
+    \node[switch] (s2) at (5.4,0) {s2};
+    \node[router] (r2) at (8.1,0) {r2};
+    \node[switch] (s3) at (10.8,0) {s3};
+    \draw[link] (s1) -- (r1) -- (s2) -- (r2) -- (s3);
+    \node[lan, below=1pt of s2] {NET12};
+    \node[host=orange, minimum width=18mm] (k) at (2.7,-1.5) {Kali host};
+    \node[netcloud] (i) at (5.6,-1.5) {Internet};
+    \draw[link] (r1) -- (k) -- (i);
+    \node[host] (ns11) at (-0.9,1.45) {ns11};
+    \node[lan, above=0pt of ns11] {LAN 10};
+    \draw[link] (ns11) -- (s1);
+    \node[host] (ns12) at (0.9,1.45) {ns12};
+    \node[lan, above=0pt of ns12] {LAN 20};
+    \draw[link] (ns12) -- (s1);
+    \node[host] (ns31) at (9.9,1.45) {ns31};
+    \node[lan, above=0pt of ns31] {LAN 30};
+    \draw[link] (ns31) -- (s3);
+    \node[host] (ns32) at (11.7,1.45) {ns32};
+    \node[lan, above=0pt of ns32] {LAN 30};
+    \draw[link] (ns32) -- (s3);
+\end{tikzpicture}
+\caption{The topology of the first exercise: the switches, hosts, routers and cables of Part 1, with the LAN of each host (Part 2) above it. NET12 is the network between r1 and r2, on s2.}
+\label{fig:net-practical-1}
+\end{figure}
+
 \begin{exercise}
-Part 1: build with namespaces and Open vSwitch the layer-2 topology: s1 with hosts ns11 and ns12; router r1 connected to s1, to s2 and to the Kali host (towards the Internet); router r2 connected to s2 and s3; s3 with hosts ns31 and ns32. Part 2: build the layer-3 topology: LAN 10 (ns11) and LAN 20 (ns12) attached to r1, NET12 between r1 and r2, LAN 30 (ns31, ns32) behind r2. Configure VLAN isolation between LAN 10 and LAN 20; assign the addresses; complete the routing tables of hosts and routers; configure simple NAT masquerading on Kali and on r1; test with ping and traceroute, also towards \texttt{8.8.8.8}.
+Part 1 (\cref{fig:net-practical-1}): build with namespaces and Open vSwitch the layer-2 topology: s1 with hosts ns11 and ns12; router r1 connected to s1, to s2 and to the Kali host (towards the Internet); router r2 connected to s2 and s3; s3 with hosts ns31 and ns32. Part 2: build the layer-3 topology: LAN 10 (ns11) and LAN 20 (ns12) attached to r1, NET12 between r1 and r2, LAN 30 (ns31, ns32) behind r2. Configure VLAN isolation between LAN 10 and LAN 20; assign the addresses; complete the routing tables of hosts and routers; configure simple NAT masquerading on Kali and on r1; test with ping and traceroute, also towards \texttt{8.8.8.8}.
 \end{exercise}
 \begin{solution}
 ns11 and ns12 share s1 but must be in two LANs, and r1 reaches both with one cable: VLANs 10 and 20 on s1, r1's port a trunk, two sub-interfaces on r1. Address plan (mine, with non-/24 prefixes): LAN 10 \texttt{10.1.10.0/25}, LAN 20 \texttt{10.1.20.0/25} (gateway .126 in both), NET12 \texttt{10.1.0.0/30} (r1 .1, r2 .2), LAN 30 \texttt{10.1.30.0/24} (r2 .254), uplink \texttt{192.168.100.0/30} (Kali .1, r1 .2).
@@ -92,8 +122,38 @@ nx ns11 arping -c 3 -b -I veth-ns11 10.1.20.1   # no answer: LAN 20 is another b
 Notes: r2 needs no route to LANs 10 and 20, since its default through r1 covers them; r1 needs the explicit route to LAN 30. The Kali host needs no route to the 10.1.x networks, because r1 masquerades them behind \texttt{192.168.100.2}. Masquerading on r1 only towards \texttt{veth-r1-ext} leaves the traffic between the internal LANs untranslated.
 \end{solution}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize}, two/.style={link, transform canvas={yshift=#1}}]
+    \node[switch] (s1) at (0,0) {s1};
+    \node[router] (r1) at (2.8,0) {r1};
+    \node[switch] (s2) at (5.6,0) {s2};
+    \draw[link] (s1) -- (r1);
+    \draw[two=2.5pt] (r1) -- (s2);
+    \draw[two=-2.5pt] (r1) -- (s2);
+    \node[lan, below=5pt of $(r1)!0.5!(s2)$] {two cables};
+    \node[host=orange, minimum width=18mm] (k) at (2.8,-1.5) {Kali host};
+    \node[netcloud] (i) at (5.7,-1.5) {Internet};
+    \draw[link] (r1) -- (k) -- (i);
+    \node[host] (ns11) at (-0.9,1.45) {ns11};
+    \node[lan, above=0pt of ns11] {LAN 10};
+    \draw[link] (ns11) -- (s1);
+    \node[host] (ns12) at (0.9,1.45) {ns12};
+    \node[lan, above=0pt of ns12] {LAN 10};
+    \draw[link] (ns12) -- (s1);
+    \node[host] (ns21) at (4.7,1.45) {ns21};
+    \node[lan, above=0pt of ns21] {LAN 20};
+    \draw[link] (ns21) -- (s2);
+    \node[host] (ns22) at (6.5,1.45) {ns22};
+    \node[lan, above=0pt of ns22] {LAN 30};
+    \draw[link] (ns22) -- (s2);
+\end{tikzpicture}
+\caption{The topology of the second exercise, with the LAN of each host above it. r1 has one cable to s1, two to s2 and one to the Kali host.}
+\label{fig:net-practical-2}
+\end{figure}
+
 \begin{exercise}
-Part 1: s1 with ns11 and ns12; router r1 connected to s1, to the Kali host, and to s2 by \emph{two} cables; s2 with ns21 and ns22. Part 2: LAN 10 (ns11, ns12), LAN 20 (ns21) and LAN 30 (ns22), all attached to r1. Configure VLAN isolation between LAN 20 and LAN 30; assign the addresses; complete the routing tables; configure simple NAT masquerading on Kali; configure explicit outbound NAT and port forwarding on r1 as requested (for example between LAN 10, internal, and LANs 20 and 30, external); test connectivity, NAT and port forwarding with ping, traceroute and \texttt{nc}, also towards \texttt{8.8.8.8}.
+Part 1 (\cref{fig:net-practical-2}): s1 with ns11 and ns12; router r1 connected to s1, to the Kali host, and to s2 by \emph{two} cables; s2 with ns21 and ns22. Part 2: LAN 10 (ns11, ns12), LAN 20 (ns21) and LAN 30 (ns22), all attached to r1. Configure VLAN isolation between LAN 20 and LAN 30; assign the addresses; complete the routing tables; configure simple NAT masquerading on Kali; configure explicit outbound NAT and port forwarding on r1 as requested (for example between LAN 10, internal, and LANs 20 and 30, external); test connectivity, NAT and port forwarding with ping, traceroute and \texttt{nc}, also towards \texttt{8.8.8.8}.
 \end{exercise}
 \begin{solution}
 s1 carries a single LAN: no VLANs there. On s2 the two cables of r1 let each LAN have its own router interface: two VLANs in access mode, no trunk and no sub-interface. Plan (mine): LAN 10 \texttt{10.2.10.0/24}, LAN 20 \texttt{10.2.20.0/24}, LAN 30 \texttt{10.2.30.0/24}, r1 at .254 in each, hosts at .11, .12, .21, .22; uplink \texttt{192.168.100.0/30} (Kali .1, r1 .2).
@@ -139,8 +199,40 @@ nx ns11 ping -c 3 8.8.8.8; nx ns11 traceroute -n 8.8.8.8   # r1, Kali, outside
 Notes: SNAT names the address explicitly, where MASQUERADE takes the output interface's; DNAT is applied in PREROUTING, before the routing decision, so the packet is then routed to ns11. NAT does not make LAN 10 unreachable: hosts in LANs 20 and 30 use r1 as gateway and can still address \texttt{10.2.10.0/24} directly. To make LAN 10 truly internal, add a stateful filter on r1 that drops new connections towards \texttt{veth-r1-1} except those created by the port forwarding (\texttt{-m conntrack --ctstate DNAT}).
 \end{solution}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize}, two/.style={link, transform canvas={yshift=#1}}]
+    \node[switch] (s1) at (0,0) {s1};
+    \node[router] (r1) at (2.8,0) {r1};
+    \node[switch] (s2) at (5.6,0) {s2};
+    \draw[two=2.5pt] (s1) -- (r1);
+    \draw[two=-2.5pt] (s1) -- (r1);
+    \node[lan, below=5pt of $(s1)!0.5!(r1)$] {two cables};
+    \draw[link] (r1) -- (s2);
+    \node[host=orange, minimum width=18mm] (k) at (8.4,0) {Kali host};
+    \draw[link, dashed] (s2) -- node[lan, below=2pt] {Part 2} (k);
+    \node[host] (ns11) at (-0.9,1.45) {ns11};
+    \node[lan, above=0pt of ns11] {LAN 10};
+    \draw[link] (ns11) -- (s1);
+    \node[host] (ns12) at (0.9,1.45) {ns12};
+    \node[lan, above=0pt of ns12] {LAN 20};
+    \draw[link] (ns12) -- (s1);
+    \node[host] (ns21) at (4.0,1.45) {ns21};
+    \node[lan, above=0pt of ns21] {LAN 40};
+    \draw[link] (ns21) -- (s2);
+    \node[host] (ns22) at (5.6,1.45) {ns22};
+    \node[lan, above=0pt of ns22] {LAN 30};
+    \draw[link] (ns22) -- (s2);
+    \node[host] (ns23) at (7.2,1.45) {ns23};
+    \node[lan, above=0pt of ns23] {LAN 30};
+    \draw[link] (ns23) -- (s2);
+\end{tikzpicture}
+\caption{The topology of the third exercise, with the LAN of each host above it. s1 is connected to r1 by two cables, s2 by one; in Part 2 the Kali host joins LAN 30.}
+\label{fig:net-practical-3}
+\end{figure}
+
 \begin{exercise}
-Part 1: s1 with ns11 and ns12, connected to router r1 by \emph{two} cables; r1 connected to s2 by one cable; s2 with ns21, ns22 and ns23. Part 2: LAN 10 (ns11), LAN 20 (ns12), LAN 40 (ns21) and LAN 30 (ns22, ns23), all attached to r1. Configure VLAN isolation between LAN 10 and LAN 20 and between LAN 30 and LAN 40; assign the addresses; complete the routing tables; connect Kali to LAN 30, the target network, with a suitable address; from Kali discover the other hosts of LAN 30 and launch the ARP spoofing/poisoning MITM attack against one of them.
+Part 1 (\cref{fig:net-practical-3}): s1 with ns11 and ns12, connected to router r1 by \emph{two} cables; r1 connected to s2 by one cable; s2 with ns21, ns22 and ns23. Part 2: LAN 10 (ns11), LAN 20 (ns12), LAN 40 (ns21) and LAN 30 (ns22, ns23), all attached to r1. Configure VLAN isolation between LAN 10 and LAN 20 and between LAN 30 and LAN 40; assign the addresses; complete the routing tables; connect Kali to LAN 30, the target network, with a suitable address; from Kali discover the other hosts of LAN 30 and launch the ARP spoofing/poisoning MITM attack against one of them.
 \end{exercise}
 \begin{solution}
 On s1 two VLANs in access mode, one per router cable; on s2 one router cable for two LANs, so a trunk and two sub-interfaces. Plan (mine): \texttt{10.3.}$n$\texttt{.0/24} for LAN $n$, r1 at .254, hosts at .11, .12, .21, .22, .23, Kali at \texttt{10.3.30.200}.
@@ -175,8 +267,35 @@ ip route add 10.3.0.0/16 via 10.3.30.254
 Check the isolation first (ns11 reaches ns12 only through r1; a broadcast \texttt{arping} from Kali for ns21's address gets no answer, since LAN 40 is another VLAN). The discovery and the attack then follow steps 10--12 of the lab, with a victim in LAN 30 (say ns22) and r1's address \texttt{10.3.30.254}; these notes do not reproduce them (\cref{sec:net-lab-config}). What to show the examiner: the victim's ARP cache before and during the attack (r1's address now mapped to Kali's MAC), a capture on \texttt{veth0} with the victim's traffic passing through Kali, and, as countermeasure, \texttt{arpwatch} on r1's \texttt{veth-r1-3.30} reporting the changed pair. Note that Kali can only poison hosts of its own VLAN: the VLAN isolation confines the attack to LAN 30.
 \end{solution}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize}, two/.style={link, transform canvas={yshift=#1}}]
+    \node[switch] (s1) at (0,0) {s1};
+    \node[router] (r1) at (2.8,0) {r1};
+    \node[switch] (s2) at (5.6,0) {s2};
+    \draw[link] (s1) -- (r1) -- (s2);
+    \node[host] (ns11) at (-0.9,1.45) {ns11};
+    \node[lan, above=0pt of ns11] {LAN 10};
+    \draw[link] (ns11) -- (s1);
+    \node[host] (ns12) at (0.9,1.45) {ns12};
+    \node[lan, above=0pt of ns12] {LAN 20};
+    \draw[link] (ns12) -- (s1);
+    \node[host] (ns21) at (4.0,1.45) {ns21};
+    \node[lan, above=0pt of ns21] {LAN 40};
+    \draw[link] (ns21) -- (s2);
+    \node[host] (ns22) at (5.6,1.45) {ns22};
+    \node[lan, above=0pt of ns22] {LAN 30};
+    \draw[link] (ns22) -- (s2);
+    \node[host] (ns23) at (7.2,1.45) {ns23};
+    \node[lan, above=0pt of ns23] {LAN 30};
+    \draw[link] (ns23) -- (s2);
+\end{tikzpicture}
+\caption{The topology of the fourth exercise, with the LAN of each host above it: r1 has a single cable to each switch, and each switch carries two LANs.}
+\label{fig:net-practical-4}
+\end{figure}
+
 \begin{exercise}
-Part 1: s1 with ns11 and ns12; router r1 connected by one cable to s1 and by one cable to s2; s2 with ns21, ns22 and ns23. Part 2: LAN 10 (ns11), LAN 20 (ns12), LAN 40 (ns21), LAN 30 (ns22, ns23), all attached to r1. Configure VLAN isolation between LAN 10 and LAN 20 and between LAN 30 and LAN 40; assign the addresses and complete the routing tables; configure a stateless firewall on r1 as requested (for example allowing only ICMP and HTTP from LAN 10 to the other LANs, dropping everything else); perform port scanning between two relevant namespaces, first to test the firewall, then to show the vulnerability of a stateless configuration; reconfigure the firewall on r1 in a stateful way.
+Part 1 (\cref{fig:net-practical-4}): s1 with ns11 and ns12; router r1 connected by one cable to s1 and by one cable to s2; s2 with ns21, ns22 and ns23. Part 2: LAN 10 (ns11), LAN 20 (ns12), LAN 40 (ns21), LAN 30 (ns22, ns23), all attached to r1. Configure VLAN isolation between LAN 10 and LAN 20 and between LAN 30 and LAN 40; assign the addresses and complete the routing tables; configure a stateless firewall on r1 as requested (for example allowing only ICMP and HTTP from LAN 10 to the other LANs, dropping everything else); perform port scanning between two relevant namespaces, first to test the firewall, then to show the vulnerability of a stateless configuration; reconfigure the firewall on r1 in a stateful way.
 \end{exercise}
 \begin{solution}
 Both switches carry two LANs and r1 has one cable to each: trunks and sub-interfaces on both sides. Plan (mine): \texttt{10.4.}$n$\texttt{.0/24} for LAN $n$, r1 at .254.
@@ -216,8 +335,38 @@ nx r1 iptables -A FORWARD -s 10.4.10.0/24 -p tcp --dport 80 --syn -j ACCEPT
 Repeating the two scans: from ns11 the result is the same; from ns22 with source port 80 nothing gets through, since those packets belong to no connection in r1's table. (The lab used the older \texttt{-m state --state}, equivalent to \texttt{-m conntrack --ctstate}.)
 \end{solution}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize}, two/.style={link, transform canvas={yshift=#1}}]
+    \node[switch] (s1) at (0,0) {s1};
+    \node[switch] (s2) at (3.6,0) {s2};
+    \node[switch] (s3) at (7.2,0) {s3};
+    \node[router] (r1) at (9.6,0) {r1};
+    \draw[link] (s1) -- (s2) -- (s3) -- (r1);
+    \node[host=orange, minimum width=18mm] (k) at (7.2,-1.5) {Kali host};
+    \draw[link, dashed] (s3) -- node[lan, right=2pt] {Part 2} (k);
+    \node[host] (ns11) at (-0.9,1.45) {ns11};
+    \node[lan, above=0pt of ns11] {LAN 10};
+    \draw[link] (ns11) -- (s1);
+    \node[host] (ns12) at (0.9,1.45) {ns12};
+    \node[lan, above=0pt of ns12] {LAN 20};
+    \draw[link] (ns12) -- (s1);
+    \node[host] (ns21) at (2.7,1.45) {ns21};
+    \node[lan, above=0pt of ns21] {LAN 10};
+    \draw[link] (ns21) -- (s2);
+    \node[host] (ns22) at (4.5,1.45) {ns22};
+    \node[lan, above=0pt of ns22] {LAN 30};
+    \draw[link] (ns22) -- (s2);
+    \node[host] (ns31) at (7.2,1.45) {ns31};
+    \node[lan, above=0pt of ns31] {LAN 10};
+    \draw[link] (ns31) -- (s3);
+\end{tikzpicture}
+\caption{The topology of the fifth exercise, with the LAN of each host above it: three switches in a chain and a single router, on s3. LAN 10 spans all three switches; in Part 2 the Kali host is connected to s3.}
+\label{fig:net-practical-5}
+\end{figure}
+
 \begin{exercise}
-Part 1: three switches in a chain, s1 (ns11, ns12), s2 (ns21, ns22) and s3 (ns31), and router r1 connected to s3. Part 2: LAN 10 (ns11, ns21, ns31), LAN 20 (ns12) and LAN 30 (ns22), all attached to r1. Configure VLAN isolation between LANs 10, 20 and 30, using the native untagged VLAN for LAN 10; assign the addresses and complete the routing tables; secure LANs 20 and 30 by filtering out incoming connections with a firewall on r1; connect Kali to s3 and show how to break into LANs 20 and 30 taking advantage of the native untagged VLAN; reconfigure the switches to avoid the VLAN leaking effect.
+Part 1 (\cref{fig:net-practical-5}): three switches in a chain, s1 (ns11, ns12), s2 (ns21, ns22) and s3 (ns31), and router r1 connected to s3. Part 2: LAN 10 (ns11, ns21, ns31), LAN 20 (ns12) and LAN 30 (ns22), all attached to r1. Configure VLAN isolation between LANs 10, 20 and 30, using the native untagged VLAN for LAN 10; assign the addresses and complete the routing tables; secure LANs 20 and 30 by filtering out incoming connections with a firewall on r1; connect Kali to s3 and show how to break into LANs 20 and 30 taking advantage of the native untagged VLAN; reconfigure the switches to avoid the VLAN leaking effect.
 \end{exercise}
 \begin{solution}
 This is the VLAN lab on three switches. Plan (mine): \texttt{10.5.}$n$\texttt{.0/24} for LAN $n$, r1 at .254, Kali at \texttt{10.5.10.200}.
@@ -259,8 +408,40 @@ nx r1 ip addr add 10.5.10.254/24 dev veth-r1.10
 Now Kali's port accepts only untagged frames, which belong to VLAN 10, and drops tagged ones: the capture on \texttt{v-ns12} stays empty, while normal traffic through r1 still works (the firewall rules are unchanged, since the interface names of LANs 20 and 30 did not change).
 \end{solution}
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize}, two/.style={link, transform canvas={yshift=#1}}]
+    \node[switch] (s1) at (0,0) {s1};
+    \node[router] (r1) at (2.7,0) {r1};
+    \node[switch] (s2) at (5.4,0) {s2};
+    \node[router] (r2) at (8.1,0) {r2};
+    \node[switch] (s3) at (10.8,0) {s3};
+    \draw[link] (s1) -- (r1) -- (s2) -- (r2) -- (s3);
+    \node[host] (ns11) at (-0.9,1.45) {ns11};
+    \node[lan, above=0pt of ns11] {LAN 10};
+    \draw[link] (ns11) -- (s1);
+    \node[host] (ns12) at (0.9,1.45) {ns12};
+    \node[lan, above=0pt of ns12] {LAN 10};
+    \draw[link] (ns12) -- (s1);
+    \node[host] (ns21) at (4.5,1.45) {ns21};
+    \node[lan, above=0pt of ns21] {LAN 20};
+    \draw[link] (ns21) -- (s2);
+    \node[host] (ns22) at (6.3,1.45) {ns22};
+    \node[lan, above=0pt of ns22] {LAN 20};
+    \draw[link] (ns22) -- (s2);
+    \node[host] (ns31) at (9.9,1.45) {ns31};
+    \node[lan, above=0pt of ns31] {LAN 30};
+    \draw[link] (ns31) -- (s3);
+    \node[host] (ns32) at (11.7,1.45) {ns32};
+    \node[lan, above=0pt of ns32] {LAN 30};
+    \draw[link] (ns32) -- (s3);
+\end{tikzpicture}
+\caption{The topology of the sixth exercise, with the LAN of each host above it: a chain of three switches and two routers, one LAN per switch.}
+\label{fig:net-practical-6}
+\end{figure}
+
 \begin{exercise}
-Part 1: s1 (ns11, ns12), router r1, s2 (ns21, ns22), router r2, s3 (ns31, ns32), in a chain. Part 2: LAN 10 (ns11, ns12) behind r1, LAN 20 (ns21, ns22) between r1 and r2, LAN 30 (ns31, ns32) behind r2. Assign the addresses; complete the routing tables of hosts and routers; configure a stateful firewall on r1 as requested (for example allowing only ICMP and HTTP from LAN 10 to LANs 20 and 30, dropping everything else); configure explicit outbound NAT and port forwarding on r2 as requested; verify the firewall and NAT behaviour.
+Part 1 (\cref{fig:net-practical-6}): s1 (ns11, ns12), router r1, s2 (ns21, ns22), router r2, s3 (ns31, ns32), in a chain. Part 2: LAN 10 (ns11, ns12) behind r1, LAN 20 (ns21, ns22) between r1 and r2, LAN 30 (ns31, ns32) behind r2. Assign the addresses; complete the routing tables of hosts and routers; configure a stateful firewall on r1 as requested (for example allowing only ICMP and HTTP from LAN 10 to LANs 20 and 30, dropping everything else); configure explicit outbound NAT and port forwarding on r2 as requested; verify the firewall and NAT behaviour.
 \end{exercise}
 \begin{solution}
 No VLANs: each switch is one LAN. Plan (mine): LAN 10 \texttt{10.6.10.0/24} (r1 .254), LAN 20 \texttt{10.6.20.0/24} (r1 .1, r2 .2), LAN 30 \texttt{10.6.30.0/24} (r2 .254); hosts at .11, .12, .21, .22, .31, .32. LAN 20 has two routers: its hosts use r1 as default gateway and a specific route to LAN 30 through r2.

@@ -56,7 +56,49 @@ ping 10.20.20.12                          # from the Kali host: works, through r
 \end{minted}
 After the flush the routing table of ns12 is empty; adding the address brings back only the entry of the local network, and the default route must be added again. To a question on what would happen if ns12 kept its old address: it would believe it was still on \texttt{10.0.0.0/24}, and try to reach ns11 directly; its ARP request would reach the router but no further, since the router does not forward broadcasts and ns11 is in another VLAN; nobody would answer. The same network would be used in two broadcast domains, a wrong configuration.
 
-\paragraph{Where the tags are.} With the ping from the Kali host running, Wireshark showed plain Ethernet frames on the Kali host's interface and on ns12's (both access ports); on r13's port \texttt{v-r13-1} each echo request appeared twice, untagged as it came from VLAN 0 and then tagged with VLAN 20 as the router sent it on, and the replies likewise. \texttt{tcpdump} inside r13 on \texttt{veth1} showed the same; on \texttt{veth1.20} it showed one copy only, without the tag, which the kernel strips before handing the frame to the capture. The tags are added and removed by the switch, according to the mode of each port, and by the router's sub-interface. Pinging ns12 from ns31, the frames are untagged up to r13, tagged between r13 and s1, untagged again on ns12's port: in this topology the tag appears only on the link to the router, and only for VLAN 20.
+\paragraph{Where the tags are.} With the ping from the Kali host running (\cref{fig:net-lab-vlan-tags}a), Wireshark showed plain Ethernet frames on the Kali host's interface and on ns12's (both access ports); on r13's port \texttt{v-r13-1} each echo request appeared twice, untagged as it came from VLAN 0 and then tagged with VLAN 20 as the router sent it on, and the replies likewise. \texttt{tcpdump} inside r13 on \texttt{veth1} showed the same; on \texttt{veth1.20} it showed one copy only, without the tag, which the kernel strips before handing the frame to the capture. The tags are added and removed by the switch, according to the mode of each port, and by the router's sub-interface. Pinging ns12 from ns31, the frames are untagged up to r13, tagged between r13 and s1, untagged again on ns12's port: in this topology the tag appears only on the link to the router, and only for VLAN 20.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[trunk/.style={link, line width=1.8pt}, ip/.style={lbl, font=\scriptsize\ttfamily}, tg/.style={lbl on, font=\scriptsize}]
+    \foreach \oy/\k in {0/a, -4.1/b} {
+        \begin{scope}[yshift=\oy cm]
+            \node[router] (r\k) at (0,0) {r13};
+            \node[switch] (sa\k) at (3.4,0) {s1};
+            \node[switch] (sb\k) at (7.0,0) {s2};
+            \node[host] (h11\k) at (1.6,1.55) {ns11};
+            \node[host=violet] (h12\k) at (3.4,1.55) {ns12};
+            \node[host] (h21\k) at (7.0,1.55) {ns21};
+            \draw[trunk] (r\k) -- (sa\k);
+            \draw[link] (sa\k) -- (sb\k);
+            \draw[link] (h11\k) -- (sa\k);
+            \draw[link] (h12\k) -- node[tg, pos=0.45] {20} (sa\k);
+            \draw[link] (h21\k) -- (sb\k);
+        \end{scope}
+    }
+    % (a) the ping from the Kali host to ns12, through r13
+    \node[heading, anchor=west] at (-1.2,2.75) {(a) Steps 1--2: a ping from the Kali host to ns12};
+    \node[host=orange, minimum width=18mm] (ka) at (10.4,0) {Kali host};
+    \draw[link] (ka) -- (sba);
+    \node[ip, above=0pt of h11a] {10.0.0.11};
+    \node[ip, above=0pt of h12a] {10.20.20.12};
+    \node[ip, above=0pt of h21a] {10.0.0.21};
+    \node[ip, above=1pt of ka] {veth0: 10.0.0.200};
+    \node[ip, above=1pt of ra, align=left] {veth1: 10.0.0.254\\veth1.20: 10.20.20.254};
+    \draw[flow, rounded corners=3pt] (ka.south) -- (10.4,-0.65) -- node[tg, pos=0.5] {untagged} (0,-0.65) -- (ra.south);
+    \draw[flow] (0.5,0.22) -- node[tg] {tag 20} (2.7,0.22);
+    \draw[flow] (3.7,0.35) -- node[tg, anchor=west, right=1pt] {untagged} (3.7,1.2);
+    % (b) the same frames forged with the tag of VLAN 20
+    \node[heading, anchor=west] at (-1.2,-1.6) {(b) Step 3: frames forged with the tag of VLAN 20};
+    \node[host=red, minimum width=18mm] (kb) at (10.4,-4.1) {Kali host};
+    \draw[link] (kb) -- (sbb);
+    \draw[flow bad, rounded corners=3pt] (kb.south) -- (10.4,-4.75) -- node[tg, pos=0.5] {tag 20} (3.7,-4.75) -- (3.7,-4.42);
+    \draw[flow bad] (3.7,-3.75) -- node[tg, anchor=west, right=1pt] {untagged} (3.7,-2.9);
+    \node[note, below=2pt of rb] {bypassed, with its firewall};
+\end{tikzpicture}
+\caption{Where the tags are. (a) After steps 1--2, ns12's port is an access port of VLAN 20 (violet), r13's port a trunk carrying VLAN 0 untagged and VLAN 20 tagged; all the other ports keep OVS's default. A ping from the Kali host is untagged up to r13, tagged only from r13 back to s1, and untagged again on ns12's port. (b) Frames that the Kali host sends with the tag of VLAN 20 are accepted and carried to s1, which strips the tag and delivers them to ns12: r13 is never crossed.}
+\label{fig:net-lab-vlan-tags}
+\end{figure}
 
 \paragraph{Securing VLAN 20.} With no filter, every host can still reach ns12 through r13. Two rules on r13 protect it (the full treatment of \texttt{iptables} was left to 9 January):
 \begin{minted}{bash}
@@ -69,7 +111,7 @@ Packets that ns12 sends out enter r13 from \texttt{veth1.20}, so the second rule
 
 \subsection{The native VLAN, and how to configure it}
 
-\paragraph{Step 3: the weakness.} Slide 33, summarised here without the attack commands. The configuration above was, in Cerroni's words, lazy: the minimum needed to add a VLAN. The user ports were left in the native VLAN, and OVS ports accept by default frames tagged with any VLAN. A host on the native VLAN that sends frames carrying the tag of VLAN 20 therefore has them forwarded, tag included, through the switches, and delivered into VLAN 20 by s1, which strips the tag on ns12's access port: the router and its firewall are bypassed entirely. Cerroni showed broadcast ARP requests from the Kali host reaching ns12, and noted that with a forged sender address ns12 even answers. One cannot open connections this way, but can flood the isolated host or probe it. It is the VLAN hopping\index{VLAN hopping} of \cref{sec:net-vlan}, in the form allowed by OVS's default. Discovering the VLAN ID is not easy (an attacker might try all of them, or learn it from an IT department's presentation that forgot to hide it, from social engineering, from a disgruntled former employee); but the defence must not rely on it. The same holds for any switch with a similar behaviour, or a bug in a specific version.
+\paragraph{Step 3: the weakness.} Slide 33, summarised here without the attack commands. The configuration above was, in Cerroni's words, lazy: the minimum needed to add a VLAN. The user ports were left in the native VLAN, and OVS ports accept by default frames tagged with any VLAN. A host on the native VLAN that sends frames carrying the tag of VLAN 20 therefore has them forwarded, tag included, through the switches, and delivered into VLAN 20 by s1, which strips the tag on ns12's access port: the router and its firewall are bypassed entirely (\cref{fig:net-lab-vlan-tags}b). Cerroni showed broadcast ARP requests from the Kali host reaching ns12, and noted that with a forged sender address ns12 even answers. One cannot open connections this way, but can flood the isolated host or probe it. It is the VLAN hopping\index{VLAN hopping} of \cref{sec:net-vlan}, in the form allowed by OVS's default. Discovering the VLAN ID is not easy (an attacker might try all of them, or learn it from an IT department's presentation that forgot to hide it, from social engineering, from a disgruntled former employee); but the defence must not rely on it. The same holds for any switch with a similar behaviour, or a bug in a specific version.
 
 \paragraph{Step 4: no hosts on the native VLAN.} The fix is to stop using the native VLAN for users: they move to an ordinary VLAN (100 in the lab) in access mode, the router's trunk carries it tagged, and the router's address moves to a new sub-interface. All the user ports must be reconfigured, the Kali host's included, so that whatever port the attacker uses, he is isolated.
 \begin{minted}{bash}
@@ -90,9 +132,36 @@ Now an access port accepts only untagged frames, which belong to VLAN 100; a fra
 
 At the end of the session Cerroni gave an exercise in the style of the exam (deck 05, slides 35--37), which the students started in class; he later sent the solution of the alternative Part 1 to the tutor (\cref{sec:net-practical} for the exam).
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lan/.style={lbl, font=\scriptsize, align=center}]
+    \foreach \ox/\k/\h in {0/a/{(a) Part 1}, 7.2/b/{(b) Alternative Part 1}} {
+        \node[heading] at (\ox+1.6,2.75) {\h};
+        \node[switch] (s1\k) at (\ox,0) {sw1};
+        \node[switch] (s2\k) at (\ox+3.2,0) {sw2};
+        \node[host] (h1\k) at (\ox,1.35) {h1};
+        \node[host] (h2\k) at (\ox+3.2,1.35) {h2};
+        \node[lan, above=0pt of h1\k] {LAN1\\\texttt{192.168.1.0/24}};
+        \node[lan, above=0pt of h2\k] {LAN2\\\texttt{192.168.2.0/24}};
+        \node[router] (r2\k) at (\ox+3.2,-1.45) {r2};
+        \draw[link] (s1\k) -- (s2\k);
+        \draw[link] (h1\k) -- (s1\k);
+        \draw[link] (h2\k) -- (s2\k);
+        \draw[link] (r2\k) -- (s2\k);
+    }
+    \node[router] (r1a) at (0,-1.45) {r1};
+    \draw[link] (r1a) -- (s1a);
+    \node[router] (r1b) at (8.8,-1.45) {r1};
+    \draw[link] (r1b) -- (s1b);
+    \draw[link] (r1b) -- (s2b);
+\end{tikzpicture}
+\caption{The layer-2 topologies of the lab exercise. (a) Part 1: each router has one cable. (b) Alternative Part 1: r1 has one cable to each switch. In both, h1 is in LAN1 and h2 in LAN2, and each router must reach both LANs.}
+\label{fig:net-lab-vlan-ex}
+\end{figure}
+
 \begin{exercise}
 \label{ex:net-lab-vlan}
-Part 1: (1) build a layer-2 topology with switches sw1 and sw2 connected to each other, host h1 and router r1 on sw1, host h2 and router r2 on sw2, each with one cable; (2) configure the layer-3 topology in which r1 and r2 both connect LAN1 (\texttt{192.168.1.0/24}, with h1) and LAN2 (\texttt{192.168.2.0/24}, with h2), choosing the addresses. Alternative Part 1: the same, but r1 has two cables, one to sw1 and one to sw2. Part 2: (3) configure and verify with ping the forwarding rules: packets from h1 to h2 go through r1, packets from h2 to h1 through r2; (4) connect the Kali host to LAN2 and perform the ARP man-in-the-middle between h2 and r2.
+Part 1 (\cref{fig:net-lab-vlan-ex}a): (1) build a layer-2 topology with switches sw1 and sw2 connected to each other, host h1 and router r1 on sw1, host h2 and router r2 on sw2, each with one cable; (2) configure the layer-3 topology in which r1 and r2 both connect LAN1 (\texttt{192.168.1.0/24}, with h1) and LAN2 (\texttt{192.168.2.0/24}, with h2), choosing the addresses. Alternative Part 1 (\cref{fig:net-lab-vlan-ex}b): the same, but r1 has two cables, one to sw1 and one to sw2. Part 2: (3) configure and verify with ping the forwarding rules: packets from h1 to h2 go through r1, packets from h2 to h1 through r2; (4) connect the Kali host to LAN2 and perform the ARP man-in-the-middle between h2 and r2.
 \end{exercise}
 \begin{solution}
 Cerroni's hints in class. First decide whether VLANs are needed. Here they are, in both versions: h1 and h2 must end up in two broadcast domains, but the link between the switches cannot simply be cut, because each router must reach both LANs. A router with a single cable needs two sub-interfaces, and its switch port must be a trunk.

@@ -22,7 +22,7 @@ A device placed between the \textbf{internal} network, to be protected, and the 
 
 In class: a firewall is a device very similar to a gateway, standing between two networks, but instead of forwarding every flow it lets some flows through and stops others according to some rationale. Speaking of \enquote{internal} and \enquote{external} already assumes a picture in which the internal network is connected to nothing else: a leaf of the global graph, with the firewall as its single point of interconnection with the rest of the world. The lecturer's example, tied to the routing lecture: a small provider with a single AS, connected to the rest of the world through the firewall, can block every BGP advertisement there. Its routing towards the world then depends only on the static configuration of the gateway, while inside, where there may be many networks, BGP keeps running without problems; but no BGP message from outside can corrupt the internal routing (\cref{sec:net-routing}).
 
-The slides distinguish three kinds of firewall by how far up the protocol stack they look at a packet (compared in \cref{tab:net-fw-types}): the packet filter stops at the IP layer, the stateful packet inspector reaches the transport layer and remembers connections (peeking into the application only for a few protocols, such as FTP), the application-layer gateway reaches the application and terminates the connections.
+The slides distinguish three kinds of firewall by how far up the protocol stack they look at a packet (compared in \cref{tab:net-fw-types,fig:net-fw-stacks}): the packet filter stops at the IP layer, the stateful packet inspector reaches the transport layer and remembers connections (peeking into the application only for a few protocols, such as FTP), the application-layer gateway reaches the application and terminates the connections.
 
 \paragraph{Packet filter.} A packet filter forwards selectively, like a router that may refuse to forward.\index{packet filter|idxmain} It takes its decisions on the fields of the IP header (\cref{sec:net-ipv4}): source address, destination address, and upper-layer protocol (the Protocol field). It compares them with \textbf{access control lists} (ACLs),\acro{ACL}{Access Control List} whose rules specify an action:
 \begin{itemize}
@@ -84,7 +84,29 @@ In class the difference was read on the pictures: the packet filter's ability to
 
 It is more secure than a plain packet filter. If only outgoing connections are allowed, it prevents port scanning from the external network towards the internal one. It can mitigate attacks based on connection opening, such as the SYN flood, for example with a \term{SYN proxy}; the state table itself, however, can become a target.
 
-Beyond the slides, the details. In a SYN flood\index{SYN flood} the attacker sends many SYN segments, often from forged addresses, and never completes the handshake, filling the server's queue of half-open connections. A SYN proxy answers the SYN itself (typically with SYN cookies,\index{SYN cookie|idxmain} which encode the connection parameters in the initial sequence number so that no state is kept) and opens the connection to the server only when the client completes the handshake. The state table, on the other hand, has a finite size: a flood of new connections, or of UDP flows, fills it, and then the firewall starts refusing legitimate connections (state exhaustion). Linux's connection tracking (\texttt{conntrack})\idxcmd{conntrack} classifies packets as NEW, ESTABLISHED, RELATED (a connection or ICMP error linked to a tracked one, such as FTP data) or INVALID. UDP and ICMP have no connections, so they are tracked as pseudo-connections that expire after a timeout. An FTP data connection is recognised as RELATED only if the FTP helper (\texttt{nf\_conntrack\_ftp}) is loaded and, since Linux 4.7, explicitly attached to the control connection.
+Beyond the slides, the details. In a SYN flood\index{SYN flood} the attacker sends many SYN segments, often from forged addresses, and never completes the handshake, filling the server's queue of half-open connections. A SYN proxy answers the SYN itself (typically with SYN cookies,\index{SYN cookie|idxmain} which encode the connection parameters in the initial sequence number so that no state is kept) and opens the connection to the server only when the client completes the handshake (\cref{fig:net-syn-proxy}). The state table, on the other hand, has a finite size: a flood of new connections, or of UDP flows, fills it, and then the firewall starts refusing legitimate connections (state exhaustion). Linux's connection tracking (\texttt{conntrack})\idxcmd{conntrack} classifies packets as NEW, ESTABLISHED, RELATED (a connection or ICMP error linked to a tracked one, such as FTP data) or INVALID. UDP and ICMP have no connections, so they are tracked as pseudo-connections that expire after a timeout. An FTP data connection is recognised as RELATED only if the FTP helper (\texttt{nf\_conntrack\_ftp}) is loaded and, since Linux 4.7, explicitly attached to the control connection.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[st/.style={note, anchor=west, align=left}]
+    \node[party] (c) at (0,0) {Client};
+    \node[party] (p) at (6.2,0) {SYN proxy};
+    \node[party] (s) at (11.6,0) {Server};
+    \foreach \n in {c, p, s} \draw[lifeline] (\n.south) -- ++(0,-5.25);
+    \draw[msg] (0,-0.9) -- node[lbl, above] {SYN, Seq = $x$} (6.2,-0.9);
+    \draw[msg] (6.2,-1.6) -- node[lbl, above] {SYN+ACK, Seq = cookie, Ack = $x+1$} (0,-1.6);
+    \draw[msg] (0,-2.3) -- node[lbl, above] {ACK, Ack = cookie $+\,1$} (6.2,-2.3);
+    \node[st] at (6.35,-1.45) {no state kept: the connection\\parameters are in the cookie};
+    \node[st] at (6.35,-2.3) {handshake completed};
+    \draw[msg] (6.2,-3.1) -- node[lbl, above] {SYN} (11.6,-3.1);
+    \draw[msg] (11.6,-3.7) -- node[lbl, above] {SYN+ACK} (6.2,-3.7);
+    \draw[msg] (6.2,-4.3) -- node[lbl, above] {ACK} (11.6,-4.3);
+    \draw[flow weak, <->] (0,-5.0) -- node[lbl, above] {data} (6.2,-5.0);
+    \draw[flow weak, <->] (6.2,-5.0) -- node[lbl, above] {data} (11.6,-5.0);
+\end{tikzpicture}
+\caption{A SYN proxy with SYN cookies. The proxy answers the client's SYN itself and keeps no state; it opens the connection to the server only when the client completes the handshake. A flood of SYNs that are never followed by their ACK costs the proxy no memory and never reaches the server.}
+\label{fig:net-syn-proxy}
+\end{figure}
 
 \paragraph{Application-layer gateway (proxy).} The most thorough firewall works at the application layer. An \textbf{application-layer gateway} (ALG),\acro{ALG}{Application-Layer Gateway}\index{proxy|idxmain} or proxy:
 \begin{itemize}
@@ -94,6 +116,43 @@ Beyond the slides, the details. In a SYN flood\index{SYN flood} the attacker sen
 It is clearly much less efficient, being more complex, and may become a bottleneck under very high traffic.
 
 In class: here there are two full, separate stacks, as if there were one computer on each side, and some algorithm on top decides what passes from one to the other. The lecturer's example was web browsing. Without the gateway, the browser's packets carry the PC as source and the web server as destination, with the correct ports. With it, the browser connects to a server inside the device, which asks what it wants, checks whether the request may go through, and sends it to the real server in a new packet with its own address: the real server sees a request coming from the intermediate device. On the way the gateway can see the IP, TCP and HTTP headers and decide on their content. It is a shield, and the outside world does not even know what is inside. More functionality, less performance: the higher the processing goes, the more time it needs, and the fewer packets per second the device can handle, so the choice depends on the traffic to be managed. In the slides' picture, a host H between the corporate network and the Internet runs one proxy per protocol (FTP, HTTP, SIP), each between the servers on one side and the clients on the other, all enforcing the same access policies. Beyond the slides: a \emph{forward} proxy mediates the connections of internal clients towards the outside (e.g.\ a web proxy filtering URLs), a \emph{reverse} proxy stands in front of internal servers (e.g.\ a web application firewall). Encryption limits what a proxy can see: with TLS it sees only ciphertext, unless it terminates TLS itself. For outgoing web traffic this means presenting to the clients certificates issued on the fly by a company CA installed on every client (\enquote{TLS interception}, \cref{sec:pki}),\index{TLS interception} which has its own privacy and security costs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    st/.style={field=#1, minimum width=1.4cm},
+    wide/.style={field=#1, minimum width=3.7cm},
+    path/.style={flow, rounded corners=3pt}]
+    % three panels; in each, the stack facing the internal network is on the left
+    \foreach \ox/\top/\h/\n in {0/1.41/Packet filter/a, 5.6/2.25/Stateful packet inspector/b, 11.2/2.25/Application-layer gateway/c} {
+        \node[st=l2] at (\ox,0) {Link};
+        \node[st=l2] at (\ox+2.3,0) {Link};
+        \draw[path] (\ox-0.88,-0.45) -- (\ox-0.88,\top) -- (\ox+3.18,\top) -- (\ox+3.18,-0.45);
+        \node[heading] at (\ox+1.15,2.75) {(\n) \h};
+        \node[note] at (\ox-0.88,-0.68) {internal};
+        \node[note] at (\ox+3.18,-0.68) {external};
+    }
+    % (a) IP shared by the two link layers, a thin bar of port numbers on top
+    \node[wide=l3] at (1.15,0.6) {IP};
+    \node[field=l4, minimum width=3.7cm, minimum height=3.6mm] at (1.15,1.08) {ports};
+    % (b) IP and the whole transport layer, the application only for some protocols
+    \node[wide=l3] at (6.75,0.6) {IP};
+    \node[wide=l4] at (6.75,1.2) {TCP / UDP + state table};
+    \node[wide=l7, dashed] at (6.75,1.8) {application (e.g.\ FTP)};
+    % (c) two full stacks, joined only by the proxy on top
+    \foreach \x in {11.2, 13.5} {
+        \node[st=l3] at (\x,0.6) {IP};
+        \node[st=l4] at (\x,1.2) {TCP};
+    }
+    \node[wide=l7] at (12.35,1.8) {proxy (HTTP, \dots)};
+    % what each one decides on
+    \node[note] at (1.15,-1.15) {each packet alone, on its headers};
+    \node[note] at (6.75,-1.15) {packets in the context of their connection};
+    \node[note] at (12.35,-1.15) {two separate connections};
+\end{tikzpicture}
+\caption{How far up the stack the three kinds of firewall take a packet. The packet filter shares one IP layer between the two sides and reads the port numbers without understanding layer 4; the stateful inspector has the whole transport layer and remembers connections; the application-layer gateway has two complete stacks, joined only by the proxy on top.}
+\label{fig:net-fw-stacks}
+\end{figure}
 
 \begin{table}[H]
 \centering
@@ -224,7 +283,32 @@ The header drawn in the slides, with the flags C, R, K, S, s, the Recur and Offs
 
 \paragraph{Using GRE: an overlay at the routing level.} With IP over IP, routers joined by GRE tunnels form a logical topology on top of the physical one. In the slides' picture two OSPF domains are stacked: OSPF (\cref{sec:net-routing}) runs on the physical network, among the physical routers and links, and a separate OSPF domain runs on the logical network, whose links are the GRE tunnels. When a physical link fails, the physical domain computes new paths and the tunnel packets follow them; the domain on the logical network does not see the change at all, because its tunnels still connect the same endpoints and its topology is unchanged.
 
-In class: what is the point of IP in IP, if the outer header is in clear anyway? A simple packet inspector reads one IP header and that is it: it sees the outer addresses, not the inner ones. In the OSPF example, two routers that are not neighbours cannot form an adjacency, since OSPF needs them connected point to point; with a GRE tunnel between them they appear connected on a /30 network that does not exist in real life. The packet leaves one router, from the point of view of OSPF, through an interface on that /30; inside the tunnel it carries the outer header needed to cross the physical network; it comes out at the other end, which believes it arrived from a point-to-point link. Why do it? Perhaps the routing between some networks must be managed by OSPF, while the network in between is configured statically by hand. The lecturer's typical case: the physical network belongs to an infrastructure provider that owns links, and the logical one to an Internet service provider that serves three cities and nothing in between; it builds its network with three routers in the three cities and does not care how they are connected. The blackboard example works the same way: GRE tunnels from R1 and R2 to R0 let the three routers run a normal routing protocol, as if directly connected.
+In class: what is the point of IP in IP, if the outer header is in clear anyway? A simple packet inspector reads one IP header and that is it: it sees the outer addresses, not the inner ones. In the OSPF example, two routers that are not neighbours cannot form an adjacency, since OSPF needs them connected point to point; with a GRE tunnel between them they appear connected on a /30 network that does not exist in real life. The packet leaves one router, from the point of view of OSPF, through an interface on that /30; inside the tunnel it carries the outer header needed to cross the physical network; it comes out at the other end, which believes it arrived from a point-to-point link. Why do it? Perhaps the routing between some networks must be managed by OSPF, while the network in between is configured statically by hand. The lecturer's typical case: the physical network belongs to an infrastructure provider that owns links, and the logical one to an Internet service provider that serves three cities and nothing in between; it builds its network with three routers in the three cities and does not care how they are connected. The blackboard example works the same way (\cref{fig:net-gre-hybrid}): GRE tunnels from R1 and R2 to R0 let the three routers run a normal routing protocol, as if directly connected.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[netcloud] (inet) at (0,0) {Internet};
+    \node[router] (r0) at (-3.7,0) {R0};
+    \node[host] (c) at (-5.9,0) {hosts};
+    \node[router] (r1) at (3.7,1.45) {R1};
+    \node[host] (a) at (5.9,1.45) {servers};
+    \node[router] (r2) at (3.7,-1.45) {R2};
+    \node[host] (b) at (5.9,-1.45) {servers};
+    \draw[link] (c) -- (r0) -- (inet);
+    \draw[link] (a) -- (r1) -- (inet);
+    \draw[link] (b) -- (r2) -- (inet);
+    \draw[flow weak, <->] (r0.25) to[out=20, in=190] node[lbl on, pos=0.45] {GRE tunnel} (r1.165);
+    \draw[flow weak, <->] (r0.-25) to[out=-20, in=170] node[lbl on, pos=0.45] {GRE tunnel} (r2.195);
+    \begin{scope}[on background layer]
+        \node[zone=green, fit=(c)(r0), label={[heading]above:Company C, on premises}] {};
+        \node[zone, fit=(r1)(a), label={[heading]above:Data centre A}] {};
+        \node[zone, fit=(r2)(b), label={[heading]below:Data centre B}] {};
+    \end{scope}
+\end{tikzpicture}
+\caption{The blackboard example of a hybrid infrastructure. Physically, the sections of company C in the two data centres reach R0 only through the Internet; GRE tunnels from R1 and R2 to R0 make the three routers logical neighbours, so that they can run a normal routing protocol as if directly connected.}
+\label{fig:net-gre-hybrid}
+\end{figure}
 
 \subsection{Layer-2 overlays and VXLAN}
 
@@ -258,8 +342,32 @@ The encapsulated frame (\cref{fig:net-vxlan-frame}) carries an outer Ethernet he
 \end{figure}
 
 \begin{example}[ARP across a VXLAN tunnel]
-A single IP network, \texttt{192.168.1.0/24}, extended over the global network: hosts \texttt{.1} and \texttt{.2} are attached to one switch implementing the LAN, hosts \texttt{.3} and \texttt{.4} to another, far away, and the two switches are joined by a VXLAN tunnel, which carries Ethernet frames across the IP interconnection network. Host \texttt{.3} broadcasts an ARP request, \enquote{who has \texttt{192.168.1.1}? Tell \texttt{192.168.1.3}}. Its switch floods it on its ports, so \texttt{.4} receives it, and into the tunnel, where it travels encapsulated (VXLAN header plus ARP request) inside a UDP/IP packet addressed to the other end. The remote switch decapsulates it and floods it to \texttt{.1} and \texttt{.2}; \texttt{.1} recognises its address and answers, and the reply crosses the tunnel back. The hosts see one ordinary LAN and know nothing of the tunnel.
+A single IP network, \texttt{192.168.1.0/24}, extended over the global network (\cref{fig:net-vxlan-arp}): hosts \texttt{.1} and \texttt{.2} are attached to one switch implementing the LAN, hosts \texttt{.3} and \texttt{.4} to another, far away, and the two switches are joined by a VXLAN tunnel, which carries Ethernet frames across the IP interconnection network. Host \texttt{.3} broadcasts an ARP request, \enquote{who has \texttt{192.168.1.1}? Tell \texttt{192.168.1.3}}. Its switch floods it on its ports, so \texttt{.4} receives it, and into the tunnel, where it travels encapsulated (VXLAN header plus ARP request) inside a UDP/IP packet addressed to the other end. The remote switch decapsulates it and floods it to \texttt{.1} and \texttt{.2}; \texttt{.1} recognises its address and answers, and the reply crosses the tunnel back. The hosts see one ordinary LAN and know nothing of the tunnel.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[hs/.style={host, font=\footnotesize\ttfamily}]
+    \node[netcloud] (net) at (0,0) {IP network};
+    \node[switch] (sl) at (-3.9,0) {switch};
+    \node[switch] (sr) at (3.9,0) {switch};
+    \node[hs] (h1) at (-5.2,1.7) {192.168.1.1};
+    \node[hs] (h2) at (-2.6,1.7) {192.168.1.2};
+    \node[hs] (h3) at (2.6,1.7) {192.168.1.3};
+    \node[hs] (h4) at (5.2,1.7) {192.168.1.4};
+    \draw[link] (sl) -- (net) -- (sr);
+    \draw[link] (h1) -- node[stepno] {3} (sl);
+    \draw[link] (h2) -- node[stepno] {3} (sl);
+    \draw[link] (h3) -- node[stepno] {1} (sr);
+    \draw[link] (h4) -- node[stepno] {2} (sr);
+    \draw[flow, rounded corners=3pt] (3.6,-0.3) -- (3.6,-1.0) -- node[lbl on, pos=0.5] {ARP request in the VXLAN tunnel} (-3.6,-1.0) -- (-3.6,-0.3);
+    \draw[flow weak, rounded corners=3pt] (-4.2,-0.3) -- (-4.2,-1.7) -- node[lbl on, pos=0.5] {ARP reply in the tunnel} (4.2,-1.7) -- (4.2,-0.3);
+    \node[stepno] at (2.95,-1.0) {2};
+    \node[stepno] at (-3.55,-1.7) {4};
+\end{tikzpicture}
+\caption{ARP across a VXLAN tunnel. (1) \texttt{.3} broadcasts a request for \texttt{192.168.1.1}; (2) its switch floods it to \texttt{.4} and into the tunnel; (3) the remote switch decapsulates it and floods it to \texttt{.1} and \texttt{.2}; (4) \texttt{.1} answers, and the reply crosses the tunnel back. The hosts see one ordinary LAN.}
+\label{fig:net-vxlan-arp}
+\end{figure}
 
 In class, to a question on how the first router knows that a frame must go into the tunnel: that is how the tunnel is configured. The command that creates the VXLAN interface says that broadcast frames are sent through it (the same holds for GRE). The lecturer did not ask the students to learn these configurations, only to know that they exist: with them the three parts of the blackboard example can behave as one IP network, with direct delivery between PCs or servers in remote sections. The problem of both GRE and VXLAN is that they do not encrypt: the endpoints see a correct behaviour, but anybody in between can sniff the packets. The next step is the VPN, which provides the same functions and encrypts the content.
 
@@ -380,8 +488,28 @@ Beyond the slides: a bidirectional channel needs two SAs, one per direction. The
 \end{enumerate}
 
 \begin{remark}[Where the authentication happens]
-The mapping of the two phases onto IKEv2 deserves a precision. In IKEv2, \texttt{IKE\_SA\_INIT} negotiates the algorithms and runs a Diffie--Hellman exchange (\cref{sec:key-distribution}), producing an encrypted channel, the IKE SA, but still between unauthenticated peers. The peers authenticate each other only in \texttt{IKE\_AUTH}, with signatures and certificates (\cref{sec:pki}) or a pre-shared key, and the same exchange creates the first SA for the data (a \emph{child} SA); \texttt{CREATE\_CHILD\_SA} creates further child SAs and renews keys. In IKEv1, instead, phase 1 (main or aggressive mode) does both the Diffie--Hellman exchange and the authentication, and phase 2 (quick mode) negotiates the IPsec SAs.
+The mapping of the two phases onto IKEv2 deserves a precision. In IKEv2 (\cref{fig:net-ikev2}), \texttt{IKE\_SA\_INIT} negotiates the algorithms and runs a Diffie--Hellman exchange (\cref{sec:key-distribution}), producing an encrypted channel, the IKE SA, but still between unauthenticated peers. The peers authenticate each other only in \texttt{IKE\_AUTH}, with signatures and certificates (\cref{sec:pki}) or a pre-shared key, and the same exchange creates the first SA for the data (a \emph{child} SA); \texttt{CREATE\_CHILD\_SA} creates further child SAs and renews keys. In IKEv1, instead, phase 1 (main or aggressive mode) does both the Diffie--Hellman exchange and the authentication, and phase 2 (quick mode) negotiates the IPsec SAs.
 \end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[party] (i) at (0,0) {Initiator};
+    \node[party] (r) at (9.6,0) {Responder};
+    \foreach \n in {i, r} \draw[lifeline] (\n.south) -- ++(0,-5.75);
+    \draw[msg] (0,-0.9) -- node[lbl, above] {(1) \texttt{IKE\_SA\_INIT}: proposed algorithms, Diffie--Hellman} (9.6,-0.9);
+    \draw[msg] (9.6,-1.6) -- node[lbl, above] {(2) \texttt{IKE\_SA\_INIT}: chosen algorithms, Diffie--Hellman} (0,-1.6);
+    \node[note] at (4.8,-2.05) {IKE SA set up: an encrypted channel, peers not yet authenticated};
+    \draw[msg] (0,-2.9) -- node[lbl, above] {(3) \texttt{IKE\_AUTH}: identity, authentication, first child SA} (9.6,-2.9);
+    \draw[msg] (9.6,-3.6) -- node[lbl, above] {(4) \texttt{IKE\_AUTH}: identity, authentication, first child SA} (0,-3.6);
+    \node[note] at (4.8,-4.05) {peers authenticated; the first child SA is ready for the data};
+    \draw[msg, flow weak] (0,-4.9) -- node[lbl, above] {later: \texttt{CREATE\_CHILD\_SA}, a further child SA or new keys} (9.6,-4.9);
+    \draw[msg, flow weak] (9.6,-5.5) -- (0,-5.5);
+    \draw[brace] (10.0,-2.45) -- node[lbl, right=5pt, align=left] {encrypted\\with the keys\\of the IKE SA} (10.0,-5.6);
+\end{tikzpicture}
+\caption{The IKEv2 exchanges, over UDP port 500. The first request--response pair sets up the IKE SA with a Diffie--Hellman exchange; the second, already encrypted, authenticates the peers and creates the first child SA. Further child SAs and new keys take one more pair each.}
+\label{fig:net-ikev2}
+\end{figure}
 
 \paragraph{ESP in transport and tunnel mode.} In \textbf{transport mode} the original IP header is kept: ESP inserts its header after it and appends a trailer to the payload; payload and trailer are encrypted with the keys agreed through IKE, and the IP header is updated (beyond the slides: the Protocol field becomes 50 and the length grows). Application data and transport header are encrypted; the IP header is not. In \textbf{tunnel mode} the whole original packet, IP header included, gets the ESP header and trailer and is encrypted, and a \textbf{new IP header} is generated in front: application data, transport header and original IP header are all encrypted (\cref{fig:net-esp-modes}). Beyond the slides, the fields: the ESP header holds the 32-bit SPI and a 32-bit sequence number (against replay); the trailer holds the padding (0--255 bytes, to fill the cipher's block), the pad length and a Next Header field that names what was encrypted (e.g.\ TCP, or IP in tunnel mode); when integrity is used, an Integrity Check Value (ICV)\acro{ICV}{Integrity Check Value} follows, computed over ESP header, payload and trailer, but never over the outer IP header. In the slides' diagrams (49--50) the second box labelled \enquote{encryption}, which covers ESP header, data and trailer and leaves the header readable, is this integrity computation, not a second encryption.
 
