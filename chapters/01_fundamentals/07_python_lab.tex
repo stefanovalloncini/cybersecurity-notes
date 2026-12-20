@@ -286,13 +286,41 @@ except InvalidTag:
     print("GCM: InvalidTag")
 \end{minted}
 
-The message is two 16-byte blocks, and byte 20 is the \texttt{1} of \texttt{100}. The characters \texttt{1} (\texttt{0x31}) and \texttt{9} (\texttt{0x39}) differ in a single bit, \texttt{0x08}.
+The message is two 16-byte blocks, and byte 20 is the \texttt{1} of \texttt{100} (\cref{fig:bitflip-bytes}). The characters \texttt{1} (\texttt{0x31}) and \texttt{9} (\texttt{0x39}) differ in a single bit, \texttt{0x08}.
 \begin{itemize}
     \item \textbf{CTR} prints \texttt{PAY 900 EUR TO B}: the plaintext is the ciphertext XOR a keystream, so flipping a ciphertext bit flips exactly the same plaintext bit. The attacker changed the amount precisely, and decryption raised no error.
     \item \textbf{CBC}: the bit is flipped in the \emph{first} ciphertext block. The first plaintext block comes out as garbage, but since $C_1$ is XORed into $P_2$ (\cref{fig:cbc-flip}), the second block reads \texttt{PAY 900 EUR TO B}. The attacker still controls the change, at the price of one garbled block that the application may never check.
     \item \textbf{GCM} raises \texttt{InvalidTag}:\idxcmd{InvalidTag} the authentication tag no longer matches, and no plaintext is released at all.
 \end{itemize}
 Whenever data can be modified on the way, use authenticated encryption\index{AE} (AES-GCM,\index{AES-GCM} ChaCha20-Poly1305, or Fernet).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    byte/.style={field=#1, font=\scriptsize\ttfamily, minimum width=4mm, anchor=north west},
+    byte/.default=plain,
+    idx/.style={font=\scriptsize, text=themegray, anchor=south, inner sep=1.5pt}]
+    % x positions: block 1 starts at 0, block 2 at 6.9 (16 bytes of 4 mm, then a gap)
+    \foreach \i in {0,4,15} \node[idx] at (\i*0.4+0.2,0) {\i};
+    \foreach \i in {16,20,31} \node[idx] at (\i*0.4-6.4+6.9+0.2,0) {\i};
+    \node[heading] at (3.2,0.55) {block 1};
+    \node[heading] at (10.1,0.55) {block 2};
+    \foreach \row/\y/\name in {0/0/plaintext, 1/-0.9/{CTR, byte 20 flipped}, 2/-1.8/{CBC, byte 4 flipped}}
+        \node[lbl, anchor=east] at (-0.15,\y-0.3) {\name};
+    % plaintext
+    \foreach \i/\c in {0/{0}, 1/{1}, 2/{2}, 3/{3}, 4/{4}, 5/{5}, 6/{6}, 7/{7}, 8/{8}, 9/{9}, 10/{A}, 11/{B}, 12/{C}, 13/{D}, 14/{E}, 15/{F}} \node[byte] at (\i*0.4,0) {\c};
+    \foreach \i/\c in {0/{P}, 1/{A}, 2/{Y}, 3/{\textvisiblespace}, 4/{1}, 5/{0}, 6/{0}, 7/{\textvisiblespace}, 8/{E}, 9/{U}, 10/{R}, 11/{\textvisiblespace}, 12/{T}, 13/{O}, 14/{\textvisiblespace}, 15/{B}} \node[byte] at (\i*0.4+6.9,0) {\c};
+    % CTR: only byte 20 changes
+    \foreach \i/\c in {0/{0}, 1/{1}, 2/{2}, 3/{3}, 4/{4}, 5/{5}, 6/{6}, 7/{7}, 8/{8}, 9/{9}, 10/{A}, 11/{B}, 12/{C}, 13/{D}, 14/{E}, 15/{F}} \node[byte] at (\i*0.4,-0.9) {\c};
+    \foreach \i/\c in {0/{P}, 1/{A}, 2/{Y}, 3/{\textvisiblespace}, 4/{9}, 5/{0}, 6/{0}, 7/{\textvisiblespace}, 8/{E}, 9/{U}, 10/{R}, 11/{\textvisiblespace}, 12/{T}, 13/{O}, 14/{\textvisiblespace}, 15/{B}} \node[byte] at (\i*0.4+6.9,-0.9) {\c};
+    % CBC: block 1 garbled, byte 20 changed
+    \node[field=red, font=\scriptsize, minimum width=64mm, anchor=north west] at (0,-1.8) {garbled};
+    \foreach \i/\c in {0/{P}, 1/{A}, 2/{Y}, 3/{\textvisiblespace}, 4/{9}, 5/{0}, 6/{0}, 7/{\textvisiblespace}, 8/{E}, 9/{U}, 10/{R}, 11/{\textvisiblespace}, 12/{T}, 13/{O}, 14/{\textvisiblespace}, 15/{B}} \node[byte] at (\i*0.4+6.9,-1.8) {\c};
+    \foreach \y in {-0.9,-1.8} \node[byte=red] at (4*0.4+6.9,\y) {9};
+\end{tikzpicture}
+\caption{The bit-flipping demo byte by byte. In CTR the flipped bit of ciphertext byte 20 turns \texttt{1} into \texttt{9} in the same plaintext byte. In CBC the flip in byte 4 of $C_1$ garbles the whole first block and reaches the same position, byte 4, of the second block: again byte 20 of the message.}
+\label{fig:bitflip-bytes}
+\end{figure}
 
 \subsection{Keystream reuse}
 

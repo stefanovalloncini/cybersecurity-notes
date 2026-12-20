@@ -83,13 +83,37 @@ Substitute \emph{blocks} of letters instead of single letters (e.g.\ with blocks
 
 \subsubsection{Enigma}
 
-Polyalphabetic substitution is the basis of the cipher machines of World War II, such as the German \term{Enigma} (a rotor machine)\index{rotor machine} and the Japanese \emph{Purple}\index{Purple (cipher machine)} (which used telephone stepping switches instead of rotors, but the same idea). Enigma (patented in 1918) was a portable electro-mechanical device:
+Polyalphabetic substitution is the basis of the cipher machines of World War II, such as the German \term{Enigma} (a rotor machine)\index{rotor machine} and the Japanese \emph{Purple}\index{Purple (cipher machine)} (which used telephone stepping switches instead of rotors, but the same idea). Enigma (patented in 1918) was a portable electro-mechanical device (\cref{fig:enigma}):
 \begin{itemize}
     \item a \term[Enigma!plugboard]{plugboard} wired to perform an initial letter substitution;
     \item \term[Enigma!rotor]{three rotors} set to a daily configuration; each rotor is a substitution, and one or more rotors \emph{step} at each key press, so the same letter is encrypted differently every time;
     \item the signal goes through the rotors, is reflected, and comes back, so encryption and decryption are the same operation.
 \end{itemize}
 The plugboard and the rotors define the key, with about $1.6 \times 10^{20}$ (${\approx}\,2^{67}$) possible settings.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[part/.style={block=#1, minimum width=15mm, minimum height=16mm}]
+    \node[part=orange, minimum width=19mm] (pb) at (0,0) {plugboard};
+    \foreach \i/\x in {1/2.55, 2/4.6, 3/6.65}
+        \node[part=orange] (r\i) at (\x,0) {rotor \i};
+    \node[part=blue, minimum width=22mm] (rf) at (9.35,0) {};
+    \node[lbl, anchor=east] (in) at (-1.6,0.45) {input letter};
+    \node[lbl, anchor=east] (out) at (-1.6,-0.45) {output letter};
+    % forward path (top), turn in the reflector, return path (bottom)
+    \draw[flow] (in.east) -- (pb.west |- 0,0.45);
+    \foreach \a/\b in {pb/r1, r1/r2, r2/r3, r3/rf} {
+        \draw[flow] (\a.east |- 0,0.45) -- (\b.west |- 0,0.45);
+        \draw[flow] (\b.west |- 0,-0.45) -- (\a.east |- 0,-0.45);
+    }
+    \draw[wire, rounded corners=3pt] (rf.west |- 0,0.45) -- ++(0.3,0) |- (rf.west |- 0,-0.45);
+    \node[font=\small] at (9.65,0) {reflector};
+    \draw[flow] (pb.west |- 0,-0.45) -- (out.east);
+    \draw[brace] ([yshift=3pt]r1.north west) -- node[note, above=4pt] {one or more rotors step at each key press} ([yshift=3pt]r3.north east);
+\end{tikzpicture}
+\caption{The path of the signal through Enigma. Each letter crosses the plugboard and the three rotors, is turned back by the reflector and crosses them again in the opposite direction. The settings of the orange parts are the key.}
+\label{fig:enigma}
+\end{figure}
 
 \paragraph{How it was broken.} Building on earlier work by the Polish cryptologists Rejewski, Różycki, and Zygalski, the British team at Bletchley Park\index{Bletchley Park} led by Alan Turing\index{Turing, Alan} and Gordon Welchman decoded thousands of messages per day from the early 1940s, with electro-mechanical \enquote{Bombes}\index{Bombe} (also built by the US Navy). Two weaknesses were decisive:\index{Enigma!cryptanalysis}
 \begin{itemize}
@@ -290,6 +314,45 @@ Circular shift & Rotates the bits left or right \\
 \end{table}
 
 \subsubsection{Structure}
+The whole cipher is drawn in \cref{fig:des}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stage/.style={op, minimum width=24mm},
+    ks/.style={op=blue, minimum width=30mm}]
+    % data path
+    \node[data] (pt) at (-3.4,0) {plaintext};
+    \node[stage] (ip) at (0,0) {IP};
+    \foreach \r/\y in {1/-1.1, 2/-2.2, 16/-4.0} {
+        \node[stage] (r\r) at (0,\y) {round \r};
+        \node[ks] (pc\r) at (4.3,\y) {permuted choice 2};
+        \node[op=blue] (rot\r) at (8.6,\y) {rotate left};
+        \draw[flow] (rot\r) -- node[note, above] {56} (pc\r);
+        \draw[flow] (pc\r) -- node[lbl, above] {$K_{\r}$} (r\r);
+    }
+    \node[stage] (sw) at (0,-5.1) {32-bit swap};
+    \node[stage] (ipi) at (3.9,-5.1) {IP$^{-1}$};
+    \node[data] (ct) at (7.4,-5.1) {ciphertext};
+    % key schedule
+    \node[data=orange] (key) at (12.2,0) {key};
+    \node[ks] (pc1) at (8.6,0) {permuted choice 1};
+    \draw[flow] (pt) -- node[note, above] {64} (ip);
+    \draw[flow] (ip) -- (r1);
+    \draw[flow] (r1) -- (r2);
+    \draw[flow] (r2) -- node[lbl, fill=white, inner ysep=2.5pt] {$\vdots$} (r16);
+    \draw[flow] (r16) -- (sw);
+    \draw[flow] (sw) -- (ipi);
+    \draw[flow] (ipi) -- node[note, above] {64} (ct);
+    \draw[flow] (key) -- node[note, above] {64} (pc1);
+    \draw[flow] (pc1) -- node[note, right] {$C_0, D_0$} (rot1);
+    \draw[flow] (rot1) -- node[note, right] {$C_1, D_1$} (rot2);
+    \draw[flow] (rot2) -- node[lbl, fill=white, inner ysep=2.5pt] {$\vdots$} (rot16);
+\end{tikzpicture}
+\caption{The structure of DES. The data path (left) applies IP, sixteen Feistel rounds, the swap of the two halves and IP$^{-1}$; the key schedule (right) drops the parity bits, then for every round rotates the two 28-bit halves and selects the 48-bit round key $K_i$. Numbers are widths in bits.}
+\label{fig:des}
+\end{figure}
+
 \begin{enumerate}
     \item \textbf{Initial permutation} (IP)\acro[IP (DES)]{IP}{Initial Permutation} of the 64-bit plaintext block. The tables are public (e.g.\ the first output bit is input bit 58); IP adds no security, it only rearranges bits.
     \item \term[key schedule]{Key schedule.} \emph{Permuted choice 1} drops the 8 parity bits (64 $\to$ 56) and splits the key into two 28-bit halves $C_0, D_0$. For each round $i$, both halves are rotated left by 1 or 2 positions and \emph{permuted choice 2} selects 48 bits: the round key $K_i$.\index{round key|idxmain}
@@ -484,8 +547,43 @@ Dan suspects that $P_2 = \texttt{Kimberly} = \texttt{4b 69 6d 62 65 72 6c 79}$ (
 \[
     P^{*} = G \xor C_1 \xor R = \texttt{58 62 72 f3 74 ff d7 4f}.
 \]
-Bob's software computes $E_K(P^{*} \xor R) = E_K(G \xor C_1 \xor R \xor R) = E_K(G \xor C_1)$, because XORing $R$ twice cancels it. If the guess is right, $G \xor C_1 = P_2 \xor C_1$ and the output is exactly $C_2 = \texttt{f3 3c 02 a7\dots}$; otherwise it is unrelated. Dan never learns the key, but he can \emph{confirm} guesses about secret plaintext. (The numbers can be reproduced: the slides use the 8-byte DES key \texttt{password} and the IV \texttt{01 23 45 67 89 ab cd ef}.)
+Bob's software computes $E_K(P^{*} \xor R) = E_K(G \xor C_1 \xor R \xor R) = E_K(G \xor C_1)$, because XORing $R$ twice cancels it. If the guess is right, $G \xor C_1 = P_2 \xor C_1$ and the output is exactly $C_2 = \texttt{f3 3c 02 a7\dots}$; otherwise it is unrelated. Dan never learns the key, but he can \emph{confirm} guesses about secret plaintext (\cref{fig:beast}). (The numbers can be reproduced: the slides use the 8-byte DES key \texttt{password} and the IV \texttt{01 23 45 67 89 ab cd ef}.)
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    % Bob's second block
+    \node[heading] at (0,0.8) {block 2 of Bob's message};
+    \node[data] (p2) at (0,0) {$P_2$ (secret)};
+    \node[data] (c1) at (-1.9,-1) {$C_1$};
+    \node[xor] (x1) at (0,-1) {};
+    \node[op] (e1) at (0,-2.1) {$E_K$};
+    \node[data] (c2) at (0,-3.2) {$C_2$};
+    \draw[flow] (p2) -- (x1);
+    \draw[flow] (c1) -- (x1);
+    \draw[flow] (x1) -- node[note, right] {$P_2 \xor C_1$} (e1);
+    \draw[flow] (e1) -- (c2);
+    % the block Dan injects
+    \node[heading] at (7.4,0.8) {the block Dan injects};
+    \node[data=red] (ps) at (7.4,0) {$P^{*} = G \xor C_1 \xor R$};
+    \node[data=muted] (r) at (5.2,-1) {$R$ (known)};
+    \node[xor] (x2) at (7.4,-1) {};
+    \node[op] (e2) at (7.4,-2.1) {$E_K$};
+    \node[data] (o) at (7.4,-3.2) {$E_K(G \xor C_1)$};
+    \draw[flow bad] (ps) -- (x2);
+    \draw[flow] (r) -- (x2);
+    \draw[flow] (x2) -- node[note, right] {$G \xor C_1$} (e2);
+    \draw[flow] (e2) -- (o);
+    % the comparison
+    \node[op=orange, minimum width=15mm] (eq) at (3.6,-3.2) {equal?};
+    \draw[flow] (c2) -- (eq);
+    \draw[flow] (o) -- (eq);
+    \node[lbl, below=2pt of eq] {yes if and only if $G = P_2$};
+\end{tikzpicture}
+\caption{The BEAST check. $R$ cancels out inside Dan's block, so the block cipher receives $G \xor C_1$; its output equals the intercepted $C_2$ exactly when the guess $G$ is the secret block $P_2$. The key is never needed.}
+\label{fig:beast}
+\end{figure}
 
 Beyond the slides. In the real attack the party that encrypts the injected blocks is the victim's browser, driven by the attacker's JavaScript, and the secret is a session cookie. Guessing a whole block at once would be hopeless ($2^{64}$ candidates for 8 unknown bytes), so the attacker pads the request until a block holds known bytes plus \emph{one} unknown byte of the cookie: at most 256 guesses reveal it, then the boundary is moved by one byte and the next byte is attacked.
 
@@ -503,11 +601,59 @@ $s$ can be 1, 8, or the whole block (128 for AES). Only the encryption function 
 
 \subsubsection{Output Feedback (OFB)}
 
-Similar to CFB, but the feedback is the previous \emph{cipher output}, not the ciphertext, and full blocks are used:\acro{OFB}{Output Feedback}
+Similar to CFB, but the feedback is the previous \emph{cipher output}, not the ciphertext (\cref{fig:cfb-ofb}), and full blocks are used:\acro{OFB}{Output Feedback}
 \[
     O_0 = \text{nonce}, \qquad O_i = E_K(O_{i-1}), \qquad C_i = P_i \xor O_i.
 \]
 The keystream $O_1, O_2, \dots$ depends only on the key and the nonce, not on the data, so it can be \textbf{precomputed}, and a missing ciphertext block does not prevent decrypting the others. Computing $O_n$ still requires $n$ encryptions in sequence.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    % (a) CFB
+    \node[heading] at (1.6,0.85) {(a) CFB};
+    \node[data=muted] (r1) at (0,0) {IV};
+    \node[op=blue, minimum width=15mm] (sh) at (2.2,0) {shift-in};
+    \node[data=muted, minimum width=17mm] (r2) at (4.4,0) {$\text{register}_2$};
+    \foreach \i/\x in {1/0, 2/4.4} {
+        \node[op] (e\i) at (\x,-1) {$E_K$};
+        \node[op=blue, minimum width=14mm] (m\i) at (\x,-2) {$\mathrm{MSB}_s$};
+        \node[xor] (x\i) at (\x,-3) {};
+        \node[data] (p\i) at (\x-1.4,-3) {$P_{\i}$};
+        \node[data] (c\i) at (\x,-4) {$C_{\i}$};
+        \draw[flow] (r\i) -- (e\i);
+        \draw[flow] (e\i) -- (m\i);
+        \draw[flow] (m\i) -- (x\i);
+        \draw[flow] (p\i) -- (x\i);
+        \draw[flow] (x\i) -- (c\i);
+    }
+    \draw[flow] (r1) -- (sh);
+    \draw[flow] (sh) -- (r2);
+    \draw[flow] (c1.east) -| (sh.south);
+    \node[lbl] at (5.75,-2) {$\cdots$};
+    % (b) OFB
+    \begin{scope}[xshift=8.4cm]
+        \node[heading] at (1.6,0.85) {(b) OFB};
+        \node[data=muted] (n) at (0,0) {nonce};
+        \foreach \i/\x in {1/0, 2/4.4} {
+            \node[op] (f\i) at (\x,-1) {$E_K$};
+            \node[data] (o\i) at (\x,-2) {$O_{\i}$};
+            \node[xor] (y\i) at (\x,-3) {};
+            \node[data] (q\i) at (\x-1.4,-3) {$P_{\i}$};
+            \node[data] (d\i) at (\x,-4) {$C_{\i}$};
+            \draw[flow] (f\i) -- (o\i);
+            \draw[flow] (o\i) -- (y\i);
+            \draw[flow] (q\i) -- (y\i);
+            \draw[flow] (y\i) -- (d\i);
+        }
+        \draw[flow] (n) -- (f1);
+        \draw[flow] (o1.east) -- ++(0.9,0) |- (f2.west);
+        \node[lbl] at (5.5,-2) {$\cdots$};
+    \end{scope}
+\end{tikzpicture}
+\caption{Encryption in CFB and OFB. In CFB the register starts as the IV, and each ciphertext segment $C_i$ is shifted into it before the next encryption. In OFB the feedback is the cipher output $O_i$ itself, so the keystream never depends on the data.}
+\label{fig:cfb-ofb}
+\end{figure}
 
 \subsubsection{Counter (CTR)}
 
