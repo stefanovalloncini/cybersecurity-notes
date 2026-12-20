@@ -8,7 +8,29 @@
 
 The lecture of 4 December opened the second big part of the module: the network layer, with IPv4 and its forwarding first. The lecturer assumed that many students already knew something about it, but warned that in his experience this topic is surrounded by \enquote{mythological theory}, with little clear understanding of how the system actually works; and security issues depend precisely on that detailed behaviour.
 
-The Internet architecture puts \textbf{IP} at the network layer (layer 3), with \textbf{ICMP} beside it for control and \textbf{ARP} between it and the link layer; above it, the transport protocols \textbf{TCP} and \textbf{UDP} (layer 4) and the applications (e-mail, FTP, Telnet, web, \dots). The link and physical layers are not specified by the Internet architecture: IP runs over Ethernet, Wi-Fi, and anything else.
+The Internet architecture puts \textbf{IP} at the network layer (layer 3), with \textbf{ICMP} beside it for control and \textbf{ARP} between it and the link layer; above it, the transport protocols \textbf{TCP} and \textbf{UDP} (layer 4) and the applications (e-mail, FTP, Telnet, web, \dots). The link and physical layers are not specified by the Internet architecture: IP runs over Ethernet, Wi-Fi, and anything else (\cref{fig:net-ip-arch}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    pr/.style={field=#1, minimum height=5.6mm, font=\footnotesize, anchor=south west},
+    row/.style={lbl, anchor=east}]
+    \foreach \x/\t in {0/e-mail, 1.6/FTP, 3.2/Telnet, 4.8/web, 6.4/\dots} \node[pr=l7, minimum width=1.6cm] at (\x,2.24) {\t};
+    \node[pr=l4, minimum width=4cm] at (0,1.68) {TCP};
+    \node[pr=l4, minimum width=4cm] at (4,1.68) {UDP};
+    \node[pr=l3, minimum width=6cm] at (0,1.12) {IP};
+    \node[pr=l3, minimum width=2cm] at (6,1.12) {ICMP};
+    \node[pr=l3, minimum width=2cm] at (4,0.56) {ARP};
+    \foreach \x/\t in {0/Ethernet, 2.6667/Wi-Fi, 5.3333/\dots} \node[pr=l2, minimum width=2.6667cm] at (\x,0) {\t};
+    \node[row] at (-0.15,2.52) {applications};
+    \node[row] at (-0.15,1.96) {transport (layer 4)};
+    \node[row] at (-0.15,1.4) {network (layer 3)};
+    \node[row] at (-0.15,0.28) {link and physical};
+    \node[note, anchor=west, align=left] at (8.15,0.28) {not specified by the\\Internet architecture};
+\end{tikzpicture}
+\caption{The protocols of the Internet architecture. The link technologies below IP are not part of it.}
+\label{fig:net-ip-arch}
+\end{figure}
 
 \begin{definition}[IPv4, RFC 791]
 The Internet Protocol, version 4:\acro[IP (protocol)]{IP}{Internet Protocol}\index{IPv4|idxmain}

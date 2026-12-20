@@ -116,8 +116,44 @@ The goal of the network is to allow communication
 \end{itemize}
 
 \begin{definition}[End-to-end channel and path]
-The \term{end-to-end channel} is the communication channel that lets the source reach the destination, built by joining sub-channels on the various links. It follows an \term{end-to-end path} through the network devices. The path is the geometric description (Bologna, then Florence, then Naples); the channel is the logical carrier of the information over that path.
+The \term{end-to-end channel} is the communication channel that lets the source reach the destination, built by joining sub-channels on the various links. It follows an \term{end-to-end path} through the network devices. The path is the geometric description (Bologna, then Florence, then Naples); the channel is the logical carrier of the information over that path (\cref{fig:net-path-channel}).
 \end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    nd/.style={block, minimum width=12mm, minimum height=12mm},
+    tm/.style={host=plain, minimum width=17mm},
+    sub/.style={line width=0.5pt, draw=themegray},
+    hot/.style={line width=1.4pt, draw=themeorange!85!black, line cap=round}]
+    \node[tm] (src) at (-2.6,0) {source};
+    \node[nd] (bo) at (0,0) {};
+    \node[nd] (fi) at (4.6,0) {};
+    \node[nd] (na) at (9.2,0) {};
+    \node[tm] (dst) at (11.8,0) {destination};
+    \foreach \n/\t in {bo/Bologna, fi/Florence, na/Naples} \node[lbl, font=\footnotesize\bfseries, anchor=north] at (\n |- 0,-0.66) {\t};
+    % the two links between nodes: each a bundle of four sub-channels
+    \foreach \a/\b in {bo/fi, fi/na} {
+        \begin{scope}[on background layer]
+            \filldraw[tone=muted, line width=0.5pt, rounded corners=2pt]
+                ($(\a.east)+(0,0.42)$) rectangle ($(\b.west)+(0,-0.42)$);
+        \end{scope}
+        \foreach \y in {0.27,0.09,-0.09,-0.27} \draw[sub] ($(\a.east)+(0,\y)$) -- ($(\b.west)+(0,\y)$);
+    }
+    \draw[link] (src) -- (bo);
+    \draw[link] (na) -- (dst);
+    % the end-to-end channel: one sub-channel per link, joined inside the nodes
+    \draw[hot] (src.east) -- (bo.west) .. controls +(0.35,0) and +(-0.35,0) .. ($(bo.east)+(0,0.09)$)
+        -- ($(fi.west)+(0,0.09)$) .. controls +(0.35,0) and +(-0.35,0) .. ($(fi.east)+(0,-0.27)$)
+        -- ($(na.west)+(0,-0.27)$) .. controls +(0.35,0) and +(-0.35,0) .. (na.east) -- (dst.west);
+    % labels
+    \draw[brace] ($(bo.north west)+(0,0.12)$) -- node[lbl, above=4pt] {end-to-end path: Bologna, then Florence, then Naples} ($(na.north east)+(0,0.12)$);
+    \node[note, anchor=north] at ($(bo.east)!0.5!(fi.west)+(0,-1.15)$) {a link multiplexes\\several channels};
+    \node[lbl, anchor=north] at ($(fi.east)!0.5!(na.west)+(0,-1.15)$) {end-to-end channel: one sub-channel\\per link, joined in the nodes};
+\end{tikzpicture}
+\caption{The end-to-end path is the sequence of nodes and links crossed; the end-to-end channel is what runs along it (highlighted). Each link between nodes carries several channels at once, and every node joins the sub-channel used on one link to the sub-channel used on the next.}
+\label{fig:net-path-channel}
+\end{figure}
 
 The lecturer's analogy: to go from Bologna to Modena, the path is essentially a straight line along the Via Emilia; but the channel is not unique, since you can drive on the Via Emilia, take the motorway, or the train, each with its own multiplexing logic, performance, and cost. Building an end-to-end channel raises several questions: who chooses the path (the caller, the callee, both, a third party, or the infrastructure manager regardless of what the users want), which resources are dedicated to it and how, which channels are connected to create it, and who actually sets it up. The answers are \emph{conventions}: what looks like a simple action (\enquote{I call my friend}) hides many choices that could, one day, be made differently.
 

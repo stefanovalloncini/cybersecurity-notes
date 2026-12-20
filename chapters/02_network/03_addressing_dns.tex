@@ -118,7 +118,7 @@ The lecturer compared it to the phone: as children we knew 20 or 30 numbers by h
 
 \subsection{Port numbers}
 
-Port numbers for servers are fixed by a public, essentially static \enquote{phone book}, maintained by the \textbf{IANA} (Internet Assigned Numbers Authority),\acro{IANA}{Internet Assigned Numbers Authority} which manages the numbering spaces of the Internet. The ranges are defined in RFC 6335:
+Port numbers for servers are fixed by a public, essentially static \enquote{phone book}, maintained by the \textbf{IANA} (Internet Assigned Numbers Authority),\acro{IANA}{Internet Assigned Numbers Authority} which manages the numbering spaces of the Internet. The ranges are defined in RFC 6335 (\cref{fig:net-port-ranges}):
 \begin{itemize}
     \item \term[well-known port]{system ports} (well-known ports), 0--1023, assigned by IANA via IETF review or IESG approval;
     \item \term[registered port]{user ports} (registered ports), 1024--49151, assigned by IANA via expert review;
@@ -156,6 +156,29 @@ Port & Transport & Protocol & Service \\
 \begin{warning}[A non-standard port hides nothing]
 Beyond the slides. On an unusual port a server is out of the way of ordinary clients, not of attackers. A port scan\index{port scan} tries all 65536 ports of a host in a few minutes at most, and Internet-wide scanners probe the whole IPv4 address space all the time. Moving a service to an unusual port (SSH away from 22, say) reduces the noise in the logs; it does not protect the service.
 \end{warning}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    rg/.style={field=#1, minimum height=8mm, anchor=west},
+    row/.style={lbl, anchor=east, align=right}]
+    % x = port / 65536 * 13 cm: 1024 -> 0.203, 32768 -> 6.5, 49152 -> 9.75, 61000 -> 12.1
+    \node[row] at (-0.2,0) {IANA ranges\\(RFC 6335)};
+    \node[rg=strong, minimum width=0.203cm, minimum height=11mm] (sys) at (0,0) {};
+    \node[rg=blue, minimum width=9.547cm, minimum height=11mm] at (0.203,0) {user (registered) ports\\1024--49151};
+    \node[rg=muted, minimum width=3.25cm, minimum height=11mm] at (9.75,0) {dynamic and/or\\private ports\\49152--65535};
+    \draw[wire] (sys.north) |- ++(0.35,0.35) node[lbl, anchor=west] {system (well-known) ports, 0--1023};
+    \node[row] at (-0.2,-1.3) {Linux default};
+    \node[rg=violet, minimum width=5.6cm] at (6.5,-1.3) {32768--60999};
+    \node[row] at (-0.2,-2.3) {Windows\\(since Vista)};
+    \node[rg=violet, minimum width=3.25cm] at (9.75,-2.3) {49152--65535};
+    \foreach \x in {6.5,9.75} \draw[lifeline] (\x,-0.55) -- (\x,-0.9);
+    \draw[lifeline] (9.75,-1.7) -- (9.75,-1.9);
+    \node[note, anchor=north] at (6.5,-2.8) {port numbers on a linear scale, 0 to 65535};
+\end{tikzpicture}
+\caption{The three port ranges of RFC 6335 and the ephemeral ports actually chosen by two operating systems. Windows follows the RFC; the Linux default starts inside the registered range.}
+\label{fig:net-port-ranges}
+\end{figure}
 
 \subsection{The Domain Name System}
 
@@ -291,7 +314,7 @@ In class this trick was called \enquote{DNS hijacking}; its usual name is \term{
 
 \subsection{A real capture}
 
-At the end of the second hour the lecturer opened in Wireshark\idxcmd{Wireshark} an old capture (made years ago, when traffic was still \enquote{clean} enough for teaching) of a client loading a web page:
+At the end of the second hour the lecturer opened in Wireshark\idxcmd{Wireshark} an old capture (made years ago, when traffic was still \enquote{clean} enough for teaching) of a client loading a web page (\cref{fig:net-capture}):
 \begin{enumerate}
     \item The first packet goes from the client \texttt{192.168.10.199}, source port 1057, to \texttt{137.204.59.1}, port 53: a DNS \emph{query}. The client is the source of the first packet, as expected, but the destination is not yet the web server: it is the DNS server that somebody configured by hand on the client.
     \item The reply comes from \texttt{137.204.59.1:53} to \texttt{192.168.10.199:1057}. It repeats the question, and the answer says that the requested name is an \term[CNAME record]{alias} (a CNAME) for another name, which corresponds to \texttt{137.204.57.85}. Aliases let an administrator move the web server elsewhere without changing the published name.
@@ -300,6 +323,27 @@ At the end of the second hour the lecturer opened in Wireshark\idxcmd{Wireshark}
 On the new source port, the lecturer remarked that he could have used 1057 again, but that it is better to change. In fact nobody chose: the operating system took the next free ephemeral port, and 1057 would not even have clashed, since the DNS query was UDP and the connection is TCP, two separate port spaces.
 
 Wireshark shows the layering directly: for each packet the bits, then the layer-2 addresses, the layer-3 addresses and signalling, the layer-4 signalling, and finally the data. Repeating the experiment a few seconds later, the two DNS packets would no longer appear, because the answer would be cached: the client asks its resolver, which answers locally. This dynamic, resolve then connect, is the same in every client-server exchange.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[ad/.style={lbl, font=\footnotesize\ttfamily, inner sep=1pt}]
+    \node[party] (c) at (0,0)  {Client};
+    \node[party] (d) at (6,0)  {DNS server};
+    \node[party] (w) at (12,0) {Web server};
+    \node[ad, below=1pt of c] (ca) {192.168.10.199};
+    \node[ad, below=1pt of d] (da) {137.204.59.1};
+    \node[ad, below=1pt of w] (wa) {137.204.57.85};
+    \foreach \n in {ca, da, wa} \draw[lifeline] (\n.south) -- (\n |- 0,-5.0);
+    \draw[msg] (0,-1.3) -- node[lbl, above] {(1) DNS query, UDP} node[note, below] {port 1057 $\to$ port 53} (6,-1.3);
+    \draw[msg] (6,-2.5) -- node[lbl, above] {(2) answer: an alias (CNAME)} node[note, below] {for another name,\\with address {\upshape\ttfamily 137.204.57.85}} (0,-2.5);
+    \draw[msg] (0,-3.85) -- node[lbl, above, pos=0.75] {(3) TCP connection} node[note, below, pos=0.75] {port 1058 $\to$ port 80} (12,-3.85);
+    \draw[msg, <->] (0,-4.75) -- node[lbl on, pos=0.75] {all later packets} (12,-4.75);
+    \draw[brace mirror] (-1.2,-1.05) -- node[note, left=4pt] {resolve} (-1.2,-3.15);
+    \draw[brace mirror] (-1.2,-3.55) -- node[note, left=4pt] {connect} (-1.2,-4.95);
+\end{tikzpicture}
+\caption{The capture shown in class: the client first asks the DNS server configured on it for the web server's address, then opens a TCP connection to port 80 of that address. Loaded again a few seconds later, the page would need only the connection: the answer of the DNS server is in the cache.}
+\label{fig:net-capture}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}

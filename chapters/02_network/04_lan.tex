@@ -24,7 +24,31 @@ Other technologies are used locally but are not general-purpose LANs: Bluetooth 
 
 Ethernet was born at Xerox PARC in 1973 (published in 1976).\index{Ethernet|idxmain} A consortium of Digital Equipment Corporation, Intel and Xerox published the DIX Ethernet standard in 1980, which became IEEE~802.3\index{IEEE 802.3} in 1983. It was originally a \term{shared bus} with a collision management protocol, CSMA/CD.
 
-\paragraph{CSMA/CD.} The slides only name it. Beyond the slides, how it works: on a shared cable one station at a time can transmit, and nobody hands out the turns. With \emph{Carrier Sense Multiple Access with Collision Detection}\acro{CSMA/CD}{Carrier Sense Multiple Access with Collision Detection} a station listens first and transmits only when the cable is silent. Two stations may still start at almost the same instant: their signals overlap and both frames are lost, a \term{collision}. A station keeps listening while it transmits, so it notices the collision, stops, and tries again after a random wait, drawn from a range that doubles at every new collision of the same frame. The stations whose transmissions can collide form a \term{collision domain}: on a bus, all of them. Detection only works if the sender is still transmitting when the collision comes back from the far end of the cable, so a frame must last at least one round trip of the largest allowed network: this is where the minimum frame size of 64 bytes (512 bits) comes from. On today's full-duplex links between a card and a switch there is nothing to collide with, and CSMA/CD is switched off.
+\paragraph{CSMA/CD.} The slides only name it. Beyond the slides, how it works: on a shared cable one station at a time can transmit, and nobody hands out the turns. With \emph{Carrier Sense Multiple Access with Collision Detection}\acro{CSMA/CD}{Carrier Sense Multiple Access with Collision Detection} a station listens first and transmits only when the cable is silent. Two stations may still start at almost the same instant: their signals overlap and both frames are lost, a \term{collision}. A station keeps listening while it transmits, so it notices the collision, stops, and tries again after a random wait, drawn from a range that doubles at every new collision of the same frame. The stations whose transmissions can collide form a \term{collision domain}: on a bus, all of them. Detection only works if the sender is still transmitting when the collision comes back from the far end of the cable, so a frame must last at least one round trip of the largest allowed network: this is where the minimum frame size of 64 bytes (512 bits) comes from (\cref{fig:net-csma-cd}). On today's full-duplex links between a card and a switch there is nothing to collide with, and CSMA/CD is switched off.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[y=0.68cm, tx/.style={tone=#1, line width=0.5pt}]
+    % space across, time downwards; one-way propagation from A to B = 1.6
+    \node[host] (a) at (0,0.8) {A};
+    \node[host] (b) at (6,0.8) {B};
+    \draw[bus] (a.east) -- node[note, above] {the shared cable} (b.west);
+    \foreach \n in {a, b} \draw[lifeline] (\n.south) -- (\n |- 0,-4.4);
+    % transmissions
+    \draw[tx=blue] (-0.1,-0.5) rectangle (0.1,-3.95);
+    \draw[tx=violet] (5.9,-2.0) rectangle (6.1,-2.3);
+    % signal fronts
+    \draw[flow] (0.1,-0.53) -- node[lbl, sloped, above, pos=0.45] {A's first bit} (5.9,-2.08);
+    \draw[flow] (5.9,-2.03) -- node[lbl, sloped, below, pos=0.5] {B's first bit} (0.1,-3.58);
+    \node[lbl, anchor=west, align=left] at (6.2,-2.12) {B hears silence and starts:\\the two frames collide};
+    \node[lbl, anchor=north west] at (0.25,-3.62) {A still transmits: collision detected};
+    \node[lbl, anchor=south west] at (0.15,-0.5) {A starts};
+    \draw[brace mirror] (-0.3,-0.5) -- node[lbl, left=5pt, align=right] {round trip of\\the cable: a frame\\must last at least\\this long} (-0.3,-3.6);
+    \draw[flow, draw=themegray] (10.9,-0.5) -- node[note, pos=1, below] {time} (10.9,-1.9);
+\end{tikzpicture}
+\caption{Why Ethernet frames have a minimum size. B transmits because A's signal has not reached it yet; A detects the collision only if it is still transmitting one round trip after it started.}
+\label{fig:net-csma-cd}
+\end{figure}
 
 \paragraph{From coaxial cable to twisted pair.} The historical cabling types, all at 10\,Mbit/s, show how the network card became integrated. (Beyond the slides, the names read: 10\,Mbit/s, \emph{baseband} signalling, then the maximum segment length in hundreds of metres, 500 and about 200, or T for twisted pair.)
 \begin{itemize}
@@ -135,9 +159,42 @@ In class this was described as \enquote{hacking} the card. Beyond the slides: no
 Modern LANs have a central box, a network node built on purpose, with a cable from each computer's card. At first the box mimicked the old shared cable: whatever entered one port went out of all the others, so that broadcasting was preserved.
 \begin{itemize}
     \item A \term{hub} emulates a bus: all its ports are a single collision domain, and the throughput is shared, equal to the speed of a single port. With 10\,Mbit/s links the hub handles 10\,Mbit/s in total: one communication at a time.
-    \item A \term{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}. Beyond the slides: the figures assume one-way, half-duplex exchanges. Switch ports normally work in full duplex, so each pair can send in both directions at once, and the same four ports can carry up to 40\,Mbit/s in and 40\,Mbit/s out.
+    \item A \term{switch} forwards each frame based on its MAC destination address, only to the port where that station is: one collision domain per port, and a throughput much larger than a single port. With four stations, two communications can run at the same time (top left to bottom right and top right to bottom left, \cref{fig:net-hub-switch}), so a 4-port 10\,Mbit/s switch must handle 20\,Mbit/s in and 20\,Mbit/s out (the slides' Fast Ethernet example: 100\,Mbit/s for the hub, 200\,Mbit/s for the switch). It is still \emph{one broadcast domain}. Beyond the slides: the figures assume one-way, half-duplex exchanges. Switch ports normally work in full duplex, so each pair can send in both directions at once, and the same four ports can carry up to 40\,Mbit/s in and 40\,Mbit/s out.
 \end{itemize}
 Once people accepted that a LAN needs a box, the question was: why keep broadcasting everything just because it was so before? The move from hubs to switches, in the late 1990s, required switches to read MAC addresses and made LANs much faster. The lecturer considers it one of the real reasons for Ethernet's lasting success: had it stayed bound to the hub, something else would have replaced it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[act/.style={flow, shorten >=1pt, shorten <=1pt}]
+    \foreach \dx/\t/\c in {0/Hub/hub, 7.6/Switch/switch} {
+        \begin{scope}[xshift=\dx cm]
+            \node[heading] at (0,1.85) {\t};
+            \node[switch] (n) at (0,0) {\c};
+            \node[host] (A) at (-2.4,1.05) {A};
+            \node[host] (B) at (2.4,1.05) {B};
+            \node[host] (C) at (-2.4,-1.05) {C};
+            \node[host] (D) at (2.4,-1.05) {D};
+            \begin{scope}[on background layer]
+                \node[zone, fit=(A) (B) (C) (D) (n)] {};
+            \end{scope}
+        \end{scope}
+    }
+    % hub: what A sends goes out of every other port
+    \draw[act] (-2.4,0.75) -- (-0.4,0.3);
+    \foreach \x/\y/\u/\v in {0.4/0.3/2.4/0.75, -0.4/-0.3/-2.4/-0.75, 0.4/-0.3/2.4/-0.75} \draw[act] (\x,\y) -- (\u,\v);
+    \node[lbl, anchor=north] at (0,-1.75) {one collision domain: one frame at a time\\10\,Mbit/s in total};
+    % switch: A to D and B to C at the same time
+    \begin{scope}[xshift=7.6cm]
+        \draw[act] (-2.4,0.75) -- (-0.4,0.3);
+        \draw[act] (2.4,0.75) -- (0.4,0.3);
+        \draw[act] (0.4,-0.3) -- node[note, sloped, above, pos=0.6] {from A} (2.4,-0.75);
+        \draw[act] (-0.4,-0.3) -- node[note, sloped, above, pos=0.6] {from B} (-2.4,-0.75);
+        \node[lbl, anchor=north] at (0,-1.75) {one collision domain per port\\20\,Mbit/s in and 20\,Mbit/s out};
+    \end{scope}
+\end{tikzpicture}
+\caption{A hub and a switch with 10\,Mbit/s ports. The hub repeats each frame on every other port; the switch sends it only to the port of its destination, so A can send to D while B sends to C. Each shaded area is one broadcast domain.}
+\label{fig:net-hub-switch}
+\end{figure}
 
 \subsection{The learning switch}
 
@@ -214,12 +271,54 @@ The second lesson concerns the broadcast domain. All ports of a switch, and ther
 
 \subsection{Wi-Fi}
 
-Written from the slides. IEEE 802.11\index{IEEE 802.11|idxmain} networks are organised in \term[service set]{service sets}:
+Written from the slides. IEEE 802.11\index{IEEE 802.11|idxmain} networks are organised in \term[service set]{service sets} (\cref{fig:net-wifi-sets}):
 \begin{itemize}
     \item \textbf{infrastructure BSS} (Basic Service Set)\acro{BSS}{Basic Service Set}: stations communicate through an \textbf{access point} (AP),\acro{AP}{Access Point} which all of them must \enquote{see};
     \item \textbf{independent BSS} (IBSS, ad hoc)\acro{IBSS}{Independent Basic Service Set}: stations talk peer to peer, which requires direct visibility;
     \item \textbf{ESS} (Extended Service Set)\acro{ESS}{Extended Service Set}: several BSSs whose APs are joined by a \term{distribution system} (wired, or a \emph{wireless} distribution system), forming a single extended LAN.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    sta/.style={host, minimum width=6mm, minimum height=4mm},
+    ap/.style={switch, minimum width=9mm},
+    radio/.style={link, dashed, line width=0.6pt},
+    cell/.style={tone=muted, draw opacity=0.45, line width=0.4pt},
+    hd/.style={heading, anchor=base}]
+    % infrastructure BSS
+    \begin{scope}
+        \node[hd] at (0,2.65) {Infrastructure BSS};
+        \filldraw[cell] (0,0) circle (1.65);
+        \node[ap] (ap) at (0,0) {AP};
+        \foreach \a in {90,205,335} {\node[sta] (s\a) at (\a:1.25) {}; \draw[radio] (ap) -- (s\a);}
+        \node[note, anchor=north] at (0,-1.85) {every station must see the AP};
+    \end{scope}
+    % independent BSS
+    \begin{scope}[xshift=4.4cm]
+        \node[hd] at (0,2.65) {Independent BSS (ad hoc)};
+        \filldraw[cell] (0,0) circle (1.65);
+        \foreach \a in {90,210,330} \node[sta] (s\a) at (\a:1.1) {};
+        \draw[radio] (s90) -- (s210) -- (s330) -- (s90);
+        \node[note, anchor=north] at (0,-1.85) {stations must see each other};
+    \end{scope}
+    % ESS
+    \begin{scope}[xshift=8.8cm]
+        \node[hd] at (1.85,2.65) {ESS};
+        \foreach \x/\n in {0/1, 3.7/2} {
+            \filldraw[cell] (\x,0) circle (1.65);
+            \node[ap] (ap\n) at (\x,0) {AP};
+            \foreach \a in {205,335} {\node[sta] (s\n\a) at ($(\x,0)+(\a:1.25)$) {}; \draw[radio] (ap\n) -- (s\n\a);}
+        }
+        \draw[bus] (0,2.0) -- node[lbl, above] {distribution system} (3.7,2.0);
+        \draw[link] (ap1) -- (0,2.0);
+        \draw[link] (ap2) -- (3.7,2.0);
+        \node[note, anchor=north] at (1.85,-1.85) {two BSSs, one extended LAN};
+    \end{scope}
+\end{tikzpicture}
+\caption{The three kinds of 802.11 service set (small boxes are stations, dashed lines radio links; each grey disc marks a BSS). In a BSS all traffic goes through the access point; in an IBSS stations talk directly; in an ESS the access points are joined by a distribution system, here a wired one.}
+\label{fig:net-wifi-sets}
+\end{figure}
 
 An 802.11 frame has up to four address fields, whose meaning depends on the \emph{To DS} and \emph{From DS} flags. On a radio link the transmitter and receiver of a frame are not necessarily its source and destination, hence the extra addresses (\cref{tab:net-wifi-addr}).
 

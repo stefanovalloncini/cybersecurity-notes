@@ -21,7 +21,35 @@ Redundant links between switches improve reliability, but create \term[switching
     \item MAC tables become unstable, since the same source address is seen on different ports (\term{MAC flapping});
     \item hosts receive duplicated frames.
 \end{itemize}
-With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW1, which floods it on both links; SW2 floods each copy back on the other link, and the two copies keep circling in opposite directions, delivering a new copy to B at every turn.
+With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW1, which floods it on both links; SW2 floods each copy back on the other link, and the two copies keep circling in opposite directions, delivering a new copy to B at every turn (\cref{fig:net-loop}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[lp/.style={flow, rounded corners=3pt}, ln/.style={link, line width=1.8pt}]
+    \node[switch] (s1) at (0,0) {SW1};
+    \node[switch] (s2) at (6,0) {SW2};
+    \node[host] (a) at (-3.2,0) {A};
+    \node[host] (b) at (9.4,0) {B};
+    % the two links between the switches
+    \draw[ln] (0,0.3) -- (0,1.2) -- (6,1.2) -- (6,0.3);
+    \draw[ln] (0,-0.3) -- (0,-1.2) -- (6,-1.2) -- (6,-0.3);
+    % copy 1 goes round clockwise, outside the links; copy 2 anticlockwise, inside
+    \draw[lp] (-0.25,0.3) -- (-0.25,1.5) -- (3,1.5);
+    \draw[lp] (3,1.5) -- (6.25,1.5) -- (6.25,0.3);
+    \draw[lp] (6.25,-0.3) -- (6.25,-1.5) -- (3,-1.5);
+    \draw[lp] (3,-1.5) -- (-0.25,-1.5) -- (-0.25,-0.3);
+    \draw[lp] (5.75,0.3) -- (5.75,0.9) -- (3,0.9);
+    \draw[lp] (3,0.9) -- (0.25,0.9) -- (0.25,0.3);
+    \draw[lp] (0.25,-0.3) -- (0.25,-0.9) -- (3,-0.9);
+    \draw[lp] (3,-0.9) -- (5.75,-0.9) -- (5.75,-0.3);
+    \node[lbl, above] at (3,1.5) {copy 1};
+    \node[lbl, below] at (3,0.9) {copy 2};
+    \draw[flow] (a) -- node[lbl, above] {broadcast} (s1);
+    \draw[flow] (s2) -- node[note, below=1pt] {a new copy\\at every turn} (b);
+\end{tikzpicture}
+\caption{A loop of two links between two switches. Each switch floods every copy of A's broadcast on the other link, so the two copies circle in opposite directions for ever: nothing in an Ethernet frame limits its lifetime.}
+\label{fig:net-loop}
+\end{figure}
 
 In the lab a student asked whether a frame, having no time to live, could go round for ever. Cerroni's answer: frames stay local, exchanged between the two interfaces of one stretch of the path; in a mesh of switches the spanning tree is built precisely to avoid loops, and rather than circling for ever, a broadcast would be multiplied for ever, since every switch replicates it.
 
@@ -72,7 +100,45 @@ With a single broadcast domain, a broadcast sent by one computer reaches all the
     \item \textbf{security}: broadcasts can be used to discover the network topology and to attack the network itself (\cref{sec:net-lan}).
 \end{itemize}
 
-\paragraph{The floors example.} In the lab Cerroni made the problem concrete. A building has three floors, each with a switch collecting the cables of all its wall sockets (the racks with all the cables, like the one just outside the lab's door), and the three switches are connected together and to a router with a firewall. This is one broadcast domain, typically one IP network (say a /22): any host reaches any other directly, without a router, and if somebody plugs a laptop with malware into the conference room, it can spread everywhere. Connecting each switch to a different port of the router instead keeps the three floors as three LANs, because a router does not extend the broadcast domain (if routers did, a broadcast could flood the whole Internet). The /22 must then be split into three networks, say two /24 and one /23, and the hosts renumbered; in exchange the router's firewall can separate, for instance, the research and development floor, with the company's secrets, from the conference room that everybody can access. The problem is that this separation is physical: if some offices must change group, people must move floor, or new cables must be laid between floors, which is expensive and not always possible. Mobility is limited, and that is why VLANs are used.
+\paragraph{The floors example.} In the lab Cerroni made the problem concrete (\cref{fig:net-floors}). A building has three floors, each with a switch collecting the cables of all its wall sockets (the racks with all the cables, like the one just outside the lab's door), and the three switches are connected together and to a router with a firewall. This is one broadcast domain, typically one IP network (say a /22): any host reaches any other directly, without a router, and if somebody plugs a laptop with malware into the conference room, it can spread everywhere. Connecting each switch to a different port of the router instead keeps the three floors as three LANs, because a router does not extend the broadcast domain (if routers did, a broadcast could flood the whole Internet). The /22 must then be split into three networks, say two /24 and one /23, and the hosts renumbered; in exchange the router's firewall can separate, for instance, the research and development floor, with the company's secrets, from the conference room that everybody can access. The problem is that this separation is physical: if some offices must change group, people must move floor, or new cables must be laid between floors, which is expensive and not always possible. Mobility is limited, and that is why VLANs are used.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    pc/.style={host, minimum width=7mm, minimum height=4.5mm},
+    fl/.style={switch, minimum width=15mm},
+    hd/.style={heading, anchor=base},
+    nt/.style={note, anchor=base}]
+    \foreach \dx/\p in {0/a, 7.6/b} {
+        \begin{scope}[xshift=\dx cm]
+            \foreach \f/\y in {1/-1.5, 2/0, 3/1.5} {
+                \node[fl] (\p sw\f) at (0,\y) {floor \f};
+                \node[pc] (\p h\f a) at (-2.1,\y+0.3) {};
+                \node[pc] (\p h\f b) at (-2.1,\y-0.3) {};
+                \draw[link] (\p h\f a.east) -- (\p sw\f.west);
+                \draw[link] (\p h\f b.east) -- (\p sw\f.west);
+            }
+            \node[router] (\p r) at (2.5,0) {R};
+            \node[note, right=1pt of \p r, align=left] {router\\with firewall};
+        \end{scope}
+    }
+    % (a) the floor switches are connected together and to the router: one LAN
+    \draw[link] (asw1) -- (asw2) -- (asw3);
+    \draw[link] (asw2) -- (ar);
+    \begin{scope}[on background layer]
+        \node[zone, fit=(ah1b) (ah3a) (asw1) (asw3)] {};
+        \foreach \f in {1,2,3} \node[zone, inner sep=4pt, fit=(bh\f a) (bh\f b) (bsw\f)] {};
+    \end{scope}
+    % (b) each floor switch on its own router port: three LANs
+    \foreach \f in {1,2,3} \draw[link] (bsw\f) -- (br);
+    \node[hd] at (0.2,2.4) {(a) Floors connected together};
+    \node[hd] at (7.8,2.4) {(b) One router port per floor};
+    \node[nt] at (0.2,-2.6) {one broadcast domain, one IP network (a /22)};
+    \node[nt] at (7.8,-2.6) {three broadcast domains: two /24 and one /23};
+\end{tikzpicture}
+\caption{The floors example. (a) Switches connected to each other form a single LAN: every host reaches every other directly, without crossing the router. (b) With each floor on its own router port the floors become three LANs, and traffic between them passes through the router and its firewall; but which host belongs to which LAN is fixed by the cables.}
+\label{fig:net-floors}
+\end{figure}
 
 \subsection{Virtual LANs}
 
@@ -166,8 +232,42 @@ In \cref{fig:net-vlan-trunk} a frame from A to C enters SW1 untagged on an acces
 \end{figure}
 
 \begin{warning}[VLAN hopping]
-From the slides: a misconfigured native VLAN enables \term{VLAN hopping} by \emph{double tagging}.\index{double tagging|idxmain} Beyond the slides, the mechanism: an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \emph{switch spoofing},\index{switch spoofing|idxmain} has the attacker's port negotiate itself into a trunk (Cisco's DTP);\acro{DTP}{Dynamic Trunking Protocol} against it, disable trunk negotiation on access ports.
+From the slides: a misconfigured native VLAN enables \term{VLAN hopping} by \emph{double tagging}.\index{double tagging|idxmain} Beyond the slides, the mechanism (\cref{fig:net-double-tagging}): an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \emph{switch spoofing},\index{switch spoofing|idxmain} has the attacker's port negotiate itself into a trunk (Cisco's DTP);\acro{DTP}{Dynamic Trunking Protocol} against it, disable trunk negotiation on access ports.
 \end{warning}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    trunk/.style={link, line width=1.8pt}]
+    \node[host=red] (m) at (0,0) {Attacker};
+    \node[switch] (s1) at (4.6,0) {SW1};
+    \node[switch] (s2) at (9.4,0) {SW2};
+    \node[host] (v) at (14,0) {Victim};
+    \draw[link] (m) -- node[stepno] {1} node[note, below=4pt] {access port,\\VLAN 1} (s1);
+    \draw[trunk] (s1) -- node[stepno] {2} node[note, below=4pt] {trunk,\\native VLAN 1} (s2);
+    \draw[link] (s2) -- node[stepno] {3} node[note, below=4pt] {access port,\\VLAN 20} (v);
+    \foreach \k/\y/\what in {
+        1/-1.75/{sent by the attacker, with two tags},
+        2/-2.5/{SW1 removes the tag of the native VLAN},
+        3/-3.25/{SW2 removes the tag of VLAN 20}} {
+        \node[stepno] at (-0.5,\y) {\k};
+        \node[lbl, anchor=west] at (-0.2,\y) {\what};
+        \node[field=l2, minimum width=1.7cm, anchor=west] (h\k) at (6.4,\y) {dst, src};
+    }
+    \node[field=red, minimum width=1.9cm, anchor=west] (t1) at (h1.east) {tag: VID 1};
+    \node[field=red, minimum width=1.9cm, anchor=west] (u1) at (t1.east) {tag: VID 20};
+    \node[field=l2, minimum width=1.1cm, anchor=west] (y1) at (u1.east) {type};
+    \node[field, minimum width=1.4cm, anchor=west] at (y1.east) {data};
+    \node[field=red, minimum width=1.9cm, anchor=west] (u2) at (h2.east) {tag: VID 20};
+    \node[field=l2, minimum width=1.1cm, anchor=west] (y2) at (u2.east) {type};
+    \node[field, minimum width=1.4cm, anchor=west] at (y2.east) {data};
+    \node[field=l2, minimum width=1.1cm, anchor=west] (y3) at (h3.east) {type};
+    \node[field, minimum width=1.4cm, anchor=west] (d3) at (y3.east) {data};
+    \node[note, anchor=west] at (d3.east) {delivered into VLAN 20};
+\end{tikzpicture}
+\caption{VLAN hopping by double tagging, with VLAN 1 as the native VLAN. The outer tag matches the native VLAN of the trunk, so SW1 removes it and sends the frame on; SW2 finds only the inner tag and delivers the frame into the victim's VLAN. It works in one direction only: the replies do not come back.}
+\label{fig:net-double-tagging}
+\end{figure}
 
 \subsection{Inter-VLAN routing}
 
@@ -183,8 +283,38 @@ Different VLANs are different IP networks, so traffic between them must go throu
 \label{ex:net-vlan1}
 Physical topology: SW1 with hosts H1 and H2, SW2 with H3 and H4, and a router (also doing NAT). Wanted logical topology: H1 and H2 in network \texttt{10.0.1.0/24}, H3 alone in \texttt{172.16.30.0/24}, H4 alone in \texttt{172.16.20.0/24}, all three networks attached to the router.
 
-Solution in the slides: SW1 needs no VLAN separation, all its ports (H1, H2, and the port to the router) are in the same VLAN. On SW2, H3's port and one port to the router are in one VLAN, H4's port and another port to the router in a second VLAN: the router uses one physical interface per network, and every switch port is an access port.
+Solution in the slides (\cref{fig:net-vlan-example}): SW1 needs no VLAN separation, all its ports (H1, H2, and the port to the router) are in the same VLAN. On SW2, H3's port and one port to the router are in one VLAN, H4's port and another port to the router in a second VLAN: the router uses one physical interface per network, and every switch port is an access port.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[net/.style={lbl, font=\scriptsize\ttfamily}]
+    \node[router] (r) at (0.9,2.1) {R};
+    \node[note, right=2pt of r, align=left] {router\\(also NAT)};
+    \node[switch] (s1) at (-2.4,0) {SW1};
+    \node[switch, minimum width=34mm] (s2) at (3.6,0) {};
+    \draw[wire, dashed] (s2.north) -- (s2.south);
+    \node[lbl, below=1pt of s2] {SW2};
+    \node[host] (h1) at (-3.3,-1.5) {H1};
+    \node[host] (h2) at (-1.5,-1.5) {H2};
+    \node[host] (h3) at (2.4,-1.5) {H3};
+    \node[host] (h4) at (4.8,-1.5) {H4};
+    \draw[link] (h1) -- (s1);
+    \draw[link] (h2) -- (s1);
+    \draw[link] (h3) -- (2.75,-0.3);
+    \draw[link] (h4) -- (4.45,-0.3);
+    \draw[link] (s1) -- (r);
+    \draw[link] (2.75,0.3) -- (r);
+    \draw[link] (4.45,0.3) -- (r);
+    \draw[brace mirror] (-3.95,-1.95) -- (-0.85,-1.95);
+    \node[net, anchor=north] at (-2.4,-2.12) {10.0.1.0/24};
+    \node[net, anchor=north] at (2.4,-2.12) {172.16.30.0/24};
+    \node[net, anchor=north] at (4.8,-2.12) {172.16.20.0/24};
+    \node[note, anchor=west] at (5.5,0) {two VLANs};
+\end{tikzpicture}
+\caption{The slides' solution to the example. SW1 is a single LAN; SW2 is split into two VLANs (the two halves of the box), each with one host and one port to the router. Every switch port is an access port, and the router has one physical interface per network.}
+\label{fig:net-vlan-example}
+\end{figure}
 
 \begin{summary}
 \begin{itemize}
