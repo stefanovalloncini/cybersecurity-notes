@@ -371,12 +371,46 @@ A precision on \enquote{all the routers of the autonomous system}: in OSPF the f
 \textbf{Open Shortest Path First}\acro{OSPF}{Open Shortest Path First} (OSPFv2, RFC 2328) is a link-state IGP for IPv4: each router runs SPF (shortest path first, i.e.\ Dijkstra)\acro{SPF}{Shortest Path First} over the topology of its area. Written from the slides:
 \begin{itemize}
     \item \term[OSPF!area]{area 0} is the backbone and connects the other areas; the hierarchical design limits the scope of flooding and of the SPF computation;
-    \item an \textbf{Area Border Router} (ABR)\acro{ABR}{Area Border Router} connects several areas and advertises inter-area reachability;
+    \item an \textbf{Area Border Router} (ABR)\acro{ABR}{Area Border Router} connects several areas and advertises inter-area reachability (\cref{fig:net-ospf-areas});
     \item an \textbf{Autonomous System Boundary Router} (ASBR)\acro{ASBR}{Autonomous System Boundary Router} injects routes learned from outside the OSPF routing domain;
     \item a \textbf{Designated Router} (DR)\acro{DR}{Designated Router} coordinates adjacency and flooding on eligible multi-access networks (e.g.\ an Ethernet segment with many routers).
 \end{itemize}
 \end{definition}
 Beyond the slides: OSPF messages travel directly in IP datagrams (protocol 89), with no transport protocol. The cost of a link is configured or, by default on Cisco routers, computed as $10^8$ divided by the interface bandwidth in bit/s, so that faster links cost less (100 for 1~Mbit/s, 1 for 100~Mbit/s and for anything faster, unless the reference is raised). The DR avoids $n(n-1)/2$ adjacencies among the $n$ routers of a segment: each of them synchronises its database only with the DR and its backup.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[rt/.style={router, minimum size=6mm}, nr/.style={router, font=\scriptsize}]
+    \path[zone=blue] (2.6,1.6) rectangle (11.8,3.9);
+    \path[zone] (0,-1.9) rectangle (6.4,1.6);
+    \path[zone] (8.2,-1.9) rectangle (14.4,1.6);
+    \node[heading, anchor=north west] at (2.7,3.85) {area 0 (backbone)};
+    \node[heading, anchor=north west] at (0.1,1.55) {area 1};
+    \node[heading, anchor=north west] at (8.3,1.55) {area 2};
+    % backbone
+    \node[rt] (b1) at (5.0,2.8) {}; \node[rt] (b2) at (7.2,3.15) {}; \node[rt] (b3) at (9.4,2.8) {};
+    \node[nr] (abr1) at (3.8,1.6) {ABR};
+    \node[nr] (abr2) at (10.6,1.6) {ABR};
+    \draw[link] (abr1) -- (b1) -- (b2) -- (b3) -- (abr2) (b1) -- (b3);
+    % area 1: a multi-access segment with a designated router
+    \draw[bus] (0.7,0.2) -- (5.7,0.2);
+    \draw[link] (abr1) -- (3.8,0.2);
+    \node[nr] (dr) at (1.4,-0.7) {DR};
+    \node[rt] (s2) at (2.8,-0.7) {};
+    \node[rt] (s3) at (5.0,-0.7) {};
+    \foreach \n/\x in {dr/1.4, s2/2.8, s3/5.0} \draw[link] (\n) -- (\x,0.2);
+    \node[note, anchor=north] at (3.2,-1.1) {every router of the segment\\synchronises with the DR};
+    % area 2 and the way out of OSPF
+    \node[rt] (c1) at (9.4,0.1) {};
+    \node[rt] (c2) at (11.2,-0.8) {};
+    \node[nr] (asbr) at (13.0,0.3) {ASBR};
+    \draw[link] (abr2) -- (c1) -- (c2) -- (asbr) -- (abr2);
+    \node[netcloud] (ext) at (13.3,2.9) {outside the\\OSPF domain};
+    \draw[link] (asbr) -- (ext);
+\end{tikzpicture}
+\caption{An OSPF domain divided into areas. Every area is attached to the backbone, area 0, through an ABR, which belongs to both; the ASBR brings in routes learned outside OSPF; on the multi-access segment of area 1 the routers synchronise their databases with the DR (and its backup) instead of with each other.}
+\label{fig:net-ospf-areas}
+\end{figure}
 
 \paragraph{Coexistence.} Inside an AS there may be OSPF, RIP or both. Going back to the RIB picture (\cref{fig:net-rib-fib}), the lecturer noted that the IGPs both provide information and receive what the router has learned, and that the policies decide what is taken and what is given. A router may decide that RIP is not safe and never import its information, yet still export routes over RIP to neighbours that can do nothing else. Any combination is possible; what is expected in the end is that all the routers inside the AS converge to a state in which they know the prefixes of the AS and the shortest way to reach them. That is the goal of the IGPs: shortest path first, applied effectively inside that area of the network.
 
@@ -520,11 +554,56 @@ In class: redirection is the easiest and most obvious one, a way to place some n
 
 In class: with link state it is harder, because every router has a full view of the topology and is less easily convinced of something wrong; harder, not impossible, with counterfeit link-state packets announcing connections that do not exist or wrong link lengths, which give part of the routers a wrong view. It is also easier to protect, since here authentication does help: two OSPF routers exchange routing information only after forming an adjacency, so being connected is not enough, and if adjacencies require strict authentication each router knows and trusts who is on the other side.
 
-\paragraph{BGP prefix hijacking.} A network advertises a prefix it is not authorised to originate.\index{BGP hijacking|idxmain} If the false route is selected, traffic is diverted to the hijacker's AS; a \emph{more specific} accepted prefix attracts traffic regardless of path preferences, through longest prefix match. The outcome is blackholing, or interception if the hijacker forwards the traffic onwards to its real destination. The YouTube incident of 24 February 2008 (source: RIPE NCC) is the classic case, already told in \cref{sec:net-forwarding}: Pakistan Telecom advertised a /24 within YouTube's /22, an upstream provider propagated it globally, and YouTube was unreachable from much of the Internet for about two hours. The lesson in the slides: prefix filtering and route origin validation can reduce the risk of unauthorised announcements.
+\paragraph{BGP prefix hijacking.} A network advertises a prefix it is not authorised to originate.\index{BGP hijacking|idxmain} If the false route is selected, traffic is diverted to the hijacker's AS; a \emph{more specific} accepted prefix attracts traffic regardless of path preferences, through longest prefix match. The outcome is blackholing, or interception if the hijacker forwards the traffic onwards to its real destination. The YouTube incident of 24 February 2008 (source: RIPE NCC) is the classic case, already told in \cref{sec:net-forwarding}: Pakistan Telecom advertised a /24 within YouTube's /22, an upstream provider propagated it globally, and YouTube was unreachable from much of the Internet for about two hours (\cref{fig:net-hijack}). The lesson in the slides: prefix filtering and route origin validation can reduce the risk of unauthorised announcements.
 
 In class: BGP is even more sensitive, because it advertises prefixes that aggregate large numbers of networks, so corrupting it disrupts very large sections of the network. Since BGP is not strictly shortest path, some ASes may prefer the fake route to the correct one, with blackholing, interception, or longer paths and degraded performance. Of the YouTube case (slide 50) the lecturer stressed the mechanism: the /24 inside YouTube's /22 was installed in the forwarding tables next to the /22 and, being more specific, won the lookup for its addresses (\cref{sec:net-forwarding}); since its gateway was wrong, that traffic stopped. (He called the /24 \enquote{more restricted, shorter, more detailed}: more specific, i.e.\ a \emph{longer} prefix.) Such attacks are hard to prevent: every received set of prefixes should be checked for consistency with everything else, but receiving changed information is normal, it is what routing exists for, and telling a physiological change from one planted to disrupt the network is extremely difficult.
 
-\paragraph{Route leaks.} A route is propagated beyond its intended routing policy: e.g.\ a customer AS learns a route from provider A and re-exports it to provider B.\index{route leak|idxmain} The origin may be perfectly valid, but the export policy is violated; traffic can shift to an unintended transit network, causing congestion or loss of reachability. Leaks can be accidental or deliberate, and origin validation alone does not prevent them. In class: provider A publishes a set of destinations to its customer, which by mistake (or not) lets them propagate to provider B; B may decide that those destinations are reachable through the customer, which was never meant to be a transit, and overloads it.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[as/.style={block=#1, minimum width=27mm}, as/.default=blue,
+    cell/.style={field=#1, font=\scriptsize, minimum height=5.5mm, anchor=north west}, cell/.default=plain,
+    ann/.style={lbl, font=\scriptsize}]
+    \node[as] (yt) at (-0.8,1.4) {YouTube};
+    \node[as=red] (pt) at (-0.8,-0.9) {Pakistan Telecom};
+    \node[as] (up) at (5.0,-0.9) {upstream provider};
+    \node[router] (r) at (5.0,0.6) {};
+    \draw[flow] (yt.east) -- node[ann, above, sloped] {\texttt{208.65.152.0/22}} (r);
+    \draw[flow bad] (pt) -- node[ann, above, text=themered] {\texttt{208.65.153.0/24}} (up);
+    \draw[flow bad] (up) -- node[ann, right, text=themered] {passed on} (r);
+    \node[heading, anchor=south west, inner xsep=0pt] at (7.0,1.3) {Forwarding table of a router elsewhere};
+    \node[cell=muted, minimum width=2.6cm] at (7.0,1.3) {prefix};
+    \node[cell=muted, minimum width=2.8cm] at (9.6,1.3) {towards};
+    \node[cell, minimum width=2.6cm] at (7.0,0.75) {\texttt{208.65.152.0/22}};
+    \node[cell, minimum width=2.8cm] at (9.6,0.75) {YouTube};
+    \node[cell=red, minimum width=2.6cm] at (7.0,0.2) {\texttt{208.65.153.0/24}};
+    \node[cell=red, minimum width=2.8cm] at (9.6,0.2) {Pakistan Telecom};
+    \node[note, anchor=north west, align=left] at (7.0,-0.5) {for an address in {\upshape\ttfamily 208.65.153.0/24} both\\rows match, and the longer prefix wins};
+\end{tikzpicture}
+\caption{The YouTube hijack of 2008. Pakistan Telecom announced a /24 inside YouTube's /22, and its upstream provider passed it on. Routers that accepted it kept both routes, and longest prefix match sent the traffic for the /24 to Pakistan Telecom, where it stopped.}
+\label{fig:net-hijack}
+\end{figure}
+
+\paragraph{Route leaks.} A route is propagated beyond its intended routing policy: e.g.\ a customer AS learns a route from provider A and re-exports it to provider B.\index{route leak|idxmain} The origin may be perfectly valid, but the export policy is violated; traffic can shift to an unintended transit network, causing congestion or loss of reachability. Leaks can be accidental or deliberate, and origin validation alone does not prevent them. In class: provider A publishes a set of destinations to its customer, which by mistake (or not) lets them propagate to provider B; B may decide that those destinations are reachable through the customer, which was never meant to be a transit, and overloads it (\cref{fig:net-leak}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[as/.style={block=#1, minimum width=26mm}, as/.default=blue,
+    traffic/.style={flow bad, dashed}]
+    \node[netcloud, minimum width=26mm] (d) at (0,1.2) {destinations\\of provider A};
+    \node[as] (a) at (3.9,1.2) {Provider A};
+    \node[as] (c) at (7.4,-0.8) {Customer AS};
+    \node[as] (b) at (10.9,1.2) {Provider B};
+    \draw[link] ([yshift=3pt]d.east) -- ([yshift=3pt]a.west);
+    \draw[traffic] ([yshift=-3pt]a.west) -- ([yshift=-3pt]d.east);
+    \draw[flow] (a) -- node[lbl, below left=0pt] {routes for those\\destinations} (c);
+    \draw[flow bad] (c) -- node[lbl, below right=0pt, text=themered] {re-exported\\to B: the leak} (b);
+    \draw[traffic] (b.west) to[out=180, in=70] ([xshift=3mm]c.north);
+    \draw[traffic] ([xshift=-3mm]c.north) to[out=110, in=0] (a.east);
+    \node[note, text=themered] at (7.4,1.6) {B's traffic for those destinations};
+\end{tikzpicture}
+\caption{A route leak. The customer passes on to provider B the routes it learned from provider A, against the intended export policy; B then sends its traffic for those destinations (dashed) through the customer, which was never meant to carry it.}
+\label{fig:net-leak}
+\end{figure}
 
 \paragraph{Path manipulation.} A malicious AS misrepresents the advertised \texttt{AS\_PATH} to influence route selection, so traffic may traverse unexpected networks or become unreachable.\index{BGP!path manipulation|idxmain} Protection: AS-path filters and policies. Origin validation does not validate the full path; \term{BGPsec} addresses path authorisation.
 

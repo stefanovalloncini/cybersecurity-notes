@@ -23,7 +23,30 @@ The \textbf{Internet Control Message Protocol}\acro{ICMP}{Internet Control Messa
 \end{itemize}
 \end{definition}
 
-In the lecturer's words, ICMP is a sort of network application: it belongs to the control plane, on top of the data plane of normal IP forwarding. An ICMP packet sits directly inside an IP datagram, inside the layer-2 frame, with no protocol in between. When forwarding fails, for instance when a gateway receives a packet it does not know where to send, that gateway builds an ICMP error message and sends it back to the original source, whose address it reads from the IP header of the failed packet: anyone along the path always knows who the source was.
+In the lecturer's words, ICMP is a sort of network application: it belongs to the control plane, on top of the data plane of normal IP forwarding. An ICMP packet sits directly inside an IP datagram, inside the layer-2 frame, with no protocol in between. When forwarding fails, for instance when a gateway receives a packet it does not know where to send, that gateway builds an ICMP error message and sends it back to the original source (\cref{fig:net-icmp-error}), whose address it reads from the IP header of the failed packet: anyone along the path always knows who the source was.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cell/.style={field=#1, anchor=west, minimum height=10mm}, cell/.default=plain,
+    sz/.style={note, anchor=north}]
+    \node[cell=l2, minimum width=1.6cm] (l2) at (0,0) {L2\\header};
+    \node[cell=l3, minimum width=2.8cm] (ip) at (l2.east) {IP header, to the\\original source};
+    \node[cell=blue, minimum width=1.1cm] (ty) at (ip.east) {Type};
+    \node[cell=blue, minimum width=1.1cm] (co) at (ty.east) {Code};
+    \node[cell=blue, minimum width=1.8cm] (ck) at (co.east) {Checksum};
+    \node[cell=blue, minimum width=3.0cm] (ot) at (ck.east) {fields that\\depend on the type};
+    \node[cell=l3, minimum width=2.7cm] (qip) at (ot.east) {IP header of the\\failed datagram};
+    \node[cell=l4, minimum width=2.2cm] (q8) at (qip.east) {first 8 bytes\\of its payload\\(the ports)};
+    \node[sz] at (ty.south) {1 byte};
+    \node[sz] at (co.south) {1 byte};
+    \node[sz] at (ck.south) {2 bytes};
+    \draw[brace] ([yshift=3pt]ty.north west) -- node[lbl, above=4pt] {ICMP message} ([yshift=3pt]q8.north east);
+    \draw[brace] ([yshift=22pt]ip.north west) -- node[lbl, above=4pt] {IP datagram} ([yshift=22pt]q8.north east);
+    \draw[brace mirror] ([yshift=-3pt]qip.south west) -- node[lbl, below=4pt] {data: quoted from the datagram\\that caused the error} ([yshift=-3pt]q8.south east);
+\end{tikzpicture}
+\caption{An ICMP error message on its way back to the source. It travels directly inside an IP datagram, with no transport protocol in between, and quotes the beginning of the datagram that failed: with the ports in the first 8 bytes, the source can tell which flow the error belongs to.}
+\label{fig:net-icmp-error}
+\end{figure}
 
 \begin{table}[H]
 \centering
@@ -252,9 +275,32 @@ A gateway with internal address \texttt{192.168.10.254} connects \texttt{192.168
 
 In class: basic NAT lets the private addresses be used locally, perhaps simply because it is easier, with occasional connectivity outside; but it saves nothing, since two internal hosts need two public addresses. (Precisely, that holds for static NAT; dynamic NAT shares a pool, and saves addresses when fewer hosts are active at once than there are public addresses.) Real NATs today share one public address among all the internal hosts. If two clients happen to pick the same source port, translating only the address would produce two flows with the same public address and port, and nobody could tell which packets come from which host. So the gateway, when it detects the collision, also translates the port: this is NAPT, the device everybody uses all the time. Any number of private hosts can then reach the outside through one or a few public addresses, multiplexing their connections on them. Precisely: in the slide the two connections go to different server ports (80 and 22), so they would still differ as TCP connections, which are identified by both endpoints; the ambiguity is complete when both go to the same server port. A NAPT avoids it anyway by giving each internal endpoint its own public port.
 
-\paragraph{Direction of connections.} Connections typically go from the private to the public network: the NAT records the active mappings in a table and performs the reverse translation when replies arrive. Whether an internal host can be contacted from outside depends on the NAT type and configuration. With \term{port forwarding}, the NAT lets in packets destined to specific ports, translating them to a chosen internal host: e.g.\ \texttt{137.204.191.141:80} $\to$ \texttt{192.168.10.1:80} and \texttt{137.204.191.141:8080} $\to$ \texttt{192.168.10.2:8080}, so two internal servers are reachable through one public address. Beyond the slides: a mapping does not live for ever. It is removed when the TCP connection closes, or after a period of silence (for UDP, which has no end of connection, typically a minute or two), which is why applications that must stay reachable through a NAT send periodic keepalives. ICMP has no ports: for Echo messages the gateway uses the Identifier in their place.
+\paragraph{Direction of connections.} Connections typically go from the private to the public network: the NAT records the active mappings in a table and performs the reverse translation when replies arrive. Whether an internal host can be contacted from outside depends on the NAT type and configuration. With \term{port forwarding}, the NAT lets in packets destined to specific ports, translating them to a chosen internal host: e.g.\ \texttt{137.204.191.141:80} $\to$ \texttt{192.168.10.1:80} and \texttt{137.204.191.141:8080} $\to$ \texttt{192.168.10.2:8080}, so two internal servers are reachable through one public address (\cref{fig:net-portfwd}). Beyond the slides: a mapping does not live for ever. It is removed when the TCP connection closes, or after a period of silence (for UDP, which has no end of connection, typically a minute or two), which is why applications that must stay reachable through a NAT send periodic keepalives. ICMP has no ports: for Echo messages the gateway uses the Identifier in their place.
 
 The lecturer called this very important for cybersecurity. The mapping function keeps track of the private addresses and ports and of the public ones they are translated to, and must translate in both directions: private to public on the way out, public to private on the way in, since the internal hosts keep their private addresses. But when? If the mapping is created only when an internal host sends something out, and the reverse translation is applied only to what comes back, NAT becomes a little shield for the private network. Nobody outside even knows that an internal host exists, and packets sent to it are blocked at the NAT; only when the host itself starts talking to the outside does it reveal itself, creating a mapping through which packets from outside can now reach it. Not fully true in general, he warned, since NAT implementations differ, but this is the concept.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[addr/.style={lbl, font=\scriptsize\ttfamily},
+    dst/.style={lbl, above, font=\scriptsize}]
+    \node[party, minimum height=36mm] (c) at (0,0) {Host\\outside};
+    \node[party=strong, minimum height=36mm] (g) at (6.4,0) {NAT\\gateway};
+    \node[party, minimum height=10mm] (w1) at (12.9,1.2) {Web server\\[-2pt]{\scriptsize\ttfamily\mdseries 192.168.10.1}};
+    \node[party, minimum height=10mm] (w2) at (12.9,0) {Server\\[-2pt]{\scriptsize\ttfamily\mdseries 192.168.10.2}};
+    \node[addr, anchor=south east] at (g.north west) {137.204.191.141};
+    \node[addr, anchor=south west] at (g.north east) {192.168.10.254};
+    \node[note] at (3.2,2.3) {public network};
+    \node[note] at (9.65,2.3) {private network {\upshape\ttfamily 192.168.10.0/24}};
+    \draw[msg] (c.east |- 0,1.2) -- node[dst] {to \texttt{137.204.191.141:80}} (g.west |- 0,1.2);
+    \draw[msg] (g.east |- 0,1.2) -- node[dst] {to \texttt{192.168.10.1:80}} (w1.west);
+    \draw[msg] (c.east |- 0,0) -- node[dst] {to \texttt{137.204.191.141:8080}} (g.west |- 0,0);
+    \draw[msg] (g.east |- 0,0) -- node[dst] {to \texttt{192.168.10.2:8080}} (w2.west);
+    \draw[flow bad] (c.east |- 0,-1.2) -- node[dst, text=themered] {to any other port} (g.west |- 0,-1.2);
+    \node[note, text=themered, anchor=west] at (g.east |- 0,-1.2) {no rule and no mapping: dropped};
+\end{tikzpicture}
+\caption{Port forwarding with the rules of the text. Two forwarding rules make two internal servers reachable through the gateway's single public address; any other packet from outside that matches no rule and no mapping created from inside stops at the gateway.}
+\label{fig:net-portfwd}
+\end{figure}
 
 \begin{warning}[NAT is not a firewall]
 The shield is a by-product of address translation, not a filtering policy. A NAT does not inspect what crosses an existing mapping and puts no limit on outbound connections (malware calling its controller gets out); port forwarding opens a hole on purpose; and some implementations accept on an open mapping packets from any outside source. IPv6 networks, moreover, normally have no NAT at all: there the firewall is the only barrier (\cref{sec:net-firewalls-vpn}).

@@ -51,7 +51,29 @@ The lecturer called this last point \enquote{the very important thing}: \enquote
 \end{itemize}
 Compared with IPv4 (\cref{fig:net-ipv4-header}), the header length, the fragmentation fields (Identification, Flags, Offset: moved to a Fragment extension header, which only the source inserts and only the destination processes), the header checksum, and the options (replaced by extension headers) are gone. Type of Service became Traffic Class, Protocol became Next Header, TTL became Hop Limit, and Total Length became Payload Length, which no longer counts the 40-byte fixed header. The Flow Label is the only new field. A fixed header without checksum is what makes fast hardware processing easier (\cref{sec:net-icmp-dhcp-nat}).
 
-Beyond the slides: the extension headers form a chain. Each header says in its Next Header field what follows it: 6 for TCP, 17 for UDP, 58 for ICMPv6, or another extension header (0 Hop-by-Hop Options, 43 Routing, 44 Fragment, 50 and 51 for the IPsec headers ESP and AH, 60 Destination Options). A fragment of a TCP segment is thus an IPv6 header with Next Header 44, a Fragment header with Next Header 6, then the piece of the segment. Routers read the fixed header and, when present, the Hop-by-Hop Options; the rest of the chain is for the node the packet is addressed to.
+Beyond the slides: the extension headers form a chain. Each header says in its Next Header field what follows it: 6 for TCP, 17 for UDP, 58 for ICMPv6, or another extension header (0 Hop-by-Hop Options, 43 Routing, 44 Fragment, 50 and 51 for the IPsec headers ESP and AH, 60 Destination Options). A fragment of a TCP segment is thus an IPv6 header with Next Header 44, a Fragment header with Next Header 6, then the piece of the segment (\cref{fig:net-ipv6-chain}). Routers read the fixed header and, when present, the Hop-by-Hop Options; the rest of the chain is for the node the packet is addressed to.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[hd/.style={field=#1, anchor=west, minimum height=9mm, font=\scriptsize},
+    nh/.style={flow, shorten <=1pt, shorten >=1pt},
+    tag/.style={lbl, anchor=east}]
+    \node[tag] at (-0.2,0) {(a) a TCP segment};
+    \node[hd=l3, minimum width=3.2cm] (a1) at (0,0) {IPv6 header\\Next Header $= 6$};
+    \node[hd=l4, minimum width=6.4cm] (a2) at (a1.east) {TCP segment};
+    \draw[nh] ([xshift=6mm]a1.south) to[out=-50, in=-130] ([xshift=6mm]a2.south west);
+    \node[tag] at (-0.2,-2.4) {(b) a fragment of it};
+    \node[hd=l3, minimum width=3.2cm] (b1) at (0,-2.4) {IPv6 header\\Next Header $= 44$};
+    \node[hd=l3, minimum width=3.2cm] (b2) at (b1.east) {Fragment header\\Next Header $= 6$};
+    \node[hd=l4, minimum width=3.2cm] (b3) at (b2.east) {a piece of the\\TCP segment};
+    \draw[nh] ([xshift=6mm]b1.south) to[out=-50, in=-130] ([xshift=6mm]b2.south west);
+    \draw[nh] ([xshift=6mm]b2.south) to[out=-50, in=-130] ([xshift=6mm]b3.south west);
+    \draw[brace] ([yshift=3pt]b1.north west) -- node[lbl, above=4pt] {read by every router} ([yshift=3pt]b1.north east);
+    \draw[brace] ([yshift=3pt]b2.north west) -- node[lbl, above=4pt] {read only by the destination} ([yshift=3pt]b3.north east);
+\end{tikzpicture}
+\caption{The chain of headers. Each Next Header field (the arrows) says what follows: TCP directly in (a); in (b) a Fragment header, which in turn announces the piece of the TCP segment. With no Hop-by-Hop Options, routers read only the fixed header.}
+\label{fig:net-ipv6-chain}
+\end{figure}
 
 In class the field-by-field slide was skipped in favour of the side-by-side comparison. The IPv6 header, the lecturer observed, is made mostly of the two large addresses plus a few other things, while the IPv4 header carried much more information for additional functions, fragmentation first of all: it was decided that IPv4's fragmentation along the way should not be used any more, and if a packet must be fragmented, the source itself does it. Of the few remaining fields he pointed out the version, which tells IPv6 apart from IPv4; the traffic class, similar to the old type of service; and the flow label, which carries into the header the concept of flow seen earlier (\cref{sec:net-addressing}), a more modern idea absent from the IPv4 header, which can be used to link a set of packets together logically. The TTL survives as Hop Limit, with exactly the same logic.
 
@@ -92,9 +114,44 @@ In class: global unicast addresses are the equivalent of IPv4 public addresses, 
 The lecturer explained the absence of broadcast as a security choice: broadcast is a possible threat, since sending to everyone discloses information with no control over who sees it (the theme of \cref{sec:net-attacks}). The standards give a different reason: broadcast's function is \enquote{superseded by multicast addresses} (RFC 4291), which reach only the nodes concerned instead of interrupting every host on the link, as the solicited-node address below shows. Less exposure is at most a side benefit, and a partial one: the all-nodes group \texttt{ff02::1} still reaches every host on the link, and Router Advertisements are sent to it.
 \end{remark}
 
-The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface. A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \term{interface identifier}: here \texttt{2001:db8:1234}, \texttt{5678} and \texttt{::42} (that is, \texttt{0000:0000:0000:0042}). The /64 is, in the lecturer's words, \enquote{by far the most typical case}, not a universal rule for every link.
+The prefix has the same meaning as in IPv4: in \texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface (\cref{fig:net-ipv6-split}). A typical split is a global routing prefix (e.g.\ /48), a 16-bit subnet ID, and a 64-bit \term{interface identifier}: here \texttt{2001:db8:1234}, \texttt{5678} and \texttt{::42} (that is, \texttt{0000:0000:0000:0042}). The /64 is, in the lecturer's words, \enquote{by far the most typical case}, not a universal rule for every link.
 
-\paragraph{Anycast.} A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no general prefix for anycast and the packet has no field saying \enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \enquote{which node} but \enquote{any reachable instance of a service}. (Beyond the slides, a few specific anycast addresses are defined, such as the Subnet-Router anycast address: a subnet's prefix with an all-zero interface identifier, which reaches one of the routers of that subnet.)
+\begin{figure}[H]
+\centering
+\setlength{\bitunit}{1.1mm}\setlength{\bitrowht}{7mm}
+\begin{tikzpicture}
+    \bitruler[0,48,64,127]
+    \bitfield[strong]{0}{0}{48}{global routing prefix (48 bits)}
+    \bitfield[violet]{48}{0}{16}{subnet ID\\(16 bits)}
+    \bitfield[blue]{64}{0}{64}{interface identifier (64 bits)}
+    \bitfield{0}{1}{48}{\texttt{2001:db8:1234}}
+    \bitfield{48}{1}{16}{\texttt{5678}}
+    \bitfield{64}{1}{64}{\texttt{0000:0000:0000:0042}}
+    \draw[brace mirror] (0,-2\bitrowht-2pt) -- node[lbl, below=4pt] {prefix: 64 bits, the network} (64\bitunit,-2\bitrowht-2pt);
+    \draw[brace mirror] (64\bitunit,-2\bitrowht-2pt) -- node[lbl, below=4pt] {the interface, written \texttt{::42}} (128\bitunit,-2\bitrowht-2pt);
+\end{tikzpicture}
+\caption{The typical split of an IPv6 address, on \texttt{2001:db8:1234:5678::42/64}, to scale. An organisation receives the /48 and numbers its subnets with the next 16 bits; the last 64 bits identify the interface.}
+\label{fig:net-ipv6-split}
+\end{figure}
+
+\paragraph{Anycast.} A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no general prefix for anycast and the packet has no field saying \enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \enquote{which node} but \enquote{any reachable instance of a service} (\cref{fig:net-anycast}). (Beyond the slides, a few specific anycast addresses are defined, such as the Subnet-Router anycast address: a subnet's prefix with an all-zero interface identifier, which reaches one of the routers of that subnet.)
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[ep/.style={host, minimum width=27mm, minimum height=9mm}]
+    \foreach \y/\c/\s in {1.3/northern Italy/Milan, 0/Emilia-Romagna/Bologna, -1.3/central Italy/Rome} {
+        \node[ep] (c) at (0,\y) {client in\\[-2pt]\c};
+        \node[router] (r) at (6.0,\y) {};
+        \node[ep] (s) at (12.0,\y) {DNS server, \s\\[-2pt]{\scriptsize\ttfamily 2001:db8:53::53}};
+        \draw[flow] (c) -- (r);
+        \draw[flow] (r) -- (s);
+    }
+    \draw[link] (6.0,0.875) -- (6.0,0.425) (6.0,-0.425) -- (6.0,-0.875);
+    \node[note, anchor=north] at (6.0,-1.85) {each router knows more than one way to {\upshape\ttfamily 2001:db8:53::53}\\and chooses by its own criteria};
+\end{tikzpicture}
+\caption{Anycast, with the example of the text. The three servers have the same address, and all three clients send their queries to it; the routing of the network, not the packet, decides which instance each client reaches.}
+\label{fig:net-anycast}
+\end{figure}
 
 In class the lecturer presented anycast as a violation of the idea of the network: an IPv4 address is bound to its own network, while an anycast address can be placed anywhere, regardless of how the networks are split. The three DNS servers, replicated for performance or reliability, are three hosts on the Internet with the same address. Each router knows more than one way towards that destination and decides which to take according to its own criteria (its position, the source of the packet, \enquote{the time of the day, whatever you like}): the choice depends only on how the routers are configured, purely locally, while the packet just carries an ordinary destination address. (At one point the transcript has him say that what makes these addresses \enquote{unicast} is being given to more than one interface: anycast is meant.)
 
@@ -155,8 +212,37 @@ Redirect & Better next-hop indication & ICMP Redirect \\
 The lecturer introduced it with \enquote{DHCP here doesn't exist}: a node that starts takes a number and checks whether it is already in use; if so, it generates a new one. (Precisely, RFC 4862: a duplicate address is simply not assigned, and if it is a link-local address derived from the MAC address, IP on that interface should be disabled until someone intervenes; only randomised identifiers, the stable opaque ones of RFC 7217 and the temporary ones of RFC 8981, are generated again.) It then receives the router's advertisement, configures the default router, and joins the router's prefix to the locally generated part to build its global address, which belongs to the router's network. He called it a mechanism permitted by IPv6 that does not exist in IPv4 (beyond the slides: IPv4 only has link-local self-assignment in \texttt{169.254.0.0/16}, RFC 3927, used when no DHCP server answers) and liked it because it is fully stateless: there is no server to install, configure and keep alive. The host manages itself; the network only needs a router.
 
 \begin{example}[Interface identifier from the MAC address]
-Beyond the slides. The classic way to obtain the 64-bit interface identifier is the \emph{modified EUI-64} format (RFC 4291):\index{EUI-64|idxmain} split the 48-bit MAC address into two halves, insert \texttt{ff:fe} between them, and invert the seventh bit of the first byte (the universal/local bit). For \texttt{00:1a:2b:3c:4d:5e}: with \texttt{ff:fe} in the middle it becomes \texttt{00:1a:2b:ff:fe:3c:4d:5e}; the first byte \texttt{00} becomes \texttt{02}; the identifier is \texttt{021a:2bff:fe3c:4d5e}. The link-local address is then \texttt{fe80::21a:2bff:fe3c:4d5e} and, with the prefix \texttt{2001:db8:1::/64}, the global one is \texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e} (a single zero group is not shortened to \texttt{::}). Such an identifier follows the device from network to network, which is why current systems prefer random ones (see the last remark of this section).
+Beyond the slides. The classic way to obtain the 64-bit interface identifier is the \emph{modified EUI-64} format (RFC 4291):\index{EUI-64|idxmain} split the 48-bit MAC address into two halves, insert \texttt{ff:fe} between them, and invert the seventh bit of the first byte (the universal/local bit). For \texttt{00:1a:2b:3c:4d:5e}: with \texttt{ff:fe} in the middle it becomes \texttt{00:1a:2b:ff:fe:3c:4d:5e}; the first byte \texttt{00} becomes \texttt{02}; the identifier is \texttt{021a:2bff:fe3c:4d5e} (\cref{fig:net-eui64}). The link-local address is then \texttt{fe80::21a:2bff:fe3c:4d5e} and, with the prefix \texttt{2001:db8:1::/64}, the global one is \texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e} (a single zero group is not shortened to \texttt{::}). Such an identifier follows the device from network to network, which is why current systems prefer random ones (see the last remark of this section).
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.05cm, by/.style={data=#1, font=\small\ttfamily, minimum width=1.05cm, minimum height=6.5mm, anchor=west},
+    by/.default=plain, rowlbl/.style={lbl, anchor=east}, side/.style={note, anchor=west, font=\scriptsize}]
+    \foreach \b [count=\i from 0] in {00,1a,2b} \node[by] at (\i,0) {\b};
+    \foreach \b [count=\i from 5] in {3c,4d,5e} \node[by] at (\i,0) {\b};
+    \foreach \b [count=\i from 0] in {00,1a,2b,ff,fe,3c,4d,5e} {
+        \ifnum\i=3 \node[by=violet] at (\i,-1.4) {\b};
+        \else\ifnum\i=4 \node[by=violet] at (\i,-1.4) {\b};
+        \else \node[by] at (\i,-1.4) {\b};\fi\fi
+    }
+    \foreach \b [count=\i from 0] in {02,1a,2b,ff,fe,3c,4d,5e} {
+        \ifnum\i=0 \node[by=orange] at (\i,-2.8) {\b};
+        \else \node[by] at (\i,-2.8) {\b};\fi
+    }
+    \node[rowlbl] at (-0.2,0)    {MAC address};
+    \node[rowlbl] at (-0.2,-1.4) {\texttt{ff:fe} inserted};
+    \node[rowlbl] at (-0.2,-2.8) {seventh bit inverted};
+    \draw[flow] (4,-0.15) -- (4,-1.05);
+    \draw[flow] (0.5,-1.75) -- (0.5,-2.45);
+    \node[side] at (8.15,0) {split into two halves};
+    \node[side] at (8.15,-1.4) {between the halves};
+    \node[side, align=left] at (8.15,-2.8) {first byte: \texttt{0000\,0000} $\to$ \texttt{0000\,0010}};
+    \draw[brace mirror] (0,-3.25) -- node[lbl, below=4pt] {interface identifier \texttt{021a:2bff:fe3c:4d5e}} (8,-3.25);
+\end{tikzpicture}
+\caption{The modified EUI-64 identifier of the example, built from the MAC address \texttt{00:1a:2b:3c:4d:5e}. The two halves of the MAC address are moved apart to make room for \texttt{ff:fe}, and inverting the universal/local bit turns the first byte \texttt{00} into \texttt{02}.}
+\label{fig:net-eui64}
+\end{figure}
 
 \paragraph{DHCPv6.} Runs over UDP like DHCP (server port 547, client 546), in two modes: \emph{stateful}, where the server assigns addresses and leases (the basic sequence, Solicit, Advertise, Request, Reply, mirrors IPv4 DHCP); and \emph{stateless}, assigning no addresses, only additional network parameters.\index{DHCPv6|idxmain} Beyond the slides, one difference from IPv4: DHCPv6 has no default-gateway option. The host always learns its routers from Router Advertisements, whose M and O flags also tell it whether to use stateful or stateless DHCPv6.
 

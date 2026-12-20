@@ -27,7 +27,40 @@ The lecturer insisted on this rule, which in his experience is usually not well 
 
 To let the islands talk, there must be links between networks (often with yet other technologies), devices able to use them, and a way to choose the right link towards the destination network. These devices are \term[router]{routers} or \term[gateway]{gateways}: specialised computers connected to more than one IP network, speaking each network's technology, implementing layers 1 to 3, and able to receive a packet from one network and retransmit it on another (\term{forwarding}).
 
-For uniformity, links between routers are also considered IP networks, often with only two computers connected. In the lecturer's picture, a link between two gateways is drawn as a small network that contains only those two (an ellipse instead of a line), so the Internet is made only of networks, which touch wherever there is a gateway. Hence his simplest definition: an Internet gateway is a device connected \emph{at once} to more than one network. On one side it talks like every other computer of its network; on the other it talks with a similar device far away. An end-to-end path is a chain of hops from gateway to gateway, from the first one, on the source's network, to the last one, on the destination's network. There may be several such paths, and different packets of the same flow may even follow different ones.
+For uniformity, links between routers are also considered IP networks, often with only two computers connected. In the lecturer's picture, a link between two gateways is drawn as a small network that contains only those two (an ellipse instead of a line, \cref{fig:net-islands}), so the Internet is made only of networks, which touch wherever there is a gateway. Hence his simplest definition: an Internet gateway is a device connected \emph{at once} to more than one network. On one side it talks like every other computer of its network; on the other it talks with a similar device far away. An end-to-end path is a chain of hops from gateway to gateway, from the first one, on the source's network, to the last one, on the destination's network. There may be several such paths, and different packets of the same flow may even follow different ones.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[gw/.style={router, minimum size=6mm}]
+    % three ordinary networks and three links, each link a network of two gateways
+    \newcommand{\islands}{(0,0) ellipse (1.6 and 1.15) (5.6,0.883) ellipse (1.5 and 0.9)
+        (11.2,0) ellipse (1.6 and 1.15) (2.788,0.575) ellipse (1.6 and 0.45)
+        (8.412,0.575) ellipse (1.6 and 0.45) (5.6,-0.739) ellipse (4.6 and 0.45)}
+    \path[tone=muted, draw=none] \islands;
+    \path[tone=muted, fill=none, line width=0.5pt] \islands;
+    \node[host] (s) at (-0.45,0) {source};
+    \node[host] (d) at (11.65,0) {destination};
+    \node[gw] (g1) at (1.386,0.575) {};  \node[gw] (g2) at (4.190,0.575) {};
+    \node[gw] (g3) at (7.010,0.575) {};  \node[gw] (g4) at (9.814,0.575) {};
+    \node[gw] (g5) at (1.226,-0.739) {}; \node[gw] (g6) at (9.974,-0.739) {};
+    % one end-to-end path, hop by hop, and another one
+    \draw[flow] ([yshift=1.5pt]s.east) -- (g1);
+    \draw[flow] (g1) -- (g2);
+    \draw[flow] (g2) -- (g3);
+    \draw[flow] (g3) -- (g4);
+    \draw[flow] (g4) -- ([yshift=1.5pt]d.west);
+    \draw[flow weak] ([yshift=-1.5pt]s.east) -- (g5);
+    \draw[flow weak] (g5) -- (g6);
+    \draw[flow weak] (g6) -- ([yshift=-1.5pt]d.west);
+    \node[note] at (0,-1.45) {network of the source};
+    \node[note] at (11.2,-1.45) {network of the destination};
+    \node[note] at (5.6,2.05) {another IP network};
+    \node[note] at (2.5,1.3) {a link: a network\\with two gateways};
+    \node[note] at (5.6,-1.45) {another link};
+\end{tikzpicture}
+\caption{The Internet as the lecturer drew it: only networks, which touch where there is a gateway (the circles), each gateway belonging to two networks at once. The arrows follow one end-to-end path from gateway to gateway; the dashed arrows are another path between the same two hosts.}
+\label{fig:net-islands}
+\end{figure}
 
 IP is agnostic with respect to the technology: it has a purely logical function, separate from the physical implementation, and its goal is to make communication between networks possible regardless of their implementation and location.
 
@@ -123,13 +156,33 @@ When a node receives (or must send) a datagram, it extracts the destination addr
 In class the table was shown sorted by prefix length, the default route (no ones) on top and the most specific prefix at the bottom, so it had to be read from the bottom up. The lecturer presented the rule as an algorithm to apply, as if writing the software, without asking yet why it works this way: the reason becomes clear with exceptions (\cref{ex:net-aggr}). The name follows from the rule: the longest network ID is tried first.
 
 \begin{example}[Lookups, worked in class]
-A table holds three routes: (1) \texttt{0.0.0.0/0}, (2) \texttt{192.168.2.0/24}, (3) \texttt{192.168.2.0/30}.
+A table holds three routes: (1) \texttt{0.0.0.0/0}, (2) \texttt{192.168.2.0/24}, (3) \texttt{192.168.2.0/30} (\cref{fig:net-lpm}).
 \begin{itemize}
     \item $IP_D = $ \texttt{192.168.2.1}: row 3 first: \texttt{192.168.2.1} AND \texttt{255.255.255.252} = \texttt{192.168.2.0}, a match. Row 3 is used (the 30-bit prefix).
     \item $IP_D = $ \texttt{192.168.2.21}: row 3 gives \texttt{192.168.2.20} $\ne$ \texttt{192.168.2.0}; row 2 gives \texttt{192.168.2.0}, a match: the network-specific route.
     \item $IP_D = $ \texttt{80.48.15.170}: row 3 gives \texttt{80.48.15.168}, row 2 \texttt{80.48.15.0}, neither matches; row 1, with netmask \texttt{0.0.0.0}, always gives \texttt{0.0.0.0}: the default gateway.
 \end{itemize}
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[set/.style={tone=#1, rounded corners=4pt, line width=0.5pt},
+    row/.style={lbl, anchor=north west, align=left},
+    pt/.style={dot, minimum size=3.5pt},
+    hit/.style={lbl, anchor=west}]
+    \path[set=muted]  (0,0) rectangle (14.6,3.3);
+    \path[set=blue]   (4.9,0.3) rectangle (14.3,2.75);
+    \path[set=strong] (9.8,0.6) rectangle (14.0,2.2);
+    \node[row] at (0.1,3.2)  {row 1: \texttt{0.0.0.0/0}\\every address};
+    \node[row] at (5.0,2.65) {row 2: \texttt{192.168.2.0/24}\\\texttt{192.168.2.0} to \texttt{.255}};
+    \node[row] at (9.9,2.1)  {row 3: \texttt{192.168.2.0/30}\\\texttt{192.168.2.0} to \texttt{.3}};
+    \node[pt] (a) at (0.4,0.9) {};  \node[hit] at (a.east) {\texttt{80.48.15.170}: row 1};
+    \node[pt] (b) at (5.3,0.9) {};  \node[hit] at (b.east) {\texttt{192.168.2.21}: row 2};
+    \node[pt] (c) at (10.2,0.9) {}; \node[hit] at (c.east) {\texttt{192.168.2.1}: row 3};
+\end{tikzpicture}
+\caption{The three routes of the example as nested sets of addresses (not to scale). A destination lies in every set that contains it, and longest prefix match picks the smallest one: \texttt{192.168.2.1} matches all three rows and takes row 3, while \texttt{80.48.15.170} matches only the default route.}
+\label{fig:net-lpm}
+\end{figure}
 
 \subsection{ARP: from IP address to MAC address}
 \label{subsec:net-arp}
@@ -140,7 +193,26 @@ The network layer knows only IP addresses, but hosts communicate through a physi
     \item the target (if it exists) replies with a \emph{unicast} \emph{ARP reply} containing its own layer-2 address;
     \item the source associates that address with the IP address and stores the mapping in its \term{ARP cache}, the table of mappings already known (shown by \texttt{arp -a}).\idxcmd{arp -a}
 \end{enumerate}
-This is the broadcast with which, as the lecturer anticipated on 28 November, every communication on a LAN starts: the IP address comes from the DNS, the MAC address from ARP. ARP is a companion protocol that helps IP implement direct delivery, which is why its box sits between IP and the link layer in the architecture. In the class example, a host on \texttt{137.204.57.0/24} broadcasts \enquote{who is \texttt{137.204.57.10}?}: everybody receives it, everybody else ignores it, and the one host with that address (there is only one, since addresses are unique) answers with its MAC address, which it knows from its own card. The mapping is cached \emph{for a while}, not forever: layer-2 addresses are tied to hardware and may change, so entries are forgotten after some time and asked again. On Windows, \texttt{arp -a} lists the cached pairs with type \texttt{dynamic}, meaning learned through ARP; run again after some activity, the list has changed (on Linux, \texttt{ip neigh} shows the same table).\idxcmd{ip neigh} Cerroni's practical lessons explore it in detail.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cache/.style={data=muted, font=\scriptsize, align=left}]
+    \node[party, minimum height=10mm] (s) at (0,0) {Source};
+    \node[party=muted, minimum height=10mm] (o) at (8.2,0) {Other hosts};
+    \node[party, minimum height=10mm] (t) at (13.4,0) {Target\\[-2pt]{\scriptsize\ttfamily\mdseries 137.204.57.10}};
+    \draw[lifeline] (s.south) -- (0,-3.3);
+    \foreach \n in {o, t} \draw[lifeline] (\n.south) -- ++(0,-2.6);
+    \draw[msg] (0,-1.3) -- node[lbl, above, pos=0.306] {(1) ARP request, broadcast: who is \texttt{137.204.57.10}?} (13.4,-1.3);
+    \node[dot] at (8.2,-1.3) {};
+    \node[note, anchor=north] at (10.8,-1.35) {read by every station,\\ignored by all but the target};
+    \draw[msg] (13.4,-2.6) -- node[lbl, above, pos=0.694] {(2) ARP reply, unicast: its MAC address} (0,-2.6);
+    \node[cache, anchor=north west] at (-0.9,-3.3) {(3) ARP cache of the source:\\\texttt{137.204.57.10} $\to$ its MAC address, for a while};
+\end{tikzpicture}
+\caption{Address resolution with ARP, on the class example. The request is a broadcast, so every station of the network reads it, but only the host with the address in question answers, in unicast; the source caches the mapping and forgets it after some time.}
+\label{fig:net-arp}
+\end{figure}
+
+This is the broadcast with which, as the lecturer anticipated on 28 November, every communication on a LAN starts: the IP address comes from the DNS, the MAC address from ARP. ARP is a companion protocol that helps IP implement direct delivery, which is why its box sits between IP and the link layer in the architecture. In the class example (\cref{fig:net-arp}), a host on \texttt{137.204.57.0/24} broadcasts \enquote{who is \texttt{137.204.57.10}?}: everybody receives it, everybody else ignores it, and the one host with that address (there is only one, since addresses are unique) answers with its MAC address, which it knows from its own card. The mapping is cached \emph{for a while}, not forever: layer-2 addresses are tied to hardware and may change, so entries are forgotten after some time and asked again. On Windows, \texttt{arp -a} lists the cached pairs with type \texttt{dynamic}, meaning learned through ARP; run again after some activity, the list has changed (on Linux, \texttt{ip neigh} shows the same table).\idxcmd{ip neigh} Cerroni's practical lessons explore it in detail.
 
 The layer-2 destination differs between the two kinds of delivery, while the IP destination never changes (\cref{fig:net-delivery}):
 \begin{itemize}
@@ -240,8 +312,25 @@ With the growth of the Internet, the rigid three-class split made routing inflex
 \paragraph{Supernetting.} The dual of subnetting: in subnetting, $n$ host-ID bits become part of the net ID; in supernetting, $n$ net-ID bits become part of the host ID, grouping networks with consecutive addresses into a single entry.\index{supernetting|idxmain} An organisation needing about 2000 addresses would waste a class B (65536 addresses); 8 class C networks give $8 \times 256 = 2048$, from \texttt{194.24.0.0} to \texttt{194.24.7.0}, and can be merged into the supernet \texttt{194.24.0.0/21} (mask \texttt{255.255.248.0}, hosts \texttt{194.24.0.1}--\texttt{194.24.7.254}, broadcast \texttt{194.24.7.255}). $N = 2^n$ networks can be aggregated only if they are
 \begin{itemize}
     \item \emph{contiguous}: \texttt{194.24.0.0/24} + \texttt{194.24.1.0/24} = \texttt{194.24.0.0/23}, but \texttt{194.24.0.0/24} + \texttt{194.24.2.0/24} cannot be merged;
-    \item \emph{aligned} on multiples of $2^n$: \texttt{194.24.0.0/24} to \texttt{194.24.3.0/24} = \texttt{194.24.0.0/22}, but \texttt{194.24.2.0/24} to \texttt{194.24.5.0/24} is not aligned (it is two /23s).
+    \item \emph{aligned} on multiples of $2^n$: \texttt{194.24.0.0/24} to \texttt{194.24.3.0/24} = \texttt{194.24.0.0/22}, but \texttt{194.24.2.0/24} to \texttt{194.24.5.0/24} is not aligned (it is two /23s; \cref{fig:net-supernet}).
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.5cm, net/.style={field, minimum width=1.5cm, minimum height=7mm, anchor=west, font=\small},
+    pfx/.style={lbl, font=\scriptsize\ttfamily}]
+    \foreach \i in {0,...,7} \node[net] at (\i,0) {\i};
+    \node[lbl, anchor=east] at (-0.1,0) {third byte of\\\texttt{194.24.}$x$\texttt{.0/24}};
+    \draw[brace] (0.03,0.45) -- node[pfx, above=4pt] {194.24.0.0/22} (3.97,0.45);
+    \draw[brace] (0.03,1.2) -- node[lbl, above=4pt] {\texttt{194.24.0.0/21}, the supernet} (7.97,1.2);
+    \draw[brace mirror] (0.03,-0.45) -- node[pfx, below=4pt] {194.24.0.0/23} (1.97,-0.45);
+    \draw[brace mirror] (2.03,-0.45) -- node[pfx, below=4pt] {194.24.2.0/23} (3.97,-0.45);
+    \draw[brace mirror] (4.03,-0.45) -- node[pfx, below=4pt] {194.24.4.0/23} (5.97,-0.45);
+    \draw[brace mirror] (2.03,-1.15) -- node[lbl, below=4pt] {contiguous but not aligned: two /23s, not one /22} (5.97,-1.15);
+\end{tikzpicture}
+\caption{The eight /24 networks of the supernetting example, by their third byte. A block of $2^n$ networks merges into one prefix only if it starts at a multiple of $2^n$: 0 to 3 form a /22, while 2 to 5, just as contiguous, can only be written as two /23s.}
+\label{fig:net-supernet}
+\end{figure}
 
 \begin{example}[Route aggregation, and an exception]
 \label{ex:net-aggr}

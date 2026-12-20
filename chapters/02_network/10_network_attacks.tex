@@ -125,12 +125,37 @@ Beyond the slides. The switch-level defences were outlined with DHCP (\cref{sec:
 
 \subsection{Name resolution: attacks on DNS}
 
-\enquote{DNS is a similar problem}, the lecturer went on (\cref{sec:net-addressing} for how resolution works). You choose a resolver; the resolver gives you the data it has cached, or obtains them from other servers; and this chain can be tampered with, so that a service points to an unauthorised IP address and the traffic goes somewhere it was not supposed to. Slide 11 locates three places where a lookup can be affected, and changing any one of them can make the same domain name lead users to a different destination:
+\enquote{DNS is a similar problem}, the lecturer went on (\cref{sec:net-addressing} for how resolution works). You choose a resolver; the resolver gives you the data it has cached, or obtains them from other servers; and this chain can be tampered with, so that a service points to an unauthorised IP address and the traffic goes somewhere it was not supposed to. Slide 11 locates three places where a lookup can be affected (\cref{fig:net-dns-attacks}), and changing any one of them can make the same domain name lead users to a different destination:
 \begin{itemize}
     \item \textbf{resolver selection}: the client chooses (or is told, by DHCP or by a Router Advertisement) which recursive resolver to ask;
     \item the \textbf{recursive resolver}: it answers from its cache, or obtains the data through the DNS hierarchy;
     \item the \textbf{authoritative servers}: they publish the domain's records.
 \end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[ev/.style={block=red, font=\footnotesize, minimum width=27mm},
+    what/.style={note, text=themered, anchor=north}]
+    \node[host] (c) at (0,0) {Client};
+    \node[block] (r) at (5.6,0) {Recursive resolver\\[-2pt]{\scriptsize with its cache}};
+    \node[block] (a) at (11.6,0) {Authoritative servers\\[-2pt]{\scriptsize of the domain}};
+    \draw[flow] ([yshift=4pt]c.east) -- node[lbl, above] {query} ([yshift=4pt]r.west);
+    \draw[flow weak] ([yshift=-4pt]r.west) -- node[lbl, below=1pt] {answer} ([yshift=-4pt]c.east);
+    \draw[flow] ([yshift=4pt]r.east) -- node[lbl, above] {query} ([yshift=4pt]a.west);
+    \draw[flow weak] ([yshift=-4pt]a.west) -- node[lbl, below=1pt] {answer} ([yshift=-4pt]r.east);
+    \node[ev] (x1) at (2.4,-2.1) {unauthorised\\resolver};
+    \node[ev] (x2) at (7.2,-2.1) {forged answers\\from an attacker};
+    \node[ev] (x3) at (11.6,-2.1) {registrar or\\DNS-hosting account};
+    \draw[flow bad] (c.south) |- (x1.west);
+    \draw[flow bad] (x2.north) -- ([xshift=6mm]r.south);
+    \draw[flow bad] (x3.north) -- (a.south);
+    \node[what] at (x1.south) {resolver hijacking:\\the queries go elsewhere};
+    \node[what] at (x2.south) {cache poisoning: the bad\\data reach every client};
+    \node[what] at (x3.south) {authoritative hijacking:\\every resolver is affected};
+\end{tikzpicture}
+\caption{The three places where a lookup can be falsified, one per attack below. The client may be configured to ask the wrong resolver; the resolver may accept forged answers into its cache; the records may be changed at their source, where nothing in the answers looks forged.}
+\label{fig:net-dns-attacks}
+\end{figure}
 
 \begin{definition}[DNS cache poisoning]
 A recursive resolver accepts forged DNS data and may reuse it when other clients ask about the same name, so that all of them receive the same bad answer.\index{cache poisoning} Goal: redirect users to an attacker-controlled destination, or make a legitimate service unreachable.
