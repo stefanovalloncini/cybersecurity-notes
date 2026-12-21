@@ -7,7 +7,7 @@
 \section{Main Utility Commands}
 \label{sec:utility-commands}
 
-The slides go through a set of everyday commands, each with examples and an invitation to read its manual page together. That is the way to work: try the commands on your own Kali, and look in the manual for what the slides do not say. These commands complement those of the shell lesson (\cref{sec:shell-redirections}).
+The slides go through a set of everyday commands, each with examples and an invitation to read its manual page together. That is the way to work: try the commands on your own Kali, and look in the manual for what the slides do not say. These commands complement those of \cref{sec:shell-redirections}.
 
 \subsection{Disk usage: \texttt{du} and \texttt{df}}
 
@@ -69,7 +69,7 @@ gzip -k test.txt                 # keeps the original: compare the two sizes
 gzip -l test.txt.gz              # compressed and uncompressed size, ratio, name
 gzip -r testdir/                 # WARNING: compresses every file of the tree, one by one
 \end{minted}
-Slide 79 asks what you expected \texttt{gzip -r} to do (\cref{ex:gzip-r}). As seen in the shell lesson, Unix compressors work on one file at a time: \texttt{-r} replaces every file of the tree with its own \texttt{.gz}, in place, and does not create an archive. Run on the wrong directory, a configuration tree for example, it breaks every program that reads those files.
+Slide 79 asks what you expected \texttt{gzip -r} to do (\cref{ex:gzip-r}). As seen in \cref{sec:shell-redirections}, Unix compressors work on one file at a time: \texttt{-r} replaces every file of the tree with its own \texttt{.gz}, in place, and does not create an archive. Run on the wrong directory, a configuration tree for example, it breaks every program that reads those files.
 
 \textbf{\texttt{bzip2}}\idxcmd{bzip2} is used mostly the same way as \texttt{gzip}; it is usually slower, with a better compression ratio (slides 81--82). Both are single-threaded; parallel implementations exist (\texttt{pigz}, \texttt{pbzip2}) but are not widely used. \textbf{\texttt{xz}}\idxcmd{xz} is again used like \texttt{gzip} (slides 83--85), and supports parallel compression and decompression (\texttt{-T}). In 2024 a backdoor was found in xz and its library liblzma (CVE-2024-3094):\index{xz backdoor} a supply-chain attack that targeted \texttt{sshd}, which on some distributions loads liblzma indirectly (\cref{sec:security-basics}). \textbf{\texttt{zstd}}\idxcmd{zstd} (slides 86--88) is fast, with a ratio close to that of \texttt{xz}, and the slides call it usually the best trade-off between speed and ratio:
 \begin{minted}{bash}
@@ -86,7 +86,7 @@ tar -cvjf mozilla.tar.bz2 .mozilla/   # with bzip2
 tar -cvJf mozilla.tar.xz .mozilla/    # with xz
 tar -xvf mozilla.tar -C /tmp/         # extract into /tmp/ (without -C: the current directory)
 \end{minted}
-The options are those of the shell lesson (\cref{sec:shell-redirections}): \texttt{c} create, \texttt{x} extract, \texttt{v} verbose, \texttt{f} the archive file (last in the group), \texttt{z}, \texttt{j}, \texttt{J} the compressor. With the appropriate switches extraction also works with compressed tarballs; beyond the slides, GNU \texttt{tar} recognises the compression by itself when extracting, so \texttt{tar -xvf mozilla.tar.xz} works without \texttt{J}. Since \texttt{.mozilla/} holds a browser profile, with its cookies and saved passwords, the resulting archive is exactly the kind of file that should not be left around unencrypted (\cref{sec:secure-files}).
+The options are those of \cref{sec:shell-redirections}: \texttt{c} create, \texttt{x} extract, \texttt{v} verbose, \texttt{f} the archive file (last in the group), \texttt{z}, \texttt{j}, \texttt{J} the compressor. With the appropriate switches extraction also works with compressed tarballs; beyond the slides, GNU \texttt{tar} recognises the compression by itself when extracting, so \texttt{tar -xvf mozilla.tar.xz} works without \texttt{J}. Since \texttt{.mozilla/} holds a browser profile, with its cookies and saved passwords, the resulting archive is exactly the kind of file that should not be left around unencrypted (\cref{sec:secure-files}).
 
 \subsection{Shell history}
 \label{subsec:history}

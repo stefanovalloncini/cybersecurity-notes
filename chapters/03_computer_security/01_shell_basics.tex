@@ -3,7 +3,7 @@
 \section{The Unix Shell}
 \label{sec:shell-basics}
 
-The module opened with the command line because it is the administrator's first tool for finding out what is happening on a machine. The shell serves two purposes in the rest of the course:
+The command line comes first because it is the administrator's first tool for finding out what is happening on a machine. The shell serves two purposes in the rest of the course:
 \begin{itemize}
     \item as an \textbf{interactive tool}, to check the status of the computer and the network you are working on: which processes run, which files exist, what they contain;
     \item as a \textbf{programming environment}, to write small \textbf{scripts} that do these checks automatically, for example reading an application's log, the accesses to the machine, or its errors.
@@ -70,14 +70,14 @@ In the PDF of the slides many options are typeset with an en dash instead of a h
 Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable\index{variable|idxmain} is assigned with \texttt{NAME=value} and read with \texttt{\$NAME}, which is the simplest form of \emph{parameter expansion}\index{expansion!parameter} (\cref{sec:shell-expansions}). Two syntax rules: there must be \textbf{no spaces} around \texttt{=}, and \textbf{no \texttt{\$}} on the left side.
 
 \begin{minted}{bash}
-NAME=Angelo
+NAME=Alice
 echo NAME       # NAME     (just a word)
-echo $NAME      # Angelo
+echo $NAME      # Alice
 NAME = 8        # NAME: command not found
-$NAME=8         # Angelo=8: command not found
-echo $NAME      # Angelo   (unchanged)
+$NAME=8         # Alice=8: command not found
+echo $NAME      # Alice   (unchanged)
 \end{minted}
-\texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above (\cref{fig:shell-assignment-or-command}). A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist (the result of an expansion is never read again as an assignment).
+\texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above (\cref{fig:shell-assignment-or-command}). A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Alice=8}, which does not exist (the result of an expansion is never read again as an assignment).
 
 For the same reason a value that contains spaces must be quoted, as in the exercise below: \mintinline{bash}{MSG="Hello World"}. Without the quotes, \texttt{MSG=Hello World} is the command \texttt{World}, run with \texttt{MSG=Hello} in its environment: \enquote{World: command not found}, and \texttt{MSG} stays unset.
 
@@ -98,20 +98,20 @@ For the same reason a value that contains spaces must be quoted, as in the exerc
         \draw[flow] (3.35,\y) -- (4.35,\y);
         \draw[flow] (7.65,\y) -- (8.6,\y);
     }
-    \row{-0.1}{0}     \W{violet}{NAME=Angelo}
-    \row{4.4}{0}      \W{violet}{NAME=Angelo}
-    \node[res] at (8.75,0) {\texttt{NAME} holds \texttt{Angelo}};
+    \row{-0.1}{0}     \W{violet}{NAME=Alice}
+    \row{4.4}{0}      \W{violet}{NAME=Alice}
+    \node[res] at (8.75,0) {\texttt{NAME} holds \texttt{Alice}};
     \row{-0.1}{-0.85} \W{strong}{NAME} \W{plain}{=} \W{plain}{8}
     \row{4.4}{-0.85}  \W{strong}{NAME} \W{plain}{=} \W{plain}{8}
     \node[res] at (8.75,-0.85) {\texttt{NAME: command not found}};
     \row{-0.1}{-1.7}  \W{strong}{\$NAME=8}
-    \row{4.4}{-1.7}   \W{strong}{Angelo=8}
-    \node[res] at (8.75,-1.7) {\texttt{Angelo=8: command not found}};
+    \row{4.4}{-1.7}   \W{strong}{Alice=8}
+    \node[res] at (8.75,-1.7) {\texttt{Alice=8: command not found}};
     \row{-0.1}{-2.55} \W{violet}{MSG=Hello} \W{strong}{World}
     \row{4.4}{-2.55}  \W{violet}{MSG=Hello} \W{strong}{World}
     \node[res] at (8.75,-2.55) {\texttt{World: command not found},\\\texttt{MSG} stays unset};
 \end{tikzpicture}
-\caption{Assignment or command. The role of each word is decided on the words as typed, before the expansions: violet words are assignments, the blue one is the command, and the others are its arguments. \texttt{\$NAME=8} does not start with a name, so it is a command, and its expansion \texttt{Angelo=8} is not read again as an assignment.}
+\caption{Assignment or command. The role of each word is decided on the words as typed, before the expansions: violet words are assignments, the blue one is the command, and the others are its arguments. \texttt{\$NAME=8} does not start with a name, so it is a command, and its expansion \texttt{Alice=8} is not read again as an assignment.}
 \label{fig:shell-assignment-or-command}
 \end{figure}
 

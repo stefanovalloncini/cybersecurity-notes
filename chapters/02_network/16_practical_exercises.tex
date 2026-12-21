@@ -17,7 +17,7 @@
 \end{enumerate}
 Each exercise has two parts, and both must be completed. The IPv4 address plan is given at the exam; to practise one can choose prefixes at will, and the ability to handle prefixes other than /24 is considered a plus. The NAT and firewall rules asked at the exam may differ from the examples given.
 
-Since there are too many students to examine one by one in a few hours, three examiners examine three students in parallel, in person or online with screen sharing, for 20 to 30 minutes each. Notes, scripts and command lists may be used, since nobody is asked to remember the commands by heart, and preparing the solutions with the help of AI is fine; but the examiner watches and asks what each command does, so it is a practical exam with an oral part: one must show full command of what one is doing, not copy and paste. Half an hour is enough only for somebody who has already practised the exercise; doing it for the first time would take much longer. It is best to start from a clean machine (\cref{sec:net-lab-vlan}). The theory test is a half-hour multiple-choice test at the beginning of the exam session; the firewall and NAT parts of the exercises are the subject of a later lab session.
+Since there are too many students to examine one by one in a few hours, three examiners examine three students in parallel, in person or online with screen sharing, for 20 to 30 minutes each. Notes, scripts and command lists may be used, since nobody is asked to remember the commands by heart, and preparing the solutions with the help of AI is fine; but the examiner watches and asks what each command does, so it is a practical exam with an oral part: one must show full command of what one is doing, not copy and paste. Half an hour is enough only for somebody who has already practised the exercise; doing it for the first time would take much longer. It is best to start from a clean machine (\cref{sec:net-lab-vlan}). The theory test is a half-hour multiple-choice test at the beginning of the exam session; the firewall and NAT parts of the exercises build on \cref{sec:net-icmp-dhcp-nat,sec:net-firewalls-vpn}.
 
 \paragraph{Helpers.} The solutions use the commands of the labs (\cref{sec:net-lab-config,sec:net-lab-vlan}) wrapped in a few shell functions of my own, to keep them short; at the exam each function must be explainable command by command. Interfaces are named \texttt{veth-}\emph{name} inside the namespace and \texttt{v-}\emph{name} on the switch, as in the official lab solution.
 \begin{minted}{bash}
@@ -332,7 +332,7 @@ nx r1 iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 nx r1 iptables -A FORWARD -s 10.4.10.0/24 -p icmp --icmp-type echo-request -j ACCEPT
 nx r1 iptables -A FORWARD -s 10.4.10.0/24 -p tcp --dport 80 --syn -j ACCEPT
 \end{minted}
-Repeating the two scans: from ns11 the result is the same; from ns22 with source port 80 nothing gets through, since those packets belong to no connection in r1's table. (The lab used the older \texttt{-m state --state}, equivalent to \texttt{-m conntrack --ctstate}.)
+Repeating the two scans: from ns11 the result is the same; from ns22 with source port 80 nothing gets through, since those packets belong to no connection in r1's table. (The VLAN lab uses the older \texttt{-m state --state}, equivalent to \texttt{-m conntrack --ctstate}.)
 \end{solution}
 
 \begin{figure}[H]

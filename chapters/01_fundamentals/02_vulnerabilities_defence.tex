@@ -150,7 +150,7 @@ WPA3 (2018)\index{WPA3} & Robust ciphers only; the PSK handshake is replaced by 
 \end{tabularx}
 \end{table}
 
-\paragraph{Sniffing.} A switch should send each frame only to the recipient's port, but if the destination MAC is not in its CAM table\index{CAM table} it sends the frame out of every port.\index{sniffing} \term{MAC flooding} fills the table with fake addresses, so the switch behaves like a hub and the attacker sees all traffic. This follows from a hardware limitation (finite table size), so it cannot be designed away entirely; it must be limited by configuration (e.g.\ port security)\index{port security} and detected (details in the network security module).
+\paragraph{Sniffing.} A switch should send each frame only to the recipient's port, but if the destination MAC is not in its CAM table\index{CAM table} it sends the frame out of every port.\index{sniffing} \term{MAC flooding} fills the table with fake addresses, so the switch behaves like a hub and the attacker sees all traffic. This follows from a hardware limitation (finite table size), so it cannot be designed away entirely; it must be limited by configuration (e.g.\ port security)\index{port security} and detected (details in \cref{sec:net-lan}).
 
 \paragraph{Hijacking.} Routing and naming protocols are \enquote{gullible}:
 \begin{itemize}
@@ -163,7 +163,7 @@ The Internet protocols (IP, BGP, \dots) were designed by a small cooperative com
 All of them enable a \textbf{man-in-the-middle} (MITM)\acro{MITM}{Man-in-the-Middle} attack: the attacker receives the traffic between two parties and can read and modify it before (possibly) forwarding it.
 
 \subsubsection{Software}
-Once physical security is ensured, we must guarantee that the software is exactly what we want (the boot chain, from power-on to the running applications, is protected by \emph{Secure Boot},\index{Secure Boot} covered in the computer security module) and that it works correctly. Programming errors are practically inevitable, so keeping software \textbf{up to date} is essential. However, updates themselves are a risk: where do they come from (supply chain attacks, repository poisoning) and have they been tested (CrowdStrike)?
+Once physical security is ensured, we must guarantee that the software is exactly what we want (the boot chain, from power-on to the running applications, is protected by \emph{Secure Boot}\index{Secure Boot}) and that it works correctly. Programming errors are practically inevitable, so keeping software \textbf{up to date} is essential. However, updates themselves are a risk: where do they come from (supply chain attacks, repository poisoning) and have they been tested (CrowdStrike)?
 
 \subsection{The vulnerability life cycle}
 

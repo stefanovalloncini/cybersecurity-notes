@@ -4,7 +4,7 @@
 \section{Addressing, Flows and DNS}
 \label{sec:net-addressing}
 
-The first problem of any communication is to say \emph{where} the information must go. If the sender cannot say where, \enquote{game over}: the only alternative is to send everything to everyone, as television does, which is a very primitive form of addressing. For one-to-one communication, entities need names.
+The first problem of any communication is to say \emph{where} the information must go. If the sender cannot say where, it is game over: the only alternative is to send everything to everyone, as television does, which is a very primitive form of addressing. For one-to-one communication, entities need names.
 
 Many addressing schemes coexist, for different users: symbolic names, easy to remember, for humans; numerical addresses of well-defined size and format for switching nodes; certified identities for security systems; logical identifiers of peers for applications.
 
@@ -95,7 +95,7 @@ Client endpoint & Server endpoint \\
 The first two flows come from the same host but from different applications (different source ports). The last two go from the same port number to the same server application, but from different hosts. All three are distinguishable.
 \end{example}
 
-Two conclusions follow. First, the final goal of addressing is to keep flows distinguishable: \enquote{if the network does that, fine; if it doesn't, wrong}. Hence the simplest way to tamper with the network's behaviour is to \emph{tamper with these numbers}, making one flow look like another (spoofing, discussed in \cref{sec:net-attacks}). Second, a flow is the logical equivalent of a circuit: the circuit kept information together physically, the flow does it by writing the same numbers in every packet. Modern fast-forwarding techniques such as MPLS are built on flows, since that is the only way to mimic circuit behaviour on the Internet. (Beyond the slides: an MPLS label identifies a class of packets to be forwarded in the same way, usually much coarser than one 5-tuple.)
+Two conclusions follow. First, the final goal of addressing is to keep flows distinguishable: a network that does so works, one that does not is broken. Hence the simplest way to tamper with the network's behaviour is to \emph{tamper with these numbers}, making one flow look like another (spoofing, discussed in \cref{sec:net-attacks}). Second, a flow is the logical equivalent of a circuit: the circuit kept information together physically, the flow does it by writing the same numbers in every packet. Modern fast-forwarding techniques such as MPLS are built on flows, since that is the only way to mimic circuit behaviour on the Internet. (Beyond the slides: an MPLS label identifies a class of packets to be forwarded in the same way, usually much coarser than one 5-tuple.)
 
 \subsection{The client-server paradigm}
 

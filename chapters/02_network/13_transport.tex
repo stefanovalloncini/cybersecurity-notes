@@ -48,7 +48,7 @@ The \textbf{User Datagram Protocol}\acro{UDP}{User Datagram Protocol} is connect
 \label{fig:net-udp-header}
 \end{figure}
 
-UDP is \enquote{nothing interesting}, the ports in front of the data and that is all. The checksum is a hash-like check that the bits arrived as they were sent. It is tempting to think that in UDP it covers only the header, which tells what to do with the data, so that data never go to the wrong application, while the data themselves are not checked.
+There is little to say about UDP: the ports in front of the data and that is all. The checksum is a hash-like check that the bits arrived as they were sent. It is tempting to think that in UDP it covers only the header, which tells what to do with the data, so that data never go to the wrong application, while the data themselves are not checked.
 
 \begin{remark}[What the UDP checksum covers]
 That is not so. The UDP checksum is computed over a pseudo-header (source and destination IP addresses, protocol number, UDP length), the UDP header \emph{and the data}; it is optional over IPv4, where the value 0 means \enquote{not computed}, and mandatory over IPv6. So UDP does detect corrupted data.\index{UDP!checksum|idxmain} What it does not do is recover: a datagram that fails the check is silently discarded, and loss, duplication and reordering are left to the application. It is the IPv4 header checksum that covers only the header (\cref{sec:net-ipv4}). (The checksum is also weaker than a cryptographic hash: a 16-bit ones'-complement sum detects random errors, not deliberate changes.)
@@ -95,7 +95,7 @@ Beyond the slides. Slide 11 describes the urgent pointer as a \enquote{request t
 
 \subsection{Numbering, windows and error recovery}
 
-\paragraph{Numbering.} There are several numbering strategies; the slides take the simplest, numbering every packet with consecutive integers. Transmitter and receiver keep two counters: $S$ counts the packets sent, $R$ the packets received correctly (checked with the checksum, not just any bits). $S$ allows the sequence to be recovered, $R$ allows reception to be acknowledged. Every packet carries a copy of the two counters, $S$ in the sequence number and $R$ in the acknowledgement number; \enquote{algorithmically speaking, the most stupid thing you can do}, count one by one and write the numbers in the packets.
+\paragraph{Numbering.} There are several numbering strategies; the slides take the simplest, numbering every packet with consecutive integers. Transmitter and receiver keep two counters: $S$ counts the packets sent, $R$ the packets received correctly (checked with the checksum, not just any bits). $S$ allows the sequence to be recovered, $R$ allows reception to be acknowledged. Every packet carries a copy of the two counters, $S$ in the sequence number and $R$ in the acknowledgement number. Algorithmically it is the simplest thing possible: count one by one and write the numbers in the packets.
 
 \paragraph{Acknowledgements.} How is reception confirmed? By sending $R$: if I receive packet 0, my $R$ becomes 1, and by telling you $R = 1$ I tell you I got 0. But a receiver may have no data to send. The answer is the \term{acknowledgement}, which has no slide in the deck: a packet that is just a header, with the protocol information and the $R$ counter, sent back when a packet is received.
 
@@ -210,7 +210,7 @@ Three simplifications of slides 12--14. First, TCP numbers bytes, not packets, a
 Beyond the slides. Starting from a fresh, random number keeps the segments of an old connection between the same ports from being accepted in a new one. And the windows are not negotiated: every segment carries the window its sender can currently accept, so the advertised window keeps changing during the connection; without the window-scaling option it cannot exceed 65535 bytes.
 \end{remark}
 
-\paragraph{The handshake and security.} A server in LISTEN must answer every SYN, which is what port scanning and SYN floods\index{SYN flood} rely on, and this cannot be switched off without making the server useless; filtering servers that need not be public and limiting the rate of SYNs at a stateful firewall are the mitigations (see also the SYN proxy in \cref{sec:net-firewalls-vpn}). Port scanning comes up again in the lab; the deep dive that follows this subsection (\cref{subsec:net-idle-scan}) shows a port scan that never reveals the scanner's address to the target.
+\paragraph{The handshake and security.} A server in LISTEN must answer every SYN, which is what port scanning and SYN floods\index{SYN flood} rely on, and this cannot be switched off without making the server useless; filtering servers that need not be public and limiting the rate of SYNs at a stateful firewall are the mitigations (see also the SYN proxy in \cref{sec:net-firewalls-vpn}). Port scanning comes up again in the practical exercises (\cref{sec:net-practical}); the deep dive that follows this subsection (\cref{subsec:net-idle-scan}) shows a port scan that never reveals the scanner's address to the target.
 
 \paragraph{Closing.} The lower part of the state machine closes the connection, with a few alternatives depending on who closes first; the course did not go into it. What matters is why: the handshake creates the \term{transmission control block}, the memory used by the connection ($S$, $R$, window size and so on), which must be freed at the end, or sooner or later memory runs out. Like a phone call: if you never hang up, nobody can call you again.
 
@@ -374,7 +374,7 @@ The rows are reconstructed from a description of the capture; the flags of row 4
 
 \paragraph{Acknowledgements and performance.} Since the sending rate is driven by the acknowledgements, which are visible on the path, their loss slows a connection down, whether or not the data are encrypted.
 
-\paragraph{The message of the course.} The message is the same as for routing: network security is not very complicated, there are a few things that can happen, but without a clear understanding of how and why the network behaves as it does, problems cannot be recognised or analysed. In the network most threats are a misuse of what is normal: nothing special, just the usual mechanisms used in the wrong way.
+\paragraph{The main message.} The message is the same as for routing: network security is not very complicated, there are a few things that can happen, but without a clear understanding of how and why the network behaves as it does, problems cannot be recognised or analysed. In the network most threats are a misuse of what is normal: nothing special, just the usual mechanisms used in the wrong way.
 
 \subsection{Congestion control}
 
