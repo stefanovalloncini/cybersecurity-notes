@@ -114,6 +114,7 @@ Conventions for writing:
 
 - Each module is a chapter in `chapters/`. A larger module has a subfolder with one file per topic, which the chapter file includes with `\input`.
 - Use the provided environments: `definition`, `theorem` and `proof`, `example`, `remark`, `warning`, `exercise` and `solution`, `summary`.
+- An addition to a topic the lecture covered opens with "Beyond the slides.". A topic the course did not cover goes in its own section or subsection titled `Deep dive: ...`. The reading guide explains both.
 - Draw figures with the shared TikZ styles of `styles/notes-tikz.sty`, not with per-figure styles. The file defines the node and arrow styles, the packet and header layouts, and the colour roles (for example, red is only for the attacker and for whatever is forged, compromised or blocked).
 - The cover, the part pages and the chapter openers are in `styles/notes-motif.sty`. The text of the cover comes from `config/config.tex`. The pattern is committed in `styles/rule30/`; `make motif` regenerates it with `scripts/gen_rule30.py`.
 - Write accented characters directly in UTF-8, not as LaTeX commands such as `\'e`. Run `make install-hooks` to enable the pre-commit hook, which rejects such commands in `chapters/`, `config/` and `main.tex`.
