@@ -210,11 +210,133 @@ Three simplifications of slides 12--14. First, TCP numbers bytes, not packets, a
 Beyond the slides. Starting from a fresh, random number keeps the segments of an old connection between the same ports from being accepted in a new one. And the windows are not negotiated: every segment carries the window its sender can currently accept, so the advertised window keeps changing during the connection; without the window-scaling option it cannot exceed 65535 bytes.
 \end{remark}
 
-\paragraph{The handshake and security.} In class the lecturer pointed out that a server in LISTEN must answer every SYN, which is what port scanning and SYN floods\index{SYN flood} rely on, and that this cannot be switched off without making the server useless; filtering servers that need not be public and limiting the rate of SYNs at a stateful firewall are the mitigations (see also the SYN proxy in \cref{sec:net-firewalls-vpn}). Port scanning will be met in Cerroni's lab.
+\paragraph{The handshake and security.} In class the lecturer pointed out that a server in LISTEN must answer every SYN, which is what port scanning and SYN floods\index{SYN flood} rely on, and that this cannot be switched off without making the server useless; filtering servers that need not be public and limiting the rate of SYNs at a stateful firewall are the mitigations (see also the SYN proxy in \cref{sec:net-firewalls-vpn}). Port scanning will be met in Cerroni's lab; the deep dive that follows this subsection (\cref{subsec:net-idle-scan}) shows a port scan that never reveals the scanner's address to the target.
 
 \paragraph{Closing.} The lower part of the state machine closes the connection, with a few alternatives depending on who closes first; the lecturer did not go into it. What matters is why: the handshake creates the \term{transmission control block}, the memory used by the connection ($S$, $R$, window size and so on), which must be freed at the end, or sooner or later memory runs out. Like a phone call: if you never hang up, nobody can call you again.
 
 \paragraph{Byte numbering.} The big difference from the simple model: TCP does not number the packets but the bytes, an old choice, because logically TCP works on a byte stream. The sequence number of a segment is the number of its first byte in the stream.
+
+\subsection{Deep dive: the idle scan}
+\label{subsec:net-idle-scan}
+% Source: beyond the course, in neither the slides nor the lectures. Written from Sanfilippo's
+%         post (Bugtraq, 18 Dec 1998), the Nmap book (idle scan and SYN scan chapters), RFC 791,
+%         RFC 6864 and RFC 9293, Ensafi et al. (PAM 2014), Pearce et al. (IEEE S&P 2017) and Cao
+%         et al. (USENIX Security 2016). The mechanism is explained in words and numbers, with no
+%         commands; the defences from the defender's side. The port-scanning part may need merging
+%         with Cerroni's labs of 9 and 16 Jan 2027.
+
+This subsection goes beyond the course. It follows one port scan that uses three things this chapter has already met: the answers of the handshake, the Identification field of IPv4 (\cref{sec:net-ipv4}) and source spoofing (\cref{sec:net-attacks}). Spoofing, the attacks section noted, suits TCP badly, because the replies go to the forged address and the attacker never sees them. The idle scan turns this around: the attacker still never sees the target's replies, but reads their effect on a third host.
+
+\paragraph{The story.} On 18 December 1998 Salvatore Sanfilippo,\index{Sanfilippo, Salvatore} known as antirez and later the author of the Redis database, posted a message titled \enquote{new tcp scan method} to the Bugtraq security mailing list \cite{sanfilippo1998}. Its first sentence: \enquote{I have uncovered a new tcp port scan method.} The method finds the open ports of a host without sending it any packet that carries the scanner's own address. Sanfilippo called it the \enquote{dumb host scan}, \enquote{in honour of host B characteristics}, host B being the silent third host the scan relies on, and tested it with hping,\idxcmd{hping} the packet tool he had written. It has since become known as the \term{idle scan}, and Nmap\idxcmd{Nmap} implements it as its \texttt{-sI} scan \cite{lyon2009}; the Nmap book calls the third host the \emph{zombie}.
+
+\paragraph{Port scanning in brief.} A port scan\index{port scan|idxmain} asks which ports of a host have a server behind them, that is, which are in LISTEN. The usual probe is the first message of the handshake (\cref{fig:net-tcp-handshake}), a SYN to the port, and the answer puts the port in one of three states:
+\begin{itemize}
+    \item \textbf{open}: a SYN/ACK, the second message of the handshake; a server is listening;
+    \item \textbf{closed}: a reset (RST); the host is there, but nothing listens on that port;
+    \item \textbf{filtered}: no answer, even after retransmissions, or an ICMP destination unreachable error (\cref{sec:net-icmp-dhcp-nat}); something on the way, usually a firewall, stopped the probe, and the state of the port stays unknown.
+\end{itemize}
+A \term{SYN scan}, also called \emph{half-open}, stops there: when the SYN/ACK arrives, the scanner's operating system answers it with a reset, as it would any SYN/ACK it did not ask for, and the connection never reaches ESTABLISHED. A \emph{connect scan}\index{connect scan|idxmain} completes the handshake through the \texttt{connect} primitive and then closes, so the connection reaches the application, which may log it. The Nmap book calls the SYN scan \enquote{subtler} than a connect scan, but warns that intrusion detection systems and even personal firewalls detect it. The lecturer's point holds for every variant: a server in LISTEN must answer every SYN, so the open ports of a host cannot be hidden from whoever is allowed to reach them.
+
+\paragraph{Three ingredients.} Sanfilippo built the scan on three \enquote{well known tcp/ip implementation peculiarities of most OS}, all met earlier in this chapter:
+\begin{enumerate}
+    \item \enquote{hosts reply SYN|ACK to SYN if tcp target port is open, reply RST|ACK if tcp target port is closed}: the answers of the handshake, as above;
+    \item \enquote{You can know the number of packets that hosts are sending using id ip header field}: the global Identification counter of older stacks (\cref{sec:net-ipv4}). Every datagram the host sends takes the next value, so two readings tell how many datagrams it sent in between;
+    \item \enquote{hosts reply RST to SYN|ACK, reply nothing to RST}: an unsolicited SYN/ACK is rejected with a reset, the behaviour of slide 17's old duplicate SYN, while a reset is never answered, since TCP sends a reset in response to any unexpected segment except another reset \cite{rfc9293}.
+\end{enumerate}
+Together they turn such a host into a packet counter that anyone can read remotely: send it a SYN/ACK, and the reset that comes back carries the counter's current value.
+
+\paragraph{Three hosts.} The scan involves three hosts (\cref{fig:net-idle-scan}):
+\begin{itemize}
+    \item the \textbf{attacker} $A$, which wants the open ports of the target and can send packets with a forged source address;
+    \item the \term{idle host} $I$ (Sanfilippo's \enquote{silent host}, the Nmap book's \emph{zombie}),\index{zombie host} which numbers its datagrams with one global Identification counter and sends almost nothing on its own;
+    \item the \textbf{target} $T$, the host being scanned.
+\end{itemize}
+$I$ is neither compromised nor cooperative: it only answers as any TCP/IP stack answers. Any of its ports serves for reading the counter, since a SYN/ACK that belongs to no connection is answered with a reset whether the port is in LISTEN or CLOSED \cite{rfc9293}.
+
+\begin{example}[An idle scan in numbers]
+Take $A$ = \texttt{198.51.100.7}, $I$ = \texttt{192.0.2.10} and $T$ = \texttt{203.0.113.20} (addresses reserved for documentation, RFC 5737), with port 80 of $T$ open and port 23 closed. Each row is one datagram; ID is the Identification value of the datagrams $I$ sends.
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}l l l l l X@{}}
+\toprule
+ & From $\to$ to & Source in the header & Flags & ID & Meaning \\
+\midrule
+1 & $A \to I$ & \texttt{198.51.100.7} & SYN, ACK & & first probe of the counter \\
+2 & $I \to A$ & \texttt{192.0.2.10} & RST & 1000 & first reading \\
+3 & $A \to T$ & \texttt{192.0.2.10} (forged) & SYN & & to port 80 \\
+4 & $T \to I$ & \texttt{203.0.113.20} & SYN, ACK & & port open: $T$ answers the source it saw \\
+5 & $I \to T$ & \texttt{192.0.2.10} & RST & 1001 & $I$ never sent that SYN \\
+6 & $A \to I$ & \texttt{198.51.100.7} & SYN, ACK & & second probe \\
+7 & $I \to A$ & \texttt{192.0.2.10} & RST & 1002 & second reading: $+2$ \\
+\bottomrule
+\end{tabularx}
+\smallskip
+
+\emph{Port 23, closed.} Steps 1--3 are the same, with the SYN to port 23. In step 4 $T$ answers $I$ with RST, ACK; $I$ does not answer a reset, so step 5 does not happen, and the second reading gives 1001: $+1$.
+
+\emph{A filtered port.} A firewall in front of $T$ drops the SYN of step 3, or answers $I$ with an ICMP error, which $I$ does not answer either (no host sends an ICMP error about an ICMP error, and TCP has no connection to reset). Again $I$ sends nothing to $T$, and the second reading gives 1001: $+1$.
+
+In each case the attacker subtracts the two readings, modulo $2^{16}$ because the field is 16 bits wide and wraps around. One increment is the second reset itself; a second one can only be a datagram $I$ sent in between, here its reset to $T$. Step 6 must wait until steps 4 and 5 are over, which $A$ cannot see, so it waits longer than a round trip between $T$ and $I$ is likely to take. The step need not be 1: some hosts, usually Windows machines according to the Nmap book, appear to step by 256, because they write the counter in their own byte order instead of the network's; the reasoning is the same, in units of 256.
+\end{example}
+
+\paragraph{Who sees what.} Each host sees a different scan. $T$ receives a SYN from \texttt{192.0.2.10} and, when the port is open, a reset from the same address after its SYN/ACK: exactly the half-open SYN scan of the primer, performed by $I$. Its logs and its intrusion detection blame $I$; the Nmap book notes that such systems \enquote{generally send alerts claiming that the zombie machine has launched a scan}. This was the point of Sanfilippo's post: with spoofed packets \enquote{scanned hosts can't see your real address}. $I$, for its part, receives unsolicited SYN/ACKs from $A$, which it answers with resets, interleaved with SYN/ACKs or resets from $T$ for connections it never opened. The attacker's address appears only there, in traffic that looks harmless on its own. For an investigation, a source address in $T$'s logs proves nothing about who sent the packets (\cref{sec:net-attacks}): the trail leads to an innocent host, and goes further only if $I$, or the network in front of it, kept records of who was probing it at the same time.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[pt/.style={party=#1, minimum height=10mm, minimum width=15mm}, pt/.default=blue,
+        m/.style={lbl, above=1pt, inner sep=1pt}]
+    \foreach \dx/\head in {0/{Port 80 open}, 8.4/{Port 23 closed}} {
+        \begin{scope}[xshift=\dx cm]
+            \node[heading] at (2.9,0.95) {\head};
+            \node[pt=red] (a) at (0,0)   {$A$\\[-2pt]{\scriptsize\mdseries attacker}};
+            \node[pt]     (i) at (2.9,0) {$I$\\[-2pt]{\scriptsize\mdseries idle host}};
+            \node[pt]     (t) at (5.8,0) {$T$\\[-2pt]{\scriptsize\mdseries target}};
+            \foreach \n in {a, i, t} \draw[lifeline] (\n.south) -- ++(0,-4.85);
+            \foreach \s/\y in {1/-1.0, 2/-1.65, 3/-2.3, 4/-2.95, 5/-3.6, 6/-4.25, 7/-4.9}
+                \node[stepno] at (-0.6,\y) {\s};
+            \draw[flow bad] (0,-1.0) -- node[m] {SYN, ACK} (2.9,-1.0);
+            \draw[msg] (2.9,-1.65) -- node[m] {RST (ID 1000)} (0,-1.65);
+            \draw[flow bad] (0,-2.3) -- node[m, pos=0.75] {SYN, source $I$} (5.8,-2.3);
+            \draw[flow bad] (0,-4.25) -- node[m] {SYN, ACK} (2.9,-4.25);
+        \end{scope}
+    }
+    \draw[msg] (5.8,-2.95) -- node[m] {SYN, ACK} (2.9,-2.95);
+    \draw[msg] (2.9,-3.6) -- node[m] {RST (ID 1001)} (5.8,-3.6);
+    \draw[msg] (2.9,-4.9) -- node[m] {RST (ID 1002)} (0,-4.9);
+    \node[block=orange, font=\footnotesize] at (2.9,-5.8) {$1002 - 1000 = 2$: open};
+    \begin{scope}[xshift=8.4cm]
+        \draw[msg] (5.8,-2.95) -- node[m] {RST, ACK} (2.9,-2.95);
+        \node[note] at (4.35,-3.6) {$I$ sends nothing};
+        \draw[msg] (2.9,-4.9) -- node[m] {RST (ID 1001)} (0,-4.9);
+        \node[block=orange, font=\footnotesize] at (2.9,-5.8) {$1001 - 1000 = 1$: closed or filtered};
+    \end{scope}
+\end{tikzpicture}
+\caption{The idle scan of the example. Left, port 80 is open: $T$'s SYN/ACK to $I$ makes $I$ send a reset, and the counter rises by 2 between the readings. Right, port 23 is closed: $T$'s reset gets no answer, and the counter rises by 1. $T$ only ever sees $I$'s address.}
+\label{fig:net-idle-scan}
+\end{figure}
+
+\paragraph{Limits.} The idle scan tells less than a direct scan, and less reliably.
+\begin{itemize}
+    \item Closed and filtered give the same $+1$, since in both cases $I$ sends nothing to $T$; Nmap reports such ports as \emph{closed|filtered}. A filter that rejects with a reset (\cref{sec:net-firewalls-vpn}) looks closed as well.
+    \item The counter counts every datagram $I$ sends, to anyone. Any traffic of its own between the two readings adds increments and makes a closed port look open, which is why the third host must be idle. The Nmap book reads $+2$ as \enquote{usually} open and more than $+2$ as the sign of a host that is not idle; Nmap tests ports in groups, splits the groups whose counter rose, checks that the results are consistent and rescans when they are not.
+    \item $A$ must be able to send datagrams with $I$'s address as source: a provider that applies ingress filtering (BCP 38, \cref{sec:net-attacks}) stops step 3 at the edge of $A$'s network.
+\end{itemize}
+
+\paragraph{The twist: trust.} $T$ answers as it would answer $I$, so the scan shows the view from $I$, not from $A$. As noted for packet filters (\cref{sec:net-firewalls-vpn}), a rule that trusts a source address, say a management host or a partner's network, accepts every packet that carries it, whoever sent it, and the forged SYNs of step 3 pass it. In the Nmap book's words, the results \enquote{list open ports from the zombie host's perspective}, and \enquote{idle scanning can sometimes be used to map out these trust relationships}. It also calls filtering on source addresses \enquote{a common (though weak) security mechanism}.
+
+\paragraph{Why it mostly stopped working.} The scan rests on one property of the idle host: a single Identification counter for all destinations.\index{IPv4!identification} RFC 791 never required one. It asks for a value unique for each source, destination and protocol while the datagram can still be in the network, and foresees two ways of keeping it: a table with one counter for each destination or, since the field allows 65536 values, \enquote{unique identifiers independent of destination} \cite{rfc791}. Many stacks took the simpler way. RFC 6864 (2013) relaxed the rule \cite{rfc6864}. It calls a datagram \emph{atomic}\index{atomic datagram|idxmain} when it is not fragmented and may not be (DF~=~1, MF~=~0, offset~0), which is how hosts usually send, since they set DF and use path MTU discovery (\cref{sec:net-ipv4}). For atomic datagrams the source \enquote{MAY} put any value in the field, and every device \enquote{MUST ignore} it; only datagrams that may still be fragmented need an ID that does not repeat, for the same source, destination and protocol, within about two minutes. The RFC does not mention the idle scan, but it leaves stacks free to drop the global counter: for a separate counter per destination, as the Nmap book reports of Solaris and some other systems, or for values that cannot be predicted. Either breaks the reading. With a counter per destination, $I$'s resets to $A$ and its reset to $T$ come from different counters, and every port reads $+1$; with unpredictable values, the difference between two readings means nothing.
+
+\paragraph{Defences.} Each of the three hosts, and the networks between them, can break one of the assumptions of the scan.
+\begin{itemize}
+    \item \textbf{A host that could serve as idle host}, because its stack still numbers its datagrams with a global counter, should be updated. Until it is, a stateful filter in front of it (\cref{sec:net-firewalls-vpn}) helps twice: it drops unsolicited SYN/ACKs from outside, which belong to no connection in its state table, so the attacker cannot read the counter; and it drops $T$'s SYN/ACK of step 4 for the same reason, so $I$ never sends the reset that makes the $+2$.
+    \item \textbf{The target} should not grant trust by source address. A rule that trusts a host's address trusts anyone who can forge it, and the idle scan shows the result from that host's point of view; access that matters is better tied to authentication, for instance through a VPN (\cref{sec:net-firewalls-vpn}).
+    \item \textbf{The attacker's provider}, with ingress filtering\index{ingress filtering} (BCP 38, \cref{sec:net-attacks}), drops the forged SYN of step 3 before it leaves the attacker's network. As for spoofing in general, this protects the rest of the Internet more than the network that deploys it.
+    \item \textbf{Detection} needs both views. $T$'s intrusion detection reports a SYN scan from $I$: wrong about the source, right about the scan. $I$'s operator can see the rest: repeated unsolicited SYN/ACKs from one address, interleaved with SYN/ACKs and resets from another for connections $I$ never opened, are the mark of a host being used as idle host, and the first address is the real scanner.
+\end{itemize}
+
+\paragraph{Afterlife.} The counter trick outlived the port scan, as a way to measure the Internet from places one cannot reach. Ensafi, Knockel, Alexander and Crandall (2014) turned it into the \emph{hybrid idle scan} \cite{ensafi2014}:\index{hybrid idle scan} from a measurement machine, with \enquote{a client with a global IP Identifier (IPID) and a target server with an open port}, they detect whether packets between the two are dropped, for instance by a censor, and in which direction, \enquote{without controlling either of them}. They used it to test the reachability of Tor directory authorities, Tor bridges and web servers from clients in China and elsewhere, and warned that the measurement creates traffic for which the client's operator may be blamed. Augur (Pearce et al., 2017) took the method to Internet scale \cite{pearce2017}:\index{Augur} the measurement machine reads the counter of a \emph{reflector} with unsolicited SYN/ACKs and sends a \emph{site}, typically a web server, SYNs forged with the reflector's address; whether the reflector's counter moves as expected tells whether the two can reach each other. It covered nearly 180 countries over 17 days. Because the method makes it look as if the reflector tried to reach a possibly censored site, the authors measured only from Internet infrastructure, such as routers and middleboxes, never from users' machines.
+
+The lesson behind the scan, that a counter shared by all destinations leaks what a host does for each of them, came back in TCP itself. RFC 5961 hardened TCP against blind resets and data injection: a reset whose sequence number is in the window but not exactly the expected one, or a SYN on an open connection, is answered with a \term{challenge ACK} instead of being obeyed, and the number of challenge ACKs may be limited. Linux implemented the limit in 2012 (version 3.6) as one global counter, 100 challenge ACKs per second for all connections. Cao et al.\ showed in 2016 that an off-path attacker can use that shared counter to find out whether two hosts have a connection, then its sequence numbers, and so reset it or inject data into it, in about 40 to 60 seconds on average (CVE-2016-5696)\index{CVE-2016-5696} \cite{cao2016}. Their proposed fix is the idle scan's: a separate counter for each connection, or noise added to the shared one.\index{side channel}
 
 \subsection{TCP at work: a capture}
 
@@ -380,3 +502,32 @@ Go-back-N with 3-bit counters (numbers 0--7). (a) Why can the window not be 8? (
 (a) With $W = 8$ the sender may send 0--7; if they all arrive but all the acknowledgements are lost, the sender times out and resends 0--7, while the receiver, which now expects the next 0, accepts the old packet 0 as new: duplicated data. With $W \le 7$ the expected number never coincides with a retransmitted one. (b) The receiver accepts 0 ($R = 1$), discards 2 and 3 as out of sequence and does not acknowledge them (it keeps confirming $R = 1$); when the timeout of packet 1 expires the sender retransmits 1, 2 and 3.
 \end{solution}
 
+The last four exercises belong to the deep dive on the idle scan (\cref{subsec:net-idle-scan}): they are for practice, not in the style of the exam.
+
+\begin{exercise}
+An attacker reads the Identification value of an idle host, sends a target a SYN forged with the idle host's address, and reads the value again. The first reading is 5000. What can it conclude if the second reading is (a) 5002, (b) 5001, (c) 5004? (d) What if the first reading is 65535 and the second is 1?
+\end{exercise}
+\begin{solution}
+One increment is always the second reset itself. (a) $+2$: the idle host sent one more datagram in between, presumably its reset to the target's SYN/ACK, so the port is open. (b) $+1$: the idle host sent nothing to the target, so the port is closed or filtered. (c) $+4$: the idle host sent other traffic in between, and the reading says nothing about the port; the probe must be repeated, or the host is not idle enough. (d) The field is 16 bits wide and wraps around: $(1 - 65535) \bmod 2^{16} = 2$, so the port is open, as in (a).
+\end{solution}
+
+\begin{exercise}
+Why can the idle scan not tell a closed port from a filtered one? What would the attacker need in order to tell them apart, and at what cost?
+\end{exercise}
+\begin{solution}
+In both cases the idle host sends nothing to the target. If the port is closed, the target answers the idle host with a reset, and a reset is never answered. If it is filtered, either nothing reaches the idle host or an ICMP error does, and no host answers an ICMP error with another one. Only the target's answer itself differs, and the attacker never sees it. To tell the two apart it must see that answer, that is, probe the target directly, which reveals its own address: exactly what the idle scan avoids.
+\end{solution}
+
+\begin{exercise}
+The idle host has a global counter but sits behind a stateful firewall that lets in only the packets of connections opened from inside. What happens to the scan?
+\end{exercise}
+\begin{solution}
+The attacker's SYN/ACKs to the idle host belong to no connection in the firewall's state table, so they are dropped: the attacker gets no resets and cannot read the counter at all. Even with a way to read it, the target's SYN/ACK of an open port would be dropped for the same reason, the idle host would never send its reset, and every port would read $+1$. The firewall breaks the scan twice.
+\end{solution}
+
+\begin{exercise}
+The idle host keeps a separate Identification counter for each destination. What do the two readings show for an open port, and why does the scan fail? What if the values are chosen at random instead?
+\end{exercise}
+\begin{solution}
+The resets to the attacker take their values from the attacker's counter, the reset to the target from the target's counter. However many datagrams the idle host sends to the target, the attacker's counter grows only by the second reset, so every port reads $+1$, closed or filtered, and the open ones are never found. With random values the difference between two readings carries no information at all.
+\end{solution}
