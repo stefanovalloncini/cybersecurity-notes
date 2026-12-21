@@ -4,7 +4,9 @@ my $root = getcwd();
 @default_files = ('main.tex');
 $out_dir = 'out';
 $pdf_mode = 1;
-$pdflatex = 'pdflatex -synctex=1 -interaction=nonstopmode -file-line-error %O %S';
+$pdflatex = 'pdflatex -synctex=1 -interaction=nonstopmode -file-line-error %O %P';
+# NOTES_LANG selects the language of the fixed labels (styles/lang); empty means English.
+$pre_tex_code = $ENV{NOTES_LANG} ? "\\def\\noteslang{$ENV{NOTES_LANG}}" : '';
 
 # One run for every .idx file (index, acronyms), all with the same style, through a filter.
 # A plain \index{X} on the page where X is defined (\term, \acro: page format idxmain) makes

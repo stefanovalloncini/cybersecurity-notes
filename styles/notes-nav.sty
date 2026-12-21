@@ -70,7 +70,7 @@
     \hypertarget{notes.contents}{}}
 \newcommand{\notes@contentslink}{%
     \ifSubfilesClassLoaded{}{%
-        \enspace{\footnotesize\scshape\hyperlink{notes.contents}{full contents}}}}
+        \enspace{\footnotesize\scshape\hyperlink{notes.contents}{\notes@str@fullcontents}}}}
 
 % \chaptercontents: sections and subsections of the current chapter, in two columns. The lines
 % are those of the main contents (tocloft), set ragged right because the columns are narrow,
@@ -85,7 +85,7 @@
 \newcommand{\notes@chaptoc@start}{%
     \par
     \setstretch{1}\small
-    \noindent{\normalfont\small\scshape\color{themeblue}In this chapter}\enspace
+    \noindent{\normalfont\small\scshape\color{themeblue}\notes@str@inthischapter}\enspace
     {\color{themeblue!30}\leaders\hrule height 2.7pt depth -2.3pt\hfill}%
     \notes@contentslink\par
     \nobreak\vspace{3pt}%
@@ -137,15 +137,15 @@
 \newcommand{\notes@summarybookmark}[1]{\notes@navbookmark[\baselineskip+2em]{#1}}
 
 % \exercises: the unnumbered "Exercises" heading that closes a section, with a bookmark.
-\newcommand{\exercises}{\subsection*{\notes@navbookmark{Exercises}Exercises}}
+\newcommand{\exercises}{\subsection*{\notes@navbookmark{\notes@str@exercises}\notes@str@exercises}}
 
 % =============================================================
 % Index and acronyms
 % =============================================================
 % imakeidx itself is loaded in notes-main, because it has to come before hyperref. The two
 % .idx files are sorted by makeindex with styles/notes-index.ist (run by latexmk, see latexmkrc).
-\makeindex[title=Index, intoc, columns=2]
-\makeindex[name=acronyms, title=Acronyms, intoc, columns=2]
+\makeindex[title=\notes@str@index, intoc, columns=2]
+\makeindex[name=acronyms, title=\notes@str@acronyms, intoc, columns=2]
 \indexsetup{othercode={\setstretch{1}\small}}
 
 % --- Macros used in the .idx and .ind files (no @ in their names: it is a makeindex operator) ---
@@ -278,12 +278,12 @@
 \newcommand{\listofdefinitions}{%
     \clearpage
     \phantomsection
-    \addcontentsline{toc}{chapter}{Definitions and Theorems}%
+    \addcontentsline{toc}{chapter}{\notes@str@defsthms}%
     \begingroup
     \setlength{\cftsecindent}{0pt}%
     \renewcommand{\@dottedtocline}[5]{\l@section{##4}{##5}}%
     \listoftheorems[ignoreall, show={definition,theorem}, swapnumber,
-        title={Definitions and Theorems}]%
+        title={\notes@str@defsthms}]%
     \endgroup}
 
 \endinput
