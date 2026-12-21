@@ -12,7 +12,7 @@ LaTeX study notes for the University of Bologna master's programme **Cybersecuri
 
 The PDF of the latest release is on the [Releases page](https://github.com/stefanovalloncini/cybersecurity-notes/releases/latest).
 
-Releases lag behind `main`. The latest one, v0.3 (22 November 2026), covers module 1 only. To read modules 2 and 3 as they stand today, [build from source](#building-from-source).
+Releases lag behind `main`. The latest one, v0.4 (21 December 2026), covers modules 1 to 3. To read newer material, [build from source](#building-from-source).
 
 ## What is inside
 
