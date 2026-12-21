@@ -3,12 +3,12 @@
 \section{The Unix Shell}
 \label{sec:shell-basics}
 
-The module opened with the command line because it is the administrator's first tool for finding out what is happening on a machine. As the lecturer put it, the shell serves two purposes in the rest of the course:
+The module opened with the command line because it is the administrator's first tool for finding out what is happening on a machine. The shell serves two purposes in the rest of the course:
 \begin{itemize}
     \item as an \textbf{interactive tool}, to check the status of the computer and the network you are working on: which processes run, which files exist, what they contain;
     \item as a \textbf{programming environment}, to write small \textbf{scripts} that do these checks automatically, for example reading an application's log, the accesses to the machine, or its errors.
 \end{itemize}
-Many shells exist (\texttt{sh}, \texttt{bash}, \texttt{ksh}, \texttt{zsh}, \dots) with small differences. The lecture used \textbf{bash},\idxcmd{bash} the default on most Linux distributions, and did not go into the differences.
+Many shells exist (\texttt{sh}, \texttt{bash}, \texttt{ksh}, \texttt{zsh}, \dots) with small differences. The course uses \textbf{bash},\idxcmd{bash} the default on most Linux distributions, and does not go into the differences.
 
 \begin{definition}[Shell]
 A \term{shell} is a user interface to a Unix operating system (also Linux and macOS) that processes a sequence of characters: it splits the command line into tokens and words, executes the commands with the given parameters, and combines and outputs the results. The shell is not the operating system, only an interface to it. It works as a \textbf{command processor}, reading commands typed on the command line, or as a \textbf{programming environment}, reading commands from a file called a \term{script}.
@@ -26,10 +26,10 @@ echo "Running..."
 echo ".sh scripts in the current dir:"
 ls -ls *.sh
 \end{minted}
-Lines starting with \texttt{\#} are comments. The first line, the \emph{shebang}\index{shebang} \texttt{\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\texttt{chmod +x hello.sh}, then \texttt{./hello.sh}). In class the scripts were run by naming the shell instead (\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \texttt{*.sh} is already an \emph{expansion}: the shell replaces it with the names of all files ending in \texttt{.sh} before \texttt{ls} runs (\cref{sec:shell-expansions}).
+Lines starting with \texttt{\#} are comments. The first line, the \emph{shebang}\index{shebang} \texttt{\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\texttt{chmod +x hello.sh}, then \texttt{./hello.sh}). Scripts can also be run by naming the shell (\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \texttt{*.sh} is already an \emph{expansion}: the shell replaces it with the names of all files ending in \texttt{.sh} before \texttt{ls} runs (\cref{sec:shell-expansions}).
 
 \begin{warning}[\texttt{sh} is not always bash]
-Beyond the slides. The slides and the lecture also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash},\idxcmd{dash} a minimal POSIX shell that lacks several bash features used in this chapter:
+Beyond the slides. The slides also run scripts with \texttt{sh script.sh}. On macOS \texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \texttt{/bin/sh} is \texttt{dash},\idxcmd{dash} a minimal POSIX shell that lacks several bash features used in this chapter:
 \begin{itemize}
     \item substrings \texttt{\$\{v:0:7\}} (\enquote{Bad substitution}) and \texttt{source} (\enquote{not found}) are errors, and after a failed \texttt{source} the script simply carries on with the next line, without the variables it was supposed to load;
     \item brace expansion fails without any message: dash leaves the braces as they are, so \texttt{mkdir -p docs/\{2030,2031\}} creates a single directory literally called \texttt{\{2030,2031\}}.
@@ -57,7 +57,7 @@ Only after the expansions does the shell have the \enquote{complete} command, wi
 \end{itemize}
 Beyond the slides: \texttt{type -a}\idxcmd{type} \emph{name} tells which kind a command is, and lists every definition in order (\texttt{type -a echo} shows both the built-in and \texttt{/bin/echo}).
 
-\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \term{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. In class, the options were shown to change the output of \texttt{ls}\idxcmd{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du},\idxcmd{du} whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: as the lecturer said, they are looked up in the documentation.
+\paragraph{Arguments and options.} Commands receive the words after their name as space-separated \emph{positional arguments}. An argument starting with \texttt{-} is an \term{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \texttt{ls -l -s /var/www/} is the same as \texttt{ls -ls /var/www/}, and \texttt{ls -lsa} adds \texttt{-a}. For example, options change the output of \texttt{ls}\idxcmd{ls} (the long listing of \texttt{-l}, the size of each file with \texttt{-s}) and of \texttt{du},\idxcmd{du} whose \texttt{-h} prints sizes in human-readable units. For reference: \texttt{ls -s} gives the space allocated to each file, in blocks; \texttt{-a} includes hidden files; \texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: they are looked up in the documentation.
 
 \paragraph{Help and manual.} \texttt{help}\idxcmd{help} documents the bash built-ins: \texttt{help -s cd} prints a one-line synopsis (\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \texttt{man}\idxcmd{man} shows the manual page of an external command (\texttt{man ls}, and \texttt{man man} for the manual itself). Many programs also keep documentation in \texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \texttt{-{}-help}.
 
@@ -77,7 +77,7 @@ NAME = 8        # NAME: command not found
 $NAME=8         # Angelo=8: command not found
 echo $NAME      # Angelo   (unchanged)
 \end{minted}
-The class went through this example line by line. \texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above (\cref{fig:shell-assignment-or-command}). A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist (the result of an expansion is never read again as an assignment).
+\texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \texttt{NAME} with arguments \texttt{=} and \texttt{8}. Adding spaces around \texttt{=} for readability, as in higher-level languages, is a common source of errors. \texttt{\$NAME=8} fails for a subtler reason, and it shows the order of the steps above (\cref{fig:shell-assignment-or-command}). A word is an assignment only if it starts with a valid variable name followed by \texttt{=}, and \texttt{\$NAME} is not a name, so the shell treats the word as a command. It first expands \texttt{\$NAME} to its value, and only then looks for the command, here a command called \texttt{Angelo=8}, which does not exist (the result of an expansion is never read again as an assignment).
 
 For the same reason a value that contains spaces must be quoted, as in the exercise below: \mintinline{bash}{MSG="Hello World"}. Without the quotes, \texttt{MSG=Hello World} is the command \texttt{World}, run with \texttt{MSG=Hello} in its environment: \enquote{World: command not found}, and \texttt{MSG} stays unset.
 
@@ -140,7 +140,7 @@ MSG="Hello World script:"
 echo "$MSG"          # echo ends its output with a newline
 cat "$0"
 \end{minted}
-Run it with \texttt{bash hello.sh}. Writing \texttt{echo MSG} would print the word \texttt{MSG}, not the value. In class the script was written with the \texttt{pico} editor; any editor works.
+Run it with \texttt{bash hello.sh}. Writing \texttt{echo MSG} would print the word \texttt{MSG}, not the value. Any editor works for writing the script, for example \texttt{pico}.
 \end{solution}
 
 \begin{exercise}

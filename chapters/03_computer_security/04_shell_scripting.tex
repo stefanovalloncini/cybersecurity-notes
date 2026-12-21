@@ -5,7 +5,7 @@
 \section{Shell Scripting}
 \label{sec:shell-scripting}
 
-A command line is enough for one-off checks. As soon as a task needs input parameters, a decision, or the same operation on many files, it is clearer to write a script. The lecturer's examples were a script that works on a directory given on the command line, and one that repeats a check on every file. This section covers the constructs needed for that: parameters, conditions, and loops.
+A command line is enough for one-off checks. As soon as a task needs input parameters, a decision, or the same operation on many files, it is clearer to write a script. Typical examples are a script that works on a directory given on the command line, and one that repeats a check on every file. This section covers the constructs needed for that: parameters, conditions, and loops.
 
 \subsection{Positional parameters}
 
@@ -33,7 +33,7 @@ The slides describe both as \enquote{all arguments}, and unquoted they are indee
 Only \texttt{"\$@"} preserves the arguments: use it to loop over them or to pass them on to another command.
 \end{remark}
 
-\paragraph{In class: Exercise 9.} The script of \cref{ex:shell-hellop} prints information about itself and its arguments. The owner of the file is not available directly, so it comes from \texttt{stat} through\idxcmd{stat} command substitution. The lecturer first printed the whole output of \texttt{stat} and thought of cutting it with \texttt{cut}, then found in the manual the option that prints the owner alone, which is simpler. The labels raised the quoting issue of \cref{sec:shell-expansions}: in the string \texttt{"Total number of arguments (\$\#)"} the shell expands \texttt{\$\#} to the number, so to print the characters \texttt{\$\#} the dollar must be escaped, \texttt{\textbackslash\$\#}.
+\paragraph{Exercise 9.} The script of \cref{ex:shell-hellop} prints information about itself and its arguments. The owner of the file is not available directly, so it comes from \texttt{stat} through\idxcmd{stat} command substitution. One could print the whole output of \texttt{stat} and cut it with \texttt{cut}, but the manual gives an option that prints the owner alone, which is simpler. The labels raise the quoting issue of \cref{sec:shell-expansions}: in the string \texttt{"Total number of arguments (\$\#)"} the shell expands \texttt{\$\#} to the number, so to print the characters \texttt{\$\#} the dollar must be escaped, \texttt{\textbackslash\$\#}.
 
 \paragraph{Including scripts.} \texttt{source} \emph{FILENAME} [\emph{arguments}] reads and executes the commands of \emph{FILENAME} in the \emph{current} shell (POSIX spells it \texttt{.}).\idxcmd{source} It is often used for configuration files that define variables:
 \begin{minted}{bash}
@@ -61,10 +61,10 @@ echo $?                          # 0 (a line matches; 1 = no match, 2 = error)
 if grep -q "^root:" /etc/passwd; then echo "root exists"; fi
 [ 3 -lt 5 ]; echo $?             # 0: [ is a command too, and succeeds when the test holds
 \end{minted}
-The condition is usually evaluated by the \textbf{\texttt{test}}\idxcmd{test} command, which has two forms: \texttt{test \$a -lt \$b} and \texttt{[ \$a -lt \$b ]}. As the lecturer explained, the keywords are tokens like the others (\cref{sec:shell-expansions}): the shell recognises \texttt{if} as an opening keyword, expects a command to test, and then the \texttt{then} and \texttt{else} parts.
+The condition is usually evaluated by the \textbf{\texttt{test}}\idxcmd{test} command, which has two forms: \texttt{test \$a -lt \$b} and \texttt{[ \$a -lt \$b ]}. The keywords are tokens like the others (\cref{sec:shell-expansions}): the shell recognises \texttt{if} as an opening keyword, expects a command to test, and then the \texttt{then} and \texttt{else} parts.
 
 \begin{remark}[Exit status values]
-In class the general error was first given as $-1$, then corrected to 1. Exit statuses are numbers from 0 to 255: \texttt{exit -1} actually returns 255, and \texttt{exit 300} returns 44 (the value modulo 256). Beyond the slides, some values have a conventional meaning: 2 misuse of a built-in, 126 command found but not executable, 127 command not found, $128+n$ terminated by signal $n$ (130 for Ctrl-C, signal 2). A script should exit with distinct non-zero values for distinct errors, as Exercise 10 asks.
+The general error is 1, not $-1$. Exit statuses are numbers from 0 to 255: \texttt{exit -1} actually returns 255, and \texttt{exit 300} returns 44 (the value modulo 256). Beyond the slides, some values have a conventional meaning: 2 misuse of a built-in, 126 command found but not executable, 127 command not found, $128+n$ terminated by signal $n$ (130 for Ctrl-C, signal 2). A script should exit with distinct non-zero values for distinct errors, as Exercise 10 asks.
 \end{remark}
 
 \begin{remark}[The status of a pipeline, and \texttt{set -e}]
@@ -73,7 +73,7 @@ Beyond the slides. The exit status of a pipeline is that of its \emph{last} comm
 
 \paragraph{Brackets, spaces and semicolons.} \texttt{[} is a built-in command, not punctuation: \texttt{type -a [} shows that it is both a built-in and a program (\texttt{/bin/[} or \texttt{/usr/bin/[}). Its last argument must be \texttt{]}. Hence two rules:
 \begin{itemize}
-    \item the \textbf{spaces} inside the brackets are required. \texttt{[\$A -lt \$B ]} gives \texttt{[1: command not found} (with \texttt{A=1}), and \texttt{[ \$A -lt \$B]} gives \mintinline{text}{[: missing `]'}. In class the lecturer forgot a space by accident while solving Exercise 10, and got one of these errors;
+    \item the \textbf{spaces} inside the brackets are required. \texttt{[\$A -lt \$B ]} gives \texttt{[1: command not found} (with \texttt{A=1}), and \texttt{[ \$A -lt \$B]} gives \mintinline{text}{[: missing `]'}. A space forgotten by accident is one of the most common slips;
     \item \texttt{;} is a command separator, and can replace a newline. To write \texttt{then} on the same line as the condition, a \texttt{;} is needed before it, otherwise \texttt{then} is taken as another argument of \texttt{[} and the shell reports a syntax error at the next keyword (\texttt{else}, or \texttt{fi} if there is no \texttt{else}):
 \end{itemize}
 \begin{minted}{bash}
@@ -97,7 +97,7 @@ File comparison & \texttt{f1 -nt f2}: \texttt{f1} is newer than \texttt{f2}; \te
 \end{tabularx}
 \end{table}
 
-The slides list \texttt{-D} for sockets; the operator is \texttt{-S} (\texttt{-D} does not exist and gives \texttt{unary operator expected}). The file tests are what scripts use to check their input: whether the file given as a parameter exists, whether it is a directory, whether it is writable. The lecturer compared them to matching the output of \texttt{ls -l} with \texttt{grep} as in \cref{ex:shell-ex4}, but they answer a different question: \texttt{-r}, \texttt{-w} and \texttt{-x} tell whether the user \emph{running the test} can read, write or execute the file, not which permission bits are set for owner, group and others (for that, use \texttt{find -perm} or \texttt{stat}). \texttt{-nt} and \texttt{-ot} tell whether something changed, for instance whether a newer version of a file exists.
+The slides list \texttt{-D} for sockets; the operator is \texttt{-S} (\texttt{-D} does not exist and gives \texttt{unary operator expected}). The file tests are what scripts use to check their input: whether the file given as a parameter exists, whether it is a directory, whether it is writable. They may look like an alternative to matching the output of \texttt{ls -l} with \texttt{grep} as in \cref{ex:shell-ex4}, but they answer a different question: \texttt{-r}, \texttt{-w} and \texttt{-x} tell whether the user \emph{running the test} can read, write or execute the file, not which permission bits are set for owner, group and others (for that, use \texttt{find -perm} or \texttt{stat}). \texttt{-nt} and \texttt{-ot} tell whether something changed, for instance whether a newer version of a file exists.
 
 \begin{warning}[Unquoted variables in \texttt{[ ]}]
 Beyond the slides. \texttt{[} is an ordinary command, so its arguments go through word splitting like any others, and a test on an unquoted variable can give the wrong answer without any message:
@@ -200,7 +200,7 @@ echo $n                                             # the number of lines
 \label{fig:shell-while-read}
 \end{figure}
 
-As a final consideration, the lecturer noted that a chatbot can write these scripts for you. The point of the lecture is to know what each piece does, since the scripts you will write for computer and network security are the ones whose details matter. The slides close with the classic book on the subject \cite{newham2005bash}, and announce that processes and permissions come in the next lessons.
+As a final consideration, a chatbot can write these scripts for you. The point is to know what each piece does, since the scripts you will write for computer and network security are the ones whose details matter. The slides close with the classic book on the subject \cite{newham2005bash}, and announce that processes and permissions come in the next lessons.
 
 \begin{summary}
 \begin{itemize}
@@ -268,7 +268,7 @@ fi
 cp "$SRC"/*."$EXT" "$DST/tmp/" 2>/dev/null
 echo "Files in $DST/tmp: $(ls "$DST/tmp" | wc -l | tr -d ' ')"
 \end{minted}
-The class solved a simplified version, and the lecturer gave the arguments names (here \texttt{EXT}, \texttt{SRC}, \texttt{DST}) instead of repeating \texttt{\$1}, \texttt{\$2}, \texttt{\$3}, which is only a convention but makes the script readable. A student pointed out that \enquote{does not exist} should also cover a path that exists but is a regular file. \texttt{[ ! -d \dots ]} handles both, since \texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \texttt{/dev/null}, as suggested in class (\texttt{mkdir -p "\$DST/tmp"} would do the test and the creation in one step). \texttt{tr -d ' '} removes the spaces with which macOS \texttt{wc} pads the count; GNU \texttt{wc} prints the bare number. The test \texttt{\$\# -lt 3} accepts extra arguments; \texttt{-ne 3} would require exactly three. In class the lecturer mentioned both options: one test combining the two checks, or two separate \texttt{if}s with a different message for the source and the destination.
+The arguments are given names (here \texttt{EXT}, \texttt{SRC}, \texttt{DST}) instead of repeating \texttt{\$1}, \texttt{\$2}, \texttt{\$3}, which is only a convention but makes the script readable. Note that \enquote{does not exist} should also cover a path that exists but is a regular file. \texttt{[ ! -d \dots ]} handles both, since \texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \texttt{/dev/null} (\texttt{mkdir -p "\$DST/tmp"} would do the test and the creation in one step). \texttt{tr -d ' '} removes the spaces with which macOS \texttt{wc} pads the count; GNU \texttt{wc} prints the bare number. The test \texttt{\$\# -lt 3} accepts extra arguments; \texttt{-ne 3} would require exactly three. For the directories, both options work: one test combining the two checks, or two separate \texttt{if}s with a different message for the source and the destination.
 \end{solution}
 
 \begin{exercise}
@@ -290,5 +290,5 @@ for f in *.txt; do
     fi
 done
 \end{minted}
-The loop is a \texttt{for} over a pathname expansion; the word comes from the first parameter. \texttt{-F} makes \texttt{grep} search for the string literally (without it, a dot in the word would match any character), and \texttt{--} protects it from a word starting with \texttt{-}. \texttt{md5} is the macOS command of the hint; Linux has \texttt{md5sum}, which reads standard input, hence \texttt{printf} without a trailing newline. Note that \texttt{grep -c} counts \emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \texttt{grep -oF -- "\$1" "\$f" | wc -l}. In class the lecturer described the hash as computed on the file's content; the slides say the name. For the content it is \texttt{md5sum "\$f"} (\texttt{md5 -q "\$f"} on macOS).
+The loop is a \texttt{for} over a pathname expansion; the word comes from the first parameter. \texttt{-F} makes \texttt{grep} search for the string literally (without it, a dot in the word would match any character), and \texttt{--} protects it from a word starting with \texttt{-}. \texttt{md5} is the macOS command of the hint; Linux has \texttt{md5sum}, which reads standard input, hence \texttt{printf} without a trailing newline. Note that \texttt{grep -c} counts \emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \texttt{grep -oF -- "\$1" "\$f" | wc -l}. The slides ask for the hash of the file's name; for a hash of its content it is \texttt{md5sum "\$f"} (\texttt{md5 -q "\$f"} on macOS).
 \end{solution}

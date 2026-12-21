@@ -22,7 +22,7 @@ Uniform distribution alone is not enough. The sequence $0101010101\dots$ has exa
 
 \begin{example}[Which sequence is random?]
 \label{ex:which-random}
-The lecture showed two 100-bit strings:
+Consider two 100-bit strings:
 \begin{center}
 \small\ttfamily
 \begin{tabular}{@{}l@{\qquad}l@{}}
@@ -124,7 +124,7 @@ An adversary who does \emph{not} know the seed must be unable to determine the p
 
 \subsubsection{When randomness fails}
 
-The lecturer stressed that we do not care about random strings for their own sake, but about \emph{what we derive from them}, most of all private keys. If the attacker can predict the generator, he learns the key.
+We do not care about random strings for their own sake, but about \emph{what we derive from them}, most of all private keys. If the attacker can predict the generator, he learns the key.
 
 \begin{table}[H]
 \centering
@@ -168,7 +168,7 @@ Ordinary generators such as Python's \texttt{random} module\idxcmd{random} (a Me
 A \term{hash function} $H$ maps an input $m$ of arbitrary length (10 bits or 100 gigabytes) to an output $H(m)$ of \emph{fixed} length $n$ (e.g.\ 256 bits for SHA-256).\acro{SHA}{Secure Hash Algorithm} The output is called the \emph{hash value}, \emph{digest},\index{digest|idxmain} or \emph{fingerprint}\index{fingerprint} (used as synonyms).
 \end{definition}
 
-Cryptographic hash functions are used to verify file integrity (fingerprinting), to protect stored credentials (passwords are stored as salted hashes, not in clear), in digital signatures (one signs the short hash, not the whole document), and in proof-of-work (blockchains). The lecturer's SHA-256 demo\index{SHA-256} showed two features worth remembering:
+Cryptographic hash functions are used to verify file integrity (fingerprinting), to protect stored credentials (passwords are stored as salted hashes, not in clear), in digital signatures (one signs the short hash, not the whole document), and in proof-of-work (blockchains). A quick SHA-256 demo\index{SHA-256} shows two features worth remembering:
 \begin{itemize}
     \item \term[hash function!determinism]{Determinism}: the same input always gives the same hash, on any machine. If you and I compute SHA-256 of \texttt{hello} we get the same digest, which is what makes verification possible.
     \item \term[avalanche effect]{Avalanche effect}: changing a single character (\texttt{hello} $\to$ \texttt{Hello}) or a single bit produces a completely different digest, not a \enquote{slightly different} one. Nearby inputs do not give nearby outputs, so the digest gives no hint of how close a guess is to the real input.
@@ -192,7 +192,7 @@ The two inputs differ in one bit; the two digests differ in 125 of their 256 bit
 \end{itemize}
 \end{definition}
 
-The difference between the last two is who chooses the messages. In a second-preimage attack the target $m_1$ is \emph{fixed} (e.g.\ the file you published) and the attacker must match it; in a collision attack the attacker is \emph{free to choose both} inputs, which is easier. Hence collision resistance implies second-preimage resistance. In the recap of 20 November the lecturer gave a practical side of this: a second preimage found by brute force is whatever input happens to match, most likely one that is easy to spot as made up, while in a collision attack the attacker prepares both documents and can make both look legitimate (the contract example of \cref{sec:signatures}). The SHA-1\index{SHA-1} collision of 2017 was of this kind: two well-formed PDF files with different content and the same digest.
+The difference between the last two is who chooses the messages. In a second-preimage attack the target $m_1$ is \emph{fixed} (e.g.\ the file you published) and the attacker must match it; in a collision attack the attacker is \emph{free to choose both} inputs, which is easier. Hence collision resistance implies second-preimage resistance. There is also a practical side to this: a second preimage found by brute force is whatever input happens to match, most likely one that is easy to spot as made up, while in a collision attack the attacker prepares both documents and can make both look legitimate (the contract example of \cref{sec:signatures}). The SHA-1\index{SHA-1} collision of 2017 was of this kind: two well-formed PDF files with different content and the same digest.
 
 \begin{remark}[One-way, but no trapdoor]
 A hash is a \emph{one-way} function:\index{one-way function|idxmain} easy to compute, infeasible to invert. Unlike the trapdoor functions of asymmetric cryptography (\cref{sec:asymmetric}), there is no secret parameter that makes the inversion easy: nobody, not even the designer, can go back from $h$ to $m$. One-way does not protect inputs that can be guessed: hashing is deterministic and public, so anyone can hash candidate inputs and compare. This is why stored passwords need salts and deliberately slow hash functions (\cref{sec:user-auth}).
@@ -217,8 +217,8 @@ Collision & nothing & any $x \neq y$ with $H(x) = H(y)$ & $2^{n/2}$ & $2^{128}$ 
 
 The square root in the last row is the \term{birthday paradox}. Among $k$ digests there are $k(k-1)/2 \approx k^2/2$ pairs, and each pair collides with probability $2^{-n}$, so a collision becomes likely when $k^2 \approx 2^n$, i.e.\ $k \approx 2^{n/2}$. The name comes from the case of 365 \enquote{digests}: 23 people are enough for a probability above 50\% that two of them share a birthday.
 
-\begin{remark}[Collision cost in the lecture]
-In class the cost of finding a collision for a 256-bit hash was given as $2^{256}$, i.e.\ \enquote{computing all possible hashes}. That is the cost of a preimage. Because of the birthday paradox a collision costs only $\approx 2^{n/2} = 2^{128}$: still infeasible, but this square-root effect is why hash outputs must be twice as long as the security level you want.
+\begin{remark}[Collision cost]
+It is tempting to put the cost of finding a collision for a 256-bit hash at $2^{256}$, i.e.\ \enquote{computing all possible hashes}. That is the cost of a preimage. Because of the birthday paradox a collision costs only $\approx 2^{n/2} = 2^{128}$: still infeasible, but this square-root effect is why hash outputs must be twice as long as the security level you want.
 \end{remark}
 
 From a benign user's point of view, collision resistance is what lets a hash act as a unique name. For example, every Git commit is identified by its hash; two different commits with the same identifier would be a collision.
@@ -447,7 +447,7 @@ The slide writes the hashed string as \texttt{SECRET1020304090807060100}, the se
 \begin{itemize}
     \item \textbf{Use HMAC} (below): the standard, provably secure construction.
     \item Use a hash that cannot be extended: SHA-3, or the truncated SHA-2 variants SHA-384 and SHA-512/256. Their digest is only a part of the internal state, so the chain cannot be resumed from it. With SHA-3 even the plain $H(k \concat m)$ is a sound MAC.
-    \item Put the key at the end, $H(m \concat k)$: proposed in class. From the tag the attacker can still compute $H(m \concat k \concat \mathit{pad} \concat m')$, but that is useless: for a received message $M$ Bob computes $H(M \concat k)$, where the key comes last, and no $M$ the attacker can write gives the same input without knowing $k$. (Order matters: concatenation is not commutative, and $H(a \concat b) \neq H(b \concat a)$.)
+    \item Put the key at the end, $H(m \concat k)$. From the tag the attacker can still compute $H(m \concat k \concat \mathit{pad} \concat m')$, but that is useless: for a received message $M$ Bob computes $H(M \concat k)$, where the key comes last, and no $M$ the attacker can write gives the same input without knowing $k$. (Order matters: concatenation is not commutative, and $H(a \concat b) \neq H(b \concat a)$.)
 \end{itemize}
 
 \begin{remark}[Key at the end is not the real fix]
@@ -521,7 +521,7 @@ The advantage over hashing everything together is efficient \emph{proofs of incl
 \paragraph{Hashes and quantum computers.} Quantum computers\index{quantum computer} weaken hash functions only slightly. Grover's algorithm\index{Grover's algorithm} finds a preimage in about $2^{n/2}$ quantum steps instead of $2^n$, so a 256-bit hash still gives 128-bit security against preimages; quantum collision search offers no practical gain over the classical $2^{n/2}$. Hence the rule: \textbf{use outputs of at least 256 bits}. Unlike RSA and elliptic curves (\cref{sec:asymmetric}), hash functions do not need to be replaced. One of the post-quantum signature standards, SLH-DSA (FIPS 205),\index{SLH-DSA} is in fact built from hash functions and Merkle trees alone.
 
 \begin{remark}
-In class hash functions were called \enquote{quantum secure, you cannot break them}. More precisely, as the slide says, quantum computers \emph{weaken} them (square-root speed-up for preimages), which is compensated by doubling the output length; they do not break them the way Shor's algorithm breaks RSA.
+Hash functions are sometimes called \enquote{quantum secure, you cannot break them}. More precisely, as the slide says, quantum computers \emph{weaken} them (square-root speed-up for preimages), which is compensated by doubling the output length; they do not break them the way Shor's algorithm breaks RSA.
 \end{remark}
 
 \begin{summary}

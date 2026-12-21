@@ -19,7 +19,7 @@ It is exactly as in real life: the Italian tax code (\emph{codice fiscale}) says
     \item \term{mobility}: the terminal moves from one network section to another, so its locator changes; to reach a person wherever they are, an identifier is needed;
     \item \term{multi-homing}: a terminal connected to several networks at once has several locators, but is logically one identifier. A phone with Wi-Fi and mobile data both active is, for the network, in two places at once.
 \end{itemize}
-Some services map identifiers to locators automatically. In voice over IP, a location service answers \enquote{I want to talk with Franco Callegati} with \enquote{he is now on the University of Bologna Wi-Fi}; mobile phones rely on the same kind of function to receive calls wherever they are.
+Some services map identifiers to locators automatically. In voice over IP, a location service answers \enquote{I want to talk with Alice} with \enquote{she is now on the University of Bologna Wi-Fi}; mobile phones rely on the same kind of function to receive calls wherever they are.
 
 \begin{definition}[Global and local address]
 A \term[global address]{global} address is valid throughout the network, so it must be unique, assigned by an addressing authority that guarantees there are no duplicates. A \term[local address]{local} address is valid only within a subset of the network (inside one terminal, or in one network domain), so it can be reused, and its authority can be local, without a global view.
@@ -54,7 +54,7 @@ IP addresses are given to \term[network interface]{network interfaces}, not to h
 
 \paragraph{Link: the MAC address.} LAN technologies address the network cards with a \term{MAC address}\acro[MAC (link layer)]{MAC}{Media Access Control} of 48 bits (6 bytes), written in hexadecimal, e.g.\ \texttt{00-60-b0-78-e8-fd}; its structure is described in \cref{sec:net-lan}. The MAC address is technology dependent (it may be absent, depending on the link technology) and bound to manufacturing; the IP address is logical, an abstraction over physical addressing and the basis of a general forwarding strategy. Why we need both is explained in \cref{subsec:net-arp}.
 
-Why so many addresses? Because each level tells the network something different (\cref{tab:net-addresses}): that \emph{this} computer wants to reach \emph{that} one (network layer), that \emph{this} application wants to talk with \emph{that} application (transport layer), and what must happen on \emph{this} particular link (link layer). All of them are just bits; the decimal and hexadecimal notations exist only for humans (for the hexadecimal of MAC addresses, the lecturer said, there is no reason other than historical convention).
+Why so many addresses? Because each level tells the network something different (\cref{tab:net-addresses}): that \emph{this} computer wants to reach \emph{that} one (network layer), that \emph{this} application wants to talk with \emph{that} application (transport layer), and what must happen on \emph{this} particular link (link layer). All of them are just bits; the decimal and hexadecimal notations exist only for humans (for the hexadecimal of MAC addresses there is no reason other than historical convention).
 
 \begin{table}[H]
 \centering
@@ -71,7 +71,7 @@ Link & MAC address & 48 bits & \texttt{00-60-b0-78-e8-fd} & Which network card o
 \end{tabularx}
 \end{table}
 
-In class the lecturer also classified them. Well-known port numbers are \emph{identifiers}, \enquote{because when you say 80 you say web}, and \emph{local}, meaningful inside one computer. IP addresses are global locators, which makes them trickier.
+These addresses can also be classified. Well-known port numbers are \emph{identifiers}, because saying 80 means saying web, and \emph{local}, meaningful inside one computer. IP addresses are global locators, which makes them trickier.
 
 \subsection{Flows}
 
@@ -95,7 +95,7 @@ Client endpoint & Server endpoint \\
 The first two flows come from the same host but from different applications (different source ports). The last two go from the same port number to the same server application, but from different hosts. All three are distinguishable.
 \end{example}
 
-The lecturer drew two conclusions. First, the final goal of addressing is to keep flows distinguishable: \enquote{if the network does that, fine; if it doesn't, wrong}. Hence the simplest way to tamper with the network's behaviour is to \emph{tamper with these numbers}, making one flow look like another (spoofing, discussed in the following lectures). Second, a flow is the logical equivalent of a circuit: the circuit kept information together physically, the flow does it by writing the same numbers in every packet. Modern fast-forwarding techniques such as MPLS are built on flows, since that is the only way to mimic circuit behaviour on the Internet. (Beyond the slides: an MPLS label identifies a class of packets to be forwarded in the same way, usually much coarser than one 5-tuple.)
+Two conclusions follow. First, the final goal of addressing is to keep flows distinguishable: \enquote{if the network does that, fine; if it doesn't, wrong}. Hence the simplest way to tamper with the network's behaviour is to \emph{tamper with these numbers}, making one flow look like another (spoofing, discussed in \cref{sec:net-attacks}). Second, a flow is the logical equivalent of a circuit: the circuit kept information together physically, the flow does it by writing the same numbers in every packet. Modern fast-forwarding techniques such as MPLS are built on flows, since that is the only way to mimic circuit behaviour on the Internet. (Beyond the slides: an MPLS label identifies a class of packets to be forwarded in the same way, usually much coarser than one 5-tuple.)
 
 \subsection{The client-server paradigm}
 
@@ -114,7 +114,7 @@ To create a flow towards a server, a client needs four numbers. Its own address 
     \item the port depends statically on the application (or must be told to the user);
     \item the IP address is obtained from a \term{directory service} that translates names into addresses.
 \end{itemize}
-The lecturer compared it to the phone: as children we knew 20 or 30 numbers by heart, today nobody remembers numbers, not even their own, because the contacts app translates names into numbers.
+It is the same with the phone: as children we knew 20 or 30 numbers by heart, today nobody remembers numbers, not even their own, because the contacts app translates names into numbers.
 
 \subsection{Port numbers}
 
@@ -126,7 +126,7 @@ Port numbers for servers are fixed by a public, essentially static \enquote{phon
 \end{itemize}
 
 \begin{remark}[Port ranges: two precisions]
-In class the registered range was given as \enquote{up to roughly 50,000} and the private range as \enquote{from 50,000}; the exact boundaries are 49151 and 49152. The lecturer also noted that in the old capture below his client used port 1057, which today falls in the registered range and \enquote{should not be used}, whereas at the time only 0--1023 was off limits. Beyond the slides: operating systems do not all follow the RFC for ephemeral ports. Windows (since Vista) uses 49152--65535, while Linux by default uses 32768--60999 (\texttt{net.ipv4.ip\_local\_port\_range}).
+The registered range is often given loosely as \enquote{up to roughly 50,000} and the private range as \enquote{from 50,000}; the exact boundaries are 49151 and 49152. In the old capture below the client used port 1057, which today falls in the registered range and should not be used, whereas at the time only 0--1023 was off limits. Beyond the slides: operating systems do not all follow the RFC for ephemeral ports. Windows (since Vista) uses 49152--65535, while Linux by default uses 32768--60999 (\texttt{net.ipv4.ip\_local\_port\_range}).
 \end{remark}
 
 \Cref{tab:net-ports} lists some of the well-known ports. A web server \emph{can} run on port 6023, but nobody will ever try to contact it there unless told in advance; to be found, a server uses the standard port. The static list is not a problem, because services change slowly: when encrypted web arrived, port 80 was not reassigned, port 443 was simply added.
@@ -242,7 +242,7 @@ Beyond the slides, on the vocabulary: a \emph{domain} is a whole subtree of name
     \item \term[recursive resolution]{recursive}: each server asks the next one down on the client's behalf (\texttt{.edu}, then \texttt{.ucla.edu}, then \texttt{.cs.ucla.edu}) and the answer travels back along the chain;
     \item \term[iterative resolution]{iterative}: a server that does not know the answer replies with a referral (\enquote{I don't know, ask \texttt{ucla.edu}}), and the local server asks the next one itself, until it reaches the authoritative server of the target's domain.
 \end{itemize}
-In class the difference was presented as a matter of performance and load: with recursion the load concentrates on the upper servers, with iteration it is shared. Domains may use either; the result is the same.
+The difference is a matter of performance and load: with recursion the load concentrates on the upper servers, with iteration it is shared. Domains may use either; the result is the same.
 
 \begin{figure}[H]
 \centering
@@ -300,27 +300,27 @@ Beyond the slides. In today's Internet the two strategies are combined in a fixe
 Beyond the slides. An answer is a list of \emph{resource records},\index{resource record|idxmain} each with a name, a type, a time-to-live (TTL)\acro{TTL}{Time to Live} and a value. The types that come up in these notes: \texttt{A}, the IPv4 address of a name, and \texttt{AAAA}, its IPv6 address; \texttt{CNAME}, an alias for another name; \texttt{NS}, the name servers of a zone (a referral is a set of NS records, with the addresses of those servers); \texttt{MX}, the mail servers of a domain; \texttt{TXT}, free text. A query and its answer are normally one UDP packet each, to and from port 53; TCP port 53 is used when an answer is too large and to copy whole zones between servers.
 \end{remark}
 
-\paragraph{Caching.} Resolving every name every time would be slow, so answers are kept in a cache\index{DNS!caching|idxmain} for a while (beyond the slides: each record for its TTL, set by the administrator of its zone; referrals are cached too, so a busy resolver rarely has to start again from the top). A second request for the same name shortly afterwards is answered locally without any traffic. The lecturer noted that this is a recurring pattern: clients are typically \emph{stateless}, they know nothing when they start, so they must retrieve information at every level (names via DNS, MAC addresses via ARP, \cref{subsec:net-arp}), and caching that information in local tables is common sense.
+\paragraph{Caching.} Resolving every name every time would be slow, so answers are kept in a cache\index{DNS!caching|idxmain} for a while (beyond the slides: each record for its TTL, set by the administrator of its zone; referrals are cached too, so a busy resolver rarely has to start again from the top). A second request for the same name shortly afterwards is answered locally without any traffic. This is a recurring pattern: clients are typically \emph{stateless}, they know nothing when they start, so they must retrieve information at every level (names via DNS, MAC addresses via ARP, \cref{subsec:net-arp}), and caching that information in local tables is common sense.
 
 \subsection{Security: DNS as a threat and as an opportunity}
 
-DNS is one of the weak points of the whole architecture. Its messages travel \emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and, the lecturer added, very easy to do. (Beyond the slides: this is \emph{DNS spoofing},\index{DNS spoofing|idxmain} or \emph{cache poisoning}\index{cache poisoning|idxmain} when the forged answer lands in a resolver's cache and is served to all its clients; luring victims to a fake site this way is sometimes called \emph{pharming}.\index{pharming} The attacks on DNS are taken up again in \cref{sec:net-attacks}.) There is a trend towards secure DNS, but most DNS traffic is still open.
+DNS is one of the weak points of the whole architecture. Its messages travel \emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and a very easy one to take. (Beyond the slides: this is \emph{DNS spoofing},\index{DNS spoofing|idxmain} or \emph{cache poisoning}\index{cache poisoning|idxmain} when the forged answer lands in a resolver's cache and is served to all its clients; luring victims to a fake site this way is sometimes called \emph{pharming}.\index{pharming} The attacks on DNS are taken up again in \cref{sec:net-attacks}.) There is a trend towards secure DNS, but most DNS traffic is still open.
 
-But DNS is also an \emph{opportunity}. Since every communication starts with a name resolution, DNS is almost always allowed through, even when everything else is blocked. On a pay-per-use Wi-Fi network (at an airport, say), DNS usually works before you pay, because you need it to reach the payment page. With a few tricks, you can hide additional data inside DNS queries addressed to a DNS server you control, which extracts the data and uses them to communicate: for example, a mail service reached not through the mail protocols but through DNS, letting you send e-mail without paying. The lecturer's point: if you know the \emph{logic} of a protocol, not even its packet format, you can see that something is always open and use it for what it was not meant to do.
+But DNS is also an \emph{opportunity}. Since every communication starts with a name resolution, DNS is almost always allowed through, even when everything else is blocked. On a pay-per-use Wi-Fi network (at an airport, say), DNS usually works before you pay, because you need it to reach the payment page. With a few tricks, you can hide additional data inside DNS queries addressed to a DNS server you control, which extracts the data and uses them to communicate: for example, a mail service reached not through the mail protocols but through DNS, letting you send e-mail without paying. The point is that if you know the \emph{logic} of a protocol, not even its packet format, you can see that something is always open and use it for what it was not meant to do.
 
 \begin{remark}[Tunnelling, not hijacking]
-In class this trick was called \enquote{DNS hijacking}; its usual name is \term{DNS tunnelling}. DNS hijacking means redirecting someone's name resolution (by changing the resolver they use or the answers they get),\index{DNS hijacking|idxmain} which is the threat described first. Beyond the slides: a tunnel works because recursive resolvers forward queries for a domain to that domain's authoritative server. The user registers a domain, runs its authoritative server, and encodes data in the query names (\texttt{<encoded-data>.t.example.com}); replies carry data back, e.g.\ in TXT records. The same channel is used by malware for command and control and data exfiltration, so defenders watch for unusual DNS volumes, very long or random-looking names, and unusual record types. Two protections against tampering also go beyond the slides: \term{DNSSEC}\acro{DNSSEC}{DNS Security Extensions} signs DNS records, giving authenticity and integrity but no confidentiality; DNS over TLS\index{DNS over TLS} and DNS over HTTPS\index{DNS over HTTPS} encrypt the path between the client and its resolver.
+It is tempting to call this trick \enquote{DNS hijacking}, but its usual name is \term{DNS tunnelling}. DNS hijacking means redirecting someone's name resolution (by changing the resolver they use or the answers they get),\index{DNS hijacking|idxmain} which is the threat described first. Beyond the slides: a tunnel works because recursive resolvers forward queries for a domain to that domain's authoritative server. The user registers a domain, runs its authoritative server, and encodes data in the query names (\texttt{<encoded-data>.t.example.com}); replies carry data back, e.g.\ in TXT records. The same channel is used by malware for command and control and data exfiltration, so defenders watch for unusual DNS volumes, very long or random-looking names, and unusual record types. Two protections against tampering also go beyond the slides: \term{DNSSEC}\acro{DNSSEC}{DNS Security Extensions} signs DNS records, giving authenticity and integrity but no confidentiality; DNS over TLS\index{DNS over TLS} and DNS over HTTPS\index{DNS over HTTPS} encrypt the path between the client and its resolver.
 \end{remark}
 
 \subsection{A real capture}
 
-At the end of the second hour the lecturer opened in Wireshark\idxcmd{Wireshark} an old capture (made years ago, when traffic was still \enquote{clean} enough for teaching) of a client loading a web page (\cref{fig:net-capture}):
+An old Wireshark\idxcmd{Wireshark} capture (made years ago, when traffic was still \enquote{clean} enough for teaching) shows a client loading a web page (\cref{fig:net-capture}):
 \begin{enumerate}
     \item The first packet goes from the client \texttt{192.168.10.199}, source port 1057, to \texttt{137.204.59.1}, port 53: a DNS \emph{query}. The client is the source of the first packet, as expected, but the destination is not yet the web server: it is the DNS server that somebody configured by hand on the client.
     \item The reply comes from \texttt{137.204.59.1:53} to \texttt{192.168.10.199:1057}. It repeats the question, and the answer says that the requested name is an \term[CNAME record]{alias} (a CNAME) for another name, which corresponds to \texttt{137.204.57.85}. Aliases let an administrator move the web server elsewhere without changing the published name.
     \item Then the client opens a connection from port 1058 to \texttt{137.204.57.85:80}, the web server. From here on, all packets carry the same pair of addresses, in one direction or the other.
 \end{enumerate}
-On the new source port, the lecturer remarked that he could have used 1057 again, but that it is better to change. In fact nobody chose: the operating system took the next free ephemeral port, and 1057 would not even have clashed, since the DNS query was UDP and the connection is TCP, two separate port spaces.
+The new source port may look like a deliberate choice, as if the client could have used 1057 again but preferred to change. In fact nobody chose: the operating system took the next free ephemeral port, and 1057 would not even have clashed, since the DNS query was UDP and the connection is TCP, two separate port spaces.
 
 Wireshark shows the layering directly: for each packet the bits, then the layer-2 addresses, the layer-3 addresses and signalling, the layer-4 signalling, and finally the data. Repeating the experiment a few seconds later, the two DNS packets would no longer appear, because the answer would be cached: the client asks its resolver, which answers locally. This dynamic, resolve then connect, is the same in every client-server exchange.
 
@@ -341,7 +341,7 @@ Wireshark shows the layering directly: for each packet the bits, then the layer-
     \draw[brace mirror] (-1.2,-1.05) -- node[note, left=4pt] {resolve} (-1.2,-3.15);
     \draw[brace mirror] (-1.2,-3.55) -- node[note, left=4pt] {connect} (-1.2,-4.95);
 \end{tikzpicture}
-\caption{The capture shown in class: the client first asks the DNS server configured on it for the web server's address, then opens a TCP connection to port 80 of that address. Loaded again a few seconds later, the page would need only the connection: the answer of the DNS server is in the cache.}
+\caption{The captured exchange: the client first asks the DNS server configured on it for the web server's address, then opens a TCP connection to port 80 of that address. Loaded again a few seconds later, the page would need only the connection: the answer of the DNS server is in the cache.}
 \label{fig:net-capture}
 \end{figure}
 

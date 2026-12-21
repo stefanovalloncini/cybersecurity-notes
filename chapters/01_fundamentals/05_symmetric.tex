@@ -55,7 +55,7 @@ have been made with political representatives of the viet cong in moscow
 The guesses for \texttt{P}, \texttt{Z} and \texttt{S} were right; the six rare letters are in fact \texttt{b}, \texttt{f}, \texttt{y}, \texttt{p}, \texttt{u}, \texttt{g}. On 120 letters the single-letter counts are only a starting hint, and pairs and whole words do the rest.
 \end{example}
 
-For a Caesar cipher frequency analysis is even easier: plot the ciphertext letter histogram and slide it over the English one until the peaks align; the offset is the key. The lecturer stressed that this works better the \emph{longer} the ciphertext: a single word is hard to break statistically, but in a long text the frequency profile emerges clearly.
+For a Caesar cipher frequency analysis is even easier: plot the ciphertext letter histogram and slide it over the English one until the peaks align; the offset is the key. This works better the \emph{longer} the ciphertext: a single word is hard to break statistically, but in a long text the frequency profile emerges clearly.
 
 \subsubsection{Polyalphabetic and polygraphic ciphers}
 
@@ -166,9 +166,9 @@ This does not depend on $m$, so $\Pr[C=c] = \sum_{m'} \Pr[C=c \mid M=m']\Pr[M=m'
 \end{itemize}
 \end{example}
 
-\paragraph{Perfect secrecy is not about brute force.} As the lecturer put it, perfect secrecy does not mean that brute force is impossible; it means brute force is \emph{useless}. With a 1000-bit message and a 1000-bit key, trying all $2^{1000}$ keys produces all $2^{1000}$ possible plaintexts, each equally plausible, so the attacker learns nothing.
+\paragraph{Perfect secrecy is not about brute force.} Perfect secrecy does not mean that brute force is impossible; it means brute force is \emph{useless}. With a 1000-bit message and a 1000-bit key, trying all $2^{1000}$ keys produces all $2^{1000}$ possible plaintexts, each equally plausible, so the attacker learns nothing.
 
-\paragraph{Why the key must be as long as the message.} With a 1000-bit message and only a 100-bit key, there are at most $2^{100}$ keys, hence at most $2^{100}$ candidate plaintexts for a given ciphertext out of the $2^{1000}$ possible messages. Most messages are ruled out, so the ciphertext \emph{does} leak information. The lecturer's toy example: a 2-bit key repeated over an 8-bit message allows only 4 candidate plaintexts out of $2^8 = 256$, while an 8-bit key allows them all. Shannon proved in general that perfect secrecy requires at least as many keys as messages, i.e.\ a key at least as long as the message. (He said he will not ask this counting argument at the exam, but the intuition matters.)
+\paragraph{Why the key must be as long as the message.} With a 1000-bit message and only a 100-bit key, there are at most $2^{100}$ keys, hence at most $2^{100}$ candidate plaintexts for a given ciphertext out of the $2^{1000}$ possible messages. Most messages are ruled out, so the ciphertext \emph{does} leak information. A toy example: a 2-bit key repeated over an 8-bit message allows only 4 candidate plaintexts out of $2^8 = 256$, while an 8-bit key allows them all. Shannon proved in general that perfect secrecy requires at least as many keys as messages, i.e.\ a key at least as long as the message. (The counting argument will not be asked at the exam, but the intuition matters.)
 
 \paragraph{One-time pad versus real ciphers.} Real ciphers such as AES-128 use a short key for long messages. For a given ciphertext, typically only \emph{one} key yields a meaningful plaintext, so brute force would eventually find it. What protects us is that $2^{128}$ keys are far too many to try: this is \textbf{computational secrecy}\index{computational secrecy} (secure against attackers with realistic resources), as opposed to the information-theoretic secrecy of the one-time pad.
 
@@ -204,7 +204,7 @@ A stream cipher imitates the one-time pad: a short key is \enquote{expanded} int
 \end{enumerate}
 
 \begin{remark}[Why the period matters]
-A student asked what the period has to do with security.\index{keystream!period} If the keystream repeats every $p$ bits (\texttt{0111 0111 0111\dots} has period 4), plaintext bits that are $p$ positions apart are XORed with the same keystream bits: $c_i \xor c_{i+p} = m_i \xor m_{i+p}$, the key reuse of the one-time pad inside a single message. The lecturer's picture: a word such as \texttt{hello} that occurs twice, at a distance that is a multiple of $p$, gives the same ciphertext fragment twice, and the attacker sees the repetition. Practical generators have periods far longer than any message.
+What does the period have to do with security?\index{keystream!period} If the keystream repeats every $p$ bits (\texttt{0111 0111 0111\dots} has period 4), plaintext bits that are $p$ positions apart are XORed with the same keystream bits: $c_i \xor c_{i+p} = m_i \xor m_{i+p}$, the key reuse of the one-time pad inside a single message. A simple picture: a word such as \texttt{hello} that occurs twice, at a distance that is a multiple of $p$, gives the same ciphertext fragment twice, and the attacker sees the repetition. Practical generators have periods far longer than any message.
 \end{remark}
 
 \begin{example}[WEP]
@@ -403,7 +403,7 @@ In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table)
 \end{figure}
 
 \begin{remark}[Why Feistel networks are convenient]
-Decryption uses the \emph{same} circuit with the round keys in reverse order: from $L_i, R_i$ one recovers $R_{i-1} = L_i$ and $L_{i-1} = R_i \xor F(L_i, K_i)$. So $F$ does not need to be invertible. The lecturer did not go into the details of the round: the point is that repeating simple operations (XOR, permutation, expansion, substitution) 16 times scrambles the plaintext thoroughly, and we trust the public analysis of the design rather than its secrecy.
+Decryption uses the \emph{same} circuit with the round keys in reverse order: from $L_i, R_i$ one recovers $R_{i-1} = L_i$ and $L_{i-1} = R_i \xor F(L_i, K_i)$. So $F$ does not need to be invertible. The details of the round are beyond the scope of the course: the point is that repeating simple operations (XOR, permutation, expansion, substitution) 16 times scrambles the plaintext thoroughly, and we trust the public analysis of the design rather than its secrecy.
 \end{remark}
 
 \subsubsection{DES replacements}
@@ -416,7 +416,7 @@ Decryption uses the \emph{same} circuit with the round keys in reverse order: fr
 \end{itemize}
 
 \begin{remark}[Block size versus key size]
-In class it was said that AES-256 uses 256-bit blocks.\index{AES!block size and key length} That is not correct: AES \emph{always} has 128-bit blocks; the number in \enquote{AES-128/192/256} is the \emph{key} length (it also changes the number of rounds: 10, 12, or 14). Also note that a modern stream cipher such as ChaCha20 does not rely on the operating system's random generator to produce its keystream (another point suggested in class): the keystream is a deterministic function of the key and a nonce. Both stream and block ciphers need a random key, and both need a fresh nonce/IV.
+It is tempting to think that AES-256 uses 256-bit blocks.\index{AES!block size and key length} That is not correct: AES \emph{always} has 128-bit blocks; the number in \enquote{AES-128/192/256} is the \emph{key} length (it also changes the number of rounds: 10, 12, or 14). Also note that a modern stream cipher such as ChaCha20 does not rely on the operating system's random generator to produce its keystream: the keystream is a deterministic function of the key and a nonce. Both stream and block ciphers need a random key, and both need a fresh nonce/IV.
 \end{remark}
 
 \begin{remark}[Beyond the slides: 3DES and AES in a little more detail]
@@ -461,7 +461,7 @@ The slides quote a \$250,000 cluster that tests about 350 billion guesses per se
 \paragraph{Quantum computers.} The security of symmetric ciphers does not rest on a mathematical problem that a quantum algorithm can solve (unlike RSA, \cref{sec:asymmetric}); the best known attack remains a search over the keys. Grover's algorithm\index{Grover's algorithm} speeds up this search quadratically ($\sqrt{2^n} = 2^{n/2}$ steps), which \emph{halves the effective key length}: AES-128 offers about 64 bits of security against a quantum attacker,\index{quantum computer} AES-256 about 128 bits. The countermeasure is simply to use longer keys: \textbf{AES-256 is considered quantum-safe}. No quantum computer today comes anywhere close to running such an attack.
 
 \begin{remark}
-In class this was phrased as \enquote{for a quantum computer, breaking 128 bits is like breaking 64 bits for a classical one}, hence the advice to use AES-256 for long-lived secrets. This is right as an order of magnitude. In practice Grover's algorithm parallelises poorly, so AES-128 is still considered adequate for most uses today.
+A common phrasing is \enquote{for a quantum computer, breaking 128 bits is like breaking 64 bits for a classical one}, hence the advice to use AES-256 for long-lived secrets. This is right as an order of magnitude. In practice Grover's algorithm parallelises poorly, so AES-128 is still considered adequate for most uses today.
 \end{remark}
 
 % ------------------------------------------------------------------
@@ -497,7 +497,7 @@ Each block is encrypted independently with the same key.\acro{ECB}{Electronic Co
 \label{fig:ecb}
 \end{figure}
 
-\paragraph{The problem.} With a single key, \textbf{identical plaintext blocks give identical ciphertext blocks},\index{ECB!weakness} inside one message and across messages. The ciphertext leaks the structure of the plaintext. The lecturer's example: if an attacker learns once that $C_1$ corresponds to \texttt{hello}, every future occurrence of $C_1$ in any conversation encrypted with that key reveals \texttt{hello}. The classic picture is the Linux penguin encrypted in ECB: the colours are scrambled, but every pixel of the same colour maps to the same ciphertext, so the outline of the penguin remains clearly visible (\cref{ex:image-demo}).
+\paragraph{The problem.} With a single key, \textbf{identical plaintext blocks give identical ciphertext blocks},\index{ECB!weakness} inside one message and across messages. The ciphertext leaks the structure of the plaintext. For example, if an attacker learns once that $C_1$ corresponds to \texttt{hello}, every future occurrence of $C_1$ in any conversation encrypted with that key reveals \texttt{hello}. The classic picture is the Linux penguin encrypted in ECB: the colours are scrambled, but every pixel of the same colour maps to the same ciphertext, so the outline of the penguin remains clearly visible (\cref{ex:image-demo}).
 
 \paragraph{Where ECB is acceptable.} It is fast and simple (no IV, blocks independent and parallelisable, a lost block does not affect the others). It is suitable only for very short data that fits in one block and has no patterns, such as \textbf{encrypting a single random key}. Never use it for general messages.
 
@@ -533,7 +533,7 @@ The input to the cipher is the XOR of the current plaintext block and the \emph{
 Chaining makes every ciphertext block depend on all previous plaintext blocks, so equal plaintext blocks inside a message produce different ciphertext blocks. The IV makes every \emph{message} different too: without it (or with a fixed IV) the same message would always encrypt to the same ciphertext.
 
 \begin{remark}[Requirements on the IV]
-The IV is \textbf{not secret}: it is sent in clear in front of the ciphertext, because the receiver needs it to undo the XOR on the first block.\index{IV!requirements} (In class: \enquote{you cannot encrypt it, because how could you decrypt it otherwise}. The point is rather that it does not need to be hidden: it is used for one message and then discarded.) It must be \textbf{random, used only once, and unpredictable}. With a reused IV, two messages that start with the same blocks give the same first ciphertext blocks, the ECB problem again; a \emph{predictable} IV enables the BEAST attack.
+The IV is \textbf{not secret}: it is sent in clear in front of the ciphertext, because the receiver needs it to undo the XOR on the first block.\index{IV!requirements} (It is sometimes said that \enquote{you cannot encrypt it, because how could you decrypt it otherwise}. The point is rather that it does not need to be hidden: it is used for one message and then discarded.) It must be \textbf{random, used only once, and unpredictable}. With a reused IV, two messages that start with the same blocks give the same first ciphertext blocks, the ECB problem again; a \emph{predictable} IV enables the BEAST attack.
 \end{remark}
 
 Properties: encryption is sequential (block $i$ needs $C_{i-1}$); decryption can be parallelised since all $C_{i-1}$ are known; padding is required.
@@ -587,9 +587,9 @@ Beyond the slides. In the real attack the party that encrypts the injected block
 \label{fig:beast}
 \end{figure}
 
-The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). The lecturer said not to memorise the byte-level details; what matters is the principle: \emph{a predictable IV lets the attacker make the server encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}.
+The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). There is no need to memorise the byte-level details; what matters is the principle: \emph{a predictable IV lets the attacker make the server encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}.
 
-\paragraph{The recap of 20 November.} The lecturer went over BEAST\index{BEAST} again on the whiteboard, starting from ECB. There, the attacker who suspects that block $C_2$ hides \texttt{Kim} simply asks the server to encrypt \texttt{Kim}: ECB is deterministic, so an equal output confirms the guess. A random IV stops this, because the same plaintext now gives a different block. TLS~1.0 brought the problem back by making the next IV predictable. The XOR facts the attack rests on are $x \xor x = 0$, $x \xor 0 = x$, and commutativity. In his version the next IV was $C_2$ itself (the last block sent), so the attacker injects $G \xor C_1 \xor C_2$, and the server computes $E_K(G \xor C_1 \xor C_2 \xor C_2) = E_K(G \xor C_1)$, which equals $C_2$ exactly when the guess is right. He repeated that the exam will not ask you to replay the attack. Instead it may ask a question such as \emph{\enquote{What was the problem in TLS~1.0 that led to the BEAST attack?}} (answer: the IV was predictable), either open or as a multiple choice.
+\paragraph{A recap of BEAST.} It helps to go over BEAST\index{BEAST} again, starting from ECB. There, the attacker who suspects that block $C_2$ hides \texttt{Kim} simply asks the server to encrypt \texttt{Kim}: ECB is deterministic, so an equal output confirms the guess. A random IV stops this, because the same plaintext now gives a different block. TLS~1.0 brought the problem back by making the next IV predictable. The XOR facts the attack rests on are $x \xor x = 0$, $x \xor 0 = x$, and commutativity. If the next IV is $C_2$ itself (the last block sent), the attacker injects $G \xor C_1 \xor C_2$, and the server computes $E_K(G \xor C_1 \xor C_2 \xor C_2) = E_K(G \xor C_1)$, which equals $C_2$ exactly when the guess is right. The exam will not ask you to replay the attack. Instead it may ask a question such as \emph{\enquote{What was the problem in TLS~1.0 that led to the BEAST attack?}} (answer: the IV was predictable), either open or as a multiple choice.
 
 \subsubsection{Cipher Feedback (CFB)}
 
@@ -691,12 +691,12 @@ Advantages listed on the slides:
     \item \textbf{provable security} (as secure as the other modes) and \textbf{simplicity} (only $E_K$ is needed, no padding).
 \end{itemize}
 
-\begin{remark}[Questions from class on CTR and OFB]
+\begin{remark}[Common questions on CTR and OFB]
 \leavevmode
 \begin{itemize}
     \item \emph{How does the receiver get the keystream?} Both parties know the key and the nonce, and the encryption function is public, so the receiver recomputes exactly the same chain of encrypted values and XORs it with the ciphertext.
     \item \emph{Do all counters have to be sent?} No: only the initial value (the nonce) is sent; the others are obtained by incrementing it.
-    \item \emph{Must the counter be random?} The lecturer answered \enquote{every IV and every counter should be random}. More precisely: in CTR (and OFB) the requirement is that a nonce/counter value is \textbf{never reused}\index{nonce!reuse} with the same key. If two messages use overlapping counter values, they are XORed with the same keystream, which is again the two-time pad.\index{two-time pad} A random starting value is a common way to obtain uniqueness. In CBC (and CFB) the IV must also be \emph{unpredictable}, as the BEAST attack shows.
+    \item \emph{Must the counter be random?} A common answer is \enquote{every IV and every counter should be random}. More precisely: in CTR (and OFB) the requirement is that a nonce/counter value is \textbf{never reused}\index{nonce!reuse} with the same key. If two messages use overlapping counter values, they are XORed with the same keystream, which is again the two-time pad.\index{two-time pad} A random starting value is a common way to obtain uniqueness. In CBC (and CFB) the IV must also be \emph{unpredictable}, as the BEAST attack shows.
 \end{itemize}
 \end{remark}
 
@@ -742,7 +742,7 @@ No propagation suits noisy channels (e.g.\ satellite links), but it also lets an
 \end{figure}
 
 \begin{remark}
-In class the game was played at block level (\enquote{if $C_1$ is corrupted, can I still decrypt $C_2$?}), and a corrupted block was described as undecryptable in every mode. For CBC, CFB, OFB, and CTR, a single flipped bit in the \emph{XOR part} affects only that bit of the plaintext, as listed above; a whole block is garbled only where the corrupted bits pass through the block cipher. A \emph{lost} block (rather than a flipped bit) prevents decrypting the next block in CBC and CFB, which then recover on their own. ECB, OFB, and CTR lose only the missing block, provided the receiver knows where the gap is: if it does not, the OFB or CTR keystream is applied one block out of step and everything after the gap is garbled.
+The question is often posed at block level (\enquote{if $C_1$ is corrupted, can I still decrypt $C_2$?}), with a corrupted block treated as undecryptable in every mode. For CBC, CFB, OFB, and CTR, a single flipped bit in the \emph{XOR part} affects only that bit of the plaintext, as listed above; a whole block is garbled only where the corrupted bits pass through the block cipher. A \emph{lost} block (rather than a flipped bit) prevents decrypting the next block in CBC and CFB, which then recover on their own. ECB, OFB, and CTR lose only the missing block, provided the receiver knows where the gap is: if it does not, the OFB or CTR keystream is applied one block out of step and everything after the gap is garbled.
 \end{remark}
 
 \begin{table}[H]
@@ -836,7 +836,7 @@ The standard choices today are \term{AES-GCM}\acro{GCM}{Galois/Counter Mode} (CT
 \end{figure}
 
 \begin{remark}
-In class it was said that these modes \enquote{use the HMAC seen before}. Encrypt-then-HMAC is indeed a valid generic construction, but GCM and ChaCha20-Poly1305 use dedicated, faster MACs (GHASH and Poly1305), not HMAC.
+It is tempting to say that these modes \enquote{use the HMAC seen before}. Encrypt-then-HMAC is indeed a valid generic construction, but GCM and ChaCha20-Poly1305 use dedicated, faster MACs (GHASH and Poly1305), not HMAC.
 \end{remark}
 
 \begin{remark}[Beyond the slides: the padding oracle]

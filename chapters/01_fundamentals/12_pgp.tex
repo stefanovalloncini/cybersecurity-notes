@@ -59,8 +59,8 @@ A fresh key for every message, carried inside the message, fits e-mail perfectly
     \item \emph{Before encryption}: it saves space for transmission and storage, and it must come first, since ciphertext looks random and cannot be compressed. It also removes redundancy from the plaintext.
 \end{itemize}
 
-\begin{remark}[Why sign before compressing: the discussion in class]
-The lecturer asked the question in class and collected three reasons.
+\begin{remark}[Why sign before compressing]
+There are three reasons.
 \begin{itemize}
     \item \emph{Meaning.} You should sign what you mean. Signing the compressed bytes is like putting your signature on a page of random characters instead of on the contract.
     \item \emph{Later verification} (the slides' reason, above): you would have to keep the compressed version, or remember exactly which algorithm and version produced it, in order to recompress and check.
@@ -153,11 +153,11 @@ Two notions must be kept apart:
 \end{itemize}
 A key is legitimate if the user signed it personally, or if it is signed by enough trusted introducers. In GnuPG's default rule, one signature by a fully trusted key, or three by marginally trusted ones, suffice.
 
-\begin{remark}[Owner trust, as described in class]
-In class owner trust was described as \enquote{how much I trust that this key is actually connected with Professor Prandini}, i.e.\ trust in the key rather than in the person. In PGP's terms that is \emph{key legitimacy}. Owner trust is the other notion: how far I rely on that person's signatures on \emph{other people's} keys.
+\begin{remark}[Owner trust versus key legitimacy]
+Owner trust is sometimes described as \enquote{how much I trust that this key is actually connected with Mario Rossi}, i.e.\ trust in the key rather than in the person. In PGP's terms that is \emph{key legitimacy}. Owner trust is the other notion: how far I rely on that person's signatures on \emph{other people's} keys.
 \end{remark}
 
-\paragraph{Why it fits e-mail, as explained in class.} Most e-mail goes between people who know each other, directly or through a friend. So you start by collecting the keys of people you know physically, and add keys that institutions advertise. In the past, books and newspapers printed their authors' keys, and an office could give you its key over the counter. The lecturer pointed to the GnuPG key linked in the footer of Prof.\ Prandini's university e-mails (in class the link returned \enquote{not found}). Signing a friend's public key is a public way of vouching for it: whoever trusts you can then trust your friend's key too. It is also free. A certificate from a CA, such as the one behind an Italian \emph{firma digitale}, costs money. PGP suits a restricted group that wants authenticated communication without any central entity. He could, he said, have shown his own key on screen for students to copy down: they could see it was him, \enquote{unless I'm a deep fake}.
+\paragraph{Why it fits e-mail.} Most e-mail goes between people who know each other, directly or through a friend. So you start by collecting the keys of people you know physically, and add keys that institutions advertise. In the past, books and newspapers printed their authors' keys, and an office could give you its key over the counter. Some academics link their GnuPG key in the footer of their university e-mails. Signing a friend's public key is a public way of vouching for it: whoever trusts you can then trust your friend's key too. It is also free. A certificate from a CA, such as the one behind an Italian \emph{firma digitale}, costs money. PGP suits a restricted group that wants authenticated communication without any central entity. Likewise, a key shown on screen to an audience can be copied down by those present, who can see who is presenting it (unless it is a deep fake).
 
 \begin{example}[Zimmermann's trust diagram]
 In the slide's figure (\cref{fig:pgp-web-of-trust}), \enquote{You} signed the keys of $a$ to $f$ directly, so they are all legitimate. You also gave full trust to $d$, $e$, $f$ (and to $l$) and marginal trust to $a$ and $b$. Then:
@@ -255,10 +255,10 @@ gpg --verify msg.txt.sig msg.txt
     \item Three kinds of signature: \texttt{--clearsign}\idxcmd{gpg --clearsign} (readable text plus signature; spelled \texttt{--clear-sign} in current versions, both work), \texttt{--sign} (binary, compressed signed file), \texttt{--detach-sign}\idxcmd{gpg --detach-sign} (signature in a separate file). \texttt{--verify}\idxcmd{gpg --verify} prints \texttt{Good signature}, or \texttt{BAD signature} if even one character of the file has changed.
 \end{itemize}
 
-\paragraph{What went wrong in the class demo.} Two things, both instructive.
+\paragraph{What can go wrong.} Two things, both instructive.
 \begin{itemize}
-    \item \texttt{gpg --gen-key} (name, e-mail, passphrase) stalled, asking for more random bytes: key generation needs fresh randomness (\cref{sec:base-mechanisms}), and the terminal session he was using had little activity to collect it from. He suggested generating keys from a normal desktop session.
-    \item All his old keys had \textbf{expired}, so \texttt{--clearsign} refused to sign (\texttt{gpg: skipped \dots: Unusable secret key}, then \texttt{clear-sign failed: Unusable secret key}). For the same reason he could not encrypt to anyone, since encryption needs a valid public key of the recipient. An expired key can be revived by its owner with \texttt{gpg --quick-set-expire <fingerprint> 1y} (and once more with a final \texttt{'*'} for the subkeys).
+    \item \texttt{gpg --gen-key} (name, e-mail, passphrase) can stall, asking for more random bytes: key generation needs fresh randomness (\cref{sec:base-mechanisms}), and a bare terminal session may have little activity to collect it from. It is better to generate keys from a normal desktop session.
+    \item If all your keys have \textbf{expired}, \texttt{--clearsign} refuses to sign (\texttt{gpg: skipped \dots: Unusable secret key}, then \texttt{clear-sign failed: Unusable secret key}). For the same reason you cannot encrypt to a recipient whose key has expired, since encryption needs a valid public key of the recipient. An expired key can be revived by its owner with \texttt{gpg --quick-set-expire <fingerprint> 1y} (and once more with a final \texttt{'*'} for the subkeys).
 \end{itemize}
 
 \begin{remark}[PGP today]

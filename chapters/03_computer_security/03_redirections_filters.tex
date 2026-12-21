@@ -14,7 +14,7 @@ In Unix and Linux, data streams and peripherals (\emph{device files})\index{devi
     \item \textbf{1}, standard output (\texttt{stdout}), by default the terminal;
     \item \textbf{2}, standard error (\texttt{stderr}), by default the terminal as well.
 \end{itemize}
-The numbers are \term[file descriptor]{file descriptors}: for each process the kernel keeps a table of open files, and a descriptor is a position in that table. A program writes its results to descriptor 1 and its error messages to descriptor 2 without knowing what they are connected to. Normal output and error messages are thus separate streams that happen to go to the same place. \term[redirection]{Redirection operators} change where a stream goes, and \textbf{pipes} connect commands to each other. Redirections are what turn a check into a log: as the lecturer put it, a script that runs overnight should not print on a terminal nobody looks at. It writes to a file, and the next morning you find out what went wrong.
+The numbers are \term[file descriptor]{file descriptors}: for each process the kernel keeps a table of open files, and a descriptor is a position in that table. A program writes its results to descriptor 1 and its error messages to descriptor 2 without knowing what they are connected to. Normal output and error messages are thus separate streams that happen to go to the same place. \term[redirection]{Redirection operators} change where a stream goes, and \textbf{pipes} connect commands to each other. Redirections are what turn a check into a log: a script that runs overnight should not print on a terminal nobody looks at. It writes to a file, and the next morning you find out what went wrong.
 
 \begin{table}[H]
 \centering
@@ -48,9 +48,9 @@ ls . > dirlist.txt 2>&1              # output and errors both into dirlist.txt
 grep -i 'test' file.txt 2>/dev/null  # errors discarded (e.g. a missing file)
 tar -cf home.tar /home/ >/dev/null 2>&1   # completely silent
 \end{minted}
-The lecturer called it a special directory. It is a special \emph{file} (a character device), which is why output can be written to it.
+It is not a directory but a special \emph{file} (a character device), which is why output can be written to it.
 
-\paragraph{In class: where does the output go?} The class predicted the destination of the output and of the error for a series of commands. \texttt{ls -z} is used because \texttt{-z} is not a valid option, so it is a command that writes only an error message.
+\paragraph{Where does the output go?} Consider the destination of the output and of the error for a series of commands. \texttt{ls -z} is used because \texttt{-z} is not a valid option, so it is a command that writes only an error message.
 \begin{enumerate}
     \item \texttt{ls >> list.log}: the listing is appended to \texttt{list.log}.
     \item \texttt{ls -z >> list.log}: only stream 1 is redirected, so the error still appears on the terminal and the file is unchanged.
@@ -58,7 +58,7 @@ The lecturer called it a special directory. It is a special \emph{file} (a chara
     \item \texttt{ls -z >> list.log 2>\&1}: the error goes to \texttt{list.log}.
     \item \texttt{ls -z 2>\&1 >> list.log}: the error goes to the \emph{terminal}, and only normal output, here nothing, would go to \texttt{list.log}.
 \end{enumerate}
-The last two differ only in the order, and the class was split on them (one student expected a loop). The rule: redirections are processed \textbf{from left to right}, and \texttt{2>\&1} makes stream 2 a \emph{copy} of stream 1 \emph{as it is at that moment}, not a permanent link to it (\cref{fig:shell-streams}). In case 4, stream 1 already points to the file when stream 2 is copied from it, so both end up in the file. In case 5, stream 1 still points to the terminal when it is copied; it is redirected to the file only afterwards, and stream 2 keeps pointing to the terminal. There is no loop: each redirection is executed once, and only changes where a stream points. To send both streams to a file, then, the file comes first: \texttt{command > file 2>\&1}.
+The last two differ only in the order, and are easy to confuse (one might even expect a loop). The rule: redirections are processed \textbf{from left to right}, and \texttt{2>\&1} makes stream 2 a \emph{copy} of stream 1 \emph{as it is at that moment}, not a permanent link to it (\cref{fig:shell-streams}). In case 4, stream 1 already points to the file when stream 2 is copied from it, so both end up in the file. In case 5, stream 1 still points to the terminal when it is copied; it is redirected to the file only afterwards, and stream 2 keeps pointing to the terminal. There is no loop: each redirection is executed once, and only changes where a stream points. To send both streams to a file, then, the file comes first: \texttt{command > file 2>\&1}.
 
 \begin{figure}[H]
 \centering
@@ -115,7 +115,7 @@ ls -lsa | wc -l                           # number of lines of the listing
 How a pipeline works:
 \begin{itemize}
     \item the flow is \textbf{unidirectional}, always from left to right;
-    \item Unix pipes use a \textbf{buffer} of the operating system, not temporary files (as MS-DOS did), so the commands run \textbf{at the same time} and data flows continuously from one to the next. The lecturer pointed out that this makes everything much faster, so the content of many files can be read very quickly;
+    \item Unix pipes use a \textbf{buffer} of the operating system, not temporary files (as MS-DOS did), so the commands run \textbf{at the same time} and data flows continuously from one to the next. This makes everything much faster, so the content of many files can be read very quickly;
     \item each command of a pipeline runs in a \textbf{subshell}, with a difference the slides point out: an external command replaces the subshell process with the program, while a built-in runs inside the subshell itself;
     \item the operating system handles the dependencies: a command waiting for data from the previous one (\texttt{sort} must read all its input before writing anything) simply waits.
 \end{itemize}
@@ -128,7 +128,7 @@ Beyond the slides.
 \end{itemize}
 \end{warning}
 
-\paragraph{In class: Exercise 3.} The first three pipelines (\cref{ex:shell-ex3}) use \texttt{ls -t}, which sorts by modification time with the newest first, \texttt{head}, \texttt{cat} and\idxcmd{cat} \texttt{wc -l}.\idxcmd{wc} The lecturer started from the hint, \texttt{ls -t}, and a student suggested taking the first lines with \texttt{head -n 5}. There is never a single solution: \texttt{wc} also accepts file names directly, and the lecturer built each pipeline incrementally, checking the output at every step.
+\paragraph{Exercise 3.} The first three pipelines (\cref{ex:shell-ex3}) use \texttt{ls -t}, which sorts by modification time with the newest first, \texttt{head}, \texttt{cat} and\idxcmd{cat} \texttt{wc -l}.\idxcmd{wc} The natural start is the hint, \texttt{ls -t}, followed by \texttt{head -n 5} to take the first lines. There is never a single solution: \texttt{wc} also accepts file names directly. Build each pipeline incrementally, checking the output at every step.
 
 \subsection{Searching text: \texttt{grep} and regular expressions}
 
@@ -151,11 +151,11 @@ A \term{regular expression} is a sequence of characters that defines a search pa
 \bottomrule
 \end{tabular}
 \end{table}
-Quantifiers apply to the preceding character or group. A pattern matches anywhere in the line unless it is anchored with \texttt{\textasciicircum} and \texttt{\$}, and this came up in class (\cref{ex:shell-ex4}): \texttt{a.\{19\}} matches every line that contains an \texttt{a} followed by 19 characters, including longer words. Only \texttt{\textasciicircum a.\{19\}\$} means \enquote{exactly 20 characters, starting with a}.
+Quantifiers apply to the preceding character or group. A pattern matches anywhere in the line unless it is anchored with \texttt{\textasciicircum} and \texttt{\$}, and this matters in \cref{ex:shell-ex4}: \texttt{a.\{19\}} matches every line that contains an \texttt{a} followed by 19 characters, including longer words. Only \texttt{\textasciicircum a.\{19\}\$} means \enquote{exactly 20 characters, starting with a}.
 
 \subsection{Cutting, sorting, counting}
 
-\paragraph{\texttt{cut}.} Extracts parts of each line: by character position, \texttt{-c} with a list or range of columns, or by field, \texttt{-d} for the delimiter (a tab if omitted) and \texttt{-f} for the field number.\idxcmd{cut} The lecturer compared \texttt{-c} to taking a substring and \texttt{-d}/\texttt{-f} to the \texttt{split} function of higher-level languages. With the file of the slides:
+\paragraph{\texttt{cut}.} Extracts parts of each line: by character position, \texttt{-c} with a list or range of columns, or by field, \texttt{-d} for the delimiter (a tab if omitted) and \texttt{-f} for the field number.\idxcmd{cut} \texttt{-c} is like taking a substring, and \texttt{-d}/\texttt{-f} like the \texttt{split} function of higher-level languages. With the file of the slides:
 \begin{minted}{bash}
 cat f.txt                        # orange,10,10,Rome (it)   apple,20,5,Rome (it)   ...
 cut -c-10 f.txt                  # orange,10,     (characters 1-10)
@@ -174,11 +174,11 @@ cat fruits.txt | rev | cut -d"," -f1 | rev     # the last field of every line
 
 \paragraph{\texttt{head} and \texttt{tail}.} The first or last part of a stream: 10 lines by default, \texttt{-n}~$N$ lines, \texttt{-c}~$C$ bytes.\idxcmd{head}\idxcmd{tail} The slides add \texttt{tail -r} (reverse order), which exists only in BSD and macOS; GNU systems have \texttt{tac} instead. Beyond the slides: \texttt{tail -f}\idxcmd{tail -f} keeps the file open and prints new lines as they are written, the usual way to watch a log live.
 
-\paragraph{\texttt{/etc/passwd}.} Exercises 5 and 6 use the list of user accounts, one per line, seven fields separated by colons: \emph{name}:\emph{password}:\emph{UID}:\emph{GID}:\emph{comment}:\emph{home}:\emph{shell}.\idxcmd[etc/passwd]{/etc/passwd} In class, the first step was simply to look at the file to find the delimiter. On macOS the file starts with comment lines (\texttt{\#}) and the system accounts' names start with \texttt{\_}, hence the hints of the slides. Beyond the slides: on Linux the password field contains only \texttt{x}, since the hashes are kept in \texttt{/etc/shadow},\idxcmd[etc/shadow]{/etc/shadow} which ordinary users cannot read (on macOS the field is \texttt{*} and the hashes are kept elsewhere), and service accounts have a non-interactive shell such as \texttt{/usr/sbin/nologin} or \texttt{/usr/bin/false}. Listing the accounts that \emph{do} have a real shell is a basic audit: those are the ones that can log in.
+\paragraph{\texttt{/etc/passwd}.} Exercises 5 and 6 use the list of user accounts, one per line, seven fields separated by colons: \emph{name}:\emph{password}:\emph{UID}:\emph{GID}:\emph{comment}:\emph{home}:\emph{shell}.\idxcmd[etc/passwd]{/etc/passwd} The first step is simply to look at the file to find the delimiter. On macOS the file starts with comment lines (\texttt{\#}) and the system accounts' names start with \texttt{\_}, hence the hints of the slides. Beyond the slides: on Linux the password field contains only \texttt{x}, since the hashes are kept in \texttt{/etc/shadow},\idxcmd[etc/shadow]{/etc/shadow} which ordinary users cannot read (on macOS the field is \texttt{*} and the hashes are kept elsewhere), and service accounts have a non-interactive shell such as \texttt{/usr/sbin/nologin} or \texttt{/usr/bin/false}. Listing the accounts that \emph{do} have a real shell is a basic audit: those are the ones that can log in.
 
 \subsection{Transforming text: \texttt{tr} and \texttt{sed}}
 
-These two were only mentioned in class; the slides are the reference.
+These two are covered only briefly; the slides are the reference.
 
 \paragraph{\texttt{tr}} \emph{string1 string2} copies standard input to standard output, replacing each character of \emph{string1} with the corresponding one of \emph{string2}.\idxcmd{tr} If \emph{string2} is shorter, its last character is repeated. \texttt{tr -d "A"} deletes every \texttt{A}; \texttt{tr "[:lower:]" "[:upper:]"} converts to uppercase; \texttt{tr " ;,.:?\textbackslash!" "\textbackslash n"} turns every space and punctuation mark into a newline, that is, puts one word per line.
 
@@ -213,7 +213,7 @@ The slides describe \texttt{-ctime} as the last modification time. That is \text
 find /public/ -name "*sh" -exec cat {} \;          # print every file ending in "sh"
 find . -name "*sh" -exec grep -l "while" {} \;     # those that contain "while"
 \end{minted}
-The second example searches the \emph{content} of the files, not their names. As the lecturer warned, \texttt{-exec} combines two powerful things: \texttt{find ... -exec /bin/rm \{\} \textbackslash;} deletes every file that matches the criteria, which may be what you want for old logs, or a disaster if the criteria are wrong. As with \texttt{mkdir} and \texttt{echo} in \cref{sec:shell-expansions}, run the same \texttt{find} without the action first, and look at the list. Beyond the slides: \texttt{-exec \dots\ \{\} +} passes many files to a single command instead of starting one process per file.
+The second example searches the \emph{content} of the files, not their names. Be careful: \texttt{-exec} combines two powerful things: \texttt{find ... -exec /bin/rm \{\} \textbackslash;} deletes every file that matches the criteria, which may be what you want for old logs, or a disaster if the criteria are wrong. As with \texttt{mkdir} and \texttt{echo} in \cref{sec:shell-expansions}, run the same \texttt{find} without the action first, and look at the list. Beyond the slides: \texttt{-exec \dots\ \{\} +} passes many files to a single command instead of starting one process per file.
 
 \subsection{Other utilities}
 
@@ -233,7 +233,7 @@ Beyond the slides: the commands of this section are what the slides' conclusion 
 \begin{minted}{text}
 Nov 28 10:15:01 web1 sshd[1201]: Failed password for invalid user admin from 203.0.113.5 port 52211 ssh2
 \end{minted}
-The number of fields before the address varies (\enquote{for root} or \enquote{for invalid user admin}), but the address is always the fourth field from the end: the \texttt{rev}--\texttt{cut}--\texttt{rev} trick seen in class extracts it (\cref{fig:shell-rev-cut-rev}).
+The number of fields before the address varies (\enquote{for root} or \enquote{for invalid user admin}), but the address is always the fourth field from the end: the \texttt{rev}--\texttt{cut}--\texttt{rev} trick seen above extracts it (\cref{fig:shell-rev-cut-rev}).
 \begin{minted}{bash}
 grep "Failed password" /var/log/auth.log | rev | cut -d' ' -f4 | rev \
     | sort | uniq -c | sort -rn | head -n 5
@@ -313,8 +313,8 @@ ls -l | grep -E '^-.w..-..-'                # 2
 grep -iE '^a.{19}$' /usr/share/dict/words   # 3
 \end{minted}
 (1)~A comment is a line whose first non-blank character is \texttt{\#}; with several files, \texttt{grep} prefixes each line with the file name. Comments after a command on the same line are not matched.
-(2)~In the mode string of \texttt{ls -l} (for example \texttt{-rw-r-{}-r-{}-}), character~1 is the type (\texttt{-} for a regular file) and characters 3, 6 and 9 are the write permissions of owner, group and others. The expression follows the lecturer's approach: a \texttt{w} in the owner's position, and a hyphen in those of the group and the others. Beyond the slides, \texttt{find . -maxdepth 1 -type f -perm -u=w ! -perm -g=w ! -perm -o=w} does the same without parsing text (it also lists hidden files, which \texttt{ls -l} omits).
-(3)~In class the first attempt, without anchors, also returned longer words, because a 30-character word contains a match. The lecturer used two \texttt{grep}s, one for the initial letter and one for the length; the single anchored expression does both. \texttt{-i} makes it case-insensitive. On Debian and Ubuntu the dictionary comes from a package such as \texttt{wamerican}.
+(2)~In the mode string of \texttt{ls -l} (for example \texttt{-rw-r-{}-r-{}-}), character~1 is the type (\texttt{-} for a regular file) and characters 3, 6 and 9 are the write permissions of owner, group and others. The expression looks for a \texttt{w} in the owner's position, and a hyphen in those of the group and the others. Beyond the slides, \texttt{find . -maxdepth 1 -type f -perm -u=w ! -perm -g=w ! -perm -o=w} does the same without parsing text (it also lists hidden files, which \texttt{ls -l} omits).
+(3)~Without anchors, the expression also returns longer words, because a 30-character word contains a match. Two \texttt{grep}s also work, one for the initial letter and one for the length; the single anchored expression does both. \texttt{-i} makes it case-insensitive. On Debian and Ubuntu the dictionary comes from a package such as \texttt{wamerican}.
 \end{solution}
 
 \begin{exercise}
@@ -327,7 +327,7 @@ grep -v '^#' /etc/passwd | cut -d: -f1 | grep -v '^_'   # 2
 grep -v '^#' /etc/passwd | cut -d: -f7 | sort -u        # 3, each shell once
 grep -v '^#' /etc/passwd | rev | cut -d: -f1 | rev      # 3, the shell as the last field
 \end{minted}
-In class the lecturer wrote \texttt{-V} for \texttt{grep} by mistake, and it was spotted at once: the option that inverts the match is lowercase \texttt{-v}.
+The option that inverts the match is lowercase \texttt{-v}, not \texttt{-V}.
 \end{solution}
 
 \begin{exercise}
@@ -350,11 +350,11 @@ The pattern in all three: extract the information, sort it, keep the first lines
 \begin{minted}{bash}
 cut -d, -f1 fruits.csv | sort | uniq -c | sort -rn | head -n 3
 \end{minted}
-The lecturer built it step by step in class. \texttt{cut} extracts the first column. \texttt{sort} brings identical words together, which \texttt{uniq} needs, since it only merges adjacent lines. \texttt{uniq -c} counts them, \texttt{sort -rn} orders by count, highest first, and \texttt{head} keeps three. \texttt{grep -c} came up first in class as a way to count, but it counts the lines matching one given pattern, not the occurrences of every word.
+It is best built step by step. \texttt{cut} extracts the first column. \texttt{sort} brings identical words together, which \texttt{uniq} needs, since it only merges adjacent lines. \texttt{uniq -c} counts them, \texttt{sort -rn} orders by count, highest first, and \texttt{head} keeps three. \texttt{grep -c} may look like a way to count, but it counts the lines matching one given pattern, not the occurrences of every word.
 \end{solution}
 
 \begin{exercise}
-(Slides, Exercise 8; not done in class.) Write a command line that extracts the words of a text file, where words are separated by spaces and the punctuation marks \texttt{, . ? : ;}, excluding numbers and empty lines, and lists them in uppercase, without duplicates, from the most used.
+(Slides, Exercise 8.) Write a command line that extracts the words of a text file, where words are separated by spaces and the punctuation marks \texttt{, . ? : ;}, excluding numbers and empty lines, and lists them in uppercase, without duplicates, from the most used.
 \end{exercise}
 \begin{solution}
 \begin{minted}{bash}

@@ -3,7 +3,7 @@
 \section{Hands-on: Cryptography in Python}
 \label{sec:crypto-lab}
 
-At the end of the lecture of 14 November the lecturer showed how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: on 20 November he said the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of what was shown; every listing was run with Python~3.9 and 3.14 and version~51 of the \texttt{cryptography} package\idxcmd{cryptography} (\texttt{pip install cryptography}), without deprecation warnings. Two rules apply to all of it:
+This section shows how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of the lab demos; every listing was run with Python~3.9 and 3.14 and version~51 of the \texttt{cryptography} package\idxcmd{cryptography} (\texttt{pip install cryptography}), without deprecation warnings. Two rules apply to all of it:
 \begin{itemize}
     \item use \textbf{well-reviewed libraries} and their high-level interfaces; never implement the primitives yourself;
     \item every function works on \textbf{bytes}, not strings: write \mintinline{python}{b"..."} or call \mintinline{python}{"...".encode()}.
@@ -25,10 +25,10 @@ sha256sum test2.txt
 \end{minted}
 
 \begin{remark}[The invisible newline]
-In class the digest of a text file and the digest of the \enquote{same} string computed in Python did not match. The reason: text editors terminate the file with a newline character, so the file contained \texttt{abc123\textbackslash n}, not \texttt{abc123}. One extra byte, completely different digest: the avalanche effect\index{avalanche effect} (\cref{sec:base-mechanisms}) in action. When two hashes \enquote{of the same thing} differ, first check the exact bytes (encoding, trailing newline, \texttt{\textbackslash r\textbackslash n} on Windows).
+The digest of a text file and the digest of the \enquote{same} string computed in Python may not match. The reason: text editors terminate the file with a newline character, so the file contains \texttt{abc123\textbackslash n}, not \texttt{abc123}. One extra byte, completely different digest: the avalanche effect\index{avalanche effect} (\cref{sec:base-mechanisms}) in action. When two hashes \enquote{of the same thing} differ, first check the exact bytes (encoding, trailing newline, \texttt{\textbackslash r\textbackslash n} on Windows).
 \end{remark}
 
-In Python, the standard library module \texttt{hashlib}\idxcmd{hashlib} is enough; the lecture used the equivalent interface of the \texttt{cryptography} package. Both are incremental: \mintinline{python}{update()} appends data, so hashing \texttt{abc} then \texttt{123} equals hashing \texttt{abc123}, which is how large files are hashed without loading them into memory.\idxcmd{hashlib.sha256}\idxcmd{hashes.Hash}
+In Python, the standard library module \texttt{hashlib}\idxcmd{hashlib} is enough; the lab uses the equivalent interface of the \texttt{cryptography} package. Both are incremental: \mintinline{python}{update()} appends data, so hashing \texttt{abc} then \texttt{123} equals hashing \texttt{abc123}, which is how large files are hashed without loading them into memory.\idxcmd{hashlib.sha256}\idxcmd{hashes.Hash}
 
 \begin{minted}{python}
 import hashlib
@@ -41,7 +41,7 @@ h.update(b"abc")
 h.update(b"123")              # update() appends: same as hashing b"abc123"
 print(h.hexdigest())
 
-digest = hashes.Hash(hashes.SHA256())          # the version shown in class
+digest = hashes.Hash(hashes.SHA256())          # the same with the cryptography package
 digest.update(b"abc123")
 print(digest.finalize().hex())                 # finalize() can be called only once
 
@@ -74,7 +74,7 @@ tag = hmac.new(key, msg, hashlib.sha256).digest()          # sender
 expected = hmac.new(key, msg, hashlib.sha256).digest()     # receiver
 print(hmac.compare_digest(tag, expected))                  # True
 
-h = HMAC(key, hashes.SHA256())         # the cryptography package, as in class
+h = HMAC(key, hashes.SHA256())         # the same with the cryptography package
 h.update(msg)
 h.verify(tag)                          # returns silently if valid...
 h = HMAC(key, hashes.SHA256())
@@ -85,7 +85,7 @@ except InvalidSignature:
     print("InvalidSignature")
 \end{minted}
 
-The receiver never \enquote{decrypts} the tag: it recomputes it from the received message and its own copy of the key, and compares. A tag made up by someone without the key (the all-zero string above) is rejected. In class the tag was loosely called a \enquote{signature}; strictly it is a MAC, since both parties hold the same key and it gives no non-repudiation.
+The receiver never \enquote{decrypts} the tag: it recomputes it from the received message and its own copy of the key, and compares. A tag made up by someone without the key (the all-zero string above) is rejected. The tag is sometimes loosely called a \enquote{signature}; strictly it is a MAC, since both parties hold the same key and it gives no non-repudiation.
 
 \begin{warning}[Compare tags in constant time]
 Comparing two tags with \mintinline{python}{==} stops at the first differing byte, so the time taken leaks how many leading bytes are correct.\index{constant-time comparison} An attacker who can submit many forged tags and measure response times can guess the correct tag byte by byte (a \emph{timing attack}).\index{timing attack|idxmain} \mintinline{python}{hmac.compare_digest(a, b)}\idxcmd{hmac.compare\_digest} takes the same time wherever the two values differ, and the \texttt{verify()} methods\idxcmd{verify()} of \texttt{cryptography} compare in constant time internally. Always use one of the two for MACs, tokens and password hashes.
@@ -137,13 +137,13 @@ The loop at the end shows the three ways a token is refused: one changed charact
 \label{fig:fernet-token}
 \end{figure}
 
-\paragraph{The timestamp and \texttt{ttl}.} The timestamp travels in clear (anyone can read when a token was created) but it is covered by the HMAC, so it cannot be altered.\index{Fernet!timestamp} With \mintinline{python}{decrypt(token, ttl=N)} tokens older than $N$ seconds are rejected. As discussed in class, this limits \textbf{replay}:\index{replay attack} an attacker who captures a valid token can resend it, but only inside a short window. (It does not detect a replay inside the window; for that you need nonces or sequence numbers.) \mintinline{python}{encrypt_at_time()} and \mintinline{python}{decrypt_at_time()} let you set the time explicitly, which is mainly useful for testing.
+\paragraph{The timestamp and \texttt{ttl}.} The timestamp travels in clear (anyone can read when a token was created) but it is covered by the HMAC, so it cannot be altered.\index{Fernet!timestamp} With \mintinline{python}{decrypt(token, ttl=N)} tokens older than $N$ seconds are rejected. This limits \textbf{replay}:\index{replay attack} an attacker who captures a valid token can resend it, but only inside a short window. (It does not detect a replay inside the window; for that you need nonces or sequence numbers.) \mintinline{python}{encrypt_at_time()} and \mintinline{python}{decrypt_at_time()} let you set the time explicitly, which is mainly useful for testing.
 
-\begin{remark}[Two imprecisions from class]
+\begin{remark}[Two common imprecisions]
 \leavevmode
 \begin{itemize}
-    \item It was said that an attacker \enquote{can remove the timestamp and add another}. He cannot: the timestamp is inside the HMAC, so changing it invalidates the token. Only whoever holds the key (and uses \texttt{encrypt\_at\_time}) chooses the timestamp.
-    \item Fernet was described as using \enquote{the most advanced AES}. It uses AES-128 in CBC mode with HMAC-SHA256: a sound and conservative design, but not AES-256 or AES-GCM. To choose a specific algorithm, mode and IV you must use the low-level \texttt{hazmat} layer.
+    \item It is tempting to think that an attacker \enquote{can remove the timestamp and add another}. He cannot: the timestamp is inside the HMAC, so changing it invalidates the token. Only whoever holds the key (and uses \texttt{encrypt\_at\_time}) chooses the timestamp.
+    \item Fernet is sometimes described as using \enquote{the most advanced AES}. It uses AES-128 in CBC mode with HMAC-SHA256: a sound and conservative design, but not AES-256 or AES-GCM. To choose a specific algorithm, mode and IV you must use the low-level \texttt{hazmat} layer.
 \end{itemize}
 \end{remark}
 
@@ -163,7 +163,7 @@ rotated = mf.rotate(token)      # decrypt with old, re-encrypt with new (keeps t
 print(new.decrypt(rotated))     # once all tokens are rotated, the old key can be retired
 \end{minted}
 
-\term[key rotation]{Key rotation} means periodically replacing the encryption key, so that a key leak exposes less data and a stolen old key eventually becomes useless. With MultiFernet\idxcmd{MultiFernet} you put the new key \emph{in front} of the list: new data are encrypted with it, old data remain readable, and \texttt{rotate()} re-encrypts old tokens under the new key. In class it was also suggested to keep the keys of different correspondents in one MultiFernet. That works, but then you no longer know \emph{which} key decrypted a token, i.e.\ who sent it; rotation is the intended use.
+\term[key rotation]{Key rotation} means periodically replacing the encryption key, so that a key leak exposes less data and a stolen old key eventually becomes useless. With MultiFernet\idxcmd{MultiFernet} you put the new key \emph{in front} of the list: new data are encrypted with it, old data remain readable, and \texttt{rotate()} re-encrypts old tokens under the new key. One could also keep the keys of different correspondents in one MultiFernet. That works, but then you no longer know \emph{which} key decrypted a token, i.e.\ who sent it; rotation is the intended use.
 
 \subsection{Deriving a key from a password: PBKDF2}
 
@@ -200,7 +200,7 @@ The two parameters do different jobs:
 \end{itemize}
 
 \begin{remark}
-In class the iterations were said to make the key \enquote{unpredictable}. More precisely, they make guessing \emph{expensive}; the key can never be less predictable than the password it comes from. A weak password (\texttt{123456}) is found in the first few guesses whatever $c$ is. For password storage, memory-hard functions\index{memory-hard function} such as scrypt\index{scrypt} and Argon2\index{Argon2} (also in \texttt{cryptography}) are preferred today, because they also defeat GPU parallelism.
+The iterations are sometimes said to make the key \enquote{unpredictable}. More precisely, they make guessing \emph{expensive}; the key can never be less predictable than the password it comes from. A weak password (\texttt{123456}) is found in the first few guesses whatever $c$ is. For password storage, memory-hard functions\index{memory-hard function} such as scrypt\index{scrypt} and Argon2\index{Argon2} (also in \texttt{cryptography}) are preferred today, because they also defeat GPU parallelism.
 \end{remark}
 
 \subsection{Low-level AES and the image demo}
@@ -228,7 +228,7 @@ print(unpadder.update(dec.update(ct) + dec.finalize()) + unpadder.finalize())
 
 The message is 14 bytes long, so PKCS\#7\index{PKCS\#7} appends two bytes \texttt{02} (\cref{sec:symmetric}) and the ciphertext is one 16-byte block. Nothing here protects integrity: this is the raw CBC of \cref{sec:symmetric}, and Fernet exists precisely to add the HMAC around it. The package itself follows the verdicts of that section: in recent versions 3DES and RC4, and the CFB and OFB modes, have moved to \texttt{cryptography.hazmat.decrepit},\idxcmd{cryptography.hazmat.decrepit} and importing them from the usual modules raises a deprecation warning.
 
-The lecture closed with the classic demonstration of why ECB must not be used\index{ECB!weakness} (\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again. The version of the lab slides draws its own test image, a black disc on a white square.
+The section closes with the classic demonstration of why ECB must not be used\index{ECB!weakness} (\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again. The version of the lab slides draws its own test image, a black disc on a white square.
 
 \begin{minted}{python}
 import os

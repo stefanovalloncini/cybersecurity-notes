@@ -36,7 +36,7 @@ A vulnerability can be known \emph{in theory} for years before anyone manages to
 \end{remark}
 
 \begin{example}[The house]
-Romandini's running example maps the whole vocabulary onto a house.
+A running example maps the whole vocabulary onto a house.
 \begin{center}
 \begin{tabularx}{0.9\textwidth}{@{}l X@{}}
 \toprule
@@ -102,7 +102,7 @@ Defences usually focus on network attacks against software, but \textbf{physical
     \item \emph{physical side channels}:\index{side channel|idxmain} power analysis,\index{power analysis} timing analysis\index{timing attack} (naively coded programs leak secrets through execution time), electromagnetic emissions (TEMPEST), optical/acoustic eavesdropping (Lamphone, smartphone gyroscopes), voice commands injected with a laser.
 \end{itemize}
 
-\begin{example}[Physical attacks explained in class]
+\begin{example}[Physical attacks in practice]
 \leavevmode
 \begin{itemize}
     \item \emph{Boot from USB}: a drive plugged into the back of a server waits for the next reboot; if the machine boots from it, the attacker's OS runs and all the access control configured by the administrator is gone.
@@ -127,7 +127,7 @@ Meltdown and Spectre both abuse \emph{speculative execution}:\index{speculative 
 Hardware vulnerabilities are among the most worrying because devices cannot be replaced easily: designing a new CPU takes years, and nobody throws away expensive server CPUs at 20\% of their expected lifetime. After Spectre and Meltdown, data centres had to patch operating systems and microcode to isolate the kernel's memory and to restrict speculation, losing performance.
 
 \begin{remark}
-In class the patch was described as switching the vulnerable function off, leaving the processor at \enquote{half the speed}. Speculation is restricted, not switched off, and the measured overhead depends heavily on the workload: from a few percent up to around 30\% for system-call-intensive tasks. The slide lists AMD and ARM as possibly affected by Meltdown: AMD processors turned out not to be, a few ARM cores were.
+The patch is sometimes described as switching the vulnerable function off, leaving the processor at \enquote{half the speed}. Speculation is restricted, not switched off, and the measured overhead depends heavily on the workload: from a few percent up to around 30\% for system-call-intensive tasks. The slide lists AMD and ARM as possibly affected by Meltdown: AMD processors turned out not to be, a few ARM cores were.
 \end{remark}
 
 \subsubsection{Networks}
@@ -213,13 +213,13 @@ A \term{zero-day vulnerability} is unknown to those who should be interested in 
 A researcher who finds a vulnerability reports it; an attacker who finds it keeps it secret and builds an exploit, which is why zero-days are so valuable. AI agents that can scan enormous code bases for vulnerabilities make this race faster on both sides.
 
 \begin{definition}[Window of exposure, window of opportunity]
-The \term{window of exposure} (\cref{fig:vuln-lifecycle}) runs from the introduction of the vulnerability ($t_v$) to the completion of patch deployment ($t_a$): the whole time the system is vulnerable. The \term{window of opportunity} (Prandini's definition) is the part of it in which attackers can actually strike: from the first active exploit ($t_e$) to the moment the patch has been released \emph{and applied} ($t_a$).
+The \term{window of exposure} (\cref{fig:vuln-lifecycle}) runs from the introduction of the vulnerability ($t_v$) to the completion of patch deployment ($t_a$): the whole time the system is vulnerable. The \term{window of opportunity} (as the course defines it) is the part of it in which attackers can actually strike: from the first active exploit ($t_e$) to the moment the patch has been released \emph{and applied} ($t_a$).
 \end{definition}
 
 According to the slides, the window of opportunity grew from 54 days on average in 2005 to almost 12 months in 2014. The paper behind the figure gives a comparable measure: the zero-day attacks it identified lasted 312 days on average before disclosure.
 
 \begin{remark}
-Prandini's slide calls any attack inside the window of opportunity a zero-day attack. The figure, following Bilge and Dumitraș, reserves the term for attacks before public disclosure ($t_e$ to $t_0$) and calls the later ones follow-on attacks;\index{follow-on attack|idxmain} these notes use the latter convention.
+The slide calls any attack inside the window of opportunity a zero-day attack. The figure, following Bilge and Dumitraș, reserves the term for attacks before public disclosure ($t_e$ to $t_0$) and calls the later ones follow-on attacks;\index{follow-on attack|idxmain} these notes use the latter convention.
 \end{remark}
 
 \begin{remark}
@@ -297,10 +297,10 @@ Beyond the slides. Take the vector\index{CVSS!vector}
 It describes a flaw reachable over the network (\texttt{AV:N}), easy to trigger (\texttt{AC:L}), with no privileges (\texttt{PR:N}) and no user interaction (\texttt{UI:N}) required, whose effects stay within the vulnerable component (\texttt{S:U}) and are high on confidentiality, integrity, and availability. It is the typical unauthenticated remote code execution, and it scores 9.8. Scores from 9.0 are \emph{critical}, from 7.0 \emph{high}, from 4.0 \emph{medium}, below that \emph{low}.
 \end{example}
 
-Attackers monitor the public CVE feeds and start mass scans for a new vulnerability within minutes of its publication, often before knowing whether it is really exploitable. A CVE can be published even when no exploit exists. The number of CVEs published per year has been growing roughly exponentially: about 50{,}000 in 2025 on the chart shown in class, almost eight times as many as in 2016.
+Attackers monitor the public CVE feeds and start mass scans for a new vulnerability within minutes of its publication, often before knowing whether it is really exploitable. A CVE can be published even when no exploit exists. The number of CVEs published per year has been growing roughly exponentially: about 50{,}000 in 2025 on the chart in the slides, almost eight times as many as in 2016.
 
 \begin{remark}[Terminology]
-Romandini calls the community norm of publishing every vulnerability \enquote{full disclosure},\index{full disclosure} but the process he describes (private report to the developers, about 90 days to prepare a patch, then publication) is \emph{coordinated} disclosure. In the strict sense, full disclosure means publishing all details, historically without waiting for the patch.
+The community norm of publishing every vulnerability is often called \enquote{full disclosure},\index{full disclosure} but the process usually meant (private report to the developers, about 90 days to prepare a patch, then publication) is \emph{coordinated} disclosure. In the strict sense, full disclosure means publishing all details, historically without waiting for the patch.
 \end{remark}
 
 \begin{remark}[An evolving scenario]
@@ -311,7 +311,7 @@ Respecting an embargo is a matter of courtesy, not law. Generative AI makes it e
 A real vulnerability life cycle, summarised in \cref{tab:php2shell}.\index{PHP2Shell|idxmain}
 Why it was an earthquake: PHP powers about 69\% of the world's websites (slides), and the flaws allow \emph{unauthenticated remote code execution}:\index{remote code execution|idxmain} any server can be made to run code chosen by the attacker without any credentials. With no antivirus signature and no patch, the only mitigation was to make the services unreachable, by attackers \emph{and by everyone}: Unibo deliberately sacrificed \emph{availability} to protect integrity and confidentiality. A departmental application running on a PHP version too old to receive a patch was still offline weeks later.
 
-The case also shows zero-day and follow-on attacks in numbers. According to Cloudflare's CEO (the post is on Romandini's slides), its network saw thousands of exploitation attempts in the 10 hours \emph{before} the announcement, tens of thousands in the 45 minutes after it, hundreds of thousands within two hours, and millions a day later.
+The case also shows zero-day and follow-on attacks in numbers. According to Cloudflare's CEO (the post is on the slides), its network saw thousands of exploitation attempts in the 10 hours \emph{before} the announcement, tens of thousands in the 45 minutes after it, hundreds of thousands within two hours, and millions a day later.
 \end{example}
 
 \begin{table}[H]
@@ -336,15 +336,15 @@ $t_a$ & 21 Oct 19:00 -- 22 Oct 11:30 & Unibo restores the most critical applicat
 \end{table}
 
 \begin{remark}[Where $t_e$ and $t_d$ fall]
-\Cref{tab:php2shell} applies the definitions of \cref{fig:vuln-lifecycle} to the dates on the slides: the vendor knows from the report of 11 August ($t_d$), and 17 October is the first evidence of an exploit in use, so $t_e$ is that day \emph{at the latest}. In class Prandini labelled the two events the other way round: the August report as the sign that an exploit was probably already in the wild ($t_e$, as a hypothesis), and 17 October as the moment the vendor was convinced ($t_d$). Both readings agree on what matters: exploitation began before disclosure, so these were zero-day attacks, and more than two months passed between the first report and the patch.
+\Cref{tab:php2shell} applies the definitions of \cref{fig:vuln-lifecycle} to the dates on the slides: the vendor knows from the report of 11 August ($t_d$), and 17 October is the first evidence of an exploit in use, so $t_e$ is that day \emph{at the latest}. The two events can also be labelled the other way round: the August report as the sign that an exploit was probably already in the wild ($t_e$, as a hypothesis), and 17 October as the moment the vendor was convinced ($t_d$). Both readings agree on what matters: exploitation began before disclosure, so these were zero-day attacks, and more than two months passed between the first report and the patch.
 \end{remark}
 
 \begin{remark}[Why 9.2 and not 10]
-According to Prandini, what keeps the score below 10 is that the code runs with the privileges of the web server, which (hopefully) is not root. Beyond the slides: CVSS does not work quite like that.\index{CVSS} In version 4.0 a score of 10 requires a high impact on \emph{other} systems too, beyond the vulnerable one; an unauthenticated remote code execution confined to the vulnerable server scores 9.3, and 9.2 when exploitation depends on some condition the attacker does not control. Running the web server as an unprivileged user remains essential, because it limits what the injected code can do.
+It is tempting to think that what keeps the score below 10 is that the code runs with the privileges of the web server, which (hopefully) is not root. Beyond the slides: CVSS does not work quite like that.\index{CVSS} In version 4.0 a score of 10 requires a high impact on \emph{other} systems too, beyond the vulnerable one; an unauthenticated remote code execution confined to the vulnerable server scores 9.3, and 9.2 when exploitation depends on some condition the attacker does not control. Running the web server as an unprivileged user remains essential, because it limits what the injected code can do.
 \end{remark}
 
 \begin{remark}
-Romandini described the disclosure as coming \enquote{roughly 90 days} after the August report; the dates give about 70 days. Publication was brought forward with respect to a standard deadline because of active exploitation, exactly the case foreseen by CVD policies.
+The disclosure is sometimes described as coming \enquote{roughly 90 days} after the August report; the dates give about 70 days. Publication was brought forward with respect to a standard deadline because of active exploitation, exactly the case foreseen by CVD policies.
 \end{remark}
 
 \subsection{Securing a system: the NIST Cybersecurity Framework}
@@ -374,7 +374,7 @@ The \textbf{NIST CSF 2.0}\acro{NIST}{National Institute of Standards and Technol
 \end{figure}
 
 \begin{remark}[Outcomes vs checklist]
-The CSF states \emph{what} to achieve and leaves organisations free to choose \emph{how}; in that sense it is \enquote{outcomes, not a checklist}. Prandini nonetheless calls it a \enquote{glorified checklist}, meaning it as praise: checklists are extremely useful to avoid forgetting things under pressure, Profiles help set priorities by importance, and they let you measure improvement over time (e.g.\ from the current to the target level of password complexity).
+The CSF states \emph{what} to achieve and leaves organisations free to choose \emph{how}; in that sense it is \enquote{outcomes, not a checklist}. It can nonetheless be called a \enquote{glorified checklist}, meant as praise: checklists are extremely useful to avoid forgetting things under pressure, Profiles help set priorities by importance, and they let you measure improvement over time (e.g.\ from the current to the target level of password complexity).
 \end{remark}
 
 \begin{remark}[The Italian framework]
@@ -596,7 +596,7 @@ Threat: the burglar. Vulnerability: the hole in the window. Exploit: a ladder re
 Map the PHP2Shell events onto the vulnerability life cycle ($t_v$, $t_e$, $t_d$, $t_0$, $t_p$, $t_a$). Why did the University of Bologna shut down its applications, and which security property did it sacrifice?
 \end{exercise}
 \begin{solution}
-$t_v$: 2012--2025 (flaws introduced in PHP 5.4, 7.3, 8.5). $t_d$: 11 August (researchers report to the PHP team, which then studies the fix). $t_e$: 17 October at the latest (traceable attacks), possibly earlier; in class the two labels were swapped, with the August report read as the first sign of an exploit and 17 October as the moment the vendor was convinced. $t_0$: 20--21 October (advance notice and CVEs). $t_p$: 21 October 13:30 UTC. $t_a$: 21--22 October for Unibo; never for branches that receive no patch. Between $t_0$ and $t_p$ the existence of the vulnerability (unauthenticated RCE, CVSS 9.2) was public, zero-day attacks were already under way and follow-on attacks were expected, and no patch or signature existed, so the only mitigation was making the services unreachable: Unibo sacrificed availability to protect integrity and confidentiality.
+$t_v$: 2012--2025 (flaws introduced in PHP 5.4, 7.3, 8.5). $t_d$: 11 August (researchers report to the PHP team, which then studies the fix). $t_e$: 17 October at the latest (traceable attacks), possibly earlier; the two labels can also be swapped, with the August report read as the first sign of an exploit and 17 October as the moment the vendor was convinced. $t_0$: 20--21 October (advance notice and CVEs). $t_p$: 21 October 13:30 UTC. $t_a$: 21--22 October for Unibo; never for branches that receive no patch. Between $t_0$ and $t_p$ the existence of the vulnerability (unauthenticated RCE, CVSS 9.2) was public, zero-day attacks were already under way and follow-on attacks were expected, and no patch or signature existed, so the only mitigation was making the services unreachable: Unibo sacrificed availability to protect integrity and confidentiality.
 \end{solution}
 
 \begin{exercise}

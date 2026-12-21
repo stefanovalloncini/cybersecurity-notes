@@ -47,7 +47,7 @@ A \textbf{key distribution centre} (KDC)\acro{KDC}{Key Distribution Centre} is a
 
 Master keys still have to be distributed somehow, but the scale of the problem drops from $N(N-1)/2$ pairs to $N$ keys, and they are used only to protect short session keys, so they leak very little ciphertext.
 
-\paragraph{Where a KDC fits.} The lecturer's example is a company network: when your laptop is enrolled, it receives a master key that is also installed on the company's KDC, physically and out of band, and both are trusted by everybody inside. A KDC cannot work on the open web, because your browser and an arbitrary server share no trusted third party with which both already have a key. The web still uses session keys (every time you reopen the browser and reconnect to a site, a new one is agreed), but it agrees on them with the public-key methods below.
+\paragraph{Where a KDC fits.} A typical example is a company network: when your laptop is enrolled, it receives a master key that is also installed on the company's KDC, physically and out of band, and both are trusted by everybody inside. A KDC cannot work on the open web, because your browser and an arbitrary server share no trusted third party with which both already have a key. The web still uses session keys (every time you reopen the browser and reconnect to a site, a new one is agreed), but it agrees on them with the public-key methods below.
 
 \begin{figure}[H]
 \centering
@@ -88,10 +88,10 @@ Master keys still have to be distributed somehow, but the scale of the problem d
 \end{enumerate}
 Steps 4 and 5 are an \emph{authentication} handshake: they convince $B$ that the party at the other end really holds $K_s$, and that step 3 is not an old message being replayed by somebody else. Echoing $N_2$ unchanged would not do, since anyone could resend the ciphertext of step 4 without decrypting it; applying $f$ forces $A$ to decrypt, transform, and re-encrypt.
 
-\begin{remark}[Questions from class]
+\begin{remark}[Common questions]
 \leavevmode
 \begin{itemize}
-    \item \emph{What does $N_1$ stop?} The lecturer's scenario: an attacker records an old reply of the KDC and spends a month brute-forcing the session key inside it. Then he makes the KDC unreachable for Alice (he sits in the middle), and answers her next request with the old reply. Without $N_1$ Alice cannot tell it from a fresh one, so she and Bob end up using a key the attacker knows. With $N_1$ the old reply contains the wrong nonce, and Alice rejects it. Other defences he mentioned: refuse session keys already used, and change them often, so that a key broken after a month is long out of use. Recorded traffic can still be decrypted later (\emph{harvest now, decrypt later}, \cref{sec:asymmetric}), but the more often the key changes, the less traffic each broken key exposes.
+    \item \emph{What does $N_1$ stop?} Consider this scenario: an attacker records an old reply of the KDC and spends a month brute-forcing the session key inside it. Then he makes the KDC unreachable for Alice (he sits in the middle), and answers her next request with the old reply. Without $N_1$ Alice cannot tell it from a fresh one, so she and Bob end up using a key the attacker knows. With $N_1$ the old reply contains the wrong nonce, and Alice rejects it. Other defences: refuse session keys already used, and change them often, so that a key broken after a month is long out of use. Recorded traffic can still be decrypted later (\emph{harvest now, decrypt later}, \cref{sec:asymmetric}), but the more often the key changes, the less traffic each broken key exposes.
     \item \emph{Can an attacker between Alice and the KDC put his own $K_s$ in the reply?} No. The part for Alice must be encrypted under $K_a$, which only Alice and the KDC know. A forged reply would not decrypt to a well-formed message containing $ID_B$ and her $N_1$ (and with authenticated encryption it would not decrypt at all).
     \item \emph{Is $K_a$ Alice's public key?} No: there is no public-key cryptography in this scheme. $K_a$ and $K_b$ are symmetric master keys, shared only with the KDC and installed out of band; they are used only to talk to the KDC, while $K_s$ is used between $A$ and $B$.
 \end{itemize}
@@ -253,7 +253,7 @@ An eavesdropper sees 353, 3, 40 and 248. To get the key it must find $x_A$ with 
 \begin{remark}[Why a primitive root]
 If $a$ is not a primitive root, its powers cycle through only a subset of the values, and the key is confined to that subset.\index{primitive root} For instance $2^k \bmod 23$ takes only 11 of the 22 possible values, while $5^k \bmod 23$ takes all of them. A smaller set of possible keys is easier to search. Beyond the slides: real deployments use standardised groups (RFC 3526, RFC 7919) whose prime has the form $q = 2r + 1$ with $r$ also prime, so that the powers of any $a$ other than $1$ and $q-1$ take at least half of the values.
 
-The example worked in class, with $q = 7$ (\cref{fig:primitive-root}): the powers of 2 are $2, 4, 1, 2, 4, 1, \dots$ (since $2^3 = 8 \equiv 1$), so 3, 5 and 6 are never reached and every key $K = 2^{m} \bmod 7$ is one of only three values. The powers of 3 are $3, 2, 6, 4, 5, 1$: all of $1, \dots, 6$, so 3 is a primitive root modulo 7. The same periodicity explains why the secrets are taken smaller than $q$: $a^{x}$ and $a^{x + (q-1)}$ are equal, so a larger exponent adds no new keys.
+A worked example, with $q = 7$ (\cref{fig:primitive-root}): the powers of 2 are $2, 4, 1, 2, 4, 1, \dots$ (since $2^3 = 8 \equiv 1$), so 3, 5 and 6 are never reached and every key $K = 2^{m} \bmod 7$ is one of only three values. The powers of 3 are $3, 2, 6, 4, 5, 1$: all of $1, \dots, 6$, so 3 is a primitive root modulo 7. The same periodicity explains why the secrets are taken smaller than $q$: $a^{x}$ and $a^{x + (q-1)}$ are equal, so a larger exponent adds no new keys.
 \end{remark}
 
 \begin{figure}[H]
@@ -361,7 +361,7 @@ With $q = 353$, $a = 3$, $x_A = 97$, $x_B = 233$ (\cref{ex:dh}), Darth chooses $
 Merkle's scheme and Diffie--Hellman fail in the same way. The mathematics is sound; the attack works only because \textbf{nothing proves who sent the public value}. The same holds whether keys are generated fresh for each communication or published in a directory, if access to the directory is not authenticated. The fix is to authenticate the public values: Alice and Bob sign their DH values with long-term signature keys, and verify each other's signature with a public key they trust. That moves the problem to distributing \emph{public} keys reliably, which is the job of a trusted authority and, ultimately, of certificates.
 \end{remark}
 
-\paragraph{The three methods compared} (as summarised in class, \cref{tab:kd-methods}). As the lecturer put it, a public key carries no information about its owner: it is just a number, and whoever sends it can claim to be Bob. All three methods should renew session keys frequently.
+\paragraph{The three methods compared} (\cref{tab:kd-methods}). Note that a public key carries no information about its owner: it is just a number, and whoever sends it can claim to be Bob. All three methods should renew session keys frequently.
 
 \begin{table}[H]
 \centering
