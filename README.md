@@ -136,9 +136,8 @@ The comment at the top of `styles/notes-nav.sty` has the full rules, for instanc
 
 ## Licence
 
-- **Notes** (text, figures, exercises): [CC BY-NC-SA 4.0](LICENSE)
-- **LaTeX template and build files** (`styles/`, `scripts/`, `Makefile`, `latexmkrc`, `.githooks/`): [MIT](LICENSE-CODE)
+[CC BY-NC-SA 4.0](LICENSE).
 
-Lecture slides, recordings and handouts belong to their authors and the University of Bologna, and are not covered by these licences.
+Lecture slides, recordings and handouts belong to their authors and the University of Bologna, and are not covered by this licence.
 
 Large language models were used in preparing these notes.
