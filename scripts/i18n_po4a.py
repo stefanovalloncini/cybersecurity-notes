@@ -34,7 +34,8 @@ def config(files, lang, po_dir, pot_dir, out_dir):
 
 def run(lang, po_dir, pot_dir, out_dir):
     """Creates or updates the PO files and writes the translated sources; returns their names.
-    The configuration is written next to pot_dir. Stops with po4a's message when po4a fails."""
+    The configuration is written next to pot_dir. Stops with po4a's message when po4a fails,
+    and passes its warnings on when it succeeds."""
     files = sources()
     # po4a creates the files, but not all the folders it writes to
     for src in files:
@@ -47,6 +48,8 @@ def run(lang, po_dir, pot_dir, out_dir):
     po4a = subprocess.run(["po4a", str(cfg)], env=env, capture_output=True, text=True)
     if po4a.returncode:
         sys.exit(f"po4a failed with status {po4a.returncode}:\n{(po4a.stdout + po4a.stderr)[-2000:]}")
+    # its progress goes to standard output
+    sys.stderr.write(po4a.stderr)
     return files
 
 

@@ -8,7 +8,8 @@ ifneq ($(TEXLIVE_BIN),)
 export PATH := $(TEXLIVE_BIN):$(PATH)
 endif
 
-OUTDIR  = out
+OUTROOT = out
+OUTDIR  = $(OUTROOT)
 LATEXMK = latexmk
 CHECK_BUILD = sh scripts/check-build.sh
 
@@ -21,16 +22,18 @@ endif
 ifneq ($(words $(lang)) $(filter $(lang),$(TRANSLATIONS)),1 $(lang))
 $(error Unknown language '$(lang)'; available: $(TRANSLATIONS))
 endif
-OUTDIR := out/$(lang)
+OUTDIR := $(OUTROOT)/$(lang)
 SRCPREFIX = $(OUTDIR)/src/
 PREPARE = translate
+# the name is checked before the translation, which takes half a minute
+CHAPTER_PREPARE = check-chapter translate
 CHECK_BUILD += --translation
 I18N_PO4A = python3 scripts/i18n_po4a.py --lang $(lang) --pot-dir $(OUTDIR)/pot --out-dir $(OUTDIR)/src
 export NOTES_LANG := $(lang)
 export NOTES_TREE := $(PROJECT_ROOT)/$(OUTDIR)/src
 endif
 
-.PHONY: all watch chapter check check-tools translate check-po4a check-upmendex po status motif clean distclean install-hooks help
+.PHONY: all watch chapter check check-tools check-chapter translate check-po4a check-upmendex po status motif clean distclean install-hooks help
 
 all: check-tools $(PREPARE)
 	@mkdir -p $(OUTDIR)
@@ -45,12 +48,20 @@ watch:
 	@echo "Error: make watch does not support lang: latexmk would watch the generated files, not the sources."; exit 1
 endif
 
-chapter: check-tools $(PREPARE)
-	@if [ -z "$(name)" ]; then echo "Usage: make chapter name=01"; exit 1; fi; \
-	CHAPTER_FILE=$$(find chapters -maxdepth 1 -name "*$(name)*.tex" | sort | head -n 1); \
-	if [ -z "$$CHAPTER_FILE" ]; then echo "Error: chapter '$(name)' not found in chapters/"; exit 1; fi; \
+FIND_CHAPTER = find chapters -maxdepth 1 -name "*$(name)*.tex" | sort | head -n 1
+NO_NAME = echo "Usage: make chapter name=01"; exit 1
+NO_CHAPTER = echo "Error: chapter '$(name)' not found in chapters/"; exit 1
+
+chapter: check-tools $(CHAPTER_PREPARE)
+	@if [ -z "$(name)" ]; then $(NO_NAME); fi; \
+	CHAPTER_FILE=$$($(FIND_CHAPTER)); \
+	if [ -z "$$CHAPTER_FILE" ]; then $(NO_CHAPTER); fi; \
 	mkdir -p $(OUTDIR)/chapters; \
 	$(LATEXMK) -cd -outdir=$(PROJECT_ROOT)/$(OUTDIR)/chapters "$(SRCPREFIX)$$CHAPTER_FILE"
+
+check-chapter:
+	@if [ -z "$(name)" ]; then $(NO_NAME); fi; \
+	if [ -z "$$($(FIND_CHAPTER))" ]; then $(NO_CHAPTER); fi
 
 check: all
 	@$(CHECK_BUILD) $(OUTDIR)/$(MAIN)
@@ -112,7 +123,7 @@ clean:
 	find . -type d -name "_minted*" -exec rm -rf {} + 2>/dev/null || true
 
 distclean: clean
-	rm -rf $(OUTDIR)
+	rm -rf $(OUTROOT)
 
 install-hooks:
 	git config core.hooksPath .githooks

@@ -23,22 +23,31 @@ fi
 
 problems=0
 
-report() {
-    [ -z "$2" ] && return 0
+# A heading with the number of lines in $2, then those lines; leaves the number in count.
+listing() {
     count=$(printf '%s\n' "$2" | wc -l | tr -d ' ')
-    problems=$((problems + count))
     printf '%s (%s):\n' "$1" "$count"
     printf '%s\n' "$2" | sed 's/^/  /'
 }
 
+report() {
+    [ -z "$2" ] && return 0
+    listing "$1" "$2"
+    problems=$((problems + count))
+}
+
 # The last .tex file of the project opened before each box. The log gives the generated files of a
 # translation by their absolute path, or relative to the root, without ./
+# The absolute path goes through the symbolic link if the build was started from one.
 bad_boxes_with_file() {
-    awk -v root="$(pwd -P)/" '
+    awk -v real="$(pwd -P)/" -v linked="$(pwd -L)/" '
+        function relative(text, root,    at) {
+            while ((at = index(text, "(" root)))
+                text = substr(text, 1, at) substr(text, at + 1 + length(root))
+            return text
+        }
         {
-            rest = $0
-            while ((at = index(rest, "(" root)))
-                rest = substr(rest, 1, at) substr(rest, at + 1 + length(root))
+            rest = relative(relative($0, real), linked)
             while (match(rest, /\((\.\.?\/|out\/)[^() ]+\.tex/)) {
                 file = substr(rest, RSTART + 1, RLENGTH - 1)
                 rest = substr(rest, RSTART + RLENGTH)
@@ -63,8 +72,7 @@ report "Warnings" "$(grep -E 'Warning: |pdfTeX warning|^Missing character' "$log
 if [ -n "$translation" ]; then
     boxes=$(bad_boxes_with_file)
     if [ -n "$boxes" ]; then
-        printf 'Bad boxes, listed only (%s):\n' "$(printf '%s\n' "$boxes" | wc -l | tr -d ' ')"
-        printf '%s\n' "$boxes" | sed 's/^/  /'
+        listing "Bad boxes, listed only" "$boxes"
     fi
 else
     report "Bad boxes" "$(bad_boxes_with_file)"
