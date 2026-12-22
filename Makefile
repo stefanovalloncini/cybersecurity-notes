@@ -33,7 +33,7 @@ export NOTES_LANG := $(lang)
 export NOTES_TREE := $(PROJECT_ROOT)/$(OUTDIR)/src
 endif
 
-.PHONY: all watch chapter check check-tools check-chapter translate check-po4a check-upmendex po status motif clean distclean install-hooks help
+.PHONY: all watch chapter check check-tools check-chapter translate check-po4a check-upmendex po status glossary motif clean distclean install-hooks help
 
 all: check-tools $(PREPARE)
 	@mkdir -p $(OUTDIR)
@@ -101,6 +101,14 @@ status: check-po4a
 	@python3 scripts/i18n-status.py --lang $(lang)
 endif
 
+ifeq ($(lang),)
+glossary:
+	@echo "Usage: make glossary lang=it"; exit 1
+else
+glossary:
+	@python3 scripts/i18n-glossary.py --lang $(lang)
+endif
+
 check-po4a:
 	@command -v po4a >/dev/null 2>&1 || { echo "Error: po4a is not installed; make po, make status and builds with lang need it."; exit 1; }
 
@@ -140,6 +148,7 @@ help:
 	@echo "                   check then lists bad boxes without failing on them"
 	@echo "  po lang=XX       create or update the PO files in i18n/XX/po/"
 	@echo "  status lang=XX   what is out of date in a translation, and the counts of each file"
+	@echo "  glossary lang=XX create i18n/XX/glossary.tsv, or add the terms it does not have"
 	@echo "  check-tools      verify that biber and latexminted run"
 	@echo "  motif            regenerate the Rule 30 pattern of the cover and part pages (styles/rule30/)"
 	@echo "  clean            remove temp files (keep PDFs)"

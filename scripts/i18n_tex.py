@@ -1,0 +1,208 @@
+"""Finds in a piece of LaTeX what a translation must keep, and the entries it puts in the index.
+Both the glossary and the check of the translations read the macros of the notes here; how an
+entry is made of their arguments is told in styles/notes-nav.sty."""
+import collections
+import dataclasses
+import re
+
+TOKEN = re.compile(r"\\(?:[A-Za-z@]+|.)|\$\$?", re.DOTALL)
+# a backslash pair first: \" is an accent, not makeindex's escape
+INDEX_TOKEN = re.compile(r'\\.|".|.', re.DOTALL)
+KEYS = {"\\label": "\\label", "\\cref": "\\cref", "\\Cref": "\\cref", "\\ref": "\\ref",
+        "\\cite": "\\cite"}
+ARGUMENT = ("\\input", "\\subfile", "\\noteslabel")
+CODE_ENVIRONMENT = re.compile(r"\\(begin|end)\{(?:minted|verbatim)\}")
+
+
+@dataclasses.dataclass
+class Found:
+    refs: list = dataclasses.field(default_factory=list)      # (macro, key)
+    maths: list = dataclasses.field(default_factory=list)     # as written, delimiters included
+    code: list = dataclasses.field(default_factory=list)      # \texttt and \mintinline, rewritten
+    commands: list = dataclasses.field(default_factory=list)  # \idxcmd, rewritten
+    index: list = dataclasses.field(default_factory=list)     # (entry, page format)
+    acronyms: list = dataclasses.field(default_factory=list)  # (acronym, index form or None, expansion)
+
+
+def collapse(text):
+    return " ".join(text.split())
+
+
+def _join_lines(text):
+    # the spaces inside code count, the places where a paragraph is wrapped do not
+    return re.sub(r"[ \t]*\n\s*", " ", text)
+
+
+def group(text, i, opening="{", closing="}"):
+    """The argument that starts at i, after any spaces, and where it ends; (None, i) if none does."""
+    start = i
+    while start < len(text) and text[start].isspace():
+        start += 1
+    if not text.startswith(opening, start):
+        return None, i
+    depth, j = 0, start + 1
+    while j < len(text):
+        char = text[j]
+        if char == "\\":
+            j += 2
+            continue
+        if char == closing and depth == 0:
+            return text[start + 1:j], j + 1
+        depth += {"{": 1, "}": -1}.get(char, 0)
+        j += 1
+    return None, i
+
+
+def _math_end(text, i, closing):
+    """Where the formula whose content starts at i ends: (end of content, end of formula)."""
+    depth = 0
+    for token in re.compile(r"\\.|\$\$?|[{}]", re.DOTALL).finditer(text, i):
+        t = token.group()
+        if t == "{":
+            depth += 1
+        elif t == "}":
+            depth -= 1
+        # a $ inside braces belongs to the text of a \text
+        elif t.startswith(closing) and (depth <= 0 or not closing.startswith("$")):
+            return token.start(), token.start() + len(closing)
+    return len(text), len(text)
+
+
+def split_format(argument):
+    """The argument of \\index as (entry, page format without its |)."""
+    for token in INDEX_TOKEN.finditer(argument):
+        if token.group() == "|":
+            return collapse(argument[:token.start()]), collapse(argument[token.end():])
+    return collapse(argument), ""
+
+
+def levels(entry):
+    """packet!fragmentation as ["packet", "fragmentation"]."""
+    found = [""]
+    for token in INDEX_TOKEN.findall(entry):
+        if token == "!":
+            found.append("")
+        else:
+            found[-1] += token
+    return [level.strip() for level in found]
+
+
+def find(text):
+    """What is in a text without comments. The index entries are not searched for formulas or
+    code: a translation may write them in an optional argument that the English does not have."""
+    found = Found()
+    _scan(text, found)
+    return found
+
+
+def _scan(text, found):
+    i = 0
+    while True:
+        token = TOKEN.search(text, i)
+        if not token:
+            return
+        name, i = token.group(), token.end()
+
+        if name in ("$", "$$", "\\(", "\\["):
+            closing = {"\\(": "\\)", "\\[": "\\]"}.get(name, name)
+            inner_end, end = _math_end(text, i, closing)
+            found.maths.append(text[token.start():end])
+            _scan(text[i:inner_end], found)
+            i = end
+        elif name in KEYS or name in ARGUMENT:
+            option = ""
+            while option is not None:       # \cite[see][page]{key}
+                option, i = group(text, i, "[", "]")
+            argument, _ = group(text, i)
+            if argument is None:
+                continue
+            if name in ARGUMENT:
+                found.refs.append((name, collapse(argument)))
+            else:
+                found.refs += [(KEYS[name], key.strip()) for key in argument.split(",")]
+        elif name == "\\texttt":
+            argument, _ = group(text, i)
+            if argument is not None:
+                found.code.append(f"\\texttt{{{_join_lines(argument)}}}")
+        elif name == "\\mintinline":
+            _, j = group(text, i, "[", "]")
+            language, j = group(text, j)
+            if language is None or j >= len(text):
+                continue
+            if text[j] == "{":
+                code, end = group(text, j)
+            else:
+                end = text.find(text[j], j + 1) + 1
+                code = text[j + 1:end - 1] if end else None
+            if code is None:
+                continue
+            found.code.append(f"\\mintinline{{{language}}}{{{_join_lines(code)}}}")
+            i = end
+        elif name in ("\\index", "\\idxcmd", "\\term", "\\acro"):
+            option, j = group(text, i, "[", "]")
+            first, end = group(text, j)
+            if first is None:
+                continue
+            option = collapse(option or "")
+            if name == "\\index":
+                found.index.append(split_format(first))
+                i = end
+            elif name == "\\idxcmd":
+                key = f"[{option}]" if option else ""
+                found.commands.append(f"\\idxcmd{key}{{{collapse(first)}}}")
+                i = end
+            elif name == "\\term":
+                found.index.append((option or collapse(first), "idxmain"))
+                # without an index entry of its own, the printed text is searched like any other
+                i = j
+            else:
+                expansion, end = group(text, end)
+                if expansion is None:
+                    continue
+                found.acronyms.append((collapse(first), option or None, collapse(expansion)))
+                i = end
+
+
+def _comment_start(line):
+    for token in re.finditer(r"\\.|%", line):
+        if token.group() == "%":
+            return token.start()
+    return None
+
+
+def comments(text):
+    """What follows each % that no backslash escapes, the % included."""
+    found = collections.Counter()
+    for line in text.split("\n"):
+        start = _comment_start(line)
+        if start is not None:
+            found[line[start:].rstrip()] += 1
+    return found
+
+
+def without_comments(text, allowed=None):
+    """text without its comments, or only without those that are in allowed, a Counter."""
+    left = None if allowed is None else collections.Counter(allowed)
+    lines = []
+    for line in text.split("\n"):
+        start = _comment_start(line)
+        if start is not None and (left is None or left[line[start:].rstrip()] > 0):
+            if left is not None:
+                left[line[start:].rstrip()] -= 1
+            line = line[:start]
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def source_text(tex):
+    """A source file without its comments and code blocks."""
+    lines, in_code = [], False
+    for line in tex.split("\n"):
+        if not in_code:
+            line = without_comments(line)
+        marks = CODE_ENVIRONMENT.findall(line)
+        if not in_code and not marks:
+            lines.append(line)
+        if marks:
+            in_code = marks[-1] == "begin"
+    return "\n".join(lines)
