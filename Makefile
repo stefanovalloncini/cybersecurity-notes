@@ -30,7 +30,7 @@ export NOTES_LANG := $(lang)
 export NOTES_TREE := $(PROJECT_ROOT)/$(OUTDIR)/src
 endif
 
-.PHONY: all watch chapter check check-tools translate check-po4a check-upmendex po motif clean distclean install-hooks help
+.PHONY: all watch chapter check check-tools translate check-po4a check-upmendex po status motif clean distclean install-hooks help
 
 all: check-tools $(PREPARE)
 	@mkdir -p $(OUTDIR)
@@ -81,8 +81,17 @@ po: check-po4a
 	$(I18N_PO4A) --po-dir i18n/$(lang)/po
 endif
 
+# Works on a copy of the PO files, in out/XX/status/.
+ifeq ($(lang),)
+status:
+	@echo "Usage: make status lang=it"; exit 1
+else
+status: check-po4a
+	@python3 scripts/i18n-status.py --lang $(lang)
+endif
+
 check-po4a:
-	@command -v po4a >/dev/null 2>&1 || { echo "Error: po4a is not installed; a build with lang needs it to generate the translated sources."; exit 1; }
+	@command -v po4a >/dev/null 2>&1 || { echo "Error: po4a is not installed; make po, make status and builds with lang need it."; exit 1; }
 
 check-upmendex:
 	@command -v upmendex >/dev/null 2>&1 || { echo "Error: upmendex is not installed; a build with lang needs it to sort the index (it is part of TeX Live)."; exit 1; }
@@ -119,6 +128,7 @@ help:
 	@echo "  lang=XX          with all, chapter or check: the translation, in out/XX/ (e.g. lang=it);"
 	@echo "                   check then lists bad boxes without failing on them"
 	@echo "  po lang=XX       create or update the PO files in i18n/XX/po/"
+	@echo "  status lang=XX   what is out of date in a translation, and the counts of each file"
 	@echo "  check-tools      verify that biber and latexminted run"
 	@echo "  motif            regenerate the Rule 30 pattern of the cover and part pages (styles/rule30/)"
 	@echo "  clean            remove temp files (keep PDFs)"
