@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Checks that po4a loses no text: with empty PO files, every file it writes must be its source."""
 import itertools
-import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
+
+import i18n_po4a
 
 WORK = pathlib.Path("out/i18n-roundtrip")
 LANG = "it"                  # any language: the PO files are empty
@@ -89,24 +89,7 @@ def compare(source, output):
 def main():
     shutil.rmtree(WORK, ignore_errors=True)
     out = WORK / "tex"
-    generator = subprocess.run(
-        [sys.executable, "scripts/i18n-cfg.py", "--lang", LANG, "--po-dir", str(WORK / "po"),
-         "--pot-dir", str(WORK / "pot"), "--out-dir", str(out)],
-        capture_output=True, text=True)
-    if generator.returncode:
-        sys.exit(f"The po4a configuration cannot be generated:\n{generator.stderr}")
-    cfg = generator.stdout
-    sources = [line.split()[2] for line in cfg.splitlines() if line.startswith("[type:")]
-    # po4a creates the PO files, but not all the folders it writes to
-    for src in sources:
-        for kind in ("po", "pot", "tex"):
-            (WORK / kind / src).parent.mkdir(parents=True, exist_ok=True)
-    (WORK / "po4a.cfg").write_text(cfg)
-
-    env = dict(os.environ, PERL5OPT=f"{os.environ.get('PERL5OPT', '')} -Ii18n/lib".strip())
-    run = subprocess.run(["po4a", str(WORK / "po4a.cfg")], env=env, capture_output=True, text=True)
-    if run.returncode:
-        sys.exit(f"po4a failed with status {run.returncode}:\n{(run.stdout + run.stderr)[-2000:]}")
+    sources = i18n_po4a.run(LANG, str(WORK / "po"), str(WORK / "pot"), str(out))
 
     failures = []
     for src in sources:
