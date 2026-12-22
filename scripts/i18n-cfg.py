@@ -3,6 +3,7 @@
 import argparse
 import os
 import subprocess
+import sys
 
 SOURCES = ["main.tex", "chapters/*.tex", "chapters/*/*.tex", "frontmatter/*.tex"]
 OPTIONS = ("--master-charset UTF-8 --localized-charset UTF-8 --keep 0 --width 0 --porefs file"
@@ -11,10 +12,13 @@ OPTIONS = ("--master-charset UTF-8 --localized-charset UTF-8 --keep 0 --width 0 
 
 def sources():
     # also the files not yet added, so that a new topic file needs no change here
-    listed = subprocess.run(
+    git = subprocess.run(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
          *(f":(glob){pattern}" for pattern in SOURCES)],
-        check=True, capture_output=True, text=True).stdout
+        capture_output=True, text=True)
+    if git.returncode:
+        sys.exit(f"git cannot list the sources:\n{git.stderr}")
+    listed = git.stdout
     # a file deleted but not yet staged is still listed
     return sorted(name for name in set(listed.split("\0")) if os.path.isfile(name))
 

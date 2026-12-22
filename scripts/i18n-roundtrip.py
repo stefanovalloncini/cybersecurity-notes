@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Checks that po4a loses no text: with empty PO files, every file it writes must be its source."""
+import itertools
 import os
 import pathlib
 import re
@@ -13,31 +14,46 @@ MINTED = re.compile(r"\\begin\{minted\}(.*?)\\end\{minted\}", re.DOTALL)
 
 
 # Two spaces that po4a drops and TeX ignores: after a control word before a brace (`\smallskip {'),
-# and between the two arguments of \chapterepigraph, written on two lines.
-IGNORED_SPACES = (
-    re.compile(r"(?<!\\)((?:\\\\)*\\[A-Za-z]+) (?=\{)"),
-    re.compile(r"(\\chapterepigraph\{(?:[^{}]|\{[^{}]*\})*\}) (?=\{)"),
-)
+# and between the two arguments of \chapterepigraph, written on two lines. Inside inline code the
+# first one is printed, so there it counts.
+CONTROL_WORD_SPACE = re.compile(r"(?<!\\)((?:\\\\)*\\[A-Za-z]+) (?=\{)")
+EPIGRAPH_SPACE = re.compile(r"(\\chapterepigraph\{(?:[^{}]|\{[^{}]*\})*\}) (?=\{)")
+INLINE_CODE = re.compile(r"\\mintinline(?:\[[^]]*\])?\{[^{}]*\}"
+                         r"(?:\{(?:\\.|[^{}\\]|\{(?:\\.|[^{}\\])*\})*\}|([^{\s]).*?\1)")
 
 
-def strip_comments(text):
-    """Drops whole-line comments, which po4a moves to the PO file. Code is left as it is."""
+def uncommented(text):
+    """The lines of a text with their numbers, without the whole-line comments, which po4a moves to
+    the PO file. Code is left as it is."""
     lines, in_code = [], False
-    for line in text.split("\n"):
+    for number, line in enumerate(text.split("\n"), 1):
         if in_code or not line.lstrip().startswith("%"):
-            lines.append(line)
+            lines.append((number, line))
             if r"\begin{minted}" in line:
                 in_code = True
             if r"\end{minted}" in line:
                 in_code = False
-    return "\n".join(lines)
+    return lines
 
 
 def collapse(text):
     text = " ".join(text.split())
-    for space in IGNORED_SPACES:
-        text = space.sub(r"\1", text)
-    return text
+    pieces, end = [], 0
+    for code in INLINE_CODE.finditer(text):
+        pieces += [CONTROL_WORD_SPACE.sub(r"\1", text[end:code.start()]), code.group()]
+        end = code.end()
+    pieces.append(CONTROL_WORD_SPACE.sub(r"\1", text[end:]))
+    return EPIGRAPH_SPACE.sub(r"\1", "".join(pieces))
+
+
+def paragraphs(lines):
+    """Each paragraph, collapsed, with the number of its first line."""
+    found = []
+    for blank, group in itertools.groupby(lines, lambda line: not line[1].strip()):
+        if not blank:
+            group = list(group)
+            found.append((group[0][0], collapse("\n".join(line for _, line in group))))
+    return found
 
 
 def around(a, b):
@@ -46,22 +62,22 @@ def around(a, b):
     return i, f"    source: {a[start:i + 80]!r}\n    po4a:   {b[start:i + 80]!r}"
 
 
-def line_of(text, piece):
-    """Line of the source on which the first appearance of `piece' ends, or None."""
-    words = r"\s+".join(map(re.escape, piece.split()))
-    found = re.search(words, text)
-    return text.count("\n", 0, found.end()) + 1 if found else None
-
-
 def compare(source, output):
     """The first difference between a source and what po4a wrote, or None."""
-    a, b = strip_comments(source), strip_comments(output)
-    if collapse(a) != collapse(b):
-        i, context = around(collapse(a), collapse(b))
-        line = line_of(source, collapse(a)[max(0, i - 30):i])
-        where = f"text differs near line {line}" if line else "text differs"
-        return f"{where}\n{context}"
-    code_a, code_b = MINTED.findall(a), MINTED.findall(b)
+    a, b = uncommented(source), uncommented(output)
+    par_a, par_b = paragraphs(a), paragraphs(b)
+    for (line, x), (_, y) in zip(par_a, par_b):
+        if x != y:
+            if y.startswith(x):
+                what = "po4a drops the paragraph break after"
+            elif x.startswith(y):
+                what = "po4a adds a paragraph break in"
+            else:
+                what = "text differs in"
+            return f"{what} the paragraph at line {line}\n{around(x, y)[1]}"
+    if len(par_a) != len(par_b):
+        return f"{len(par_a)} paragraphs in the source, {len(par_b)} from po4a"
+    code_a, code_b = (MINTED.findall("\n".join(line for _, line in lines)) for lines in (a, b))
     for n, (x, y) in enumerate(zip(code_a, code_b), 1):
         if x != y:
             return f"minted block {n} differs\n{around(x, y)[1]}"
@@ -73,10 +89,13 @@ def compare(source, output):
 def main():
     shutil.rmtree(WORK, ignore_errors=True)
     out = WORK / "tex"
-    cfg = subprocess.run(
+    generator = subprocess.run(
         [sys.executable, "scripts/i18n-cfg.py", "--lang", LANG, "--po-dir", str(WORK / "po"),
          "--pot-dir", str(WORK / "pot"), "--out-dir", str(out)],
-        check=True, capture_output=True, text=True).stdout
+        capture_output=True, text=True)
+    if generator.returncode:
+        sys.exit(f"The po4a configuration cannot be generated:\n{generator.stderr}")
+    cfg = generator.stdout
     sources = [line.split()[2] for line in cfg.splitlines() if line.startswith("[type:")]
     # po4a creates the PO files, but not all the folders it writes to
     for src in sources:
