@@ -3,7 +3,6 @@
 out/<lang>/status/."""
 import argparse
 import collections
-import difflib
 import pathlib
 import re
 import shutil
@@ -13,10 +12,8 @@ import i18n_po4a
 
 STATES = ["current", "outdated", "untranslated"]
 HEADINGS = ["current", "out of date", "untranslated"]
-CONTEXT = 6                  # unchanged words kept on each side of a change
 LOST_WORDS = 20              # enough of a lost translation's English to recognise it
 FRONT = "main.tex + frontmatter/"
-CONFLICT = "#-#-#-#-#"
 
 
 def entries_of(lang):
@@ -77,33 +74,6 @@ def kind(po4a_type):
     return {"tikzpicture": "figure", "itemize": "list item", "enumerate": "list item"}.get(name, name)
 
 
-def word_diff(old, new):
-    """old and new on one line, as [-removed-] {+added+} among the words around the changes."""
-    a, b = old.split(), new.split()
-    opcodes = difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
-    if all(op[0] == "equal" for op in opcodes):
-        return "(only spaces or line breaks changed) " + shortened(b, True, False)
-
-    pieces = []
-    for n, (op, a1, a2, b1, b2) in enumerate(opcodes):
-        if op == "equal":
-            pieces.append(shortened(a[a1:a2], n > 0, n < len(opcodes) - 1))
-            continue
-        if a2 > a1:
-            pieces.append(f"[-{' '.join(a[a1:a2])}-]")
-        if b2 > b1:
-            pieces.append(f"{{+{' '.join(b[b1:b2])}+}}")
-    return " ".join(pieces)
-
-
-def shortened(words, after_change, before_change):
-    head = CONTEXT if after_change else 0
-    tail = CONTEXT if before_change else 0
-    if len(words) > head + tail + 1:
-        words = words[:head] + ["…"] + words[len(words) - tail:]
-    return " ".join(words)
-
-
 def labelled(entry, text):
     label = kind(entry.type)
     return f"[{label}] {text}" if label else text
@@ -111,10 +81,8 @@ def labelled(entry, text):
 
 def describe(entry):
     english = " ".join(entry.msgid.split())
-    # po4a shares translations between files; where two differ, msgcat puts both in the msgstr,
-    # each under a line naming its PO file
-    if entry.msgstr.startswith(CONFLICT):
-        names = re.findall(re.escape(CONFLICT) + r"  (\S+\.po)\b", entry.msgstr)
+    names = entry.conflict
+    if names is not None:
         text = f"(translated differently in {' and '.join(names)}: make them agree) {english}"
     elif entry.previous is None:
         text = f"(the previous English was not kept) {english}"
@@ -122,7 +90,7 @@ def describe(entry):
         # edited and then put back, after make po had marked it
         text = f"(the English is as translated, but still marked fuzzy) {english}"
     else:
-        text = word_diff(entry.previous, entry.msgid)
+        text = i18n_po.word_diff(entry.previous, entry.msgid)
     return labelled(entry, text)
 
 

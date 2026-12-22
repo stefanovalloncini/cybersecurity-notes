@@ -28,12 +28,14 @@ PREPARE = translate
 # the name is checked before the translation, which takes half a minute
 CHAPTER_PREPARE = check-chapter translate
 CHECK_BUILD += --translation
+# fails in seconds, before a build that takes minutes
+CHECK_PO = check-po
 I18N_PO4A = python3 scripts/i18n_po4a.py --lang $(lang) --pot-dir $(OUTDIR)/pot --out-dir $(OUTDIR)/src
 export NOTES_LANG := $(lang)
 export NOTES_TREE := $(PROJECT_ROOT)/$(OUTDIR)/src
 endif
 
-.PHONY: all watch chapter check check-tools check-chapter translate check-po4a check-upmendex po status glossary motif clean distclean install-hooks help
+.PHONY: all watch chapter check check-tools check-chapter translate check-po4a check-upmendex po status check-po glossary motif clean distclean install-hooks help
 
 all: check-tools $(PREPARE)
 	@mkdir -p $(OUTDIR)
@@ -63,7 +65,7 @@ check-chapter:
 	@if [ -z "$(name)" ]; then $(NO_NAME); fi; \
 	if [ -z "$$($(FIND_CHAPTER))" ]; then $(NO_CHAPTER); fi
 
-check: all
+check: $(CHECK_PO) all
 	@$(CHECK_BUILD) $(OUTDIR)/$(MAIN)
 ifeq ($(lang),)
 	@if command -v po4a >/dev/null 2>&1; then python3 scripts/i18n-roundtrip.py; \
@@ -102,9 +104,15 @@ status: check-po4a
 endif
 
 ifeq ($(lang),)
+check-po:
+	@echo "Usage: make check-po lang=it"; exit 1
+
 glossary:
 	@echo "Usage: make glossary lang=it"; exit 1
 else
+check-po:
+	@python3 scripts/i18n-check.py --lang $(lang)
+
 glossary:
 	@python3 scripts/i18n-glossary.py --lang $(lang)
 endif
@@ -145,9 +153,11 @@ help:
 	@echo "  check            build, then fail on errors, warnings, bad boxes, biber or makeindex warnings;"
 	@echo "                   then, if po4a is installed, check that po4a loses no text"
 	@echo "  lang=XX          with all, chapter or check: the translation, in out/XX/ (e.g. lang=it);"
-	@echo "                   check then lists bad boxes without failing on them"
+	@echo "                   check then runs check-po first and lists bad boxes without"
+	@echo "                   failing on them"
 	@echo "  po lang=XX       create or update the PO files in i18n/XX/po/"
 	@echo "  status lang=XX   what is out of date in a translation, and the counts of each file"
+	@echo "  check-po lang=XX check the translations for lost references, maths, index entries and more"
 	@echo "  glossary lang=XX create i18n/XX/glossary.tsv, or add the terms it does not have"
 	@echo "  check-tools      verify that biber and latexminted run"
 	@echo "  motif            regenerate the Rule 30 pattern of the cover and part pages (styles/rule30/)"
