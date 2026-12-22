@@ -2,7 +2,11 @@
 plurals and no msgctxt, which po4a never writes, and it stops on a line it does not know."""
 import dataclasses
 import difflib
+import os
+import pathlib
 import re
+import subprocess
+import sys
 from typing import List, Optional
 
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"$')
@@ -74,10 +78,48 @@ def shortened(words, after_change, before_change):
     return " ".join(words)
 
 
+def check_syntax(po_dir):
+    """Stops with the messages of msgfmt if it cannot read a PO file under po_dir."""
+    errors = []
+    for po in sorted(pathlib.Path(po_dir).rglob("*.po")):
+        try:
+            msgfmt = subprocess.run(["msgfmt", "-o", os.devnull, str(po)],
+                                    capture_output=True, text=True, errors="replace")
+        except FileNotFoundError:
+            sys.exit("msgfmt is not installed; it is part of gettext, which po4a needs.")
+        if msgfmt.returncode:
+            # not every message of msgfmt names the file
+            message = msgfmt.stderr.strip()
+            errors.append(message if str(po) in message else f"{po}:\n{message}")
+    if errors:
+        sys.exit("\n".join([*errors, "msgfmt cannot read these PO files; correct the lines named."]))
+
+
+def written(entry, src):
+    """entry, of the source src, as the text of a PO file."""
+    def quoted(text):
+        controls = [(char, f"\\{letter}") for letter, char in ESCAPES.items()]
+        # the backslash first: the others add some
+        for char, escape in [("\\", "\\\\"), ('"', '\\"'), *controls]:
+            text = text.replace(char, escape)
+        return f'"{text}"'
+
+    lines = [f"#: {src}", f"#. type: {entry.type}"]
+    if entry.fuzzy:
+        lines.append("#, fuzzy")
+    if entry.previous is not None:
+        lines.append(f"#| msgid {quoted(entry.previous)}")
+    lines += [f"msgid {quoted(entry.msgid)}", f"msgstr {quoted(entry.msgstr)}"]
+    return "\n".join(lines) + "\n"
+
+
 def read(path) -> List[Entry]:
     """The entries of a PO file in its order, without the header and the obsolete (#~) ones."""
-    with open(path, encoding="utf-8") as po:
-        lines = po.read().split("\n")
+    try:
+        with open(path, encoding="utf-8") as po:
+            lines = po.read().split("\n")
+    except UnicodeDecodeError as error:
+        sys.exit(f"{path}: not UTF-8: {error.reason} at byte {error.start}")
 
     entries = []
     strings, comments, keyword, line = {}, [], None, 0
@@ -93,11 +135,12 @@ def read(path) -> List[Entry]:
         strings, comments, keyword = {}, [], None
 
     def fail(number):
-        raise ValueError(f"{path}:{number}: not a line this PO reader knows: {lines[number - 1]!r}")
+        sys.exit(f"{path}:{number}: not a line this PO reader knows: {lines[number - 1]!r}")
 
     for number, text in enumerate(lines, 1):
+        text = text.strip()
         previous = text.startswith("#| ")
-        if not text.strip():
+        if not text:
             end_entry()
             continue
         if text.startswith("#") and not previous:
@@ -111,7 +154,7 @@ def read(path) -> List[Entry]:
                 end_entry()
             text = text[3:]
         if not text.startswith('"'):
-            word, _, text = text.partition(" ")
+            word, text = re.match(r'([^\s"]*)\s*(.*)', text).groups()
             if word == "msgid":
                 if "msgstr" in strings:
                     end_entry()

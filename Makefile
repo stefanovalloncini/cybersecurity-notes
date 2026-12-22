@@ -30,6 +30,8 @@ CHAPTER_PREPARE = check-chapter translate
 CHECK_BUILD += --translation
 # fails in seconds, before a build that takes minutes
 CHECK_PO = check-po
+# the last line of a build, so that a partly English PDF is not taken for a finished one
+COUNT = @python3 scripts/i18n-status.py --lang $(lang) --built
 I18N_PO4A = python3 scripts/i18n_po4a.py --lang $(lang) --pot-dir $(OUTDIR)/pot --out-dir $(OUTDIR)/src
 export NOTES_LANG := $(lang)
 export NOTES_TREE := $(PROJECT_ROOT)/$(OUTDIR)/src
@@ -40,6 +42,7 @@ endif
 all: check-tools $(PREPARE)
 	@mkdir -p $(OUTDIR)
 	$(LATEXMK) -outdir=$(OUTDIR) $(SRCPREFIX)$(MAIN).tex
+	$(COUNT)
 
 ifeq ($(lang),)
 watch: check-tools
@@ -60,6 +63,7 @@ chapter: check-tools $(CHAPTER_PREPARE)
 	if [ -z "$$CHAPTER_FILE" ]; then $(NO_CHAPTER); fi; \
 	mkdir -p $(OUTDIR)/chapters; \
 	$(LATEXMK) -cd -outdir=$(PROJECT_ROOT)/$(OUTDIR)/chapters "$(SRCPREFIX)$$CHAPTER_FILE"
+	$(COUNT)
 
 check-chapter:
 	@if [ -z "$(name)" ]; then $(NO_NAME); fi; \
@@ -91,7 +95,7 @@ else
 po: check-po4a
 	@rm -rf $(OUTDIR)/pot $(OUTDIR)/src
 	@mkdir -p $(OUTDIR)
-	$(I18N_PO4A) --po-dir i18n/$(lang)/po
+	python3 scripts/i18n-po.py --lang $(lang)
 endif
 
 # Works on a copy of the PO files, in out/XX/status/.

@@ -6,9 +6,14 @@ import pathlib
 import subprocess
 import sys
 
+import i18n_po
+
 SOURCES = ["main.tex", "chapters/*.tex", "chapters/*/*.tex", "config/*.tex", "frontmatter/*.tex"]
 OPTIONS = ("--master-charset UTF-8 --localized-charset UTF-8 --keep 0 --width 0 --porefs file"
-           " --wrap-po newlines -o definitions=i18n/notes.defs")
+           " --wrap-po no -o definitions=i18n/notes.defs")
+# the header of the PO files; without these msginit makes one up, from the name of the folder
+HEADER = ["--package-name", "Cybersecurity Notes", "--package-version", "1.0",
+          "--copyright-holder", "Stefano Valloncini"]
 
 
 def sources():
@@ -33,7 +38,8 @@ def orphan_advice(po):
     return (f"no source {po.with_suffix('.tex')}: its translations are not used. If the source was"
             " renamed or moved, give the PO file the same new name with git mv, and they all come"
             " back (git mv -f if make po has already made one under that name and nothing has been"
-            " translated in it since). If the source was deleted, delete the PO file.")
+            " translated in it since). If the source was deleted and its text is not in another"
+            " file, delete the PO file.")
 
 
 def config(files, lang, po_dir, pot_dir, out_dir):
@@ -59,13 +65,22 @@ def run(lang, po_dir, pot_dir, out_dir):
             pathlib.Path(folder, src).parent.mkdir(parents=True, exist_ok=True)
     cfg = pathlib.Path(pot_dir).parent / "po4a.cfg"
     cfg.write_text(config(files, lang, po_dir, pot_dir, out_dir))
+    pos = [pathlib.Path(po_dir, src).with_suffix(".po") for src in files]
+    new = [po for po in pos if not po.is_file()]
 
     env = dict(os.environ, PERL5OPT=f"{os.environ.get('PERL5OPT', '')} -Ii18n/lib".strip())
-    po4a = subprocess.run(["po4a", str(cfg)], env=env, capture_output=True, text=True)
+    po4a = subprocess.run(["po4a", *HEADER, "--msgmerge-opt", "--no-wrap", str(cfg)],
+                          env=env, capture_output=True, text=True)
     if po4a.returncode:
-        sys.exit(f"po4a failed with status {po4a.returncode}:\n{(po4a.stdout + po4a.stderr)[-2000:]}")
+        sys.exit(f"po4a failed with status {po4a.returncode}:\n{(po4a.stdout + po4a.stderr)[-2000:]}\n"
+                 "For a new environment or macro, declare it in i18n/notes.defs (see"
+                 " CONTRIBUTING.md).")
     # its progress goes to standard output
     sys.stderr.write(po4a.stderr)
+    # po4a creates a PO file with msginit, which wraps the lines and has no option not to
+    for po in new:
+        if po.is_file():
+            subprocess.run(["msgcat", "--no-wrap", "-o", str(po), str(po)], check=True)
     return files
 
 
@@ -76,6 +91,7 @@ def main():
     p.add_argument("--pot-dir", required=True)
     p.add_argument("--out-dir", required=True)
     a = p.parse_args()
+    i18n_po.check_syntax(pathlib.Path("i18n", a.lang, "po"))
     run(a.lang, a.po_dir, a.pot_dir, a.out_dir)
 
 
