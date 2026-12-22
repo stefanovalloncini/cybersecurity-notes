@@ -23,6 +23,19 @@ def sources():
     return sorted(name for name in set(git.stdout.split("\0")) if os.path.isfile(name))
 
 
+def orphans(po_dir, files):
+    """The PO files under po_dir that belong to none of the sources, relative to it."""
+    used = {pathlib.Path(src).with_suffix(".po") for src in files}
+    return sorted({po.relative_to(po_dir) for po in pathlib.Path(po_dir).rglob("*.po")} - used)
+
+
+def orphan_advice(po):
+    return (f"no source {po.with_suffix('.tex')}: its translations are not used. If the source was"
+            " renamed or moved, give the PO file the same new name with git mv, and they all come"
+            " back (git mv -f if make po has already made one under that name and nothing has been"
+            " translated in it since). If the source was deleted, delete the PO file.")
+
+
 def config(files, lang, po_dir, pot_dir, out_dir):
     lines = [f"[po4a_langs] {lang}",
              f"[po4a_paths] {pot_dir}/$master.pot $lang:{po_dir}/$master.po",
@@ -37,6 +50,9 @@ def run(lang, po_dir, pot_dir, out_dir):
     The configuration is written next to pot_dir. Stops with po4a's message when po4a fails,
     and passes its warnings on when it succeeds."""
     files = sources()
+    for po in orphans(po_dir, files):
+        # po_dir may be a copy: the file to act on is the committed one
+        print(f"Warning: i18n/{lang}/po/{po}: {orphan_advice(po)}", file=sys.stderr)
     # po4a creates the files, but not all the folders it writes to
     for src in files:
         for folder in (po_dir, pot_dir, out_dir):
