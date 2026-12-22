@@ -14,6 +14,7 @@ import i18n_po4a
 STATES = ["current", "outdated", "untranslated"]
 HEADINGS = ["current", "out of date", "untranslated"]
 CONTEXT = 6                  # unchanged words kept on each side of a change
+LOST_WORDS = 20              # enough of a lost translation's English to recognise it
 FRONT = "main.tex + frontmatter/"
 CONFLICT = "#-#-#-#-#"
 
@@ -35,6 +36,26 @@ def entries_of(lang):
     return found
 
 
+def lost_translations(lang, files):
+    """The translated entries of i18n/<lang>/po that nothing uses after the update, by source file.
+    The PO files of sources that are gone are not read."""
+    used = [e for entries in files.values() for e in entries if e.msgstr]
+    english = {e.msgid for e in used} | {e.previous for e in used}
+    # an entry already fuzzy keeps its previous English when its English changes again
+    fuzzy = {(e.previous, e.msgstr) for e in used if e.fuzzy}
+
+    lost = {}
+    for src in files:
+        po = pathlib.Path("i18n", lang, "po", src).with_suffix(".po")
+        if not po.is_file():
+            continue
+        gone = [e for e in i18n_po.read(po) if e.msgstr and e.msgid not in english
+                and not (e.fuzzy and (e.previous, e.msgstr) in fuzzy)]
+        if gone:
+            lost[src] = gone
+    return lost
+
+
 def module(src):
     chapter = re.match(r"chapters/(\d+)", src)
     return f"chapter {chapter.group(1)}" if chapter else FRONT
@@ -45,6 +66,8 @@ def kind(po4a_type):
     name = re.split(r"[\[{]", po4a_type)[0]
     if name in ("Plain text", ""):
         return None
+    if name == "item":
+        return "list item"
     if name in ("part", "chapter", "section", "subsection", "subsubsection", "paragraph"):
         return f"{name} title"
     if po4a_type.endswith("[#1]"):
@@ -81,6 +104,11 @@ def shortened(words, after_change, before_change):
     return " ".join(words)
 
 
+def labelled(entry, text):
+    label = kind(entry.type)
+    return f"[{label}] {text}" if label else text
+
+
 def describe(entry):
     english = " ".join(entry.msgid.split())
     # po4a shares translations between files; where two differ, msgcat puts both in the msgstr,
@@ -90,10 +118,19 @@ def describe(entry):
         text = f"(translated differently in {' and '.join(names)}: make them agree) {english}"
     elif entry.previous is None:
         text = f"(the previous English was not kept) {english}"
+    elif entry.previous == entry.msgid:
+        # edited and then put back, after make po had marked it
+        text = f"(the English is as translated, but still marked fuzzy) {english}"
     else:
         text = word_diff(entry.previous, entry.msgid)
-    label = kind(entry.type)
-    return f"[{label}] {text}" if label else text
+    return labelled(entry, text)
+
+
+def describe_lost(entry):
+    words = (entry.previous or entry.msgid).split()
+    if len(words) > LOST_WORDS:
+        words = words[:LOST_WORDS] + ["…"]
+    return labelled(entry, " ".join(words))
 
 
 def table(files):
@@ -116,28 +153,46 @@ def table(files):
             counted("book", sum(modules.values(), collections.Counter()))]
 
 
-def out_of_date(files):
-    """The out-of-date entries of each file that has any, and a closing line."""
-    lines, total, affected = [], 0, 0
-    for src, entries in files.items():
-        stale = [e for e in entries if e.state == "outdated"]
-        if stale:
-            lines += ["", src, *(f"  {describe(e)}" for e in stale)]
-            total += len(stale)
-            affected += 1
-    if not total:
-        return ["", "Nothing is out of date."]
-    return ["", "Out of date ([-old English-] {+new English+}):", *lines, "",
-            f"Out of date: {total} {'entry' if total == 1 else 'entries'}"
-            f" in {affected} {'file' if affected == 1 else 'files'}."]
+def listed(by_file, describe_one):
+    """The lines that name each file and its entries, and how many of them there are."""
+    lines = []
+    for src, entries in by_file.items():
+        lines += ["", src, *(f"  {describe_one(e)}" for e in entries)]
+    total = sum(map(len, by_file.values()))
+    return lines, total
+
+
+def number(count, one, many):
+    return f"{count} {one if count == 1 else many}"
+
+
+def out_of_date(files, lost):
+    """The out-of-date entries, then the lost translations, then a closing line."""
+    stale = {src: [e for e in entries if e.state == "outdated"] for src, entries in files.items()}
+    stale = {src: entries for src, entries in stale.items() if entries}
+    report, closing = [], []
+
+    if stale:
+        lines, total = listed(stale, describe)
+        report += ["", "Out of date ([-old English-] {+new English+}):", *lines]
+        closing.append(f"Out of date: {number(total, 'entry', 'entries')}"
+                       f" in {number(len(stale), 'file', 'files')}.")
+    if lost:
+        lines, total = listed(lost, describe_lost)
+        report += ["", "Translations no longer used, because their English was rewritten or removed"
+                       " (old English):", *lines]
+        closing.append(f"No longer used: {number(total, 'translation', 'translations')}"
+                       f" in {number(len(lost), 'file', 'files')}.")
+    return report + ["", " ".join(closing) or "Nothing is out of date."]
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--lang", required=True)
-    files = entries_of(p.parse_args().lang)
+    lang = p.parse_args().lang
+    files = entries_of(lang)
     # last, so that it is what stays on screen, below the sixty lines of counts
-    print("\n".join(table(files) + out_of_date(files)))
+    print("\n".join(table(files) + out_of_date(files, lost_translations(lang, files))))
 
 
 if __name__ == "__main__":
