@@ -30,6 +30,8 @@ chapter: check-tools
 
 check: all
 	@sh scripts/check-build.sh $(OUTDIR)/$(MAIN)
+	@if command -v po4a >/dev/null 2>&1; then python3 scripts/i18n-roundtrip.py; \
+	else echo "po4a not installed: translation round-trip check skipped."; fi
 
 check-tools:
 	@biber --version >/dev/null 2>&1 || { echo "Error: biber does not run (see 'biber --version' and Troubleshooting in README.md)."; exit 1; }
@@ -62,7 +64,8 @@ help:
 	@echo "  all              build out/main.pdf"
 	@echo "  watch            rebuild on every change"
 	@echo "  chapter name=XX  build a single chapter -> out/chapters/ (e.g. name=01)"
-	@echo "  check            build, then fail on errors, warnings, bad boxes, biber or makeindex warnings"
+	@echo "  check            build, then fail on errors, warnings, bad boxes, biber or makeindex warnings;"
+	@echo "                   then, if po4a is installed, check that po4a loses no text"
 	@echo "  check-tools      verify that biber and latexminted run"
 	@echo "  motif            regenerate the Rule 30 pattern of the cover and part pages (styles/rule30/)"
 	@echo "  clean            remove temp files (keep PDFs)"
