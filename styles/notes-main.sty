@@ -6,7 +6,15 @@
 % the reading guide.
 \providecommand{\noteslang}{en}
 \input{notes-lang-\noteslang}
-\newcommand{\noteslabel}[1]{\csname notes@str@#1\endcsname}
+\ExplSyntaxOn
+\msg_new:nnn { notes } { no-label } { No~label~for~key~'#1'. }
+\cs_new:Npn \noteslabel #1
+  {
+    \cs_if_exist:cTF { notes@str@#1 }
+      { \use:c { notes@str@#1 } }
+      { \msg_expandable_error:nnn { notes } { no-label } {#1} }
+  }
+\ExplSyntaxOff
 \edef\notes@tmp{\noexpand\RequirePackage[\notes@babel,shorthands=off]{babel}}\notes@tmp
 
 % =============================================================
