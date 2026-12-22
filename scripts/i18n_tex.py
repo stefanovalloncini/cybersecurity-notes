@@ -110,6 +110,7 @@ def _scan(text, found):
             _scan(text[i:inner_end], found)
             i = end
         elif name in KEYS or name in ARGUMENT:
+            i += text.startswith("*", i)
             option = ""
             while option is not None:       # \cite[see][page]{key}
                 option, i = group(text, i, "[", "]")
@@ -163,6 +164,20 @@ def _scan(text, found):
                 i = end
 
 
+def unmatched_braces(text):
+    """Where the braces that have no partner are: those never closed, those that close nothing."""
+    opened, closing = [], []
+    for token in re.finditer(r"\\.|[{}]", text, re.DOTALL):
+        if token.group() == "{":
+            opened.append(token.start())
+        elif token.group() == "}":
+            if opened:
+                opened.pop()
+            else:
+                closing.append(token.start())
+    return opened, closing
+
+
 def _comment_start(line):
     for token in re.finditer(r"\\.|%", line):
         if token.group() == "%":
@@ -205,4 +220,6 @@ def source_text(tex):
             lines.append(line)
         if marks:
             in_code = marks[-1] == "begin"
+            if not in_code:
+                lines.append("")            # the text after a block starts a paragraph
     return "\n".join(lines)

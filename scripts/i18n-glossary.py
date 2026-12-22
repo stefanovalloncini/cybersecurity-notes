@@ -9,11 +9,14 @@ import i18n_terms
 import i18n_tex
 
 
-def english_terms():
+def english_terms(openings):
+    """The terms of the sources that need a line, and all those that may have one. openings are
+    those of the glossary, which may be more than the two it starts with."""
     needed = {("opening", opening) for opening in i18n_terms.OPENINGS}
     present = set(needed)
     for src in i18n_po4a.sources():
         text = i18n_tex.source_text(pathlib.Path(src).read_text(encoding="utf-8"))
+        present |= {("opening", name) for name in openings if i18n_terms.opens_in(name, text)}
         more_needed, more_present = i18n_terms.terms(i18n_tex.find(text))
         needed |= more_needed
         present |= more_present
@@ -30,7 +33,7 @@ def main():
     p.add_argument("--lang", required=True)
     file = i18n_terms.path(p.parse_args().lang)
     rows = i18n_terms.rows(file) if file.is_file() else []
-    needed, present = english_terms()
+    needed, present = english_terms([english for (kind, english), _, _ in rows if kind == "opening"])
     new = needed - {term for term, _, _ in rows}
 
     stale = [line for term, _, line in rows if term not in present]

@@ -46,6 +46,19 @@ def difference(title, expected, found, unknown=0, show=str, labels=("lost", "add
     return "\n".join([title, *lines])
 
 
+def without_spaces(formula):
+    """formula without the spaces that TeX ignores in it: all but the one that ends the name of a
+    command before a letter."""
+    def kept(match):
+        word, symbol = match.groups()
+        if word:
+            return word + " "
+        # a backslash before a space or a line break is the command "\\ "
+        return re.sub(r"\s", " ", symbol) if symbol else ""
+
+    return re.sub(r"(\\[A-Za-z]+)\s+(?=[A-Za-z])|(\\.)|\s+", kept, formula, flags=re.DOTALL)
+
+
 def formulas(found):
     """The formulas without spaces and the words of \\text, and each as written."""
     written = {}
@@ -57,7 +70,7 @@ def formulas(found):
             if argument is not None and text.start() >= i:
                 pieces += [formula[i:text.end()], "{}"]
                 i = end
-        bare = "".join("".join([*pieces, formula[i:]]).split())
+        bare = without_spaces("".join([*pieces, formula[i:]]))
         counted[bare] += 1
         written[bare] = i18n_tex.collapse(formula)
     return counted, written
@@ -115,8 +128,7 @@ def opening_difference(msgid, msgstr, glossary, missing):
     english, translation = i18n_tex.collapse(msgid), i18n_tex.collapse(msgstr)
     openings = {*i18n_terms.OPENINGS, *(name for kind, name in glossary if kind == "opening")}
     for opening in openings:
-        # not "Beyond the slides' detail"
-        if re.match(re.escape(opening) + r"(?![\w'’])", english):
+        if re.match(i18n_terms.opening_pattern(opening), english):
             wanted = glossary.get(("opening", opening))
             if not wanted:
                 missing["opening", opening] += 1
@@ -124,6 +136,19 @@ def opening_difference(msgid, msgstr, glossary, missing):
                 return (f"should open with \"{wanted}\" ({opening})\n"
                         f"  opens with: {translation[:len(wanted) + AROUND]}…")
     return None
+
+
+def brace_difference(english, translation):
+    expected, found = (i18n_tex.unmatched_braces(text) for text in (english, translation))
+    if [len(side) for side in expected] == [len(side) for side in found]:
+        return None
+    lines = ["braces do not pair up as in the English"]
+    for title, wanted, places in zip(("{ never closed", "} closes nothing"), expected, found):
+        if len(places) != len(wanted):
+            lines.append(f"  {title}: {len(places)}, in the English {len(wanted)}")
+            lines += [f"    …{i18n_tex.collapse(translation[max(i - AROUND, 0):i + AROUND])}…"
+                      for i in places]
+    return "\n".join(lines)
 
 
 def problems_of(entry, glossary, missing):
@@ -138,8 +163,10 @@ def problems_of(entry, glossary, missing):
             lines.append(f"  …{line[max(start - AROUND, 0):start + AROUND]}…")
         yield "\n".join(["% without a backslash (write \\%): TeX drops what follows it", *lines])
 
-    english = i18n_tex.find(i18n_tex.without_comments(entry.msgid))
-    translated = i18n_tex.find(i18n_tex.without_comments(entry.msgstr, allowed))
+    source = i18n_tex.without_comments(entry.msgid)
+    target = i18n_tex.without_comments(entry.msgstr, allowed)
+    yield brace_difference(source, target)
+    english, translated = i18n_tex.find(source), i18n_tex.find(target)
 
     def key(item):
         return f"{item[0]}{{{item[1]}}}"
@@ -181,11 +208,14 @@ def shared_problems(files):
                f" make them agree\n  {english[:WIDTH]}{'…' * (len(english) > WIDTH)}")
 
 
-def chosen(names, po_dir, files):
-    """The PO files named on the command line, among files."""
+def chosen(names, po_dir, files, orphans):
+    """The PO files named on the command line, among files. The orphans are left out: they are
+    reported whether named or not."""
     found = []
     for name in names:
         po = po_dir / os.path.relpath(name, po_dir)
+        if po.is_file() and po.relative_to(po_dir) in orphans:
+            continue
         if po not in files:
             sys.exit(f"{name}: not a PO file of a source under {po_dir}")
         found.append(po)
@@ -211,7 +241,7 @@ def main():
     glossary = i18n_terms.read(a.lang)
     missing = collections.Counter()
     problems, checked = [], 0
-    for po in chosen(a.files, po_dir, files) if a.files else files:
+    for po in chosen(a.files, po_dir, files, orphans) if a.files else files:
         for entry in files[po]:
             if not entry.msgstr or entry.fuzzy:
                 continue

@@ -1,5 +1,6 @@
 """The glossary of a language, i18n/<lang>/glossary.tsv, and the terms it has to decide."""
 import pathlib
+import re
 import sys
 
 import i18n_tex
@@ -8,6 +9,23 @@ HEADER = "kind\tenglish\ttranslation"
 KINDS = ("opening", "index", "acronym")
 OPENINGS = ["Beyond the slides", "Deep dive"]
 SEE = ("see{", "seealso{")
+# what a paragraph, a title, a list item or a table cell of a source comes after
+START = (r"(?:\A|\n[ \t]*\n|\\item(?:\s*\[[^]]*\])?|&|\\\\(?:\[[^]]*\])?"
+         r"|\\(?:begin|end)\{[^{}]*\}(?:\s*\[[^]]*\]|\s*\{[^{}]*\})*(?:\s*\[)?"
+         r"|\\(?:part|chapter|(?:sub)*section|paragraph|caption)\*?(?:\[[^]]*\])?\{"
+         r"(?:(?:[^{}]|\{[^{}]*\})*\})?"
+         r"|\\chapterepigraph\{(?:(?:[^{}]|\{[^{}]*\})*\}\s*\{)?"
+         r"|\\label\{[^{}]*\})\s*")
+
+
+def opening_pattern(opening):
+    """Matches opening where a text starts with it: not in "Beyond the slides' detail"."""
+    return r"\s+".join(map(re.escape, opening.split())) + r"(?![\w'’])"
+
+
+def opens_in(opening, text):
+    """Whether a paragraph or a title of a source without comments opens with opening."""
+    return re.search(START + opening_pattern(opening), text) is not None
 
 
 def path(lang):
