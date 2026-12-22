@@ -6,7 +6,7 @@ import pathlib
 import subprocess
 import sys
 
-SOURCES = ["main.tex", "chapters/*.tex", "chapters/*/*.tex", "frontmatter/*.tex"]
+SOURCES = ["main.tex", "chapters/*.tex", "chapters/*/*.tex", "config/*.tex", "frontmatter/*.tex"]
 OPTIONS = ("--master-charset UTF-8 --localized-charset UTF-8 --keep 0 --width 0 --porefs file"
            " --wrap-po newlines -o definitions=i18n/notes.defs")
 
