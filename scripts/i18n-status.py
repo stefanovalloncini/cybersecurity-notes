@@ -26,7 +26,7 @@ def entries_of(lang):
     work = pathlib.Path("out", lang, "status")
     shutil.rmtree(work, ignore_errors=True)
     committed = committed_dir(lang)
-    i18n_po.check_syntax(committed)
+    i18n_po.check_syntax(i18n_po.po_files(committed))
     if committed.is_dir():
         shutil.copytree(committed, work / "po")
     sources = i18n_po4a.run(lang, str(work / "po"), str(work / "pot"), str(work / "src"))

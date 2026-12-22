@@ -107,7 +107,7 @@ To translate or to update a translation:
 What `make check-po` wants of a translation:
 
 - Every backslash is written twice in a `.po` file: `\\textbf`.
-- The LaTeX commands and `\\` of the English, each as many times.
+- The LaTeX commands and `\\` of the English, each as many times (a figure may add `\\`).
 - The numbers of the English, in digits. `.` and `,` between digits are free, and so is the order.
 - In a figure, the numbers in the same order and written the same.
 - Index entries, acronyms and the openings as in the glossary.

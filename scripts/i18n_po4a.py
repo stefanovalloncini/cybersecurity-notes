@@ -91,7 +91,7 @@ def main():
     p.add_argument("--pot-dir", required=True)
     p.add_argument("--out-dir", required=True)
     a = p.parse_args()
-    i18n_po.check_syntax(pathlib.Path("i18n", a.lang, "po"))
+    i18n_po.check_syntax(i18n_po.po_files(pathlib.Path("i18n", a.lang, "po")))
     run(a.lang, a.po_dir, a.pot_dir, a.out_dir)
 
 

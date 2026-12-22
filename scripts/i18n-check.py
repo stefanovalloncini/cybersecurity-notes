@@ -153,8 +153,9 @@ def problems_of(entry, glossary, missing):
                      collections.Counter(translated.code))
     yield difference("\\idxcmd differs", collections.Counter(english.commands),
                      collections.Counter(translated.commands))
-    yield i18n_markup.command_difference(english.rest, translated.rest)
-    if entry.type == "tikzpicture":
+    figure = entry.type == "tikzpicture"
+    yield i18n_markup.command_difference(english.rest, translated.rest, figure)
+    if figure:
         yield i18n_markup.figure_difference(english.rest, translated.rest)
     else:
         yield i18n_markup.number_difference(english.rest, translated.rest)
@@ -226,17 +227,28 @@ def main():
         print(f"Nothing to check: there is no {po_dir}.")
         return
 
-    i18n_po.check_syntax(po_dir)
     sources = i18n_po4a.sources()
     orphans = i18n_po4a.orphans(po_dir, sources)
     # po4a does not read the orphans, so they share nothing with the other files
-    files = {po: i18n_po.read(po) for po in sorted(po_dir.rglob("*.po"))
-             if po.relative_to(po_dir) not in orphans}
+    used = [po for po in i18n_po.po_files(po_dir) if po.relative_to(po_dir) not in orphans]
+    named = chosen(a.files, po_dir, used, orphans) if a.files else used
+    i18n_po.check_syntax(named if a.files else i18n_po.po_files(po_dir))
+
+    files, unread = {}, []
+    for po in used:
+        try:
+            if po not in named:
+                i18n_po.check_syntax([po])
+            files[po] = i18n_po.read(po)
+        except SystemExit:
+            if po in named:
+                raise
+            # it may be half written by whoever translates it
+            unread.append(po)
 
     glossary = i18n_terms.read(a.lang)
     missing = collections.Counter()
     problems, doubts, checked = [], [], 0
-    named = chosen(a.files, po_dir, files, orphans) if a.files else list(files)
     for po in named:
         for entry in files[po]:
             if entry.state != "current":
@@ -256,6 +268,8 @@ def main():
     problems += shared_problems(files)
     problems += [f"{po_dir / po}: {i18n_po4a.orphan_advice(po)}" for po in orphans]
 
+    for po in unread:
+        print(f"{po}: cannot be read, so it is not compared with the other files")
     if problems:
         print("\n\n".join(problems), end="\n\n")
     if doubts:

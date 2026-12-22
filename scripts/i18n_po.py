@@ -78,10 +78,14 @@ def shortened(words, after_change, before_change):
     return " ".join(words)
 
 
-def check_syntax(po_dir):
-    """Stops with the messages of msgfmt if it cannot read a PO file under po_dir."""
+def po_files(po_dir):
+    return sorted(pathlib.Path(po_dir).rglob("*.po"))
+
+
+def check_syntax(files):
+    """Stops with the messages of msgfmt if it cannot read one of the PO files."""
     errors = []
-    for po in sorted(pathlib.Path(po_dir).rglob("*.po")):
+    for po in files:
         try:
             msgfmt = subprocess.run(["msgfmt", "-o", os.devnull, str(po)],
                                     capture_output=True, text=True, errors="replace")

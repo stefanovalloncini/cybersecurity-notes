@@ -29,7 +29,7 @@ def main():
     p.add_argument("--lang", required=True)
     lang = p.parse_args().lang
     po_dir, work = pathlib.Path("i18n", lang, "po"), pathlib.Path("out", lang)
-    i18n_po.check_syntax(po_dir)
+    i18n_po.check_syntax(i18n_po.po_files(po_dir))
     before = i18n_report.entries_in(po_dir, i18n_po4a.sources())
     sources = i18n_po4a.run(lang, str(po_dir), str(work / "pot"), str(work / "src"))
     lost = i18n_report.lost_translations(before, i18n_report.entries_in(po_dir, sources))

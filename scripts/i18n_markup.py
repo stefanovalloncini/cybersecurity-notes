@@ -71,13 +71,17 @@ def control_characters(msgid, msgstr):
                       " backslash is written twice (\\\\textbf, not \\textbf)", *lines])
 
 
-def command_difference(english, translated):
-    """english and translated are the rest of an i18n_tex.Found."""
+def command_difference(english, translated, figure):
+    """english and translated are the rest of an i18n_tex.Found. A figure may add \\\\: a longer
+    label has to be wrapped."""
     def commands(text):
         return collections.Counter(c for c in CONTROL_WORD.findall(text)
                                    if c[1].isalpha() or c[1] in "@\\")
 
-    return difference("LaTeX commands differ", commands(english), commands(translated))
+    expected, found = commands(english), commands(translated)
+    if figure:
+        found["\\\\"] = min(found["\\\\"], expected["\\\\"])
+    return difference("LaTeX commands differ", expected, found)
 
 
 def number_difference(english, translated):
