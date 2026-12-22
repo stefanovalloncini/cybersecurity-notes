@@ -8,6 +8,10 @@ $pdflatex = 'pdflatex -synctex=1 -interaction=nonstopmode -file-line-error %O %P
 # NOTES_LANG selects the language of the fixed labels (styles/lang); empty means English.
 $pre_tex_code = $ENV{NOTES_LANG} ? "\\def\\noteslang{$ENV{NOTES_LANG}}" : '';
 
+# NOTES_TREE, an absolute path, is the folder of the generated sources of a translation: they are
+# found before the English ones.
+my @tree = $ENV{NOTES_TREE} ? ("$ENV{NOTES_TREE}/", "$ENV{NOTES_TREE}/chapters//") : ();
+
 # One run for every .idx file (index, acronyms), all with the same style, through a filter.
 # A plain \index{X} on the page where X is defined (\term, \acro: page format idxmain) makes
 # makeindex warn "Conflicting entries: multiple encaps for the same page" and print the page
@@ -15,6 +19,7 @@ $pre_tex_code = $ENV{NOTES_LANG} ? "\\def\\noteslang{$ENV{NOTES_LANG}}" : '';
 # is printed once, in bold. The .idx written by LaTeX is not touched (latexmk watches it);
 # makeindex reads the filtered lines from a pipe and writes the .ind and .ilg that latexmk and
 # `make check' expect. %O passes on latexmk's options for makeindex (-q with -silent).
+# A translation (NOTES_LANG) is sorted by upmendex instead: makeindex misplaces accented letters.
 $makeindex = 'internal notes_makeindex %O %S %D';
 sub notes_makeindex {
     my ($ind, $idx) = (pop, pop);
@@ -29,13 +34,14 @@ sub notes_makeindex {
     # A dropped line is left empty, so that the line numbers in the .ilg are those of the .idx.
     my @kept = map { /^\\indexentry\{(.*?)(?:\|hyperpage)?\}\{([^{}]*)\}$/ && $main{"$1\0$2"} ? "\n" : $_ }
                    @lines;
-    open(my $mi, '|-', 'makeindex', '-s', 'notes-index.ist', @_, '-o', $ind, '-t', $ilg) or return 1;
+    my @program = $ENV{NOTES_LANG} ? ('upmendex', '-s', 'notes-upmendex.ist') : ('makeindex');
+    open(my $mi, '|-', @program, '-s', 'notes-index.ist', @_, '-o', $ind, '-t', $ilg) or return 1;
     print $mi @kept;
     close $mi;
     return $?;
 }
 
-$ENV{TEXINPUTS} = join(':', '.', "$root/", "$root/styles//", "$root/config//", "$root/chapters//", $ENV{TEXINPUTS} // '');
+$ENV{TEXINPUTS} = join(':', @tree, '.', "$root/", "$root/styles//", "$root/config//", "$root/chapters//", $ENV{TEXINPUTS} // '');
 $ENV{BIBINPUTS} = join(':', '.', "$root/bibliography//", $ENV{BIBINPUTS} // '');
 $ENV{INDEXSTYLE} = join(':', '.', "$root/styles//", $ENV{INDEXSTYLE} // '');
 $ENV{max_print_line} = 10000;

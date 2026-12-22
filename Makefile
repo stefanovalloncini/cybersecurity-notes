@@ -10,32 +10,82 @@ endif
 
 OUTDIR  = out
 LATEXMK = latexmk
+CHECK_BUILD = sh scripts/check-build.sh
 
-.PHONY: all watch chapter check check-tools motif clean distclean install-hooks help
+# lang=xx builds a translation in out/xx, from the sources that po4a generates in out/xx/src.
+ifneq ($(lang),)
+TRANSLATIONS := $(filter-out en,$(patsubst styles/lang/notes-lang-%.tex,%,$(wildcard styles/lang/notes-lang-*.tex)))
+ifeq ($(lang),en)
+$(error English is the source: build it without lang)
+endif
+ifneq ($(words $(lang)) $(filter $(lang),$(TRANSLATIONS)),1 $(lang))
+$(error Unknown language '$(lang)'; available: $(TRANSLATIONS))
+endif
+OUTDIR := out/$(lang)
+SRCPREFIX = $(OUTDIR)/src/
+PREPARE = translate
+CHECK_BUILD += --translation
+I18N_PO4A = python3 scripts/i18n_po4a.py --lang $(lang) --pot-dir $(OUTDIR)/pot --out-dir $(OUTDIR)/src
+export NOTES_LANG := $(lang)
+export NOTES_TREE := $(PROJECT_ROOT)/$(OUTDIR)/src
+endif
 
-all: check-tools
+.PHONY: all watch chapter check check-tools translate check-po4a check-upmendex po motif clean distclean install-hooks help
+
+all: check-tools $(PREPARE)
 	@mkdir -p $(OUTDIR)
-	$(LATEXMK) -outdir=$(OUTDIR) $(MAIN).tex
+	$(LATEXMK) -outdir=$(OUTDIR) $(SRCPREFIX)$(MAIN).tex
 
+ifeq ($(lang),)
 watch: check-tools
 	@mkdir -p $(OUTDIR)
 	$(LATEXMK) -outdir=$(OUTDIR) -pvc $(MAIN).tex
+else
+watch:
+	@echo "Error: make watch does not support lang: latexmk would watch the generated files, not the sources."; exit 1
+endif
 
-chapter: check-tools
+chapter: check-tools $(PREPARE)
 	@if [ -z "$(name)" ]; then echo "Usage: make chapter name=01"; exit 1; fi; \
 	CHAPTER_FILE=$$(find chapters -maxdepth 1 -name "*$(name)*.tex" | sort | head -n 1); \
 	if [ -z "$$CHAPTER_FILE" ]; then echo "Error: chapter '$(name)' not found in chapters/"; exit 1; fi; \
 	mkdir -p $(OUTDIR)/chapters; \
-	$(LATEXMK) -cd -outdir=$(PROJECT_ROOT)/$(OUTDIR)/chapters "$$CHAPTER_FILE"
+	$(LATEXMK) -cd -outdir=$(PROJECT_ROOT)/$(OUTDIR)/chapters "$(SRCPREFIX)$$CHAPTER_FILE"
 
 check: all
-	@sh scripts/check-build.sh $(OUTDIR)/$(MAIN)
+	@$(CHECK_BUILD) $(OUTDIR)/$(MAIN)
+ifeq ($(lang),)
 	@if command -v po4a >/dev/null 2>&1; then python3 scripts/i18n-roundtrip.py; \
 	else echo "po4a not installed: translation round-trip check skipped."; fi
+endif
 
 check-tools:
 	@biber --version >/dev/null 2>&1 || { echo "Error: biber does not run (see 'biber --version' and Troubleshooting in README.md)."; exit 1; }
 	@latexminted --version >/dev/null 2>&1 || { echo "Error: latexminted does not run; minted needs it to highlight code."; exit 1; }
+
+# A build copies the PO files because po4a updates the ones it is given: only `make po' writes
+# under i18n/.
+translate: check-po4a check-upmendex
+	@rm -rf $(OUTDIR)/po $(OUTDIR)/pot $(OUTDIR)/src
+	@mkdir -p $(OUTDIR)
+	@if [ -d i18n/$(lang)/po ]; then cp -R i18n/$(lang)/po $(OUTDIR)/po; fi
+	$(I18N_PO4A) --po-dir $(OUTDIR)/po
+
+ifeq ($(lang),)
+po:
+	@echo "Usage: make po lang=it"; exit 1
+else
+po: check-po4a
+	@rm -rf $(OUTDIR)/pot $(OUTDIR)/src
+	@mkdir -p $(OUTDIR)
+	$(I18N_PO4A) --po-dir i18n/$(lang)/po
+endif
+
+check-po4a:
+	@command -v po4a >/dev/null 2>&1 || { echo "Error: po4a is not installed; a build with lang needs it to generate the translated sources."; exit 1; }
+
+check-upmendex:
+	@command -v upmendex >/dev/null 2>&1 || { echo "Error: upmendex is not installed; a build with lang needs it to sort the index (it is part of TeX Live)."; exit 1; }
 
 # The Rule 30 pattern of the cover and the part pages. The files are committed: the build only
 # reads them.
@@ -66,6 +116,9 @@ help:
 	@echo "  chapter name=XX  build a single chapter -> out/chapters/ (e.g. name=01)"
 	@echo "  check            build, then fail on errors, warnings, bad boxes, biber or makeindex warnings;"
 	@echo "                   then, if po4a is installed, check that po4a loses no text"
+	@echo "  lang=XX          with all, chapter or check: the translation, in out/XX/ (e.g. lang=it);"
+	@echo "                   check then lists bad boxes without failing on them"
+	@echo "  po lang=XX       create or update the PO files in i18n/XX/po/"
 	@echo "  check-tools      verify that biber and latexminted run"
 	@echo "  motif            regenerate the Rule 30 pattern of the cover and part pages (styles/rule30/)"
 	@echo "  clean            remove temp files (keep PDFs)"

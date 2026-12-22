@@ -1,6 +1,17 @@
 #!/bin/sh
 set -u
 
+# --translation: for a translated edition. Bad boxes are listed but are not problems (the
+# translations run longer than English and are hyphenated by other rules), and the index is
+# sorted by upmendex.
+translation=
+index_program=makeindex
+if [ "${1:-}" = --translation ]; then
+    translation=yes
+    index_program=upmendex
+    shift
+fi
+
 base=${1:-out/main}
 log=$base.log
 blg=$base.blg
@@ -20,11 +31,15 @@ report() {
     printf '%s\n' "$2" | sed 's/^/  /'
 }
 
+# The last .tex file of the project opened before each box. The log gives the generated files of a
+# translation by their absolute path, or relative to the root, without ./
 bad_boxes_with_file() {
-    awk '
+    awk -v root="$(pwd -P)/" '
         {
             rest = $0
-            while (match(rest, /\(\.\.?\/[^() ]+\.tex/)) {
+            while ((at = index(rest, "(" root)))
+                rest = substr(rest, 1, at) substr(rest, at + 1 + length(root))
+            while (match(rest, /\((\.\.?\/|out\/)[^() ]+\.tex/)) {
                 file = substr(rest, RSTART + 1, RLENGTH - 1)
                 rest = substr(rest, RSTART + RLENGTH)
             }
@@ -33,27 +48,45 @@ bad_boxes_with_file() {
     ' "$log"
 }
 
-# Warnings and rejected entries in the makeindex logs: a heading line and a detail line each.
-makeindex_problems() {
+# Warnings and rejected entries in the index logs. makeindex writes a heading line and a detail
+# line for each; upmendex writes one message, at times behind other text on the same line.
+index_problems() {
     awk '
         /^(!!|##|\*\*) / { head = $0; next }
         head != "" { sub(/^ +-- /, ""); print FILENAME ": " head " " $0; head = "" }
+        match($0, /(Warning|Error): /) { print FILENAME ": " substr($0, RSTART) }
     ' "$@"
 }
 
 report "Errors" "$(grep -E '^(! |[^ :]+:[0-9]+: )' "$log")"
 report "Warnings" "$(grep -E 'Warning: |pdfTeX warning|^Missing character' "$log" | sort -u)"
-report "Bad boxes" "$(bad_boxes_with_file)"
+if [ -n "$translation" ]; then
+    boxes=$(bad_boxes_with_file)
+    if [ -n "$boxes" ]; then
+        printf 'Bad boxes, listed only (%s):\n' "$(printf '%s\n' "$boxes" | wc -l | tr -d ' ')"
+        printf '%s\n' "$boxes" | sed 's/^/  /'
+    fi
+else
+    report "Bad boxes" "$(bad_boxes_with_file)"
+fi
 if [ -f "$blg" ]; then
     report "Biber warnings and errors" "$(grep -E '(WARN|ERROR) - ' "$blg")"
 fi
 set -- "$(dirname "$base")"/*.ilg
 if [ -f "$1" ]; then
-    report "Makeindex warnings and rejected entries" "$(makeindex_problems "$@")"
+    case $index_program in
+        makeindex) heading=Makeindex ;;
+        *) heading=Upmendex ;;
+    esac
+    report "$heading warnings and rejected entries" "$(index_problems "$@")"
 fi
 
 if [ "$problems" -gt 0 ]; then
     echo "Build check failed: $problems problem(s)."
     exit 1
 fi
-echo "Build check passed: no errors, warnings, bad boxes, biber or makeindex warnings."
+if [ -n "$translation" ]; then
+    echo "Build check passed: no errors, warnings, biber or $index_program warnings (bad boxes do not count)."
+else
+    echo "Build check passed: no errors, warnings, bad boxes, biber or $index_program warnings."
+fi
