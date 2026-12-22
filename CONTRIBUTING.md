@@ -60,7 +60,7 @@ latexmkrc           latexmk settings: output directory, search paths, index sort
 - Write accented characters directly in UTF-8, not as LaTeX commands such as `\'e`. The pre-commit hook rejects such commands in `chapters/`, `config/` and `main.tex`.
 - Put a comment on a line of its own, not after text: po4a drops it and `make check` fails.
 - Do not write a bare `%` in inline code or in a `\url`: `make check` refuses it. Write such code with `\texttt` and `\%` instead of `\mintinline`. In a `\url`, write `\%` too.
-- Declare a new environment in `i18n/notes.defs`, and also a new macro that stands on its own or takes text. A macro that forms a paragraph of its own takes a `*` there, like `*exercises`.
+- Declare in `i18n/notes.defs` every new environment, every new macro that takes text and every new macro that stands on its own (with a `*`, like `*exercises`).
 - Put a new fixed label (a box name, a heading) in every file of `styles/lang/`, not in the style.
 
 ## Index and navigation macros
@@ -81,7 +81,7 @@ The comment at the top of `styles/notes-nav.sty` has the full rules, for instanc
 
 ## Translations
 
-English is the source. Each source file has a `.po` file per language in `i18n/<lang>/po/`, from which po4a generates the translated `.tex` in `out/<lang>/src/`. Do not edit the generated files. What is not translated, or is out of date, comes out in English.
+English is the source. Each source file has a `.po` file per language in `i18n/<lang>/po/`, from which po4a generates the translated `.tex` in `out/<lang>/src/`. Do not edit the generated files. What is not translated, or is out of date, comes out in English, and a build ends by counting it.
 
 ```bash
 make lang=it                  # build the translation to out/it/main.pdf
@@ -93,20 +93,32 @@ make glossary lang=it         # create the glossary, or add the terms it lacks
 make check-po lang=it         # check the translations against the English and the glossary
 ```
 
+To check a single file: `python3 scripts/i18n-check.py --lang it i18n/it/po/frontmatter/guide.po`.
+
 To translate or to update a translation:
 
-1. `make status lang=it`. Run it before `make po`, which removes the translations whose English was rewritten or removed: status can then no longer list them.
-2. `make po lang=it`.
-3. `make glossary lang=it`, and fill in the empty translations in `i18n/it/glossary.tsv`.
-4. Fill in the empty `msgstr` of the `.po` files. In an entry marked `fuzzy` the English has changed: correct the `msgstr` and delete the word `fuzzy`.
+1. `make po lang=it`. It removes the translations whose English was rewritten or removed, lists them, and adds them to `out/it/lost-translations.po`. `make distclean` deletes that file.
+2. `make glossary lang=it`, and fill in the empty translations in `i18n/it/glossary.tsv` that the entries you translate need.
+3. Fill in the empty `msgstr` of the `.po` files. An entry with nothing to translate (`\toprule`, `$2^n$`) gets a copy of its English, or it stays untranslated for ever.
+4. In an entry marked `fuzzy` the English has changed: correct the `msgstr` and delete the word `fuzzy`. A `msgstr` with `#-#-#-#-#` is a string translated differently in two files: `make check-po` names them, make the two agree.
 5. `make check-po lang=it`.
 6. `make check lang=it`.
 
-What to know:
+What `make check-po` wants of a translation:
+
+- Every backslash is written twice in a `.po` file: `\\textbf`.
+- The LaTeX commands and `\\` of the English, each as many times.
+- The numbers of the English, in digits. `.` and `,` between digits are free, and so is the order.
+- In a figure, the numbers in the same order and written the same.
+- Index entries, acronyms and the openings as in the glossary.
+- Keys (of `\label`, `\cref`, `\cite`), code and maths unchanged. The words in `\text` are translated.
+
+It also lists, without failing, the paragraphs that are the same as the English or much shorter.
+
+What else to know:
 
 - One English string has one translation in the whole book. If two files translate it differently, both come out in English.
-- Keys (of `\label`, `\cref`, `\cite`), code, commands and maths are not translated. The words in `\text` are.
 - When a source file is renamed or moved, rename its `.po` files the same way, with `git mv`.
-- A commit that changes the English does not touch `i18n/`. A translation pass is a commit of its own.
+- Apart from such renames, a commit that changes the English does not touch `i18n/`. A translation pass is a commit of its own.
 
 To add a language, for example `es`, copy `styles/lang/notes-lang-en.tex` to `notes-lang-es.tex` and translate it, including the babel language and the PDF language at the top. Then follow the steps above with `lang=es`: they create `i18n/es/`.
