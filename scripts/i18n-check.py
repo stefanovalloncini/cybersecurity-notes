@@ -8,42 +8,13 @@ import pathlib
 import re
 import sys
 
+import i18n_markup
 import i18n_po
 import i18n_po4a
+import i18n_report
 import i18n_terms
 import i18n_tex
-
-WIDTH = 100                  # of a part that differs, before only its middle is shown
-AROUND = 30                  # unchanged characters kept around it
-
-
-def clipped(items, others):
-    """The items, each cut down to where it differs from the other side if it is long."""
-    if len(items) == 1 and len(others) == 1 and len(items[0]) > WIDTH:
-        a, b = items[0], others[0]
-        start = len(os.path.commonprefix([a, b]))
-        end = len(os.path.commonprefix([a[start:][::-1], b[start:][::-1]]))
-        head = max(start - AROUND, 0)
-        tail = min(len(a) - end + AROUND, len(a))
-        return ["…" * (head > 0) + a[head:tail] + "…" * (tail < len(a))]
-    return [item if len(item) <= WIDTH else item[:WIDTH] + "…" for item in items]
-
-
-def difference(title, expected, found, unknown=0, show=str, labels=("lost", "added")):
-    """A problem if the two Counters differ, else None. unknown counts the items expected besides
-    those of expected, which nobody can name because the glossary does not have them."""
-    lost, added = expected - found, found - expected
-    if not lost and sum(added.values()) == unknown:
-        return None
-    one, other = ([show(item) for item in counter.elements()] for counter in (lost, added))
-    short = unknown - len(other)
-    if not one and unknown and short > 0:
-        # which of those found are the ones that cannot be named is anybody's guess
-        lines = [f"  {short} fewer than in the English"]
-    else:
-        lines = [f"  {labels[0]}: {item}" for item in clipped(one, other)]
-        lines += [f"  {labels[1]}: {item}" for item in clipped(other, one)]
-    return "\n".join([title, *lines])
+from i18n_markup import AROUND, WIDTH, difference
 
 
 def without_spaces(formula):
@@ -153,18 +124,20 @@ def brace_difference(english, translation):
 
 def problems_of(entry, glossary, missing):
     """What is wrong in the translation of one entry; adds to missing the terms it cannot check."""
-    allowed = i18n_tex.comments(entry.msgid)
-    bare = i18n_tex.comments(entry.msgstr) - allowed
+    yield i18n_markup.control_characters(entry.msgid, entry.msgstr)
+    msgid, msgstr = compared(entry)
+    allowed = i18n_tex.comments(msgid)
+    bare = i18n_tex.comments(msgstr) - allowed
     if bare:
         lines = []
         for comment in bare:
-            line = next(line for line in entry.msgstr.split("\n") if line.rstrip().endswith(comment))
+            line = next(line for line in msgstr.split("\n") if line.rstrip().endswith(comment))
             start = len(line.rstrip()) - len(comment)
             lines.append(f"  …{line[max(start - AROUND, 0):start + AROUND]}…")
         yield "\n".join(["% without a backslash (write \\%): TeX drops what follows it", *lines])
 
-    source = i18n_tex.without_comments(entry.msgid)
-    target = i18n_tex.without_comments(entry.msgstr, allowed)
+    source = i18n_tex.without_comments(msgid)
+    target = i18n_tex.without_comments(msgstr, allowed)
     yield brace_difference(source, target)
     english, translated = i18n_tex.find(source), i18n_tex.find(target)
 
@@ -180,9 +153,30 @@ def problems_of(entry, glossary, missing):
                      collections.Counter(translated.code))
     yield difference("\\idxcmd differs", collections.Counter(english.commands),
                      collections.Counter(translated.commands))
+    yield i18n_markup.command_difference(english.rest, translated.rest)
+    if entry.type == "tikzpicture":
+        yield i18n_markup.figure_difference(english.rest, translated.rest)
+    else:
+        yield i18n_markup.number_difference(english.rest, translated.rest)
     yield from index_differences(english, translated, glossary, missing)
     yield from acronym_differences(english, translated, glossary, missing)
-    yield opening_difference(entry.msgid, entry.msgstr, glossary, missing)
+    yield opening_difference(msgid, msgstr, glossary, missing)
+
+
+def compared(entry):
+    """The English and the translation as the rules read them. Where the English has comments on
+    lines of their own, as figures do, those of either text do not count: they may be translated."""
+    if i18n_tex.has_comment_lines(entry.msgid):
+        return tuple(map(i18n_tex.without_comment_lines, (entry.msgid, entry.msgstr)))
+    return entry.msgid, entry.msgstr
+
+
+def doubt(entry):
+    if entry.type == "tikzpicture":
+        return None
+    msgid, msgstr = compared(entry)
+    return i18n_markup.worth_a_look(msgid, msgstr,
+                                    i18n_tex.find(i18n_tex.without_comments(msgid)).rest)
 
 
 def shared_problems(files):
@@ -232,6 +226,7 @@ def main():
         print(f"Nothing to check: there is no {po_dir}.")
         return
 
+    i18n_po.check_syntax(po_dir)
     sources = i18n_po4a.sources()
     orphans = i18n_po4a.orphans(po_dir, sources)
     # po4a does not read the orphans, so they share nothing with the other files
@@ -240,14 +235,18 @@ def main():
 
     glossary = i18n_terms.read(a.lang)
     missing = collections.Counter()
-    problems, checked = [], 0
-    for po in chosen(a.files, po_dir, files, orphans) if a.files else files:
+    problems, doubts, checked = [], [], 0
+    named = chosen(a.files, po_dir, files, orphans) if a.files else list(files)
+    for po in named:
         for entry in files[po]:
-            if not entry.msgstr or entry.fuzzy:
+            if entry.state != "current":
                 continue
             checked += 1
             problems += [f"{po}:{entry.line}: {problem}"
                          for problem in problems_of(entry, glossary, missing) if problem]
+            why = doubt(entry)
+            if why:
+                doubts.append(f"{po}:{entry.line}: {why}")
 
     for (kind, english), places in sorted(missing.items()):
         state, advice = (("not decided", "") if (kind, english) in glossary
@@ -258,10 +257,23 @@ def main():
     problems += [f"{po_dir / po}: {i18n_po4a.orphan_advice(po)}" for po in orphans]
 
     if problems:
-        print("\n\n".join(problems))
-        sys.exit(f"\n{len(problems)} {'problem' if len(problems) == 1 else 'problems'}"
-                 f" ({checked} translated entries checked).")
-    print(f"No problems in {checked} translated entries.")
+        print("\n\n".join(problems), end="\n\n")
+    if doubts:
+        print("\n".join(["To look at (not problems):", *doubts]), end="\n\n")
+    if problems:
+        summary = (f"{i18n_report.number(len(problems), 'problem', 'problems')}"
+                   f" ({checked} translated entries checked).")
+    else:
+        summary = f"No problems in {checked} translated entries."
+    counts = i18n_report.counts(entry for po in named for entry in files[po])
+    if counts["outdated"] or counts["untranslated"]:
+        summary += (f"\n{counts['outdated']} out of date, {counts['untranslated']} untranslated,"
+                    " not checked")
+    # in one write, so that nothing comes between the lines
+    if problems:
+        sys.stdout.flush()
+        sys.exit(summary)
+    print(summary)
 
 
 if __name__ == "__main__":
