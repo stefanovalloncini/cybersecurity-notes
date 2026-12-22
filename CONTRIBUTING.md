@@ -97,7 +97,7 @@ To check a single file: `python3 scripts/i18n-check.py --lang it i18n/it/po/fron
 
 To translate or to update a translation:
 
-1. `make po lang=it`. It removes the translations whose English was rewritten or removed, lists them, and adds them to `out/it/lost-translations.po`. `make distclean` deletes that file.
+1. `make po lang=it`. It removes the translations whose English was rewritten or removed, lists them, and adds them to `out/it/lost-translations.txt`. `make distclean` deletes that file.
 2. `make glossary lang=it`, and fill in the empty translations in `i18n/it/glossary.tsv` that the entries you translate need.
 3. Fill in the empty `msgstr` of the `.po` files. An entry with nothing to translate (`\toprule`, `$2^n$`) gets a copy of its English, or it stays untranslated for ever.
 4. In an entry marked `fuzzy` the English has changed: correct the `msgstr` and delete the word `fuzzy`. A `msgstr` with `#-#-#-#-#` is a string translated differently in two files: `make check-po` names them, make the two agree.
@@ -107,8 +107,8 @@ To translate or to update a translation:
 What `make check-po` wants of a translation:
 
 - Every backslash is written twice in a `.po` file: `\\textbf`.
-- The LaTeX commands and `\\` of the English, each as many times (a figure may add `\\`).
-- The numbers of the English, in digits. `.` and `,` between digits are free, and so is the order.
+- The LaTeX commands, `\\,` and `\\` of the English, each as many times (a figure may add `\\`).
+- The numbers of the English, in digits, in any order. `.` and `,` between digits are interchangeable.
 - In a figure, the numbers in the same order and written the same.
 - Index entries, acronyms and the openings as in the glossary.
 - Keys (of `\label`, `\cref`, `\cite`), code and maths unchanged. The words in `\text` are translated.

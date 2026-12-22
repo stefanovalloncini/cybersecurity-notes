@@ -76,7 +76,7 @@ def command_difference(english, translated, figure):
     label has to be wrapped."""
     def commands(text):
         return collections.Counter(c for c in CONTROL_WORD.findall(text)
-                                   if c[1].isalpha() or c[1] in "@\\")
+                                   if c[1].isalpha() or c[1] in "@,\\")
 
     expected, found = commands(english), commands(translated)
     if figure:
