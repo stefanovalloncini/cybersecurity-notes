@@ -34,6 +34,14 @@ sub notes_makeindex {
     # A dropped line is left empty, so that the line numbers in the .ilg are those of the .idx.
     my @kept = map { /^\\indexentry\{(.*?)(?:\|hyperpage)?\}\{([^{}]*)\}$/ && $main{"$1\0$2"} ? "\n" : $_ }
                    @lines;
+    # A chapter may have no entry for a list. makeindex then writes an empty .ind; upmendex fails.
+    if ($ENV{NOTES_LANG} && !grep(/\S/, @kept)) {
+        for my $file ($ind, $ilg) {
+            open(my $empty, '>', $file) or return 1;
+            close $empty;
+        }
+        return 0;
+    }
     my @program = $ENV{NOTES_LANG} ? ('upmendex', '-s', 'notes-upmendex.ist') : ('makeindex');
     open(my $mi, '|-', @program, '-s', 'notes-index.ist', @_, '-o', $ind, '-t', $ilg) or return 1;
     print $mi @kept;
