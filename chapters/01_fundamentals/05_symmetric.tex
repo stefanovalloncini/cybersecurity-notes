@@ -55,7 +55,30 @@ have been made with political representatives of the viet cong in moscow
 The guesses for \texttt{P}, \texttt{Z} and \texttt{S} were right; the six rare letters are in fact \texttt{b}, \texttt{f}, \texttt{y}, \texttt{p}, \texttt{u}, \texttt{g}. On 120 letters the single-letter counts are only a starting hint, and pairs and whole words do the rest.
 \end{example}
 
-For a Caesar cipher frequency analysis is even easier: plot the ciphertext letter histogram and slide it over the English one until the peaks align; the offset is the key. This works better the \emph{longer} the ciphertext: a single word is hard to break statistically, but in a long text the frequency profile emerges clearly.
+For a Caesar cipher frequency analysis is even easier: plot the ciphertext letter histogram and slide it over the English one until the peaks align; the offset is the key (\cref{fig:frequency-shift}). This works better the \emph{longer} the ciphertext: a single word is hard to break statistically, but in a long text the frequency profile emerges clearly.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=5.5mm, y=1.15mm, bar/.style={tone=#1, line width=0.5pt}]
+    % top: relative frequency (%) of the letters in English; bottom: the same bars, 5 places on
+    \foreach \v [count=\i from 0] in {8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.77, 4.0, 2.4,
+                                     6.7, 7.5, 1.9, 0.1, 6.0, 6.3, 9.1, 2.8, 1.0, 2.4, 0.15, 2.0, 0.07} {
+        \pgfmathtruncatemacro{\j}{mod(\i+5,26)}
+        \pgfmathsetmacro{\t}{\i==4 || \i==19 ? "orange" : "strong"}
+        \path[bar=\t] (\i-0.36,0) rectangle (\i+0.36,\v);
+        \path[bar=\t] (\j-0.36,-26) rectangle (\j+0.36,\v-26);
+        \node[lbl, anchor=north, font=\footnotesize\ttfamily] at (\i,0) {\char\numexpr97+\i\relax};
+        \node[lbl, anchor=north, font=\footnotesize\ttfamily] at (\i,-26) {\char\numexpr65+\i\relax};
+    }
+    \foreach \y in {0,-26} \draw[wire] (-0.6,\y) -- (25.6,\y);
+    \draw[flow] (4.25,-4) -- node[lbl, above right=-2pt] {$k = 5$} (8.75,-12.7);
+    \draw[flow] (19.25,-4) -- node[lbl, above right=-2pt] {$k = 5$} (23.75,-16.3);
+    \node[lbl, anchor=east] at (-0.8,5) {English};
+    \node[lbl, anchor=east] at (-0.8,-21) {ciphertext};
+\end{tikzpicture}
+\caption{Letter frequencies in English (top) and in a long text encrypted with a Caesar cipher with $k = 5$ (bottom). The profile is the same, moved by five places and wrapped around: \texttt{e} has become \texttt{J} and \texttt{t} has become \texttt{Y}, so the distance between the peaks gives the key.}
+\label{fig:frequency-shift}
+\end{figure}
 
 \subsubsection{Polyalphabetic and polygraphic ciphers}
 
@@ -236,9 +259,9 @@ What does the period have to do with security?\index{keystream!period} If the ke
     \begin{scope}[on background layer]
         \node[zone, fit=(iv)(ct)] (air) {};
     \end{scope}
-    \node[heading, above=2pt of air] {packet, in clear};
-    \node[heading] at (1.5,0.95) {sender};
-    \node[heading] at (11.7,0.95) {receiver};
+    \node[heading, above=2pt of air] (hp) {packet, in clear};
+    \node[heading] at (1.5,0 |- hp) {sender};
+    \node[heading] at (11.7,0 |- hp) {receiver};
     \draw[flow] (ks) -- (ss);
     \draw[flow] (iv) -- (ss);
     \draw[flow] (iv) -- (sr);
@@ -361,12 +384,16 @@ The whole cipher is drawn in \cref{fig:des}.
 \end{enumerate}
 
 \begin{definition}[Feistel round]
-The 64-bit block is split into two 32-bit halves $L_{i-1}, R_{i-1}$.\index{Feistel network!round|idxmain} Round $i$ computes
+The 64-bit block is split into two 32-bit halves $L_{i-1}, R_{i-1}$.\index{Feistel network!round|idxmain} Round $i$ computes (\cref{fig:feistel})
 \[
     L_i = R_{i-1}, \qquad R_i = L_{i-1} \xor F(R_{i-1}, K_i).
 \]
 In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table), (ii)~XORs it with the 48-bit round key, (iii)~passes the result through eight \term[S-box]{S-boxes} that substitute and contract it back to 32 bits, and (iv)~applies a permutation P.
 \end{definition}
+
+\begin{remark}[Why Feistel networks are convenient]
+Decryption uses the \emph{same} circuit with the round keys in reverse order: from $L_i, R_i$ one recovers $R_{i-1} = L_i$ and $L_{i-1} = R_i \xor F(L_i, K_i)$. So $F$ does not need to be invertible. The details of the round are beyond the scope of the course: the point is that repeating simple operations (XOR, permutation, expansion, substitution) 16 times scrambles the plaintext thoroughly, and we trust the public analysis of the design rather than its secrecy.
+\end{remark}
 
 \begin{figure}[H]
 \centering
@@ -378,14 +405,14 @@ In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table)
     \node[dot] (j) at (11,-1.7) {};
     \node[op] (E) at (9.0,-1.7) {expansion E};
     \node[xor] (xk) at (6.9,-1.7) {};
-    \node[op] (S) at (4.9,-1.7) {S-boxes};
-    \node[op] (P) at (2.4,-1.7) {permutation P};
+    \node[op] (S) at (5.1,-1.7) {S-boxes};
+    \node[op] (P) at (2.35,-1.7) {permutation P};
     \node[xor] (x) at (0,-1.7) {};
     \begin{scope}[on background layer]
         \node[panel, fit=(E)(P), inner ysep=10pt] (F) {};
     \end{scope}
     \node[heading, anchor=south west] at (F.north west) {round function $F$};
-    \draw[flow] (R) -- (j) -- node[note, above] {32} (E);
+    \draw[flow] (R) -- (j) -- node[note, above, pos=0.3] {32} (E);
     \draw[flow] (E) -- node[note, above] {48} (xk);
     \draw[flow] (K) -- node[note, right, pos=0.3] {48} (xk);
     \draw[flow] (xk) -- node[note, above] {48} (S);
@@ -401,10 +428,6 @@ In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table)
 \caption{One Feistel round of DES (numbers are widths in bits). The right half goes through unchanged and becomes the new left half; the left half is XORed with $F(R_{i-1}, K_i)$ and becomes the new right half. Inside $F$, data flows from right to left.}
 \label{fig:feistel}
 \end{figure}
-
-\begin{remark}[Why Feistel networks are convenient]
-Decryption uses the \emph{same} circuit with the round keys in reverse order: from $L_i, R_i$ one recovers $R_{i-1} = L_i$ and $L_{i-1} = R_i \xor F(L_i, K_i)$. So $F$ does not need to be invertible. The details of the round are beyond the scope of the course: the point is that repeating simple operations (XOR, permutation, expansion, substitution) 16 times scrambles the plaintext thoroughly, and we trust the public analysis of the design rather than its secrecy.
-\end{remark}
 
 \subsubsection{DES replacements}
 \begin{itemize}
@@ -770,7 +793,7 @@ CTR & yes & yes & same bit flips in $P_i$ only & unique nonce & no & High speed,
 \label{ex:image-demo}
 The course material includes a Python demo that encrypts the same image with AES in different modes, using standard libraries:
 \begin{itemize}
-    \item with \textbf{ECB}\index{ECB!weakness} the output is scrambled, but the borders and shapes of the image are still recognisable, because every block of identical pixels encrypts to the same ciphertext (the palette changes but stays consistent: if blue always becomes orange, the drawing survives);
+    \item with \textbf{ECB}\index{ECB!weakness} the output is scrambled, but the borders and shapes of the image are still recognisable (\cref{fig:ecb-image}), because every block of identical pixels encrypts to the same ciphertext (the palette changes but stays consistent: if blue always becomes orange, the drawing survives);
     \item with \textbf{CBC} and \textbf{CTR} the output is pure noise: the same plaintext block encrypts differently depending on its position.
 \end{itemize}
 The attacker does not need the details of the image: the fact that equal inputs give equal outputs is enough to leak information.

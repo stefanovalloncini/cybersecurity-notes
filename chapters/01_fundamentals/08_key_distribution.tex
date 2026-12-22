@@ -49,6 +49,16 @@ Master keys still have to be distributed somehow, but the scale of the problem d
 
 \paragraph{Where a KDC fits.} A typical example is a company network: when your laptop is enrolled, it receives a master key that is also installed on the company's KDC, physically and out of band, and both are trusted by everybody inside. A KDC cannot work on the open web, because your browser and an arbitrary server share no trusted third party with which both already have a key. The web still uses session keys (every time you reopen the browser and reconnect to a site, a new one is agreed), but it agrees on them with the public-key methods below.
 
+\paragraph{The protocol, step by step} (\cref{fig:kdc}).
+\begin{enumerate}
+    \item $A$ asks the KDC for a session key to talk to $B$, and includes a \textbf{nonce} $N_1$: a fresh random value never used before (a timestamp, a counter, or a random number).
+    \item The KDC answers with two parts. The first is encrypted under $A$'s master key, so only $A$ can read it: the session key $K_s$, plus a copy of the request, so that $A$ can check that the request was not altered on its way to the KDC (e.g.\ $ID_B$ replaced by the attacker's identity), and $N_1$, so that $A$ knows the answer is fresh and not the replay of an old reply. The second part, encrypted under $B$'s master key, is meant for $B$; $A$ cannot read it and simply forwards it.
+    \item $A$ sends $B$ that second part, sometimes called a \emph{ticket}. $B$ learns $K_s$ and that it is meant for a conversation with $A$; since only the KDC knows $K_b$, the ticket must come from the KDC.
+    \item $B$ sends a nonce $N_2$ encrypted with the new session key.
+    \item $A$ replies with $f(N_2)$, a simple transformation such as $N_2 + 1$, encrypted with $K_s$.
+\end{enumerate}
+Steps 4 and 5 are an \emph{authentication} handshake: they convince $B$ that the party at the other end really holds $K_s$, and that step 3 is not an old message being replayed by somebody else. Echoing $N_2$ unchanged would not do, since anyone could resend the ciphertext of step 4 without decrypting it; applying $f$ forces $A$ to decrypt, transform, and re-encrypt.
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
@@ -62,7 +72,7 @@ Master keys still have to be distributed somehow, but the scale of the problem d
     % one shaded band per phase
     \begin{scope}[on background layer]
         \foreach \top/\bot/\what in {-0.6/-4.5/key distribution, -4.8/-7.15/authentication} {
-            \fill[themegray!7, rounded corners=3pt] (-1.2,\top) rectangle (14.7,\bot);
+            \fill[band] (-1.2,\top) rectangle (14.7,\bot);
             \node[note, anchor=east] at (14.6,{(\top+\bot)/2}) {\what};
         }
     \end{scope}
@@ -77,16 +87,6 @@ Master keys still have to be distributed somehow, but the scale of the problem d
 \caption{Key distribution with a KDC. $K_a$ and $K_b$ are the master keys of $A$ and $B$, $K_s$ the session key, $N_1$ and $N_2$ nonces. The ticket (violet) is built by the KDC and forwarded by $A$, who cannot read it.}
 \label{fig:kdc}
 \end{figure}
-
-\paragraph{The protocol, step by step} (\cref{fig:kdc}).
-\begin{enumerate}
-    \item $A$ asks the KDC for a session key to talk to $B$, and includes a \textbf{nonce} $N_1$: a fresh random value never used before (a timestamp, a counter, or a random number).
-    \item The KDC answers with two parts. The first is encrypted under $A$'s master key, so only $A$ can read it: the session key $K_s$, plus a copy of the request, so that $A$ can check that the request was not altered on its way to the KDC (e.g.\ $ID_B$ replaced by the attacker's identity), and $N_1$, so that $A$ knows the answer is fresh and not the replay of an old reply. The second part, encrypted under $B$'s master key, is meant for $B$; $A$ cannot read it and simply forwards it.
-    \item $A$ sends $B$ that second part, sometimes called a \emph{ticket}. $B$ learns $K_s$ and that it is meant for a conversation with $A$; since only the KDC knows $K_b$, the ticket must come from the KDC.
-    \item $B$ sends a nonce $N_2$ encrypted with the new session key.
-    \item $A$ replies with $f(N_2)$, a simple transformation such as $N_2 + 1$, encrypted with $K_s$.
-\end{enumerate}
-Steps 4 and 5 are an \emph{authentication} handshake: they convince $B$ that the party at the other end really holds $K_s$, and that step 3 is not an old message being replayed by somebody else. Echoing $N_2$ unchanged would not do, since anyone could resend the ciphertext of step 4 without decrypting it; applying $f$ forces $A$ to decrypt, transform, and re-encrypt.
 
 \begin{remark}[Common questions]
 \leavevmode
@@ -333,7 +333,7 @@ Diffie--Hellman as described resists eavesdropping, but not an active attacker w
     \node[party] (B) at (11,0)  {Bob};
     \begin{scope}[on background layer]
         \foreach \top/\bot/\what in {-0.6/-5.45/key exchange, -5.75/-7.75/every later\\message} {
-            \fill[themegray!7, rounded corners=3pt] (-1.3,\top) rectangle (14.2,\bot);
+            \fill[band] (-1.3,\top) rectangle (14.2,\bot);
             \node[note, anchor=east] at (14.1,{(\top+\bot)/2}) {\what};
         }
     \end{scope}

@@ -42,25 +42,25 @@ The dialogue has three exchanges of two messages each (\cref{fig:kerberos}); \cr
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt}]
+\begin{tikzpicture}
     \node[party] (C) at (0,0)  {Client $C$};
-    \node[party] (A) at (4.9,0)  {AS};
-    \node[party] (T) at (8.9,0)  {TGS};
+    \node[party] (A) at (5.3,0)  {AS};
+    \node[party] (T) at (9.2,0)  {TGS};
     \node[party] (V) at (12.6,0) {Server $V$};
     % one shaded band per exchange
     \begin{scope}[on background layer]
-        \foreach \top/\bot/\when in {-0.55/-2.25/once per logon, -2.95/-4.65/once per service type, -5.35/-7.05/once per session} {
-            \fill[themegray!7, rounded corners=3pt] (-1.1,\top) rectangle (15.8,\bot);
+        \foreach \top/\bot/\when in {-0.55/-2.45/once per logon, -2.8/-4.7/once per service type, -5.05/-6.95/once per session} {
+            \fill[band] (-1.1,\top) rectangle (15.8,\bot);
             \node[note, anchor=east] at (15.7,{(\top+\bot)/2}) {\when};
         }
     \end{scope}
-    \foreach \n in {C, A, T, V} \draw[lifeline] (\n.south) -- ++(0,-7.0);
-    \draw[msg] (0,-1.0) -- node[m] {(1) $ID_C \concat ID_{tgs} \concat TS_1$} (4.9,-1.0);
-    \draw[msg] (4.9,-2.0) -- node[m] {(2) $\Enc_{K_c}(K_{c,tgs}, \dots, \mathit{Ticket}_{tgs})$} (0,-2.0);
-    \draw[msg] (0,-3.4) -- node[m, pos=0.5] {(3) $ID_V \concat \mathit{Ticket}_{tgs} \concat \mathit{Authenticator}_C$} (8.9,-3.4);
-    \draw[msg] (8.9,-4.4) -- node[m, pos=0.5] {(4) $\Enc_{K_{c,tgs}}(K_{c,v}, \dots, \mathit{Ticket}_V)$} (0,-4.4);
-    \draw[msg] (0,-5.8) -- node[m, pos=0.5] {(5) $\mathit{Ticket}_V \concat \mathit{Authenticator}_C$} (12.6,-5.8);
-    \draw[msg] (12.6,-6.8) -- node[m, pos=0.5] {(6) $\Enc_{K_{c,v}}(TS_5 + 1)$} (0,-6.8);
+    \foreach \n in {C, A, T, V} \draw[lifeline] (\n.south) -- (\n |- 0,-6.95);
+    \draw[msg] (0,-1.2) -- node[msg lbl] {(1) $ID_C \concat ID_{tgs} \concat TS_1$} (5.3,-1.2);
+    \draw[msg] (5.3,-2.15) -- node[msg lbl] {(2) $\Enc_{K_c}(K_{c,tgs}, \dots, \mathit{Ticket}_{tgs})$} (0,-2.15);
+    \draw[msg] (0,-3.45) -- node[msg lbl] {(3) $ID_V \concat \mathit{Ticket}_{tgs} \concat \mathit{Authenticator}_C$} (9.2,-3.45);
+    \draw[msg] (9.2,-4.4) -- node[msg lbl] {(4) $\Enc_{K_{c,tgs}}(K_{c,v}, \dots, \mathit{Ticket}_V)$} (0,-4.4);
+    \draw[msg] (0,-5.7) -- node[msg lbl] {(5) $\mathit{Ticket}_V \concat \mathit{Authenticator}_C$} (12.6,-5.7);
+    \draw[msg] (12.6,-6.65) -- node[msg lbl] {(6) $\Enc_{K_{c,v}}(TS_5 + 1)$} (0,-6.65);
 \end{tikzpicture}
 \caption{The three Kerberos exchanges: with the AS (to get a ticket-granting ticket), with the TGS (to get a service ticket), and with the server (to obtain the service). The password is needed only to open message 2; every later request is backed by a ticket and an authenticator.}
 \label{fig:kerberos}

@@ -18,8 +18,8 @@ The first improvement over announcements and directories (\cref{tab:pk-distribut
     \node[party] (B) at (12.4,0) {$B$ (responder)};
     % one shaded band per request to the authority
     \begin{scope}[on background layer]
-        \fill[themegray!7, rounded corners=3pt] (-1.4,-0.55) rectangle (13.8,-2.4);
-        \fill[themegray!7, rounded corners=3pt] (-1.4,-3.65) rectangle (13.8,-5.5);
+        \fill[band] (-1.4,-0.55) rectangle (13.8,-2.4);
+        \fill[band] (-1.4,-3.65) rectangle (13.8,-5.5);
         \node[note] at (9.3,-1.5) {$A$ obtains $PU_b$};
         \node[note] at (3.1,-4.6) {$B$ obtains $PU_a$};
     \end{scope}
@@ -215,7 +215,7 @@ The first command prints the chain sent by the server, leaf first (usually leaf 
 
 What if a private key is (or may be) compromised? Stop using it, notify the CA as soon as possible, and register a new key. The certificate must then be \term[certificate revocation]{revoked}: the binding between key and subject is broken, either because the private key has been compromised or because the subject's identifying information has changed (name, URL, e-mail address). Since certificates have been handed out, they cannot be physically recalled; revocation can only add them to a list of revoked certificates that verifiers must consult. Expiration dates limit the damage of keys that are never revoked.
 
-The check can be done
+The check can be done (\cref{fig:revocation})
 \begin{itemize}
     \item \textbf{online}, by querying the CA's current information (OCSP), or
     \item \textbf{offline}, against a local copy of the revocation list, which may be out of date: a certificate revoked since the copy was made is still accepted.
@@ -224,6 +224,31 @@ The check can be done
 \paragraph{Certificate revocation lists (CRL).} The CA periodically builds, signs, and distributes a list of the serial numbers of revoked certificates (X.509 defines its format), and verifiers check the latest one.\acro{CRL}{Certificate Revocation List} Two problems: \emph{time granularity} (how often to publish: a certificate revoked just after a publication stays accepted until the next one) and \emph{size} (lists grow with every revocation). Remedies: split the CRL into groups (partitioned CRLs), or publish a complete \emph{base CRL} and then only the differences (\emph{delta CRLs}).\index{CRL!delta|idxmain}
 
 \paragraph{Online Certificate Status Protocol (OCSP).} RFC 6960 (which obsoletes RFC 2560): the client asks a responder about one certificate and gets a signed answer: \emph{good}, \emph{revoked} (with time and reason), or \emph{unknown}.\acro{OCSP}{Online Certificate Status Protocol} The answer is signed by the CA or by a responder the CA has delegated; that responder's own certificate is not itself checked through OCSP, which would loop forever. OCSP is fresher than a CRL, but every check is a network request that slows down the connection and tells the responder which sites the user is visiting. With \emph{OCSP stapling}\index{OCSP!stapling|idxmain} (beyond the slides) the server itself fetches a recent signed answer and attaches it to the TLS handshake.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[who/.style={host=#1, minimum width=15mm}, who/.default=blue]
+    % three panels with the same layout: the CA on top, the browser and the server below
+    \foreach \i/\title/\ca/\sent/\remark in {
+        0/{(a) CRL}/CA/{certificate}/{the copy may be\\out of date},
+        1/{(b) OCSP}/{OCSP responder}/{certificate}/{the responder learns\\which sites the user visits},
+        2/{(c) OCSP stapling}/{OCSP responder}/{certificate\\and answer}/{the browser asks\\nobody}} {
+        \begin{scope}[shift={(\i*5.4,0)}]
+            \node[heading] at (0,0.8) {\title};
+            \node[who=green] (c\i) at (0,0) {\ca};
+            \node[who] (b\i) at (-1.7,-2.8) {browser};
+            \node[who] (s\i) at (1.7,-2.8) {server};
+            \draw[flow] (s\i) -- node[lbl, above=4pt] {\sent} (b\i);
+            \node[note, anchor=north] at (0,-3.25) {\remark};
+        \end{scope}
+    }
+    \draw[flow] (c0) -- node[lbl, left=10pt] {signed list,\\periodically} (b0);
+    \draw[flow, <->] (c1) -- node[lbl, left=10pt] {status of this\\certificate} (b1);
+    \draw[flow, <->] (c2) -- node[lbl, left=10pt] {signed answer} (s2);
+\end{tikzpicture}
+\caption{Three ways to learn that a certificate has been revoked. With a CRL the browser checks its own copy of the list; with OCSP it asks about each certificate it meets; with stapling the server asks and delivers the signed answer together with the certificate.}
+\label{fig:revocation}
+\end{figure}
 
 \paragraph{Revocation in practice.} Revocation is weak: when a check fails or times out, browsers usually accept the certificate anyway (\emph{soft fail}),\index{soft fail|idxmain} since otherwise any network glitch would break websites, and an attacker able to intercept traffic can also block the check. Chrome has not made online checks by default since 2012. The state of practice, beyond the slides:
 \begin{itemize}

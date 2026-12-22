@@ -85,7 +85,7 @@ An append-only list of records, called \emph{blocks},\index{block|idxmain} linke
         \begin{scope}[on background layer]
             \node[zone, fit=(\b-prev)(\b-t1)(\b-t4), inner xsep=11pt, inner ysep=6pt] (\b-box) {};
         \end{scope}
-        \node[heading, anchor=south, text height=1.6ex, text depth=.5ex] at (\b-box.north) {\title};
+        \node[heading, anchor=south] at (\b-box.north) {\title};
     }
     \draw[ptr] (b-prev.west) -- ++(-0.85,0) |- (a-hdr);
     \draw[ptr] (c-prev.west) -- ++(-0.85,0) |- (b-hdr);
@@ -206,12 +206,12 @@ A useful analogy is a banknote's life. The European Central Bank prints it, a ba
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[amt/.style={data=#1, font=\footnotesize, minimum width=36mm}, amt/.default=plain]
-    \node[amt=muted] (i1) at (0,0.55)  {earlier payment to me\\0.5 BTC};
-    \node[amt=muted] (i2) at (0,-0.75) {earlier payment to me\\0.7 BTC};
+    \node[amt=muted] (i1) at (0,0.5)  {earlier payment to me\\0.5 BTC};
+    \node[amt=muted] (i2) at (0,-0.7) {earlier payment to me\\0.7 BTC};
     \node[op, minimum width=26mm, minimum height=22mm] (tx) at (4.5,-0.1) {transaction\\(signed by me)};
-    \node[amt=green, anchor=west, minimum width=42mm] (o1) at (7.6,0.55)  {1 BTC to you};
-    \node[amt, anchor=west, minimum width=42mm] (o2) at (7.6,-0.2) {0.15 BTC to me (change)};
-    \node[amt=orange, anchor=west, minimum width=42mm] (o3) at (7.6,-1.05) {0.05 BTC unclaimed};
+    \node[amt=green, anchor=west, minimum width=42mm] (o1) at (7.6,0.7)  {1 BTC to you};
+    \node[amt, anchor=west, minimum width=42mm] (o2) at (7.6,-0.1) {0.15 BTC to me (change)};
+    \node[amt=orange, anchor=west, minimum width=42mm] (o3) at (7.6,-0.9) {0.05 BTC unclaimed};
     \foreach \i in {i1, i2} \draw[flow] (\i.east) -- (\i.east -| tx.west);
     \foreach \o in {o1, o2} \draw[flow] (\o.west -| tx.east) -- (\o.west);
     \draw[flow weak] (o3.west -| tx.east) -- (o3.west);
@@ -320,8 +320,37 @@ A \textbf{decentralised autonomous organisation} (DAO)\acro{DAO}{Decentralised A
 \end{example}
 
 \begin{remark}
-The vulnerability is now called \emph{reentrancy},\index{reentrancy|idxmain} and the standard defence is the \emph{checks--effects--interactions}\index{checks--effects--interactions|idxmain} order: verify the conditions, update the contract's own state (set the balance to zero), and only then interact with external contracts (send the money). The fork also showed that \enquote{code is law} and immutability give way when the stakes are high enough, which is itself a trust issue.
+The vulnerability is now called \emph{reentrancy}\index{reentrancy|idxmain} (\cref{fig:reentrancy}), and the standard defence is the \emph{checks--effects--interactions}\index{checks--effects--interactions|idxmain} order: verify the conditions, update the contract's own state (set the balance to zero), and only then interact with external contracts (send the money). The fork also showed that \enquote{code is law} and immutability give way when the stakes are high enough, which is itself a trust issue.
 \end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[act/.style={data=#1, font=\footnotesize}, act/.default=plain]
+    \foreach \p/\x/\title in {v/0/{(a) The DAO: pays, then updates}, s/8.6/{(b) Updates, then pays}} {
+        \node[heading] at (\x+2.5,0.95) {\title};
+        \node[party=red] (\p x) at (\x,0) {attacker};
+        \node[party] (\p d) at (\x+5,0) {contract};
+        \foreach \n in {x, d} \draw[lifeline] (\p\n.south) -- (\p\n |- 0,-5.0);
+    }
+    % (a) the balance is still full when the second call arrives
+    \draw[flow bad] (0,-1.1) -- node[lbl, above] {\texttt{splitDAO()}} (5,-1.1);
+    \draw[msg] (5,-1.8) -- node[lbl, above] {Ether} (0,-1.8);
+    \draw[flow bad] (0,-2.5) -- node[lbl, above] {\texttt{splitDAO()} again} (5,-2.5);
+    \draw[msg] (5,-3.2) -- node[lbl, above] {Ether, a second time} (0,-3.2);
+    \node[lbl] at (2.5,-3.75) {$\vdots$};
+    \node[act=red] at (5,-4.5) {balance $\leftarrow 0$, too late};
+    % (b) the balance is already zero
+    \begin{scope}[xshift=8.6cm]
+        \draw[flow bad] (0,-1.1) -- node[lbl, above] {\texttt{splitDAO()}} (5,-1.1);
+        \node[act=green] at (5,-1.75) {balance $\leftarrow 0$};
+        \draw[msg] (5,-2.75) -- node[lbl, above] {Ether} (0,-2.75);
+        \draw[flow bad] (0,-3.6) -- node[lbl, above] {\texttt{splitDAO()} again} (5,-3.6);
+        \node[act=green] at (5,-4.5) {balance is $0$: refused};
+    \end{scope}
+\end{tikzpicture}
+\caption{Reentrancy. The attacker's contract calls the split function again as soon as it receives the Ether. In (a) the balance has not been updated yet, so every call is paid; in (b), the checks--effects--interactions order, the balance is zero before the payment leaves, and the second call finds nothing.}
+\label{fig:reentrancy}
+\end{figure}
 
 \paragraph{NFTs.} A non-fungible token is a non-interchangeable unit of data on a blockchain, mostly used to represent a (physical or digital) item and to claim a public certificate of authenticity or ownership, created and transferred by transactions.\acro{NFT}{Non-Fungible Token} The legal rights it conveys can be unclear. NFT trading exceeded \$17 billion in 2021, from \$82 million in 2020.
 
@@ -386,28 +415,26 @@ Permissionless & Tokenised & Bitcoin, Ethereum & Ripple, Stellar & \emph{applica
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
-        act/.style={data=#1, font=\footnotesize}, act/.default=plain,
-        party/.append style={text height=1.6ex, text depth=.5ex}]
+\begin{tikzpicture}[act/.style={data=#1, font=\footnotesize}, act/.default=plain]
     \node[party] (C) at (0,0)    {Client};
     \node[party] (E) at (4.3,0)  {Endorsing peers};
     \node[party] (O) at (8.6,0)  {Orderer};
     \node[party] (P) at (12.7,0) {All peers};
     \begin{scope}[on background layer]
         \foreach \top/\bot/\what in {-0.5/-2.85/execute, -3.1/-4.6/order, -4.85/-7.15/validate} {
-            \fill[themegray!7, rounded corners=3pt] (-1.3,\top) rectangle (14.75,\bot);
+            \fill[band] (-1.3,\top) rectangle (14.75,\bot);
             \node[note, anchor=north west] at (-1.25,\top-0.05) {\what};
         }
     \end{scope}
     \foreach \n in {C, E, O, P} \draw[lifeline] (\n.south) -- ++(0,-6.9);
-    \draw[msg] (0,-1.0) -- node[m] {(1) proposal} (4.3,-1.0);
+    \draw[msg] (0,-1.0) -- node[msg lbl] {(1) proposal} (4.3,-1.0);
     \node[act] at (4.3,-1.65) {(2) simulates, without\\updating the ledger};
-    \draw[msg] (4.3,-2.55) -- node[m, pos=0.55] {(3) signed result} (0,-2.55);
-    \draw[msg] (0,-3.6) -- node[m, pos=0.3] {(4) endorsed transaction} (8.6,-3.6);
+    \draw[msg] (4.3,-2.55) -- node[msg lbl, pos=0.7] {(3) signed result} (0,-2.55);
+    \draw[msg] (0,-3.6) -- node[msg lbl, pos=0.25] {(4) endorsed transaction} (8.6,-3.6);
     \node[act] at (8.6,-4.15) {(5) orders, builds a block};
-    \draw[msg] (8.6,-5.35) -- node[m] {(6) block} (12.7,-5.35);
+    \draw[msg] (8.6,-5.35) -- node[msg lbl] {(6) block} (12.7,-5.35);
     \node[act=green] at (12.7,-6.0) {checks endorsements\\and read data; commits};
-    \draw[flow weak] (12.7,-6.85) -- node[m, pos=0.75] {(7) outcome} (0,-6.85);
+    \draw[flow weak] (12.7,-6.85) -- node[msg lbl, pos=0.75] {(7) outcome} (0,-6.85);
 \end{tikzpicture}
 \caption{The transaction flow of Hyperledger Fabric. The endorsing peers execute the transaction without changing the ledger, the orderer only puts transactions in order, and every peer validates the block before committing it.}
 \label{fig:bc-fabric-flow}

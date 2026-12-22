@@ -18,6 +18,10 @@ Every public-key cryptosystem starts from such a function: anyone can compute it
     \item \textbf{Authenticity (digital signature)}.\index{digital signature|idxmain} Alice transforms the message with \emph{her own private key}. Anyone can undo it with Alice's public key, so nothing is secret, but a successful check proves that the message was produced by whoever holds Alice's private key. Here we speak of \textbf{signing} and \textbf{verifying} instead of encrypting and decrypting.
 \end{itemize}
 
+\begin{remark}[Why MACs are not signatures]
+Could symmetric keys give the same guarantee? They cannot. With an HMAC\index{HMAC} (\cref{sec:base-mechanisms}) the receiver knows that the tag was computed by someone holding the shared key, but \emph{both} Alice and Bob hold it: Bob cannot prove to a third party that Alice wrote the message, since he could have computed the tag himself. A digital signature can only be produced by the single holder of the private key, so it also gives \textbf{non-repudiation}.\index{non-repudiation} This is why digital signatures (e.g.\ those used to sign documents) are always built on asymmetric cryptography.
+\end{remark}
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -48,10 +52,6 @@ Every public-key cryptosystem starts from such a function: anyone can compute it
 \caption{The two uses of a key pair. A public key (grey) can be used by anyone, a private key (orange) only by its owner. Encrypting with the receiver's public key gives confidentiality; signing with the sender's private key gives authenticity.}
 \label{fig:pk-uses}
 \end{figure}
-
-\begin{remark}[Why MACs are not signatures]
-Could symmetric keys give the same guarantee? They cannot. With an HMAC\index{HMAC} (\cref{sec:base-mechanisms}) the receiver knows that the tag was computed by someone holding the shared key, but \emph{both} Alice and Bob hold it: Bob cannot prove to a third party that Alice wrote the message, since he could have computed the tag himself. A digital signature can only be produced by the single holder of the private key, so it also gives \textbf{non-repudiation}.\index{non-repudiation} This is why digital signatures (e.g.\ those used to sign documents) are always built on asymmetric cryptography.
-\end{remark}
 
 \begin{remark}[Signing is not literally \enquote{encrypting with the private key}]
 For RSA the sign operation happens to be the same modular exponentiation as decryption, which is why signing is often described as \enquote{encrypting with the private key}. That is a useful intuition but not a general definition: real schemes sign a \emph{hash} of the message with dedicated padding (e.g.\ RSA-PSS), and schemes such as ECDSA have no encryption counterpart at all. Think of $\Sign$/$\Vrfy$ as their own pair of operations.
@@ -320,11 +320,9 @@ which Euclid's algorithm computes instantly even for 2048-bit numbers, and then 
     \draw[flow] (k.south) -- ++(0,-0.7) -| (aes.north);
     \draw[flow] (k2.south) -- ++(0,-0.7) -| (aesd.north);
     \begin{scope}[on background layer]
-        \node[zone, fit=(k)(m)(aes)(pu)] (za) {};
-        \node[zone, fit=(k2)(m2)(aesd)(pr)] (zb) {};
+        \node[zone, fit=(k)(m)(aes)(pu), label={[heading]above:Alice}] {};
+        \node[zone, fit=(k2)(m2)(aesd)(pr), label={[heading]above:Bob}] {};
     \end{scope}
-    \node[heading, anchor=north west] at (za.north west) {Alice};
-    \node[heading, anchor=north east] at (zb.north east) {Bob};
 \end{tikzpicture}
 \caption{Hybrid encryption. The slow public-key operation is applied only to the short random key $k$; the message, of any length, is encrypted with the fast symmetric cipher under $k$.}
 \label{fig:hybrid}

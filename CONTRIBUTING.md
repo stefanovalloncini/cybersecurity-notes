@@ -39,6 +39,7 @@ main.tex            document root: front matter, the four parts, back matter
 chapters/           one file per module, plus a subfolder per module with one file per topic
 config/             title, subtitle, author and academic year; the switch that hides solutions
 frontmatter/        copyright page, reading guide
+figures/            image files; the drawn figures are TikZ code in the chapters
 styles/             LaTeX packages: layout, boxes, code, navigation and index, TikZ styles, cover and openers
 styles/rule30/      the Rule 30 pattern of the cover and the part pages, written by scripts/gen_rule30.py
 styles/lang/        the fixed labels of each language

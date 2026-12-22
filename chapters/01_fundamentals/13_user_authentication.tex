@@ -58,11 +58,35 @@ The KDC protocol (\cref{fig:kdc}) uses nonces; the public-key authority (\cref{f
 \begin{itemize}
     \item \term[impersonation]{Impersonation}: one entity pretends to be another.
     \item \term[interleaving attack]{Interleaving}: the adversary combines information from previous or parallel runs of the protocol, possibly started by the adversary itself.
-    \item \term[reflection attack]{Reflection}: an interleaving attack that sends information from an ongoing run back to its originator (e.g.\ answering $A$'s challenge by opening a parallel session in which $A$ is asked the same challenge).
+    \item \term[reflection attack]{Reflection}: an interleaving attack that sends information from an ongoing run back to its originator (e.g.\ answering $A$'s challenge by opening a parallel session in which $A$ is asked the same challenge; \cref{fig:reflection}).
     \item \term[forced-delay attack]{Forced delay}: the adversary intercepts a message (typically with a sequence number) and relays it later. It is not a replay, since the message is delivered only once.
     \item \term[chosen-text attack]{Chosen-text attack}: against challenge/response, the adversary chooses challenges strategically to extract information about the claimant's long-term key.
 \end{itemize}
+
 Authentication protocols are either \emph{passive} (the same password every time) or \emph{active}: one-time passwords, challenge/response, zero-knowledge proofs.\index{zero-knowledge proof} With a password you only prove that you \emph{know} something; with an active protocol you must also \emph{do} something: encrypt a challenge, compute the answer to an equation (zero knowledge), or fetch a code from your phone and type it in.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[act/.style={data=#1, font=\footnotesize}, act/.default=plain]
+    \node[party] (A) at (0,0) {$A$};
+    \node[party=red] (X) at (8.4,0) {$X$, posing as $B$};
+    % the second run is nested in the first
+    \begin{scope}[on background layer]
+        \fill[band] (-2.2,-0.55) rectangle (12.6,-5.35);
+        \fill[band, themegray!18] (-1.9,-1.75) rectangle (12.3,-3.55);
+        \node[note, anchor=east] at (12.5,-1.15) {first run, opened by $A$};
+        \node[note, anchor=east] at (12.2,-2.65) {second run,\\opened by $X$};
+    \end{scope}
+    \foreach \n in {A, X} \draw[lifeline] (\n.south) -- (\n |- 0,-5.35);
+    \draw[msg] (0,-1.3) -- node[lbl, above] {(1) challenge $N$} (8.4,-1.3);
+    \draw[flow bad] (8.4,-2.4) -- node[lbl, above] {(2) challenge $N$} (0,-2.4);
+    \draw[msg] (0,-3.2) -- node[lbl, above] {(3) $\Enc_K(N)$} (8.4,-3.2);
+    \draw[flow bad] (8.4,-4.2) -- node[lbl, above] {(4) $\Enc_K(N)$} (0,-4.2);
+    \node[act=red] at (0,-4.85) {accepts $X$ as $B$};
+\end{tikzpicture}
+\caption{A reflection attack on a challenge/response protocol with a key $K$ shared by $A$ and $B$. $X$ does not know $K$: it sends $A$'s own challenge back in a second run, and $A$ computes the answer that the first run is waiting for.}
+\label{fig:reflection}
+\end{figure}
 
 \subsection{Passwords}
 
@@ -148,7 +172,7 @@ Beyond the slides: NIST also recommends a \emph{pepper},\index{pepper|idxmain} a
     \draw[flow] (rs2.north) |- (H2.east);
     \draw[flow] (H2) -- node[lbl, left] {$H(s, p')$} (cmp);
     \draw[flow] (rh2) -- (cmp);
-    \draw[flow] (cmp.east) -- ++(0.55,0) node[lbl, right] {yes: log in};
+    \draw[flow] (cmp.west) -- ++(-0.55,0) node[lbl, left] {yes: log in};
     \node[note] at (10.4,-4.3) {the same row, read back};
 \end{tikzpicture}
 \caption{Salted password storage. The password itself is never stored: the table keeps the salt, in clear, and the slow hash of salt and password. At login the service repeats the computation with the stored salt and compares the result with the stored hash.}
@@ -205,31 +229,29 @@ The root problem of passwords is that they are \emph{shared secrets}. Passwordle
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
-        act/.style={data=#1, font=\footnotesize}, act/.default=plain,
-        party/.append style={text height=1.6ex, text depth=.5ex}]
+\begin{tikzpicture}[act/.style={data=#1, font=\footnotesize}, act/.default=plain]
     \node[party] (U) at (0,0)    {Authenticator};
     \node[party] (C) at (5.4,0)  {Client (browser)};
     \node[party] (R) at (11.4,0) {Relying party};
     \begin{scope}[on background layer]
-        \foreach \top/\bot/\what in {-0.45/-4.2/{registration:\\once per site}, -4.45/-8.2/{authentication:\\every login}} {
-            \fill[themegray!7, rounded corners=3pt] (-1.9,\top) rectangle (14.7,\bot);
-            \node[note, anchor=east] at (14.6,{(\top+\bot)/2}) {\what};
+        \foreach \top/\bot/\what in {-0.55/-4.55/{registration:\\once per site}, -4.8/-8.8/{authentication:\\every login}} {
+            \fill[band] (-2.3,\top) rectangle (14.4,\bot);
+            \node[note, anchor=east] at (14.3,{(\top+\bot)/2}) {\what};
         }
     \end{scope}
-    \foreach \n in {U, C, R} \draw[lifeline] (\n.south) -- ++(0,-7.9);
+    \foreach \n in {U, C, R} \draw[lifeline] (\n.south) -- (\n |- 0,-8.8);
     % registration
-    \draw[msg] (11.4,-1.0) -- node[m] {challenge, \texttt{rpID}, user handle, options} (5.4,-1.0);
-    \draw[msg] (5.4,-1.65) -- node[m] {if the origin matches \texttt{rpID}} (0,-1.65);
-    \node[act=orange] at (0,-2.4) {user presence;\\new key pair for \texttt{rpID}};
-    \draw[msg] (0,-3.2) -- node[m, pos=0.55] {public key and credential ID, signed with the attestation key} (11.4,-3.2);
-    \node[act=green] at (11.4,-3.75) {verifies; stores user ID,\\credential ID, public key};
+    \draw[msg] (11.4,-1.15) -- node[msg lbl] {challenge, \texttt{rpID}, user handle, options} (5.4,-1.15);
+    \draw[msg] (5.4,-1.8) -- node[msg lbl] {if the origin matches \texttt{rpID}} (0,-1.8);
+    \node[act=orange] at (0,-2.5) {user presence;\\new key pair for \texttt{rpID}};
+    \draw[msg] (0,-3.35) -- node[msg lbl, pos=0.55] {public key and credential ID, signed with the attestation key} (11.4,-3.35);
+    \node[act=green] at (11.4,-3.98) {verifies; stores user ID,\\credential ID, public key};
     % authentication
-    \draw[msg] (11.4,-5.0) -- node[m] {fresh challenge} (5.4,-5.0);
-    \draw[msg] (5.4,-5.65) -- node[m] {challenge and origin} (0,-5.65);
-    \node[act=orange] at (0,-6.4) {credential for \texttt{rpID}?\\user presence or verification};
-    \draw[msg] (0,-7.2) -- node[m, pos=0.58] {signature on challenge and origin data, with the private key} (11.4,-7.2);
-    \node[act=green] at (11.4,-7.75) {verifies with the\\stored public key};
+    \draw[msg] (11.4,-5.4) -- node[msg lbl] {fresh challenge} (5.4,-5.4);
+    \draw[msg] (5.4,-6.05) -- node[msg lbl] {challenge and origin} (0,-6.05);
+    \node[act=orange] at (0,-6.75) {credential for \texttt{rpID}?\\user presence or verification};
+    \draw[msg] (0,-7.6) -- node[msg lbl, pos=0.58] {signature on challenge and origin data, with the private key} (11.4,-7.6);
+    \node[act=green] at (11.4,-8.23) {verifies with the\\stored public key};
 \end{tikzpicture}
 \caption{FIDO2 registration and authentication. The private key is created inside the authenticator and never leaves it; the relying party stores only the public key. Since the client reports the real origin, a credential is used only for the site it was created for.}
 \label{fig:auth-fido2}
@@ -329,39 +351,38 @@ Beforehand, the client must have registered with Google (on Google's developer p
     \item The client calls the Gmail API with the access token. It never learns your password, and it can do only what you allowed.
 \end{enumerate}
 
+\begin{remark}[Why the authorisation code?]
+Why does step 3 hand out a code instead of the access token itself, since the client already proves who it is with its secret? One answer is that the code ties the token to \emph{this} user's consent and \emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \emph{front channel}),\index{OAuth!front channel|idxmain} where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \emph{back channel}),\index{OAuth!back channel|idxmain} and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \emph{PKCE} (RFC 7636)\acro{PKCE}{Proof Key for Code Exchange} instead: the client sends a hash of a random value in step 1 and reveals the value in step 4. Current best practice (RFC 9700) asks every client to use it. The request of step 1 also carries a random \texttt{state} value, which the client checks when the browser comes back, so that an attacker cannot make it accept a redirect it never started.
+\end{remark}
+
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
-        bn/.style={note, fill=themegray!7}, party/.append style={text height=1.6ex, text depth=.5ex}]
+\begin{tikzpicture}[bn/.style={note, fill=themegray!7}]
     \node[party] (B) at (0,0)    {You (browser)};
-    \node[party] (C) at (4.3,0)  {Client};
-    \node[party] (A) at (9.1,0)  {Authorisation server};
+    \node[party] (C) at (4.1,0)  {Client};
+    \node[party] (A) at (9.2,0)  {Authorisation server};
     \node[party] (R) at (13.1,0) {Resource server};
     \begin{scope}[on background layer]
         \foreach \top/\bot in {-0.55/-4.1, -4.4/-6.05, -6.35/-8.05}
-            \fill[themegray!7, rounded corners=3pt] (-1.35,\top) rectangle (14.6,\bot);
+            \fill[band] (-1.35,\top) rectangle (14.6,\bot);
     \end{scope}
     \foreach \n in {B, C, A, R} \draw[lifeline] (\n.south) -- ++(0,-7.8);
     \node[bn, anchor=east] at (12.9,-2.3) {front channel:\\through the browser};
     \node[bn, anchor=east] at (12.9,-5.2) {back channel:\\server to server};
     \node[bn, anchor=west] at (-1.2,-7.3) {the client uses the token};
-    \draw[msg] (4.3,-1.0) -- node[m] {(1) redirect} (0,-1.0);
-    \draw[msg] (0,-1.7) -- node[m] {client ID, redirect URI, scope, response type \texttt{code}} (9.1,-1.7);
-    \draw[msg, <->] (0,-2.4) -- node[m] {(2) login and consent} (9.1,-2.4);
-    \draw[msg] (9.1,-3.1) -- node[m] {(3) redirect to the redirect URI} (0,-3.1);
-    \draw[msg] (0,-3.8) -- node[m] {authorisation code} (4.3,-3.8);
-    \draw[msg] (4.3,-4.95) -- node[m] {(4) code, client ID, client secret} (9.1,-4.95);
-    \draw[msg] (9.1,-5.75) -- node[m] {(5) access token} (4.3,-5.75);
-    \draw[msg] (4.3,-6.95) -- node[m, pos=0.62] {(6) API request with the access token} (13.1,-6.95);
-    \draw[flow weak] (13.1,-7.75) -- node[m, pos=0.38] {your contacts} (4.3,-7.75);
+    \draw[msg] (4.1,-1.15) -- node[msg lbl] {(1) redirect} (0,-1.15);
+    \draw[msg] (0,-1.8) -- node[msg lbl] {client ID, redirect URI, scope, response type \texttt{code}} (9.2,-1.8);
+    \draw[msg, <->] (0,-2.45) -- node[msg lbl] {(2) login and consent} (9.2,-2.45);
+    \draw[msg] (9.2,-3.1) -- node[msg lbl] {(3) redirect to the redirect URI} (0,-3.1);
+    \draw[msg] (0,-3.8) -- node[msg lbl] {authorisation code} (4.1,-3.8);
+    \draw[msg] (4.1,-4.95) -- node[msg lbl] {(4) code, client ID, client secret} (9.2,-4.95);
+    \draw[msg] (9.2,-5.75) -- node[msg lbl] {(5) access token} (4.1,-5.75);
+    \draw[msg] (4.1,-6.95) -- node[msg lbl, pos=0.62] {(6) API request with the access token} (13.1,-6.95);
+    \draw[flow weak] (13.1,-7.75) -- node[msg lbl, pos=0.38] {your contacts} (4.1,-7.75);
 \end{tikzpicture}
 \caption{The OAuth 2.0 authorisation-code flow. In the example the client is Terrible Pun of the Day, the authorisation server is Google's login and consent page, and the resource server is the Gmail API. Only the short-lived code passes through the browser; the access token travels directly between the two servers, and your password is seen by Google alone.}
 \label{fig:auth-oauth}
 \end{figure}
-
-\begin{remark}[Why the authorisation code?]
-Why does step 3 hand out a code instead of the access token itself, since the client already proves who it is with its secret? One answer is that the code ties the token to \emph{this} user's consent and \emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \emph{front channel}),\index{OAuth!front channel|idxmain} where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \emph{back channel}),\index{OAuth!back channel|idxmain} and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \emph{PKCE} (RFC 7636)\acro{PKCE}{Proof Key for Code Exchange} instead: the client sends a hash of a random value in step 1 and reveals the value in step 4. Current best practice (RFC 9700) asks every client to use it. The request of step 1 also carries a random \texttt{state} value, which the client checks when the browser comes back, so that an attacker cannot make it accept a redirect it never started.
-\end{remark}
 
 \paragraph{OpenID Connect: the ID token.} OAuth alone authorises; it does not tell the client who you are. With OIDC the client adds \texttt{openid} to the scope, and step 5 also returns an \term[OIDC!ID token]{ID token}: a JSON Web Token (header, claims, signature)\acro{JWT}{JSON Web Token} \emph{signed by the IdP}. It says, in effect, \enquote{this is user 123 of Google}, with the IdP's stable identifier for you, the issuer, the audience (the client ID), and an expiry. The client uses that identifier to create or find your account. Names will not do, since there are many Mario Rossi; the IdP's identifier is unique, and the IdP vouches for it with its signature. If the scope is only \texttt{openid}, the access token is not needed at all. The access token is meant for the resource server; the client must not treat it as proof of identity, which is the ID token's job. Every later login goes through the IdP again, unless a session is still cached. And signing in with Apple on a site where you registered with Google gives you a second, separate account, unless the site links them.
 

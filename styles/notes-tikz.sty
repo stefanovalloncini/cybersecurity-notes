@@ -25,6 +25,10 @@
 \newlength{\bitunit}  \setlength{\bitunit}{4.2mm}    % width of one bit in a header diagram
 \newlength{\bitrowht} \setlength{\bitrowht}{6.2mm}   % height of one 32-bit row
 
+\newcommand{\notes@align@center}{\hfil\vphantom{(}##\hfil\cr}
+\newcommand{\notes@align@left}{\vphantom{(}##\hfil\cr}
+\newcommand{\notes@align@right}{\hfil\vphantom{(}##\cr}
+
 \tikzset{
     >={Stealth[length=5.5pt, width=4.2pt]},
     % ---- colour roles ------------------------------------------------
@@ -53,23 +57,31 @@
     brace/.style       = {decorate, decoration={brace, amplitude=4pt}, line width=0.5pt, draw=themegray},
     brace mirror/.style = {decorate, decoration={brace, mirror, amplitude=4pt}, line width=0.5pt, draw=themegray},
     % ---- text ----------------------------------------------------------
-    lbl/.style         = {font=\footnotesize, inner sep=2pt, align=center},   % a label next to something
+    % even text: every line takes the height of a full line, whatever its letters, so that the
+    % texts of a row of nodes share one baseline ("Attack" next to "Planning"). The strut goes
+    % into the headers that TikZ uses for the lines of a node with align=... (defined above).
+    even text/.code    = {%
+        \let\tikz@align@center@header\notes@align@center
+        \let\tikz@align@left@header\notes@align@left
+        \let\tikz@align@right@header\notes@align@right
+        \tikzset{execute at begin node=\vphantom{(}}},
+    lbl/.style         = {even text, font=\footnotesize, inner sep=2pt, align=center},   % a label next to something
     lbl on/.style      = {lbl, fill=white, inner sep=1.5pt},                  % a label sitting on a line
-    note/.style        = {font=\scriptsize\itshape, text=themegray, inner sep=2pt, align=center},
-    heading/.style     = {font=\footnotesize\bfseries, inner sep=2pt},        % title of a panel
+    note/.style        = {even text, font=\scriptsize\itshape, text=themegray, inner sep=2pt, align=center},
+    heading/.style     = {even text, font=\footnotesize\bfseries, inner sep=2pt},        % title of a panel
     stepno/.style      = {circle, fill=themeblue!85!black, text=white, font=\scriptsize\bfseries,
                           inner sep=0pt, minimum size=4.2mm},                 % a numbered step
     % ---- boxes ---------------------------------------------------------
     % block: a component, a phase, a concept
-    block/.style       = {tone=#1, rectangle, rounded corners=2pt, line width=0.5pt, font=\small,
+    block/.style       = {tone=#1, even text, rectangle, rounded corners=2pt, line width=0.5pt, font=\small,
                           align=center, minimum height=7mm, inner xsep=6pt, inner ysep=3pt},
     block/.default     = blue,
     % data: a piece of data (sharp corners); op: an operation applied to data (rounded)
-    data/.style        = {tone=#1, rectangle, line width=0.5pt, font=\small, align=center,
-                          minimum width=10mm, minimum height=6mm, inner sep=2.5pt},
+    data/.style        = {tone=#1, even text, rectangle, line width=0.5pt, font=\small, align=center,
+                          minimum width=10mm, minimum height=6mm, inner xsep=4.5pt, inner ysep=3pt},
     data/.default      = plain,
-    op/.style          = {tone=#1, rectangle, rounded corners=2pt, line width=0.5pt, font=\small,
-                          align=center, minimum width=10mm, minimum height=6mm, inner sep=2.5pt},
+    op/.style          = {tone=#1, even text, rectangle, rounded corners=2pt, line width=0.5pt, font=\small,
+                          align=center, minimum width=10mm, minimum height=6mm, inner xsep=4.5pt, inner ysep=3pt},
     op/.default        = strong,
     xor/.style         = {circle, draw=black!75, line width=0.5pt, fill=white, inner sep=0pt, minimum size=4mm,
         path picture={\draw[line width=0.5pt, black!75]
@@ -84,9 +96,14 @@
     party/.style       = {block=#1, font=\small\bfseries, minimum width=18mm},
     party/.default     = blue,
     msg/.style         = {flow},
+    % band: the shaded area of one phase, \fill[band] (..) rectangle (..); msg lbl: the label above a
+    % message, on a band (or on white: msg lbl=white); it hides the lifelines it crosses, not the arrow
+    band/.style        = {fill=themegray!7, rounded corners=3pt},
+    msg lbl/.style     = {lbl, above, fill=#1, inner sep=1.5pt, outer sep=1.2pt},
+    msg lbl/.default   = themegray!7,
     % ---- packets and headers -----------------------------------------------
     % field: one cell of a packet; adjacent cells share their border
-    field/.style       = {tone=#1, draw=black!65, rectangle, line width=0.5pt, outer sep=0pt,
+    field/.style       = {tone=#1, even text, draw=black!65, rectangle, line width=0.5pt, outer sep=0pt,
                           font=\scriptsize, align=center, inner sep=1pt, minimum height=6mm},
     field/.default     = plain,
     % ---- networks ----------------------------------------------------------
@@ -94,13 +111,13 @@
     host/.default      = blue,
     switch/.style      = {block=#1, font=\footnotesize, minimum width=13mm, minimum height=6mm, inner xsep=4pt},
     switch/.default    = l2,
-    router/.style      = {tone=#1, circle, line width=0.5pt, font=\footnotesize, align=center,
+    router/.style      = {tone=#1, even text, circle, line width=0.5pt, font=\footnotesize, align=center,
                           inner sep=1pt, minimum size=8.5mm},
     router/.default    = l3,
     netcloud/.style    = {tone=#1, cloud, cloud puffs=11, cloud puff arc=120, aspect=2.2, line width=0.5pt,
                           font=\footnotesize, align=center, inner sep=0.5pt},
     netcloud/.default  = muted,
-    vertex/.style      = {tone=#1, circle, line width=0.5pt, font=\footnotesize\bfseries,
+    vertex/.style      = {tone=#1, even text, circle, line width=0.5pt, font=\footnotesize\bfseries,
                           inner sep=0pt, minimum size=5.5mm},                 % a node of a graph
     vertex/.default    = blue,
 }

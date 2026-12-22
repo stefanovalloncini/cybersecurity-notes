@@ -248,7 +248,24 @@ for name, mode in (("ecb", modes.ECB()), ("cbc", modes.CBC(iv)), ("ctr", modes.C
     print(name, len(set(ct[i:i + 16] for i in range(0, len(ct), 16))), "distinct blocks")
 \end{minted}
 
-\texttt{ecb.png} still shows the disc, \texttt{cbc.png} and \texttt{ctr.png} are uniform noise. The printed counts say why: the 4096 ciphertext blocks of ECB take only 32 distinct values (all white, all black, and the 30 ways in which the edge of the disc can cut a 16-pixel block), while in CBC and CTR all 4096 are different. In ECB equal 16-byte plaintext blocks give equal ciphertext blocks, so the outlines survive encryption, even though every individual block is perfectly encrypted. In CBC and CTR every block depends on the IV/nonce and on its position. To try a photograph, open it with \mintinline{python}{Image.open(...).convert("RGB")} and pad the bytes with zeros to a multiple of 16.
+\texttt{ecb.png} still shows the disc, \texttt{cbc.png} and \texttt{ctr.png} are uniform noise (\cref{fig:ecb-image}). The printed counts say why: the 4096 ciphertext blocks of ECB take only 32 distinct values (all white, all black, and the 30 ways in which the edge of the disc can cut a 16-pixel block), while in CBC and CTR all 4096 are different. In ECB equal 16-byte plaintext blocks give equal ciphertext blocks, so the outlines survive encryption, even though every individual block is perfectly encrypted. In CBC and CTR every block depends on the IV/nonce and on its position. To try a photograph, open it with \mintinline{python}{Image.open(...).convert("RGB")} and pad the bytes with zeros to a multiple of 16.
+
+\begin{figure}[H]
+\centering
+% figures/ecb-demo-*.png are the files written by one run of the script above
+\begin{tikzpicture}[pic/.style={draw=black!65, line width=0.5pt, inner sep=0.4pt}]
+    \foreach \file/\x/\title/\what in {
+        plain/0/{(a) \texttt{plain.png}}/{32 distinct blocks},
+        ecb/5.2/{(b) \texttt{ecb.png}}/{32 distinct blocks},
+        cbc/10.4/{(c) \texttt{cbc.png}}/{4096 distinct blocks}} {
+        \node[pic] (\file) at (\x,0) {\includegraphics[width=38mm]{ecb-demo-\file}};
+        \node[heading, above=2pt of \file] {\title};
+        \node[note, below=2pt of \file] {\what};
+    }
+\end{tikzpicture}
+\caption{Output of the script. In ECB each of the 32 plaintext blocks becomes one fixed ciphertext block, so the white square and the disc turn into two regular patterns with the outline between them; in CBC no block repeats.}
+\label{fig:ecb-image}
+\end{figure}
 
 \subsection{Bit flipping: confidentiality is not integrity}
 
