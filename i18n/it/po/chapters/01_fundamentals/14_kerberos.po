@@ -28,141 +28,141 @@ msgstr ""
 #: chapters/02_network/13_transport.tex
 #: chapters/03_computer_security/05_access_control.tex
 msgid "\\toprule"
-msgstr ""
+msgstr "\\toprule"
 
 #. type: table
 #: chapters/01_fundamentals/05_symmetric.tex
 #: chapters/01_fundamentals/14_kerberos.tex
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\small"
-msgstr ""
+msgstr "\\small"
 
 #. type: tabularx
 #: chapters/01_fundamentals/05_symmetric.tex
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "none"
-msgstr ""
+msgstr "assente"
 
 #.  Source: Romandini, 12_Kerberos slides; lecture of 21 Nov 2026, afternoon (about 25 minutes).
 #. type: section{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Kerberos"
-msgstr ""
+msgstr "Kerberos"
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Kerberos is an authentication service developed at MIT as part of Project Athena in the 1980s.\\index{Kerberos|idxmain}\\index{Project Athena} It assumes an open distributed environment: users at workstations want to access services on servers spread across the network, and a workstation \\emph{cannot be trusted} to identify its users correctly to network services. Kerberos is the KDC of \\cref{sec:key-distribution} turned into a complete system: it uses only symmetric cryptography, a trusted third party, and timestamps, exactly the fix that Denning and Sacco proposed for Needham--Schroeder.\\index{Needham--Schroeder protocol}\\index{Denning--Sacco attack}"
-msgstr ""
+msgstr "Kerberos è un servizio di autenticazione sviluppato al MIT nell'ambito di Project Athena negli anni 1980.\\index{Kerberos|idxmain}\\index{Project Athena} Presuppone un ambiente aperto e distribuito: dalle loro workstation gli utenti vogliono accedere a servizi su server sparsi nella rete, e \\emph{non ci si può fidare} che una workstation identifichi correttamente i propri utenti presso i servizi di rete. Kerberos è il KDC della \\cref{sec:key-distribution} trasformato in un sistema completo: usa solo crittografia simmetrica, una terza parte fidata e i timestamp, esattamente la correzione che Denning e Sacco proposero per Needham--Schroeder.\\index{protocollo di Needham--Schroeder}\\index{attacco di Denning--Sacco}"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Threats."
-msgstr ""
+msgstr "Minacce."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A user gains access to a workstation and pretends to be another user operating from it."
-msgstr ""
+msgstr "Un utente ottiene l'accesso a una workstation e si spaccia per un altro utente che opera da lì."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A user alters the network address of a workstation so that its requests appear to come from another one."
-msgstr ""
+msgstr "Un utente altera l'indirizzo di rete di una workstation in modo che le sue richieste sembrino provenire da un'altra."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A user eavesdrops on exchanges and replays them to gain access to a server or disrupt operations."
-msgstr ""
+msgstr "Un utente intercetta degli scambi e li invia di nuovo per ottenere l'accesso a un server o per disturbare le operazioni."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/14_kerberos.tex chapters/02_network/11_routing.tex
 msgid "Requirements."
-msgstr ""
+msgstr "Requisiti."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\textbf{Secure}: an eavesdropper cannot obtain what is needed to impersonate a user; Kerberos must not be the weak link."
-msgstr ""
+msgstr "\\textbf{Sicuro}: chi intercetta non può ottenere ciò che serve per spacciarsi per un utente; Kerberos non deve essere l'anello debole."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\textbf{Reliable}: every service that relies on Kerberos becomes unavailable when Kerberos is, so it must be highly available and backed up."
-msgstr ""
+msgstr "\\textbf{Affidabile}: quando Kerberos non è disponibile, non lo è nessuno dei servizi che si basano su di esso, quindi deve avere un'alta disponibilità e un sistema di riserva."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\textbf{Transparent}: apart from typing a password, users should not notice that authentication is taking place."
-msgstr ""
+msgstr "\\textbf{Trasparente}: a parte digitare una password, gli utenti non dovrebbero accorgersi che è in corso un'autenticazione."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\textbf{Scalable}: support large numbers of clients and servers."
-msgstr ""
+msgstr "\\textbf{Scalabile}: deve supportare un gran numero di client e di server."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The components"
-msgstr ""
+msgstr "I componenti"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The \\textbf{authentication server} (AS)\\acro[AS (Kerberos)]{AS}{Authentication Server} knows the passwords of all users (in practice, keys derived from them) in a central database, and shares a secret key with each server."
-msgstr ""
+msgstr "L'\\textbf{authentication server} (AS)\\acro[AS (Kerberos)]{AS}{Authentication Server} conosce le password di tutti gli utenti (in pratica, chiavi derivate dalle password), conservate in un database centrale, e condivide una chiave segreta con ogni server."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A \\term[Kerberos!ticket]{ticket} is created once the AS accepts a user as authentic. It contains the user's ID and network address and the server's ID, and it is encrypted with the key shared by the issuer and the server: the client carries it but can neither read nor modify it."
-msgstr ""
+msgstr "Un \\term[Kerberos!ticket]{ticket} viene creato una volta che l'AS ha riconosciuto un utente come autentico. Contiene l'ID e l'indirizzo di rete dell'utente e l'ID del server, ed è cifrato con la chiave condivisa tra chi lo emette e il server: il client lo trasporta, ma non può né leggerlo né modificarlo."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The \\textbf{ticket-granting server} (TGS)\\acro{TGS}{Ticket-Granting Server} issues tickets for specific services to users who have already authenticated to the AS. Each time the user needs a new service, the client presents its \\emph{ticket-granting ticket} (TGT)\\acro{TGT}{Ticket-Granting Ticket} to the TGS and receives a \\emph{service-granting ticket} for that service; it keeps each ticket and reuses it whenever it needs that service again."
-msgstr ""
+msgstr "Il \\textbf{ticket-granting server} (TGS)\\acro{TGS}{Ticket-Granting Server} emette ticket per servizi specifici agli utenti che si sono già autenticati presso l'AS. Ogni volta che l'utente ha bisogno di un nuovo servizio, il client presenta al TGS il proprio \\emph{ticket-granting ticket} (TGT)\\acro{TGT}{Ticket-Granting Ticket} e riceve un \\emph{service-granting ticket} per quel servizio; conserva ogni ticket e lo riusa quando quel servizio gli serve di nuovo."
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Together, the AS and the TGS form the KDC. Splitting them means that the password is used once per logon session (to obtain the TGT) instead of once per service, and never travels on the network."
-msgstr ""
+msgstr "Insieme, l'AS e il TGS formano il KDC. Grazie a questa separazione la password si usa una volta per sessione di login (per ottenere il TGT) invece che una volta per servizio, e non viaggia mai sulla rete."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Three design problems"
-msgstr ""
+msgstr "Tre problemi di progettazione"
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "that shaped the protocol:"
-msgstr ""
+msgstr "che hanno dato forma al protocollo:"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\emph{Ticket lifetime}: if the TGT lasts only minutes, the user is asked for the password over and over; if it lasts hours, an opponent has more time to replay a stolen ticket."
-msgstr ""
+msgstr "\\emph{Durata del ticket}: se il TGT dura solo pochi minuti, l'utente si vede chiedere di continuo la password; se dura ore, un avversario ha più tempo per il replay di un ticket rubato."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\emph{Proof of ownership}: a service (the TGS or an application server) must be able to check that whoever presents a ticket is the user it was issued to, not someone who copied it from the network."
-msgstr ""
+msgstr "\\emph{Prova di possesso}: un servizio (il TGS o un server applicativo) deve poter controllare che chi presenta un ticket sia l'utente a cui è stato emesso, e non qualcuno che l'ha copiato dalla rete."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\emph{Mutual authentication}: servers must also authenticate themselves to users, so that a fake server cannot collect requests."
-msgstr ""
+msgstr "\\emph{Mutua autenticazione}: anche i server devono autenticarsi presso gli utenti, in modo che un server falso non possa raccogliere richieste."
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The answers are a \\textbf{session key} inside each ticket, and an \\term[Kerberos!authenticator]{authenticator} that proves knowledge of it."
-msgstr ""
+msgstr "Le risposte sono una \\textbf{chiave di sessione} dentro ogni ticket e un \\term[Kerberos!autenticatore]{autenticatore} (authenticator) che dimostra di conoscerla."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The Kerberos version 4 dialogue"
-msgstr ""
+msgstr "Il dialogo di Kerberos versione 4"
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The dialogue has three exchanges of two messages each (\\cref{fig:kerberos}); \\cref{tab:kerberos} gives the full content of every message.\\index{Kerberos!version 4}"
-msgstr ""
+msgstr "Il dialogo si compone di tre scambi di due messaggi ciascuno (\\cref{fig:kerberos}); la \\cref{tab:kerberos} riporta il contenuto completo di ogni messaggio.\\index{Kerberos!versione 4}"
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/14_kerberos.tex
@@ -187,201 +187,219 @@ msgid ""
 "    \\draw[msg] (0,-5.7) -- node[msg lbl] {(5) $\\mathit{Ticket}_V \\concat \\mathit{Authenticator}_C$} (12.6,-5.7);\n"
 "    \\draw[msg] (12.6,-6.65) -- node[msg lbl] {(6) $\\Enc_{K_{c,v}}(TS_5 + 1)$} (0,-6.65);"
 msgstr ""
+"    \\node[party] (C) at (0,0)  {Client $C$};\n"
+"    \\node[party] (A) at (5.3,0)  {AS};\n"
+"    \\node[party] (T) at (9.2,0)  {TGS};\n"
+"    \\node[party] (V) at (12.6,0) {Server $V$};\n"
+"    % one shaded band per exchange\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\top/\\bot/\\when in {-0.55/-2.45/una volta per login, -2.8/-4.7/una volta per\\\\tipo di servizio, -5.05/-6.95/una volta per\\\\sessione} {\n"
+"            \\fill[band] (-1.1,\\top) rectangle (15.8,\\bot);\n"
+"            \\node[note, anchor=east] at (15.7,{(\\top+\\bot)/2}) {\\when};\n"
+"        }\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {C, A, T, V} \\draw[lifeline] (\\n.south) -- (\\n |- 0,-6.95);\n"
+"    \\draw[msg] (0,-1.2) -- node[msg lbl] {(1) $ID_C \\concat ID_{tgs} \\concat TS_1$} (5.3,-1.2);\n"
+"    \\draw[msg] (5.3,-2.15) -- node[msg lbl] {(2) $\\Enc_{K_c}(K_{c,tgs}, \\dots, \\mathit{Ticket}_{tgs})$} (0,-2.15);\n"
+"    \\draw[msg] (0,-3.45) -- node[msg lbl] {(3) $ID_V \\concat \\mathit{Ticket}_{tgs} \\concat \\mathit{Authenticator}_C$} (9.2,-3.45);\n"
+"    \\draw[msg] (9.2,-4.4) -- node[msg lbl] {(4) $\\Enc_{K_{c,tgs}}(K_{c,v}, \\dots, \\mathit{Ticket}_V)$} (0,-4.4);\n"
+"    \\draw[msg] (0,-5.7) -- node[msg lbl] {(5) $\\mathit{Ticket}_V \\concat \\mathit{Authenticator}_C$} (12.6,-5.7);\n"
+"    \\draw[msg] (12.6,-6.65) -- node[msg lbl] {(6) $\\Enc_{K_{c,v}}(TS_5 + 1)$} (0,-6.65);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The three Kerberos exchanges: with the AS (to get a ticket-granting ticket), with the TGS (to get a service ticket), and with the server (to obtain the service). The password is needed only to open message 2; every later request is backed by a ticket and an authenticator."
-msgstr ""
+msgstr "I tre scambi di Kerberos: con l'AS (per ottenere un ticket-granting ticket), con il TGS (per ottenere un ticket di servizio) e con il server (per ottenere il servizio). La password serve solo ad aprire il messaggio 2; ogni richiesta successiva è accompagnata da un ticket e da un autenticatore."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Step by step"
-msgstr ""
+msgstr "Passo per passo"
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "(\\cref{fig:kerberos,tab:kerberos})."
-msgstr ""
+msgstr "(\\cref{fig:kerberos,tab:kerberos})."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The user logs on; the client asks the AS for a TGT, sending its ID, the TGS's ID, and a timestamp (which lets the AS check that the client's clock is synchronised). No password is sent."
-msgstr ""
+msgstr "L'utente esegue il login; il client chiede all'AS un TGT, inviando il proprio ID, l'ID del TGS e un timestamp (che permette all'AS di controllare che l'orologio del client sia sincronizzato). Non viene inviata alcuna password."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The AS looks up the user, creates the TGT and a session key $K_{c,tgs}$ for talking to the TGS, and encrypts the reply with $K_c$, a key \\emph{derived from the user's password}. The workstation asks for the password, derives $K_c$, decrypts the reply, and then forgets the password. Only the real user can open the reply; an impostor at the workstation gets nothing usable. The reply also carries $TS_2$ and the lifetime, so the client knows when the TGT expires. The TGT inside is encrypted with $K_{tgs}$: the client stores it as an opaque blob."
-msgstr ""
+msgstr "L'AS cerca l'utente nel database, crea il TGT e una chiave di sessione $K_{c,tgs}$ per parlare con il TGS, e cifra la risposta con $K_c$, una chiave \\emph{derivata dalla password dell'utente}. La workstation chiede la password, ne deriva $K_c$, decifra la risposta e poi dimentica la password. Solo il vero utente può aprire la risposta; un impostore alla workstation non ottiene nulla di utilizzabile. La risposta contiene anche $TS_2$ e la durata, così il client sa quando scade il TGT. Il TGT al suo interno è cifrato con $K_{tgs}$: il client lo conserva come un blocco di dati opaco."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "To use a service $V$, the client sends the TGS the TGT and an \\textbf{authenticator}: its ID, address, and a fresh timestamp, encrypted with $K_{c,tgs}$. The TGS opens the TGT with $K_{tgs}$, finds $K_{c,tgs}$ inside, decrypts the authenticator, and checks that names and addresses match and the timestamp is recent. Since only the legitimate client received $K_{c,tgs}$ (in message 2, under its password key), a stolen TGT is useless without it: this answers the proof-of-ownership problem. The authenticator is short-lived and meant to be used once."
-msgstr ""
+msgstr "Per usare un servizio $V$, il client invia al TGS il TGT e un \\textbf{autenticatore}: il proprio ID, l'indirizzo e un nuovo timestamp, cifrati con $K_{c,tgs}$. Il TGS apre il TGT con $K_{tgs}$, vi trova $K_{c,tgs}$, decifra l'autenticatore e controlla che nomi e indirizzi corrispondano e che il timestamp sia recente. Poiché solo il client legittimo ha ricevuto $K_{c,tgs}$ (nel messaggio 2, cifrata con la chiave derivata dalla sua password), senza di essa un TGT rubato è inutile: è la soluzione al problema della prova di possesso. L'autenticatore ha vita breve ed è pensato per essere usato una volta sola."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The TGS returns a service ticket for $V$ and a new session key $K_{c,v}$, encrypted with $K_{c,tgs}$. The ticket itself is encrypted with $K_v$, the key of $V$, and holds a second copy of $K_{c,v}$: this is how $V$ will learn the session key. The exchange happens once per type of service, with no password involved."
-msgstr ""
+msgstr "Il TGS restituisce un ticket di servizio per $V$ e una nuova chiave di sessione $K_{c,v}$, cifrati con $K_{c,tgs}$. Il ticket stesso è cifrato con $K_v$, la chiave di $V$, e contiene una seconda copia di $K_{c,v}$: è così che $V$ verrà a conoscere la chiave di sessione. Lo scambio avviene una volta per tipo di servizio, senza coinvolgere la password."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The client sends $V$ the ticket and a new authenticator under $K_{c,v}$. $V$ opens the ticket with its own key $K_v$, recovers $K_{c,v}$, and checks the authenticator."
-msgstr ""
+msgstr "Il client invia a $V$ il ticket e un nuovo autenticatore cifrato con $K_{c,v}$. $V$ apre il ticket con la propria chiave $K_v$, ne ricava $K_{c,v}$ e controlla l'autenticatore."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "For mutual authentication, $V$ returns $TS_5 + 1$ encrypted with $K_{c,v}$: only the real $V$ could open the ticket and learn $K_{c,v}$, and adding 1 shows that it decrypted the timestamp rather than replaying the client's own ciphertext."
-msgstr ""
+msgstr "Per la mutua autenticazione, $V$ restituisce $TS_5 + 1$ cifrato con $K_{c,v}$: solo il vero $V$ poteva aprire il ticket e scoprire $K_{c,v}$, e l'aggiunta di 1 dimostra che ha decifrato il timestamp invece di rimandare al client il suo stesso testo cifrato."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Kerberos version 4 messages. $K_c$ is derived from the user's password; $K_{tgs}$ and $K_v$ are the long-term keys of the TGS and of the server $V$, registered in the Kerberos database; $K_{c,tgs}$ and $K_{c,v}$ are session keys; $AD_C$ is the client's network address; the $TS_i$ are timestamps."
-msgstr ""
+msgstr "I messaggi di Kerberos versione 4. $K_c$ è derivata dalla password dell'utente; $K_{tgs}$ e $K_v$ sono le chiavi a lungo termine del TGS e del server $V$, registrate nel database di Kerberos; $K_{c,tgs}$ e $K_{c,v}$ sono chiavi di sessione; $AD_C$ è l'indirizzo di rete del client; i $TS_i$ sono timestamp."
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\toprule \\multicolumn{2}{@{}l}{\\emph{(a) Authentication service exchange: obtain the ticket-granting ticket}} \\\\ (1) $C \\to AS$"
-msgstr ""
+msgstr "\\toprule \\multicolumn{2}{@{}l}{\\emph{(a) Scambio con il servizio di autenticazione: ottenere il ticket-granting ticket}} \\\\ (1) $C \\to AS$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$ID_C \\concat ID_{tgs} \\concat TS_1$ \\\\ (2) $AS \\to C$"
-msgstr ""
+msgstr "$ID_C \\concat ID_{tgs} \\concat TS_1$ \\\\ (2) $AS \\to C$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\Enc_{K_c}(K_{c,tgs} \\concat ID_{tgs} \\concat TS_2 \\concat \\mathit{Lifetime}_2 \\concat \\mathit{Ticket}_{tgs})$ \\\\"
-msgstr ""
+msgstr "$\\Enc_{K_c}(K_{c,tgs} \\concat ID_{tgs} \\concat TS_2 \\concat \\mathit{Lifetime}_2 \\concat \\mathit{Ticket}_{tgs})$ \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\mathit{Ticket}_{tgs} = \\Enc_{K_{tgs}}(K_{c,tgs} \\concat ID_C \\concat AD_C \\concat ID_{tgs} \\concat TS_2 \\concat \\mathit{Lifetime}_2)$ \\\\ \\midrule \\multicolumn{2}{@{}l}{\\emph{(b) Ticket-granting service exchange: obtain a service-granting ticket}} \\\\ (3) $C \\to TGS$"
-msgstr ""
+msgstr "$\\mathit{Ticket}_{tgs} = \\Enc_{K_{tgs}}(K_{c,tgs} \\concat ID_C \\concat AD_C \\concat ID_{tgs} \\concat TS_2 \\concat \\mathit{Lifetime}_2)$ \\\\ \\midrule \\multicolumn{2}{@{}l}{\\emph{(b) Scambio con il servizio ticket-granting: ottenere un service-granting ticket}} \\\\ (3) $C \\to TGS$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$ID_V \\concat \\mathit{Ticket}_{tgs} \\concat \\mathit{Authenticator}_C$ \\\\"
-msgstr ""
+msgstr "$ID_V \\concat \\mathit{Ticket}_{tgs} \\concat \\mathit{Authenticator}_C$ \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\mathit{Authenticator}_C = \\Enc_{K_{c,tgs}}(ID_C \\concat AD_C \\concat TS_3)$ \\\\ (4) $TGS \\to C$"
-msgstr ""
+msgstr "$\\mathit{Authenticator}_C = \\Enc_{K_{c,tgs}}(ID_C \\concat AD_C \\concat TS_3)$ \\\\ (4) $TGS \\to C$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\Enc_{K_{c,tgs}}(K_{c,v} \\concat ID_V \\concat TS_4 \\concat \\mathit{Ticket}_V)$ \\\\"
-msgstr ""
+msgstr "$\\Enc_{K_{c,tgs}}(K_{c,v} \\concat ID_V \\concat TS_4 \\concat \\mathit{Ticket}_V)$ \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\mathit{Ticket}_V = \\Enc_{K_v}(K_{c,v} \\concat ID_C \\concat AD_C \\concat ID_V \\concat TS_4 \\concat \\mathit{Lifetime}_4)$ \\\\ \\midrule \\multicolumn{2}{@{}l}{\\emph{(c) Client/server authentication exchange: obtain the service}} \\\\ (5) $C \\to V$"
-msgstr ""
+msgstr "$\\mathit{Ticket}_V = \\Enc_{K_v}(K_{c,v} \\concat ID_C \\concat AD_C \\concat ID_V \\concat TS_4 \\concat \\mathit{Lifetime}_4)$ \\\\ \\midrule \\multicolumn{2}{@{}l}{\\emph{(c) Scambio di autenticazione client/server: ottenere il servizio}} \\\\ (5) $C \\to V$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\mathit{Ticket}_V \\concat \\mathit{Authenticator}_C$ \\\\"
-msgstr ""
+msgstr "$\\mathit{Ticket}_V \\concat \\mathit{Authenticator}_C$ \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\mathit{Authenticator}_C = \\Enc_{K_{c,v}}(ID_C \\concat AD_C \\concat TS_5)$ \\\\ (6) $V \\to C$"
-msgstr ""
+msgstr "$\\mathit{Authenticator}_C = \\Enc_{K_{c,v}}(ID_C \\concat AD_C \\concat TS_5)$ \\\\ (6) $V \\to C$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "$\\Enc_{K_{c,v}}(TS_5 + 1)$ \\quad (for mutual authentication) \\\\ \\bottomrule"
-msgstr ""
+msgstr "$\\Enc_{K_{c,v}}(TS_5 + 1)$ \\quad (per la mutua autenticazione) \\\\ \\bottomrule"
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "What matters"
-msgstr ""
+msgstr "Che cosa conta"
 
 #. type: remark
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "You will not be asked to reproduce the messages; what matters is the reason for each element. Timestamps give freshness against replay. $TS_5 + 1$ is a challenge/response. The ticket is encrypted for the next server, so the client only carries it. Kerberos was designed for fixed desktop workstations inside a company, and it is the KDC of \\cref{sec:key-distribution} extended to give access to \\emph{services}, so the ticket also says that you are allowed to use that service. More precisely, a ticket proves to the service \\emph{who you are}; whether you may use the service is decided by the service itself (Active Directory helps it by putting the user's group memberships inside the ticket)."
-msgstr ""
+msgstr "Non verrà chiesto di riprodurre i messaggi; conta la ragione di ogni elemento. I timestamp permettono di riconoscere i messaggi recenti e proteggono dal replay. $TS_5 + 1$ è un challenge/response. Il ticket è cifrato per il server successivo, quindi il client si limita a trasportarlo. Kerberos fu progettato per workstation desktop fisse all'interno di un'azienda, ed è il KDC della \\cref{sec:key-distribution} esteso per dare accesso a dei \\emph{servizi}, quindi il ticket dice anche che l'utente è autorizzato a usare quel servizio. Più precisamente, un ticket dimostra al servizio \\emph{chi è} l'utente; se possa usare il servizio lo decide il servizio stesso (Active Directory lo aiuta inserendo nel ticket i gruppi di cui l'utente fa parte)."
 
 #. type: remark
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Typical lifetimes: the TGT lasts a working day (say 10 hours), a service ticket about an hour (the numbers are a matter of configuration: Active Directory's default is 10 hours for both). When a service ticket expires, the client goes back to the TGS with the still-valid TGT, without typing the password again. The password is only involved with the AS, which holds the user database. Lifetimes are a trade-off: short ones mean more requests, long ones give an attacker more traffic under the same key to analyse and more time to use a stolen ticket. Realms can mirror an organisation's departments: you authenticate in your own realm and are redirected to the other department's TGS for its services. The name comes from mythology (Cerberus, the three-headed dog guarding the underworld), and it is tempting to link the three heads to the three servers involved. Beyond the slides: according to the designers, the three heads were to be authentication, accounting and audit, and only the first was ever built."
-msgstr ""
+msgstr "Durate tipiche: il TGT dura una giornata lavorativa (diciamo 10 ore), un ticket di servizio circa un'ora (i numeri dipendono dalla configurazione: in Active Directory il valore predefinito è di 10 ore per entrambi). Quando un ticket di servizio scade, il client torna dal TGS con il TGT ancora valido, senza che si debba digitare di nuovo la password. La password entra in gioco solo con l'AS, che custodisce il database degli utenti. Le durate sono un compromesso: se sono brevi le richieste aumentano, se sono lunghe un attaccante ha più traffico cifrato con la stessa chiave da analizzare e più tempo per usare un ticket rubato. I realm possono rispecchiare i dipartimenti di un'organizzazione: ci si autentica nel proprio realm e, per i servizi di un altro dipartimento, si viene rimandati al TGS di quel dipartimento. Il nome viene dalla mitologia (Cerbero, il cane a tre teste a guardia dell'oltretomba), e si è tentati di collegare le tre teste ai tre server coinvolti. Oltre le slide: secondo i progettisti, le tre teste dovevano essere autenticazione, accounting e audit, ma solo la prima è stata realizzata."
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The timestamps and lifetimes bound the replay window: a server rejects authenticators whose timestamp is outside a small tolerance (typically five minutes) and, ideally, remembers recently seen ones to reject exact replays inside it.\\index{replay attack} The price is that \\textbf{all clocks must be synchronised}: a client whose clock drifts beyond the tolerance cannot log in.\\index{Kerberos!clock synchronisation} $K_{c,v}$ can then also protect the rest of the session."
-msgstr ""
+msgstr "I timestamp e le durate limitano la finestra di replay: un server rifiuta gli autenticatori il cui timestamp cade fuori da una piccola tolleranza (in genere cinque minuti) e, idealmente, ricorda quelli visti di recente per rifiutare anche le copie identiche che arrivano entro la finestra.\\index{attacco di replay} Il prezzo è che \\textbf{tutti gli orologi devono essere sincronizzati}: un client il cui orologio si scosta oltre la tolleranza non può eseguire il login.\\index{Kerberos!sincronizzazione degli orologi} In seguito $K_{c,v}$ può proteggere anche il resto della sessione."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Realms and principals"
-msgstr ""
+msgstr "Realm e principal"
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A full-service Kerberos environment, with a Kerberos server, clients, and application servers, requires that the Kerberos server has the user IDs and hashed passwords of all users (all users are registered with it) and shares a secret key with each server (all servers are registered with it). Such an environment is a \\term[Kerberos!realm]{realm}: a set of managed nodes that share the same Kerberos database. The database lives on the Kerberos \\emph{master} computer, which should be kept in a physically secure room; read-only copies may live on other Kerberos servers, but every change is made on the master, and accessing or changing the database requires the Kerberos master password."
-msgstr ""
+msgstr "Un ambiente Kerberos completo, con un server Kerberos, dei client e dei server applicativi, richiede che il server Kerberos abbia gli ID e gli hash delle password di tutti gli utenti (tutti gli utenti sono registrati presso di esso) e condivida una chiave segreta con ogni server (tutti i server sono registrati presso di esso). Un ambiente del genere è un \\term[Kerberos!realm]{realm}: un insieme di nodi gestiti che condividono lo stesso database Kerberos. Il database risiede sul computer \\emph{master} di Kerberos, che va tenuto in una stanza fisicamente sicura; altri server Kerberos possono averne copie in sola lettura, ma ogni modifica si fa sul master, e per accedere al database o modificarlo serve la password master di Kerberos."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Principals."
-msgstr ""
+msgstr "Principal."
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Every user or service known to Kerberos is a \\term[Kerberos!principal]{principal}, named \\texttt{primary/\\allowbreak instance@\\allowbreak REALM}:"
-msgstr ""
+msgstr "Ogni utente o servizio noto a Kerberos è un \\term[Kerberos!principal]{principal}, con un nome della forma \\texttt{primary/\\allowbreak instance@\\allowbreak REALM}:"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "the \\emph{primary} is the username (\\texttt{john.doe}) or the service name (\\texttt{HTTP});"
-msgstr ""
+msgstr "il \\emph{primary} è il nome utente (\\texttt{john.doe}) o il nome del servizio (\\texttt{HTTP});"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "the optional \\emph{instance} adds context: a role for users (\\texttt{john.doe/admin}), the host for services (\\texttt{HTTP/webserver.example.com});"
-msgstr ""
+msgstr "l'\\emph{instance}, facoltativa, aggiunge un contesto: un ruolo per gli utenti (\\texttt{john.doe/admin}), l'host per i servizi (\\texttt{HTTP/webserver.example.com});"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "the \\emph{realm} is the administrative domain, conventionally in uppercase (\\texttt{EXAMPLE.COM})."
-msgstr ""
+msgstr "il \\emph{realm} è il dominio amministrativo, per convenzione in maiuscolo (\\texttt{EXAMPLE.COM})."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Cross-realm authentication."
-msgstr ""
+msgstr "Autenticazione cross-realm."
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Organisations have separate realms, and users of one may need services of another.\\index{Kerberos!cross-realm authentication|idxmain} The Kerberos servers of interoperating realms share an \\emph{inter-realm key}\\index{Kerberos!inter-realm key|idxmain} and are registered with each other. A client in realm A that wants a server in realm B (\\cref{fig:kerberos-realms}):"
-msgstr ""
+msgstr "Le organizzazioni hanno realm separati, e gli utenti dell'uno possono aver bisogno dei servizi di un altro.\\index{Kerberos!autenticazione cross-realm|idxmain} I server Kerberos dei realm che cooperano condividono una \\emph{chiave inter-realm} (inter-realm key)\\index{Kerberos!chiave inter-realm|idxmain} e sono registrati l'uno presso l'altro. Un client nel realm A che vuole usare un server nel realm B (\\cref{fig:kerberos-realms}):"
 
 #. type: item[#1]
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "1--2."
-msgstr ""
+msgstr "1--2."
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "obtains a TGT for its local TGS, as usual;"
-msgstr ""
+msgstr "ottiene, come al solito, un TGT per il proprio TGS locale;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "[3--4.] asks its local TGS for a ticket for the \\emph{remote} TGS, encrypted with the inter-realm key;"
-msgstr ""
+msgstr "[3--4.] chiede al proprio TGS locale un ticket per il TGS \\emph{remoto}, cifrato con la chiave inter-realm;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "[5--6.] presents it to the remote TGS and receives a ticket for the remote server;"
-msgstr ""
+msgstr "[5--6.] lo presenta al TGS remoto e riceve un ticket per il server remoto;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "[7.] uses it with the remote server."
-msgstr ""
+msgstr "[7.] lo usa con il server remoto."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/14_kerberos.tex
@@ -407,218 +425,237 @@ msgid ""
 "    \\draw[flow] (C.south) -- node[lbl on, pos=0.42] {7: request} (V.north);\n"
 "    \\draw[wire, dashed, draw=themeorange!85!black] (TA.south) -- node[lbl on, text=themeorange!70!black, pos=0.4] {inter-realm key} (TB.north);"
 msgstr ""
+"[kb/.style={block=#1, minimum width=16mm}, kb/.default=blue,\n"
+"        in zone/.style={lbl, fill=themegray!11, inner sep=1.5pt}]\n"
+"    \\node[kb, minimum height=15mm] (C)  at (0,0) {Client $C$};\n"
+"    \\node[kb] (AA) at (8.4,0.45)  {AS};\n"
+"    \\node[kb] (TA) at (8.4,-0.45) {TGS};\n"
+"    \\node[kb] (V)  at (0,-3.2)   {Server $V$};\n"
+"    \\node[kb] (TB) at (8.4,-2.9)  {TGS};\n"
+"    \\node[kb=muted] (AB) at (8.4,-3.8) {AS};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(C)(AA)(TA), inner xsep=14pt, inner ysep=8pt] (RA) {};\n"
+"        \\node[zone, fit=(V)(TB)(AB), inner xsep=14pt, inner ysep=8pt] (RB) {};\n"
+"    \\end{scope}\n"
+"    \\node[heading, anchor=south west] at (RA.north west) {Realm A};\n"
+"    \\node[heading, anchor=north west] at (RB.south west) {Realm B};\n"
+"    \\draw[flow, <->] (C.east |- AA) -- node[in zone] {1--2: ticket-granting ticket} (AA.west);\n"
+"    \\draw[flow, <->] (C.east |- TA) -- node[in zone] {3--4: ticket per il TGS del realm B} (TA.west);\n"
+"    \\draw[flow, <->] ([xshift=-2mm]C.south east) -- node[lbl on, pos=0.44] {5--6: ticket per $V$} (TB.west);\n"
+"    \\draw[flow] (C.south) -- node[lbl on, pos=0.42] {7: richiesta} (V.north);\n"
+"    \\draw[wire, dashed, draw=themeorange!85!black] (TA.south) -- node[lbl on, text=themeorange!70!black, pos=0.4] {chiave inter-realm} (TB.north);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A request for a service in another realm. The client's own TGS issues a ticket for the remote TGS, encrypted with the inter-realm key; the remote AS is not involved."
-msgstr ""
+msgstr "Richiesta di un servizio in un altro realm. Il TGS del client emette un ticket per il TGS remoto, cifrato con la chiave inter-realm; l'AS remoto non è coinvolto."
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The remote server trusts the remote TGS, which trusts the local Kerberos server to have authenticated the user. With $N$ realms all trusting each other, $N(N-1)/2$ inter-realm keys are needed: the same quadratic growth as pairwise keys, solved in the same way by a hierarchy (\\cref{sec:key-distribution}). The toy cross-realm KDC exercise in that section is a simplified version of this exchange."
-msgstr ""
+msgstr "Il server remoto si fida del TGS remoto, il quale confida che il server Kerberos locale abbia autenticato l'utente. Con $N$ realm che si fidano tutti l'uno dell'altro servono $N(N-1)/2$ chiavi inter-realm: la stessa crescita quadratica delle chiavi a coppie, risolta allo stesso modo con una gerarchia (\\cref{sec:key-distribution}). L'esercizio di quella sezione sul KDC giocattolo cross-realm è una versione semplificata di questo scambio."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Kerberos today"
-msgstr ""
+msgstr "Kerberos oggi"
 
 #. type: Plain text
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Beyond the slides. The course presents version 4 because it is the simplest; what runs today is \\term[Kerberos!version 5]{version 5} (RFC 4120), which keeps the same three exchanges and removes the limits of version 4 (\\cref{tab:kerberos-v5})."
-msgstr ""
+msgstr "Oltre le slide. Il corso presenta la versione 4 perché è la più semplice; quella in uso oggi è la \\term[Kerberos!versione 5]{versione 5} (RFC 4120), che mantiene gli stessi tre scambi ed elimina i limiti della versione 4 (\\cref{tab:kerberos-v5})."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Version 4 against version 5."
-msgstr ""
+msgstr "Versione 4 e versione 5 a confronto."
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Version 4"
-msgstr ""
+msgstr "Versione 4"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Version 5 \\\\ \\midrule Encryption"
-msgstr ""
+msgstr "Versione 5 \\\\ \\midrule Cifratura"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "DES only, in a non-standard mode (PCBC)"
-msgstr ""
+msgstr "solo DES, in un modo non standard (PCBC)"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "any algorithm, named in the message; today AES with an HMAC \\\\ Addresses"
-msgstr ""
+msgstr "qualsiasi algoritmo, indicato nel messaggio; oggi AES con un HMAC \\\\ Indirizzi"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "IP addresses only"
-msgstr ""
+msgstr "solo indirizzi IP"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "any address type, and the address is optional \\\\ Ticket lifetime"
-msgstr ""
+msgstr "qualsiasi tipo di indirizzo, e l'indirizzo è facoltativo \\\\ Durata dei ticket"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "8 bits in units of 5 minutes: at most $2^8 \\cdot 5 = 1280$ minutes (about 21 hours)"
-msgstr ""
+msgstr "8 bit in unità di 5 minuti: al massimo $2^8 \\cdot 5 = 1280$ minuti (circa 21 ore)"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "explicit start and end times; tickets can be renewed \\\\ Delegation"
-msgstr ""
+msgstr "ora di inizio e ora di fine esplicite; i ticket si possono rinnovare \\\\ Delega"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "a server can be given a \\emph{forwardable} ticket to act for the user \\\\ Freshness of replies"
-msgstr ""
+msgstr "a un server si può dare un ticket \\emph{forwardable} perché agisca per conto dell'utente \\\\ Risposte recenti"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "timestamps only"
-msgstr ""
+msgstr "solo timestamp"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "the client also puts a nonce in requests 1 and 3, and the reply must repeat it \\\\ Realms"
-msgstr ""
+msgstr "il client inserisce anche un nonce nelle richieste 1 e 3, e la risposta deve ripeterlo \\\\ Realm"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "a key for every pair of realms"
-msgstr ""
+msgstr "una chiave per ogni coppia di realm"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "trust can pass through intermediate realms (a hierarchy) \\\\ Password guessing"
-msgstr ""
+msgstr "la fiducia può passare attraverso realm intermedi (una gerarchia) \\\\ Password indovinate"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "anyone can ask the AS for message 2 of any user and try passwords on it offline"
-msgstr ""
+msgstr "chiunque può chiedere all'AS il messaggio 2 di qualsiasi utente e usarlo per provare password offline"
 
 #. type: tabularx
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\emph{pre-authentication} (on by default in Active Directory): the client first sends a timestamp encrypted with $K_c$, and the AS answers only if it decrypts \\\\ \\bottomrule"
-msgstr ""
+msgstr "\\emph{preautenticazione} (pre-authentication), attiva per impostazione predefinita in Active Directory: il client invia prima un timestamp cifrato con $K_c$, e l'AS risponde solo se riesce a decifrarlo \\\\ \\bottomrule"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Kerberos v5 is how users authenticate in a Windows \\term{Active Directory} domain (every domain controller is a KDC), and it is widely used on Linux and macOS: it is the single sign-on of corporate networks."
-msgstr ""
+msgstr "Kerberos v5 è il modo in cui gli utenti si autenticano in un dominio Windows \\term{Active Directory} (ogni domain controller è un KDC), ed è molto usato su Linux e macOS: è il single sign-on delle reti aziendali."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Pre-authentication does not make weak passwords safe.\\index{Kerberos!pre-authentication|idxmain} Whatever is encrypted with a key derived from a password (the pre-authentication timestamp seen by an eavesdropper, or a ticket for a service that runs under an ordinary account with a human-chosen password) can still be attacked offline with a dictionary, as in \\cref{sec:user-auth}."
-msgstr ""
+msgstr "La preautenticazione non rende sicure le password deboli.\\index{Kerberos!preautenticazione|idxmain} Tutto ciò che è cifrato con una chiave derivata da una password (il timestamp di preautenticazione visto da chi intercetta, o un ticket per un servizio che gira con un account ordinario e una password scelta da una persona) si può comunque attaccare offline con un dizionario, come nella \\cref{sec:user-auth}."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The KDC is the single point of trust of the realm (\\cref{sec:key-distribution}): whoever obtains the TGS's long-term key $K_{tgs}$ can forge a TGT for any user, and whoever steals a user's TGT and session key from a machine's memory can use them until they expire. Protecting domain controllers and limiting ticket lifetimes are central to Windows security."
-msgstr ""
+msgstr "Il KDC è l'unico punto di fiducia del realm (\\cref{sec:key-distribution}): chi ottiene $K_{tgs}$, la chiave a lungo termine del TGS, può falsificare un TGT per qualsiasi utente, e chi ruba il TGT e la chiave di sessione di un utente dalla memoria di una macchina può usarli finché non scadono. Proteggere i domain controller e limitare la durata dei ticket sono aspetti centrali della sicurezza di Windows."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Kerberos (MIT, Project Athena) authenticates users to network services in an environment where workstations cannot be trusted, using a trusted third party and symmetric cryptography only. Requirements: secure, reliable, transparent, scalable."
-msgstr ""
+msgstr "Kerberos (MIT, Project Athena) autentica gli utenti presso i servizi di rete in un ambiente in cui non ci si può fidare delle workstation, usando una terza parte fidata e solo crittografia simmetrica. Requisiti: sicuro, affidabile, trasparente, scalabile."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The AS authenticates the user once per logon and issues a ticket-granting ticket; the TGS issues service tickets once per type of service; the server grants access once per session."
-msgstr ""
+msgstr "L'AS autentica l'utente una volta per login ed emette un ticket-granting ticket; il TGS emette ticket di servizio una volta per tipo di servizio; il server concede l'accesso una volta per sessione."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "The password never travels: the AS reply is encrypted with a key derived from it. Tickets are encrypted for their target server and carry a session key; authenticators (ID, address, timestamp under the session key) prove that the presenter owns the ticket. $\\Enc_{K_{c,v}}(TS_5+1)$ authenticates the server."
-msgstr ""
+msgstr "La password non viaggia mai: la risposta dell'AS è cifrata con una chiave derivata da essa. I ticket sono cifrati per il server a cui sono destinati e contengono una chiave di sessione; gli autenticatori (ID, indirizzo e timestamp cifrati con la chiave di sessione) dimostrano che chi presenta il ticket ne è il titolare. $\\Enc_{K_{c,v}}(TS_5+1)$ autentica il server."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Timestamps and lifetimes limit replay, at the cost of synchronised clocks. TGT lifetime trades usability against exposure."
-msgstr ""
+msgstr "Timestamp e durate limitano il replay, al prezzo di orologi sincronizzati. La durata del TGT è un compromesso tra usabilità ed esposizione."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A realm shares one Kerberos database (master plus read-only replicas); principals are \\texttt{primary/instance@REALM}; realms interoperate through inter-realm keys."
-msgstr ""
+msgstr "Un realm condivide un solo database Kerberos (master più repliche in sola lettura); i principal hanno la forma \\texttt{primary/instance@REALM}; i realm cooperano tramite chiavi inter-realm."
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Version 5 (the one in use, e.g.\\ in Active Directory) keeps the three exchanges and adds modern ciphers, explicit lifetimes, delegation, nonces and pre-authentication."
-msgstr ""
+msgstr "La versione 5 (quella in uso, per esempio in Active Directory) mantiene i tre scambi e aggiunge cifrari moderni, durate esplicite, delega, nonce e preautenticazione."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Why does Kerberos use two servers, an AS and a TGS, instead of a single server issuing all tickets?"
-msgstr ""
+msgstr "Perché Kerberos usa due server, un AS e un TGS, invece di un solo server che emetta tutti i ticket?"
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "With a single server, the user would either have to type the password for every service (unacceptable, against transparency), or the workstation would have to keep the password (or $K_c$) in memory for the whole session (risky). With a TGS, the password is used once to obtain a TGT and a session key $K_{c,tgs}$; all later service tickets are obtained with the TGT and authenticators under $K_{c,tgs}$, which expire, so the long-term password key is exposed only at logon."
-msgstr ""
+msgstr "Con un solo server, o l'utente dovrebbe digitare la password per ogni servizio (inaccettabile, contro il requisito di trasparenza), o la workstation dovrebbe tenere in memoria la password (o $K_c$) per tutta la sessione (rischioso). Con un TGS, la password si usa una volta sola per ottenere un TGT e una chiave di sessione $K_{c,tgs}$; tutti i ticket di servizio successivi si ottengono con il TGT e con autenticatori cifrati con $K_{c,tgs}$, che scadono, quindi la chiave a lungo termine derivata dalla password è esposta solo al momento del login."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "An eavesdropper records messages 3 to 5 of a Kerberos session. (a) Can it use the recorded $\\mathit{Ticket}_V$ to access $V$ from its own machine? (b) Can it replay message 5 unchanged ten minutes later?"
-msgstr ""
+msgstr "Qualcuno intercetta e registra i messaggi da 3 a 5 di una sessione Kerberos. (a) Può usare il $\\mathit{Ticket}_V$ registrato per accedere a $V$ dalla propria macchina? (b) Può inviare di nuovo il messaggio 5, immutato, dieci minuti dopo?"
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only inside message 4, encrypted with $K_{c,tgs}$, which the eavesdropper does not have. The ticket also contains the client's address $AD_C$, so $V$ expects the request to come from there (a weak check on its own, since addresses can be forged). (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once."
-msgstr ""
+msgstr "(a) No: $V$ richiede anche un nuovo autenticatore cifrato con $K_{c,v}$, e $K_{c,v}$ ha viaggiato solo dentro il messaggio 4, cifrata con $K_{c,tgs}$, che chi intercetta non possiede. Inoltre il ticket contiene l'indirizzo del client, $AD_C$, quindi $V$ si aspetta che la richiesta arrivi da lì (da solo è un controllo debole, perché gli indirizzi si possono falsificare). (b) No: il timestamp dell'autenticatore, $TS_5$, è fuori dalla finestra di tolleranza (in genere cinque minuti). Entro la finestra, una copia identica viene scoperta se $V$ ricorda gli autenticatori visti di recente; per questo gli autenticatori sono pensati per essere usati una volta sola."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "What is the purpose of message 6, $\\Enc_{K_{c,v}}(TS_5 + 1)$? Why $TS_5 + 1$ and not simply $TS_5$?"
-msgstr ""
+msgstr "A che cosa serve il messaggio 6, $\\Enc_{K_{c,v}}(TS_5 + 1)$? Perché $TS_5 + 1$ e non semplicemente $TS_5$?"
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "It authenticates the server to the client: only the real $V$ knows $K_v$, so only it could open $\\mathit{Ticket}_V$, extract $K_{c,v}$, read $TS_5$ from the authenticator, and encrypt $TS_5 + 1$. Returning $TS_5$ unchanged would not prove anything, because an impostor could just send back the encrypted value from the client's own authenticator without decrypting it; the $+1$ forces decryption, transformation, and re-encryption (the same idea as $f(N_2)$ in \\cref{fig:kdc})."
-msgstr ""
+msgstr "Autentica il server presso il client: solo il vero $V$ conosce $K_v$, quindi solo lui poteva aprire $\\mathit{Ticket}_V$, estrarne $K_{c,v}$, leggere $TS_5$ nell'autenticatore e cifrare $TS_5 + 1$. Restituire $TS_5$ immutato non dimostrerebbe nulla, perché un impostore potrebbe limitarsi a rimandare indietro il valore cifrato preso dall'autenticatore del client, senza decifrarlo; il $+1$ obbliga a decifrare, trasformare e cifrare di nuovo (la stessa idea di $f(N_2)$ nella \\cref{fig:kdc})."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "A laptop's clock is twelve minutes behind the domain controller's. What happens when its user tries to log in to Kerberos services, and why does Kerberos insist on this?"
-msgstr ""
+msgstr "L'orologio di un portatile è indietro di dodici minuti rispetto a quello del domain controller. Che cosa succede quando l'utente prova ad accedere ai servizi Kerberos, e perché Kerberos è così rigido su questo punto?"
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Its authenticators carry timestamps outside the allowed skew (typically five minutes), so the TGS and the servers reject them as possible replays and authentication fails. Kerberos relies on timestamps instead of nonces to detect replays without extra round trips, and this only works if all clocks agree within the tolerance; secure time synchronisation is therefore part of a Kerberos deployment."
-msgstr ""
+msgstr "I suoi autenticatori portano timestamp oltre lo scarto ammesso (in genere cinque minuti), quindi il TGS e i server li rifiutano come possibili replay e l'autenticazione fallisce. Per rilevare i replay senza ulteriori scambi di messaggi Kerberos si affida ai timestamp invece che ai nonce, e questo funziona solo se tutti gli orologi concordano entro la tolleranza; la sincronizzazione sicura dell'ora fa quindi parte di un'installazione di Kerberos."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Write the principal names of: (a) user Maria Rossi in realm \\texttt{UNIBO.IT}; (b) the same user's administrative identity; (c) the web service on host \\texttt{intranet.unibo.it}. Then describe, at the level of message exchanges, how Maria Rossi obtains a ticket for a server in realm \\texttt{POLIMI.IT}."
-msgstr ""
+msgstr "Scrivere i nomi dei principal per: (a) l'utente Maria Rossi nel realm \\texttt{UNIBO.IT}; (b) l'identità amministrativa della stessa persona; (c) il servizio web sull'host \\texttt{intranet.unibo.it}. Descrivere poi, a livello di scambi di messaggi, come Maria Rossi ottiene un ticket per un server nel realm \\texttt{POLIMI.IT}."
 
 #. type: item[#1]
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "(a)"
-msgstr ""
+msgstr "(a)"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "\\texttt{maria.rossi@UNIBO.IT}"
-msgstr ""
+msgstr "\\texttt{maria.rossi@UNIBO.IT}"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "[(b)] \\texttt{maria.rossi/admin@UNIBO.IT}"
-msgstr ""
+msgstr "[(b)] \\texttt{maria.rossi/admin@UNIBO.IT}"
 
 #. type: itemize
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "[(c)] \\texttt{HTTP/intranet.unibo.it@UNIBO.IT}"
-msgstr ""
+msgstr "[(c)] \\texttt{HTTP/intranet.unibo.it@UNIBO.IT}"
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
 msgid "Cross-realm: the client obtains a TGT from the \\texttt{UNIBO.IT} AS, asks the \\texttt{UNIBO.IT} TGS for a ticket for the \\texttt{POLIMI.IT} TGS (encrypted with the inter-realm key shared by the two realms), presents it to the \\texttt{POLIMI.IT} TGS, which issues a ticket for the target server, and uses that ticket with the server. This requires the two realms to have registered with each other and to share the inter-realm key."
-msgstr ""
+msgstr "Cross-realm: il client ottiene un TGT dall'AS di \\texttt{UNIBO.IT}, chiede al TGS di \\texttt{UNIBO.IT} un ticket per il TGS di \\texttt{POLIMI.IT} (cifrato con la chiave inter-realm condivisa dai due realm), lo presenta al TGS di \\texttt{POLIMI.IT}, che emette un ticket per il server di destinazione, e usa quel ticket con il server. Per questo i due realm devono essersi registrati l'uno presso l'altro e condividere la chiave inter-realm."
