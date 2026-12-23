@@ -29,156 +29,156 @@ msgstr ""
 #: chapters/01_fundamentals/13_user_authentication.tex
 #: chapters/02_network/01_networking_fundamentals.tex
 msgid "\\leavevmode"
-msgstr ""
+msgstr "\\leavevmode"
 
 #. type: tabularx
 #: chapters/01_fundamentals/04_base_mechanisms.tex
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Hash functions"
-msgstr ""
+msgstr "Funzioni hash"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\toprule Scheme"
-msgstr ""
+msgstr "\\toprule Schema"
 
 #.  Source: Romandini, 07_CryptographyAuthentication slides; online lecture of 20 Nov 2026
 #.          (covered quickly as a recap, plus the collision example at the start of the lecture).
 #. type: section{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Authentication and Digital Signatures"
-msgstr ""
+msgstr "Autenticazione e firme digitali"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "At the beginning the goal of cryptography was confidentiality. Over public networks such as the Internet three more properties are needed:"
-msgstr ""
+msgstr "All'inizio lo scopo della crittografia era la riservatezza. Su reti pubbliche come Internet servono altre tre proprietà:"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Integrity}: the receiver can verify that the content of the received message is the content that was sent."
-msgstr ""
+msgstr "\\textbf{Integrità}: il destinatario può verificare che il contenuto del messaggio ricevuto sia quello che è stato inviato."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Authentication}: the receiver can verify the identity of the sender."
-msgstr ""
+msgstr "\\textbf{Autenticazione}: il destinatario può verificare l'identità del mittente."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Digital signature}: a composite property, needed when sender and receiver \\emph{do not trust each other}, that plays the role of a handwritten signature.\\index{digital signature}"
-msgstr ""
+msgstr "\\textbf{Firma digitale}: una proprietà composta, necessaria quando mittente e destinatario \\emph{non si fidano l'uno dell'altro}, che svolge il ruolo di una firma autografa.\\index{firma digitale}"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Integrity comes from hash functions (\\cref{def:hash-properties}): easy to compute, preimage resistant (\\enquote{hiding}), second-preimage resistant, and collision resistant, with arbitrary-size input, fixed-size output, and outputs spread evenly over all possible digests (\\emph{balanced} or \\emph{dispersal}). Preimages and collisions can always be found by brute force, so the digest must be long enough to make it infeasible: about $2^n$ operations for a preimage of an $n$-bit digest, but only $\\sqrt{2^n} = 2^{n/2}$ for a collision (birthday bound). Authentication with a shared key is what MACs provide (\\cref{sec:base-mechanisms}). This section is about the third property."
-msgstr ""
+msgstr "L'integrità viene dalle funzioni hash (\\cref{def:hash-properties}): facili da calcolare, resistenti alla preimmagine (\\enquote{hiding}), alla seconda preimmagine e alle collisioni, con input di dimensione arbitraria, output di dimensione fissa e valori distribuiti in modo uniforme su tutti i digest possibili (proprietà detta \\emph{balanced} o \\emph{dispersal}). Preimmagini e collisioni si possono sempre trovare con la forza bruta, quindi il digest deve essere abbastanza lungo da renderlo impraticabile: circa $2^n$ operazioni per una preimmagine di un digest di $n$ bit, ma solo $\\sqrt{2^n} = 2^{n/2}$ per una collisione (limite del compleanno). L'autenticazione con una chiave condivisa è ciò che offrono i MAC (\\cref{sec:base-mechanisms}). Questa sezione riguarda la terza proprietà."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Why authentication is not enough"
-msgstr ""
+msgstr "Perché l'autenticazione non basta"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "With a MAC, the receiver knows that the message comes from someone holding the shared key. Between two parties who trust each other that is enough, but two disputes remain possible:"
-msgstr ""
+msgstr "Con un MAC il destinatario sa che il messaggio viene da qualcuno che possiede la chiave condivisa. Tra due parti che si fidano l'una dell'altra è sufficiente, ma restano possibili due controversie:"
 
 #. type: enumerate
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "the \\textbf{receiver forges} a different message with the shared key and claims it came from the sender;"
-msgstr ""
+msgstr "il \\textbf{destinatario falsifica} un messaggio diverso con la chiave condivisa e sostiene che venga dal mittente;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "the \\textbf{sender denies} having sent a message, claiming the receiver forged it."
-msgstr ""
+msgstr "il \\textbf{mittente nega} di aver inviato un messaggio, sostenendo che l'abbia falsificato il destinatario."
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Since both hold the same key, a third party cannot tell who is right."
-msgstr ""
+msgstr "Poiché entrambi possiedono la stessa chiave, una terza parte non può stabilire chi abbia ragione."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The stockbroker"
-msgstr ""
+msgstr "L'agente di borsa"
 
 #. type: example
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A client orders \\enquote{buy 1000 shares} by a MAC-protected message. The price falls, and the client claims the order was fabricated by the broker, who holds the same key. Or the broker really does fabricate orders and blames the client. With a MAC, a judge cannot decide. With a digital signature only the client could have produced the order, so neither claim holds."
-msgstr ""
+msgstr "Un cliente ordina \\enquote{comprare 1000 azioni} con un messaggio protetto da un MAC. Il prezzo scende, e il cliente sostiene che l'ordine sia stato inventato dall'agente, che possiede la stessa chiave. Oppure è davvero l'agente a inventare ordini e a dare la colpa al cliente. Con un MAC un giudice non può decidere. Con una firma digitale solo il cliente può aver prodotto l'ordine, quindi nessuna delle due tesi regge."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "From paper to digital signatures"
-msgstr ""
+msgstr "Dalla carta alle firme digitali"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A handwritten signature on paper has five properties: only one person can produce it, it cannot be forged, it cannot be reused on a different document, the signed document cannot be modified after signing, and the signer cannot repudiate it. A digital signature must give the same guarantees, but it is a string of bits, and bits can be copied perfectly. It therefore cannot be a fixed mark like a handwritten signature: it must depend on the document it signs."
-msgstr ""
+msgstr "Una firma autografa su carta ha cinque proprietà: può produrla una sola persona, non si può falsificare, non si può riutilizzare su un altro documento, il documento firmato non si può modificare dopo la firma, e chi l'ha apposta non può ripudiarla. Una firma digitale deve dare le stesse garanzie, ma è una stringa di bit, e i bit si possono copiare alla perfezione. Perciò non può essere un segno fisso come una firma autografa: deve dipendere dal documento che firma."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Properties of a digital signature"
-msgstr ""
+msgstr "Proprietà di una firma digitale"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Authentic}: it proves that the signer deliberately signed the document.\\index{digital signature!properties|idxmain}"
-msgstr ""
+msgstr "\\textbf{Autentica}: dimostra che il firmatario ha firmato il documento deliberatamente.\\index{firma digitale!proprietà|idxmain}"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Not reusable}: it belongs to one document and cannot be moved to another."
-msgstr ""
+msgstr "\\textbf{Non riutilizzabile}: appartiene a un solo documento e non si può spostare su un altro."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Unalterable}: once signed, the document cannot be altered without invalidating the signature."
-msgstr ""
+msgstr "\\textbf{Inalterabile}: una volta firmato, il documento non si può alterare senza invalidare la firma."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Non-repudiable}: the signer cannot claim not to have signed."
-msgstr ""
+msgstr "\\textbf{Non ripudiabile}: il firmatario non può sostenere di non aver firmato."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Digital signature scheme"
-msgstr ""
+msgstr "Schema di firma digitale"
 
 #. type: definition
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A key-generation algorithm produces a key pair for the signer $A$; then \\[ \\Sign(m, k_A^{\\mathrm{priv}}) \\mapsto \\sigma, \\qquad \\Vrfy(m, \\sigma, k_A^{\\mathrm{pub}}) \\mapsto \\{\\text{true}, \\text{false}\\}.  \\] Only the holder of the private key can sign; anyone with the public key can verify.\\index{digital signature!scheme|idxmain} The slides of this section write $A$'s keys as $k_A^{\\mathrm{priv}}$ and $k_A^{\\mathrm{pub}}$; the next sections call them $PR_a$ and $PU_a$. (The slides also write $\\mathrm{Verify}(\\sigma, A)$: the message is either an explicit input or recovered from $\\sigma$, as in textbook RSA.)"
-msgstr ""
+msgstr "Un algoritmo di generazione delle chiavi produce una coppia di chiavi per il firmatario $A$; poi \\[ \\Sign(m, k_A^{\\mathrm{priv}}) \\mapsto \\sigma, \\qquad \\Vrfy(m, \\sigma, k_A^{\\mathrm{pub}}) \\mapsto \\{\\text{vero}, \\text{falso}\\}. \\] Solo chi possiede la chiave privata può firmare; chiunque abbia la chiave pubblica può verificare.\\index{firma digitale!schema|idxmain} Le slide di questa sezione indicano le chiavi di $A$ con $k_A^{\\mathrm{priv}}$ e $k_A^{\\mathrm{pub}}$; le sezioni successive le chiamano $PR_a$ e $PU_a$. (Le slide scrivono anche $\\mathrm{Verify}(\\sigma, A)$: il messaggio o è un input esplicito o si ricava da $\\sigma$, come in RSA da manuale.)"
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Hash-then-sign"
-msgstr ""
+msgstr "Hash-then-sign"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signatures are computed on a \\emph{digest} of the message, not on the message itself (\\cref{fig:sign-process}): the digest is short and has fixed size, so signing is fast whatever the length of the document, and RSA only works on values smaller than the modulus.\\index{hash-then-sign|idxmain} The price is that the signature is only as strong as the hash: if an attacker finds two documents with the same digest, a signature on one is valid for the other, so the hash must be \\emph{collision resistant} (\\cref{sec:base-mechanisms})."
-msgstr ""
+msgstr "Le firme si calcolano su un \\emph{digest} del messaggio, non sul messaggio stesso (\\cref{fig:sign-process}): il digest è breve e ha dimensione fissa, quindi firmare è veloce qualunque sia la lunghezza del documento, e RSA funziona solo su valori minori del modulo.\\index{hash-then-sign|idxmain} Il prezzo è che la firma è robusta solo quanto l'hash: se un attaccante trova due documenti con lo stesso digest, una firma su uno vale anche per l'altro, quindi l'hash deve essere \\emph{resistente alle collisioni} (\\cref{sec:base-mechanisms})."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The contract"
-msgstr ""
+msgstr "Il contratto"
 
 #. type: example
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "I draft a contract $M_1$ saying that you owe me 100 euros. You read it, hash it, sign the digest, and send the signature back. But I wrote $M_1$, and in advance I also prepared $M_2$, saying 1000 euros, with $H(M_2) = H(M_1)$. I take $M_2$ to a lawyer: your signature verifies on it, and nobody can tell which document you actually signed. Since the attacker chose \\emph{both} documents, the property at stake is collision resistance, which is the easier one to break (about $2^{n/2}$ work)."
-msgstr ""
+msgstr "L'attaccante scrive un contratto $M_1$ in cui la vittima dichiara di dovergli 100 euro. La vittima lo legge, ne calcola l'hash, firma il digest e restituisce la firma. Ma a scrivere $M_1$ è stato l'attaccante, che ha preparato in anticipo anche $M_2$, per 1000 euro, con $H(M_2) = H(M_1)$. Porta $M_2$ a un avvocato: la firma della vittima risulta valida anche lì, e nessuno può dire quale documento sia stato firmato davvero. Poiché l'attaccante ha scelto \\emph{entrambi} i documenti, la proprietà in gioco è la resistenza alle collisioni, che è la più facile da violare (circa $2^{n/2}$ operazioni)."
 
 #. type: example
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "If instead $M_1$ is fixed (you wrote it, and I cannot touch it), I need a \\emph{second preimage}: a different document with the same digest as yours, which is far harder (about $2^{n}$). Moreover, even a $M_2$ found that way would probably be nonsense, something like a contract dated 1 December 1800, and easy to spot as fabricated. Practical collision attacks avoid that problem by hiding the meaningless collision blocks in parts of a file that nobody reads."
-msgstr ""
+msgstr "Se invece $M_1$ è fissato (l'ha scritto la vittima, e l'attaccante non può toccarlo), serve una \\emph{seconda preimmagine}: un documento diverso con lo stesso digest di quello della vittima, molto più difficile da ottenere (circa $2^{n}$). Inoltre, anche un $M_2$ trovato così sarebbe probabilmente privo di senso, qualcosa come un contratto datato 1 dicembre 1800, e facile da riconoscere come artefatto. Gli attacchi di collisione praticabili evitano questo problema nascondendo i blocchi di collisione, privi di significato, in parti del file che nessuno legge."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/09_digital_signatures.tex
@@ -220,77 +220,112 @@ msgid ""
 "    % what travels\n"
 "    \\draw[flow weak] (st) -- node[lbl, above] {sends $m$ and $\\sigma$} (vt);"
 msgstr ""
+"[node distance=4.5mm and 7mm, wide/.style={minimum width=24mm}]\n"
+"    % signer\n"
+"    \\node[heading] (st) at (0,0) {Chi firma (Bob)};\n"
+"    \\node[data, below=2.5mm of st] (m1) {$m$};\n"
+"    \\node[op, wide, below=of m1] (h1) {hash $H$};\n"
+"    \\node[data, below=of h1] (d1) {$h$};\n"
+"    \\node[op, wide, below=of d1] (s1) {operazione con\\\\chiave privata};\n"
+"    \\node[data, below=of s1] (sig) {$\\sigma$};\n"
+"    \\node[data=orange, left=of s1] (k1) {chiave\\\\privata\\\\di Bob};\n"
+"    \\draw[flow] (m1) -- (h1);\n"
+"    \\draw[flow] (h1) -- (d1);\n"
+"    \\draw[flow] (d1) -- (s1);\n"
+"    \\draw[flow] (s1) -- (sig);\n"
+"    \\draw[flow] (k1) -- (s1);\n"
+"    % verifier\n"
+"    \\node[heading] (vt) at (7.6,0) {Chi verifica (Alice)};\n"
+"    \\node[data, below=2.5mm of vt, xshift=-16mm] (m2) {$m$};\n"
+"    \\node[op, wide, below=of m2] (h2) {hash $H$};\n"
+"    \\node[data, below=of h2] (d2) {$h$};\n"
+"    \\node[data, below=2.5mm of vt, xshift=16mm] (sg2) {$\\sigma$};\n"
+"    \\node[op, wide, below=of sg2] (v2) {operazione con\\\\chiave pubblica};\n"
+"    \\node[data, below=of v2] (hp) {$h'$};\n"
+"    \\node[data=muted, right=of v2] (k2) {chiave\\\\pubblica\\\\di Bob};\n"
+"    \\node[op, wide] (cmp) at ($(d2)!0.5!(hp) + (0,-1.25)$) {confronto};\n"
+"    \\node[data=green, below=of cmp] (res) {valida se $h = h'$};\n"
+"    \\draw[flow] (m2) -- (h2);\n"
+"    \\draw[flow] (h2) -- (d2);\n"
+"    \\draw[flow] (sg2) -- (v2);\n"
+"    \\draw[flow] (k2) -- (v2);\n"
+"    \\draw[flow] (v2) -- (hp);\n"
+"    \\draw[flow] (d2) |- (cmp);\n"
+"    \\draw[flow] (hp) |- (cmp);\n"
+"    \\draw[flow] (cmp) -- (res);\n"
+"    % what travels\n"
+"    \\draw[flow weak] (st) -- node[lbl, above] {invia $m$ e $\\sigma$} (vt);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The digital signature process with RSA, as on the slides. The signer applies the private-key operation to the digest; the verifier applies the public-key operation to $\\sigma$ and compares the result with the digest it recomputes from $m$. A real implementation pads the digest first (\\cref{sec:sign-practice}). Other schemes (ECDSA, EdDSA) compute differently, but $\\Sign$ and $\\Vrfy$ take the same inputs."
-msgstr ""
+msgstr "Il processo di firma digitale con RSA, come nelle slide. Chi firma applica al digest l'operazione con la chiave privata; chi verifica applica a $\\sigma$ l'operazione con la chiave pubblica e confronta il risultato con il digest che ricalcola da $m$. Un'implementazione reale aggiunge prima un padding al digest (\\cref{sec:sign-practice}). Altri schemi (ECDSA, EdDSA) fanno calcoli diversi, ma $\\Sign$ e $\\Vrfy$ prendono gli stessi input."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signing and encrypting."
-msgstr ""
+msgstr "Firmare e cifrare."
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The slides combine a signature with confidentiality. With $H$ the hash, $\\Enc$/$\\Dec$ the RSA operations, and $A$ sending to $B$:\\index{digital signature!sign and encrypt|idxmain}"
-msgstr ""
+msgstr "Le slide combinano una firma con la riservatezza. Se $H$ è l'hash, $\\Enc$/$\\Dec$ sono le operazioni di RSA e $A$ invia a $B$:\\index{firma digitale!firmare e cifrare|idxmain}"
 
 #. type: tabular
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\toprule $A$ (sign and encrypt)"
-msgstr ""
+msgstr "\\toprule $A$ (firma e cifra)"
 
 #. type: tabular
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "$B$ (decrypt and verify) \\\\ \\midrule $d = H(m)$"
-msgstr ""
+msgstr "$B$ (decifra e verifica) \\\\ \\midrule $d = H(m)$"
 
 #. type: tabular
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "$m^* = \\Dec(c, k_B^{\\mathrm{priv}})$ \\\\ $s = \\Dec(d, k_A^{\\mathrm{priv}})$ \\quad (sign the digest)"
-msgstr ""
+msgstr "$m^* = \\Dec(c, k_B^{\\mathrm{priv}})$ \\\\ $s = \\Dec(d, k_A^{\\mathrm{priv}})$ \\quad (firma il digest)"
 
 #. type: tabular
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "accept if $H(m^*) = \\Enc(s, k_A^{\\mathrm{pub}})$ \\\\ $c = \\Enc(m, k_B^{\\mathrm{pub}})$ \\quad (encrypt the message)"
-msgstr ""
+msgstr "accetta se $H(m^*) = \\Enc(s, k_A^{\\mathrm{pub}})$ \\\\ $c = \\Enc(m, k_B^{\\mathrm{pub}})$ \\quad (cifra il messaggio)"
 
 #. type: tabular
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\\\ send $\\langle A, c, s \\rangle$"
-msgstr ""
+msgstr "\\\\ invia $\\langle A, c, s \\rangle$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 #: chapters/01_fundamentals/12_pgp.tex
 msgid "\\\\ \\bottomrule"
-msgstr ""
+msgstr "\\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Writing the signature as \\enquote{decrypting the digest with the private key}, and its verification as an encryption with the public key, is the RSA mental model: in RSA the two pairs of operations are the same exponentiations (\\cref{sec:asymmetric}). What an implementation really computes is in \\cref{sec:sign-practice}. Likewise, in practice $m$ is encrypted with a symmetric session key (hybrid encryption, \\cref{sec:rsa-practice})."
-msgstr ""
+msgstr "Descrivere la firma come \\enquote{decifrare il digest con la chiave privata}, e la sua verifica come una cifratura con la chiave pubblica, è il modello mentale di RSA: in RSA le due coppie di operazioni sono gli stessi elevamenti a potenza (\\cref{sec:asymmetric}). Che cosa calcola davvero un'implementazione è spiegato nella \\cref{sec:sign-practice}. Allo stesso modo, in pratica $m$ si cifra con una chiave di sessione simmetrica (cifratura ibrida, \\cref{sec:rsa-practice})."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Two pitfalls of the textbook protocol"
-msgstr ""
+msgstr "Due insidie del protocollo da manuale"
 
 #. type: remark
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Beyond the slides; both are discussed by Davis \\cite{davis2001}."
-msgstr ""
+msgstr "Oltre le slide; entrambe sono discusse da Davis \\cite{davis2001}."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\\Enc(s, k_A^{\\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \\enquote{yes} or \\enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. Schemes other than textbook RSA do not reveal the digest, but the attacker can still run $\\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \\Enc(m \\concat s, k_B^{\\mathrm{pub}})$."
-msgstr ""
+msgstr "\\emph{La firma rivela il digest.} $s$ viaggia in chiaro, e chiunque abbia la chiave pubblica di $A$ può calcolare $\\Enc(s, k_A^{\\mathrm{pub}}) = H(m)$. Se $m$ si può indovinare (un voto \\enquote{sì} o \\enquote{no}, un importo in un intervallo ristretto), l'attaccante calcola l'hash di ogni candidato e confronta: la cifratura di $m$ è aggirata. Gli schemi diversi da RSA da manuale non rivelano il digest, ma l'attaccante può comunque eseguire $\\Vrfy$ su ogni candidato. La firma va cifrata insieme al messaggio: $c = \\Enc(m \\concat s, k_B^{\\mathrm{pub}})$."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\emph{Surreptitious forwarding.} After decrypting, $B$ holds $m$ and $A$'s valid signature on it, and can re-encrypt both for Carol (\\cref{fig:sign-forwarding}).\\index{surreptitious forwarding|idxmain} Carol sees a message signed by $A$ and believes $A$ wrote it to her (e.g.\\ \\enquote{I accept your offer}). The signature says nothing about the intended recipient; the fix is to sign the recipient's name too: $s = \\Sign(B \\concat m, k_A^{\\mathrm{priv}})$."
-msgstr ""
+msgstr "\\emph{Inoltro surrettizio} (surreptitious forwarding). Dopo aver decifrato, $B$ possiede $m$ e una firma valida di $A$ su di esso, e può cifrarli di nuovo entrambi per Carol (\\cref{fig:sign-forwarding}).\\index{inoltro surrettizio|idxmain} Carol vede un messaggio firmato da $A$ e crede che $A$ l'abbia scritto a lei (per esempio \\enquote{Accetto la tua offerta}). La firma non dice nulla sul destinatario previsto; la soluzione è firmare anche il nome del destinatario: $s = \\Sign(B \\concat m, k_A^{\\mathrm{priv}})$."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/09_digital_signatures.tex
@@ -306,333 +341,342 @@ msgid ""
 "    \\draw[flow bad] (6,-2.45) -- node[lbl, above] {$m$ and $s$, encrypted for Carol} (12,-2.45);\n"
 "    \\node[act] at (12,-3.05) {$s$ verifies with $k_A^{\\mathrm{pub}}$};"
 msgstr ""
+"[act/.style={data=#1, font=\\footnotesize}, act/.default=plain]\n"
+"    \\node[party] (A) at (0,0)   {$A$};\n"
+"    \\node[party=red] (B) at (6,0) {$B$};\n"
+"    \\node[party] (C) at (12,0)  {Carol};\n"
+"    \\foreach \\n in {A, B, C} \\draw[lifeline] (\\n.south) -- ++(0,-3.1);\n"
+"    \\draw[msg] (0,-1.0) -- node[lbl, above] {$\\langle A, c, s \\rangle$, \\ $c = \\Enc(m, k_B^{\\mathrm{pub}})$} (6,-1.0);\n"
+"    \\node[act=red] at (6,-1.65) {decifra: ha $m$ e $s$};\n"
+"    \\draw[flow bad] (6,-2.45) -- node[lbl, above] {$m$ e $s$, cifrati per Carol} (12,-2.45);\n"
+"    \\node[act] at (12,-3.05) {$s$ è valida con $k_A^{\\mathrm{pub}}$};"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Surreptitious forwarding. $B$ forwards $A$'s message with its valid signature to Carol, who concludes that $A$ wrote it to her: nothing in the signed content names the recipient."
-msgstr ""
+msgstr "Inoltro surrettizio. $B$ inoltra a Carol il messaggio di $A$ con la sua firma valida, e Carol ne conclude che $A$ l'abbia scritto a lei: nel contenuto firmato nulla indica il destinatario."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The properties, and their limits"
-msgstr ""
+msgstr "Le proprietà, e i loro limiti"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "With hash-then-sign:"
-msgstr ""
+msgstr "Con hash-then-sign:"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Authentic}: only the holder of $k_A^{\\mathrm{priv}}$, i.e.\\ $A$, can generate the signature."
-msgstr ""
+msgstr "\\textbf{Autentica}: solo chi possiede $k_A^{\\mathrm{priv}}$, cioè $A$, può generare la firma."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Not reusable}: the signature is a function of the message, so it cannot be copied onto another one."
-msgstr ""
+msgstr "\\textbf{Non riutilizzabile}: la firma è una funzione del messaggio, quindi non si può copiare su un altro."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Unalterable?} Modifying the message would require a new signature, which only $A$ can produce, \\emph{provided} that the hash is collision resistant and second-preimage resistant."
-msgstr ""
+msgstr "\\textbf{Inalterabile?} Modificare il messaggio richiederebbe una nuova firma, che solo $A$ può produrre, \\emph{a condizione} che l'hash sia resistente alle collisioni e alla seconda preimmagine."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Non-repudiable?} $A$ cannot deny the signature, since only $A$ knows $k_A^{\\mathrm{priv}}$, \\emph{provided} that this is true."
-msgstr ""
+msgstr "\\textbf{Non ripudiabile?} $A$ non può negare la firma, perché solo $A$ conosce $k_A^{\\mathrm{priv}}$, \\emph{a condizione} che sia davvero così."
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The question marks on the slides are deliberate. A signature proves that \\emph{a key} signed, not who owns the key, nor that its owner was in control of it. If the private key is stolen, the thief signs in $A$'s name; and $A$ can always claim that the key was stolen, sometimes truthfully. Non-repudiation therefore also needs a trusted binding between key and identity\\index{non-repudiation} (certificates, \\cref{sec:pki}), a way to revoke compromised keys, and a trusted record of \\emph{when} a document was signed, to tell whether it happened before or after the key was reported stolen."
-msgstr ""
+msgstr "I punti interrogativi nelle slide sono voluti. Una firma dimostra che ha firmato \\emph{una chiave}, non di chi sia la chiave, né che il proprietario ne avesse il controllo. Se la chiave privata viene rubata, il ladro firma a nome di $A$; e $A$ può sempre sostenere che la chiave sia stata rubata, a volte dicendo la verità. Il non ripudio richiede quindi anche un legame affidabile tra chiave e identità\\index{non ripudio} (certificati, \\cref{sec:pki}), un modo per revocare le chiavi compromesse e una registrazione affidabile di \\emph{quando} un documento è stato firmato, per stabilire se sia successo prima o dopo la denuncia del furto della chiave."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signatures in practice"
-msgstr ""
+msgstr "Le firme in pratica"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "What RSA really signs."
-msgstr ""
+msgstr "Che cosa firma davvero RSA."
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\enquote{Encrypting the hash with the private key} is a mental model, and only for RSA. With modulus $n$, private exponent $d$ and public exponent $e$, a real RSA signature is \\[ \\sigma = \\mathrm{EM}^{d} \\bmod n, \\qquad \\mathrm{EM} = \\mathrm{pad}\\bigl(H(m)\\bigr), \\] where the \\emph{encoded message} $\\mathrm{EM}$ is as long as the modulus: 256 bytes for a 2048-bit key, of which a SHA-256 digest fills only 32. The verifier computes $\\sigma^{e} \\bmod n$ and checks that the result is a correct encoding of the digest of the message it received. Two encodings are standard (PKCS\\#1, RFC 8017):"
-msgstr ""
+msgstr "\\enquote{Cifrare l'hash con la chiave privata} è un modello mentale, e solo per RSA. Con modulo $n$, esponente privato $d$ ed esponente pubblico $e$, una vera firma RSA è \\[ \\sigma = \\mathrm{EM}^{d} \\bmod n, \\qquad \\mathrm{EM} = \\mathrm{pad}\\bigl(H(m)\\bigr), \\] dove il \\emph{messaggio codificato} (encoded message) $\\mathrm{EM}$ è lungo quanto il modulo: 256 byte per una chiave di 2048 bit, di cui un digest SHA-256 riempie solo 32. Chi verifica calcola $\\sigma^{e} \\bmod n$ e controlla che il risultato sia una codifica corretta del digest del messaggio ricevuto. Le codifiche standard sono due (PKCS\\#1, RFC 8017):"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\term{PKCS\\#1 v1.5}: constant filler bytes, an identifier of the hash algorithm, the digest. It is deterministic. Old, but still the most common in certificates."
-msgstr ""
+msgstr "\\term{PKCS\\#1 v1.5}: byte di riempimento costanti, un identificatore dell'algoritmo di hash, il digest. È deterministico. Vecchio, ma ancora il più comune nei certificati."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{PSS}: the digest is hashed again together with a fresh random \\emph{salt}, so two signatures of the same message differ.\\index{PSS} It has a security proof and is the one to choose today (\\cref{sec:crypto-lab}); the TLS~1.3 handshake accepts no other RSA signature."
-msgstr ""
+msgstr "\\textbf{PSS}: si calcola di nuovo l'hash del digest insieme a un \\emph{salt} casuale sempre nuovo, quindi due firme dello stesso messaggio sono diverse.\\index{PSS} Ha una dimostrazione di sicurezza ed è quello da scegliere oggi (\\cref{sec:crypto-lab}); l'handshake di TLS~1.3 non accetta altre firme RSA."
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The padding gives the signed value a rigid format, which removes the algebraic structure of textbook RSA\\index{textbook RSA} (\\cref{sec:rsa-practice}): without it, the product of two signatures is a valid signature on the product of the two signed values."
-msgstr ""
+msgstr "Il padding dà al valore firmato un formato rigido, che elimina la struttura algebrica di RSA da manuale\\index{RSA da manuale} (\\cref{sec:rsa-practice}): senza padding, il prodotto di due firme è una firma valida sul prodotto dei due valori firmati."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Other schemes"
-msgstr ""
+msgstr "Gli altri schemi"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "do not encrypt anything, not even as a mental model. A DSA,\\acro{DSA}{Digital Signature Algorithm} ECDSA,\\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} or EdDSA signature\\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} is a pair of numbers, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \\enquote{recovered} from the signature. \\Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\\cref{sec:asymmetric}), have much larger signatures."
-msgstr ""
+msgstr "non cifrano nulla, nemmeno come modello mentale. Una firma DSA,\\acro{DSA}{Digital Signature Algorithm} ECDSA\\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} o EdDSA\\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} è una coppia di numeri, e verificarla significa controllare un'equazione tra quella coppia, il digest e la chiave pubblica: il digest non viene mai \\enquote{ricavato} dalla firma. La \\Cref{tab:sig-schemes} elenca gli schemi nominati nelle slide e nella sezione su PGP. Quelli post-quantistici, standardizzati dal NIST nel 2024 (\\cref{sec:asymmetric}), hanno firme molto più grandi."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signature schemes in use, with the signature size for common parameters."
-msgstr ""
+msgstr "Schemi di firma in uso, con la dimensione della firma per i parametri comuni."
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Hard problem"
-msgstr ""
+msgstr "Problema difficile"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signature"
-msgstr ""
+msgstr "Firma"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Notes \\\\ \\midrule RSA (v1.5 or PSS)"
-msgstr ""
+msgstr "Note \\\\ \\midrule RSA (v1.5 o PSS)"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Factoring"
-msgstr ""
+msgstr "Fattorizzazione"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "256 bytes"
-msgstr ""
+msgstr "256 byte"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "2048-bit key; verifying is much faster than signing \\\\ DSA"
-msgstr ""
+msgstr "Chiave di 2048 bit; verificare è molto più veloce che firmare \\\\ DSA"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Discrete logarithm"
-msgstr ""
+msgstr "Logaritmo discreto"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "40--64 bytes"
-msgstr ""
+msgstr "40--64 byte"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The US \\emph{Digital Signature Standard} (DSS)\\acro{DSS}{Digital Signature Standard} of 1994; no longer approved for new signatures (FIPS 186-5, 2023) \\\\ ECDSA"
-msgstr ""
+msgstr "Il \\emph{Digital Signature Standard} (DSS)\\acro{DSS}{Digital Signature Standard} statunitense del 1994; non più approvato per nuove firme (FIPS 186-5, 2023) \\\\ ECDSA"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Elliptic-curve DL"
-msgstr ""
+msgstr "LD su curve ellittiche"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "64 bytes"
-msgstr ""
+msgstr "64 byte"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "256-bit curve; TLS certificates, Bitcoin \\\\ EdDSA"
-msgstr ""
+msgstr "Curva di 256 bit; certificati TLS, Bitcoin \\\\ EdDSA"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Ed25519; the default for new SSH and GnuPG keys \\\\ ML-DSA"
-msgstr ""
+msgstr "Ed25519; l'impostazione predefinita per le nuove chiavi SSH e GnuPG \\\\ ML-DSA"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Lattices"
-msgstr ""
+msgstr "Reticoli"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "2420 bytes"
-msgstr ""
+msgstr "2420 byte"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Post-quantum, FIPS 204; size of ML-DSA-44 \\\\ SLH-DSA"
-msgstr ""
+msgstr "Post-quantistico, FIPS 204; dimensione per ML-DSA-44 \\\\ SLH-DSA"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "7856 bytes"
-msgstr ""
+msgstr "7856 byte"
 
 #. type: tabularx
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Post-quantum, FIPS 205; its smallest variant \\\\ \\bottomrule"
-msgstr ""
+msgstr "Post-quantistico, FIPS 205; la sua variante più piccola \\\\ \\bottomrule"
 
 #. type: warning[#1]
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Never repeat a DSA or ECDSA nonce"
-msgstr ""
+msgstr "Mai ripetere un nonce DSA o ECDSA"
 
 #. type: warning
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "These schemes need a \\textbf{fresh, secret random number for every signature}. If it is repeated or predictable, the private key is revealed: that is how Sony's PlayStation~3 signing key was recovered in 2010.\\index{ECDSA!nonce reuse|idxmain}\\index{Sony PlayStation 3}"
-msgstr ""
+msgstr "Questi schemi hanno bisogno di un \\textbf{numero casuale nuovo e segreto per ogni firma}. Se è ripetuto o prevedibile, la chiave privata viene rivelata: è così che nel 2010 fu ricavata la chiave di firma della PlayStation~3 di Sony.\\index{ECDSA!riuso del nonce|idxmain}\\index{Sony PlayStation 3}"
 
 #. type: warning
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Beyond the slides, the reason. With private key $d$, group order $n$, message digest $z$ and per-signature secret $k$, ECDSA computes $r = (kG)_x \\bmod n$ and $s = k^{-1}(z + r\\,d) \\bmod n$, and the signature is $(r, s)$. Two signatures with the same $k$ have the same $r$, which is visible, and \\[ s_1 - s_2 = k^{-1}(z_1 - z_2) \\;\\Rightarrow\\; k = \\frac{z_1 - z_2}{s_1 - s_2} \\bmod n, \\qquad d = \\frac{s_1 k - z_1}{r} \\bmod n.  \\] Sony used the same $k$ for every signature. EdDSA avoids the problem by design: the per-signature secret is derived deterministically by hashing a secret part of the private key together with the message, so no random number is needed at signing time. Deterministic ECDSA (RFC 6979) does the same for ECDSA."
-msgstr ""
+msgstr "Oltre le slide, il motivo. Con chiave privata $d$, ordine del gruppo $n$, digest del messaggio $z$ e un segreto $k$ diverso per ogni firma, ECDSA calcola $r = (kG)_x \\bmod n$ e $s = k^{-1}(z + r\\,d) \\bmod n$, e la firma è $(r, s)$. Due firme con lo stesso $k$ hanno lo stesso $r$, che è visibile, e \\[ s_1 - s_2 = k^{-1}(z_1 - z_2) \\;\\Rightarrow\\; k = \\frac{z_1 - z_2}{s_1 - s_2} \\bmod n, \\qquad d = \\frac{s_1 k - z_1}{r} \\bmod n. \\] Sony usava lo stesso $k$ per tutte le firme. EdDSA evita il problema già nel progetto: il segreto di ogni firma si deriva in modo deterministico, calcolando l'hash di una parte segreta della chiave privata insieme al messaggio, quindi al momento della firma non serve alcun numero casuale. ECDSA deterministico (RFC 6979) fa lo stesso per ECDSA."
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The first line prints \\texttt{64 True}: an Ed25519 signature is 64 bytes, and signing the same message twice gives the same signature, because the nonce is derived from the key and the message. Changing one character of the contract makes verification fail. Compare with RSA-PSS in the lab section (\\cref{sec:crypto-lab}), which is randomised."
-msgstr ""
+msgstr "La prima riga stampa \\texttt{64 True}: una firma Ed25519 è di 64 byte, e firmare due volte lo stesso messaggio dà la stessa firma, perché il nonce è derivato dalla chiave e dal messaggio. Se si cambia un carattere del contratto la verifica fallisce. Si confronti con RSA-PSS nella sezione di laboratorio (\\cref{sec:crypto-lab}), che invece usa numeri casuali."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signatures and trust"
-msgstr ""
+msgstr "Firme e fiducia"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Non-repudiation needs a trusted binding between a public key and an identity: \\textbf{certificates} (\\cref{sec:pki}). Anybody can generate a key pair and announce the public key as Paolo Rossi's; nothing in the key itself ties it to a real person, company, or website."
-msgstr ""
+msgstr "Il non ripudio richiede un legame affidabile tra una chiave pubblica e un'identità: i \\textbf{certificati} (\\cref{sec:pki}). Chiunque può generare una coppia di chiavi e annunciare che la chiave pubblica è di Paolo Rossi; nella chiave in sé nulla la lega a una persona, a un'azienda o a un sito web reali."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "In the EU, the eIDAS\\acro{eIDAS}{Electronic Identification, Authentication and Trust Services} Regulation distinguishes simple, advanced, and \\term[qualified electronic signature]{qualified electronic signatures}. A qualified signature is created with a qualified signature-creation device (a smart card, a token, or a remote signing service run by a qualified provider) and based on a qualified certificate; it has the \\emph{same legal value as a handwritten signature} in every member state. The Italian \\emph{firma digitale}\\index{firma digitale|see{qualified electronic signature}} is of this kind."
-msgstr ""
+msgstr "Nell'UE il regolamento eIDAS\\acro{eIDAS}{Electronic Identification, Authentication and Trust Services} distingue firme elettroniche semplici, avanzate e \\term[firma elettronica qualificata]{qualificate}. Una firma qualificata è creata con un dispositivo qualificato per la creazione di firme (una smart card, un token o un servizio di firma remota gestito da un prestatore qualificato) e si basa su un certificato qualificato; ha lo \\emph{stesso valore legale di una firma autografa} in ogni Stato membro. La \\emph{firma digitale} della legge italiana\\index{firma digitale (CAD)|see{firma elettronica qualificata}} è di questo tipo."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A signature is only as trustworthy as the \\textbf{key generation}: in October 2026 some keys of the certification authority eMudhra turned out to be tiny numbers (4, 56, 66, \\dots), so anybody could sign in its name (\\cref{sec:base-mechanisms})."
-msgstr ""
+msgstr "Una firma è affidabile solo quanto la \\textbf{generazione delle chiavi}: nell'ottobre 2026 si scoprì che alcune chiavi della certification authority eMudhra erano numeri minuscoli (4, 56, 66, \\dots), quindi chiunque poteva firmare a suo nome (\\cref{sec:base-mechanisms})."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Remaining issues"
-msgstr ""
+msgstr "Problemi che restano"
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Replay.} A signed \\enquote{Transfer \\$100 from A to B's account} stays valid forever: B can present it twice. A signature guarantees origin and integrity, not freshness.\\index{replay attack} The signed content must include something that makes it unique: a \\textbf{timestamp}, a sequence number, or a nonce, which the receiver checks and records. For long-term evidence, a trusted \\emph{time-stamping authority}\\index{time-stamping authority|idxmain} can countersign the signature with the time (RFC 3161), proving that it existed before a given date."
-msgstr ""
+msgstr "\\textbf{Replay.} Un messaggio firmato \\enquote{Trasferire \\$100 da A al conto di B} resta valido per sempre: B può presentarlo due volte. Una firma garantisce origine e integrità, non che il messaggio sia recente (freshness).\\index{attacco di replay} Il contenuto firmato deve includere qualcosa che lo renda unico: un \\textbf{timestamp}, un numero di sequenza o un nonce, che il destinatario controlla e registra. Per avere una prova che duri nel tempo, un'\\emph{autorità di marcatura temporale} (time-stamping authority)\\index{autorità di marcatura temporale|idxmain} fidata può controfirmare la firma con l'indicazione dell'ora (RFC 3161), dimostrando che esisteva prima di una certa data."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\textbf{Obtaining public keys.} Verifying requires the signer's authentic public key: with a forged one, anyone can produce \\enquote{valid} signatures. This is the public-key distribution problem of \\cref{sec:key-distribution}, solved by certificates."
-msgstr ""
+msgstr "\\textbf{Ottenere le chiavi pubbliche.} Per verificare serve la chiave pubblica autentica del firmatario: con una falsificata, chiunque può produrre firme \\enquote{valide}. È il problema della distribuzione delle chiavi pubbliche della \\cref{sec:key-distribution}, risolto dai certificati."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Modern cryptography adds integrity (hashes), authentication (MACs), and digital signatures to confidentiality. Signatures are needed when sender and receiver do not trust each other: with a MAC either party could have produced the message."
-msgstr ""
+msgstr "La crittografia moderna aggiunge alla riservatezza l'integrità (hash), l'autenticazione (MAC) e le firme digitali. Le firme servono quando mittente e destinatario non si fidano l'uno dell'altro: con un MAC il messaggio potrebbe averlo prodotto una qualsiasi delle due parti."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A digital signature must be authentic, not reusable, unalterable, and non-repudiable. Since bits can be copied, it must be a function of the signed document."
-msgstr ""
+msgstr "Una firma digitale deve essere autentica, non riutilizzabile, inalterabile e non ripudiabile. Poiché i bit si possono copiare, deve essere una funzione del documento firmato."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Hash-then-sign: sign $H(m)$ with the private key, verify with the public key. Fast and length-independent, but only as strong as the hash's collision resistance."
-msgstr ""
+msgstr "Hash-then-sign: firmare $H(m)$ con la chiave privata, verificare con la chiave pubblica. Veloce e indipendente dalla lunghezza, ma robusto solo quanto la resistenza alle collisioni dell'hash."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\enquote{Encrypting the hash with the private key} is the RSA mental model. Real RSA signs a padded encoding of the hash (PKCS\\#1 v1.5, or PSS with a random salt); DSA, ECDSA, and EdDSA verify an equation and encrypt nothing."
-msgstr ""
+msgstr "\\enquote{Cifrare l'hash con la chiave privata} è il modello mentale di RSA. Nella realtà RSA firma una codifica dell'hash con padding (PKCS\\#1 v1.5, oppure PSS con un salt casuale); DSA, ECDSA ed EdDSA verificano un'equazione e non cifrano nulla."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "When combining signing and encryption, encrypt the signature too (it leaks $H(m)$) and sign the recipient's identity (against forwarding)."
-msgstr ""
+msgstr "Quando si combinano firma e cifratura, cifrare anche la firma (rivela $H(m)$) e firmare l'identità del destinatario (contro l'inoltro)."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A signature proves that a key signed, not who owns the key: non-repudiation also needs certificates, revocation, and trusted time."
-msgstr ""
+msgstr "Una firma dimostra che ha firmato una chiave, non di chi sia la chiave: il non ripudio richiede anche certificati, revoca e un riferimento temporale affidabile."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A repeated or predictable ECDSA nonce reveals the private key (the PS3 case); EdDSA derives its nonces deterministically. Post-quantum: ML-DSA and SLH-DSA, with much larger signatures. In the EU, qualified electronic signatures equal handwritten ones."
-msgstr ""
+msgstr "Un nonce ECDSA ripetuto o prevedibile rivela la chiave privata (il caso della PS3); EdDSA deriva i propri nonce in modo deterministico. Post-quantistici: ML-DSA e SLH-DSA, con firme molto più grandi. Nell'UE le firme elettroniche qualificate equivalgono a quelle autografe."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Signed messages can be replayed: include a timestamp, sequence number, or nonce in the signed data."
-msgstr ""
+msgstr "I messaggi firmati si possono ripresentare (replay): includere nei dati firmati un timestamp, un numero di sequenza o un nonce."
 
 #. type: exercise
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Alice and her bank share a key and authenticate transfer orders with HMAC. Alice disputes an order of €10{,}000 that the bank executed. Can the bank prove in court that Alice sent it? What changes if orders are signed with Alice's private key?"
-msgstr ""
+msgstr "Alice e la sua banca condividono una chiave e autenticano gli ordini di bonifico con HMAC. Alice contesta un ordine da 10{.}000~€ che la banca ha eseguito. La banca può dimostrare in tribunale che l'ha inviato Alice? Che cosa cambia se gli ordini sono firmati con la chiave privata di Alice?"
 
 #. type: solution
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "No. The bank also holds the HMAC key, so it could have produced the tag itself; the tag proves to the bank that the order came from Alice or from the bank, which convinces nobody else. With a digital signature only the holder of Alice's private key can produce a valid signature, and anyone can verify it with her public key, so the bank can show the judge the signed order. Alice can still claim that her key was stolen: the outcome then depends on when the key was revoked and on how it was protected (e.g.\\ a qualified signature device)."
-msgstr ""
+msgstr "No. Anche la banca possiede la chiave HMAC, quindi avrebbe potuto produrre il tag da sola; il tag dimostra alla banca che l'ordine viene da Alice o dalla banca stessa, e questo non convince nessun altro. Con una firma digitale solo chi possiede la chiave privata di Alice può produrre una firma valida, e chiunque può verificarla con la chiave pubblica di Alice, quindi la banca può mostrare al giudice l'ordine firmato. Alice può ancora sostenere che la chiave le sia stata rubata: l'esito dipende allora da quando la chiave è stata revocata e da come era protetta (per esempio con un dispositivo di firma qualificato)."
 
 #. type: exercise
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "In an online election, each voter sends $\\langle c, s \\rangle$ with $c = \\Enc(\\text{vote}, k_{\\mathrm{server}}^{\\mathrm{pub}})$ and $s = \\Sign(\\text{vote}, k_{\\mathrm{voter}}^{\\mathrm{priv}})$ (hash-then-sign), where the vote is \\enquote{yes} or \\enquote{no}. Show that an eavesdropper learns every vote, and fix the protocol."
-msgstr ""
+msgstr "In un'elezione online ogni elettore invia $\\langle c, s \\rangle$ con $c = \\Enc(\\text{voto}, k_{\\mathrm{server}}^{\\mathrm{pub}})$ e $s = \\Sign(\\text{voto}, k_{\\mathrm{voter}}^{\\mathrm{priv}})$ (hash-then-sign), dove il voto è \\enquote{sì} o \\enquote{no}. Mostrare che chi intercetta il traffico scopre tutti i voti, e correggere il protocollo."
 
 #. type: solution
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "The eavesdropper knows the voters' public keys. For textbook RSA it computes $\\Enc(s, k_{\\mathrm{voter}}^{\\mathrm{pub}}) = H(\\text{vote})$ and compares it with $H(\\text{yes})$ and $H(\\text{no})$; for any signature scheme it can simply check whether $s$ verifies on \\enquote{yes} or on \\enquote{no}. Either way the two-candidate space is searched instantly, and the encryption of the vote is useless. Fix: encrypt the signature together with the vote, $c = \\Enc(\\text{vote} \\concat s, k_{\\mathrm{server}}^{\\mathrm{pub}})$ (with hybrid encryption in practice), and include a fresh nonce or the election identifier in the signed data against replay."
-msgstr ""
+msgstr "Chi intercetta conosce le chiavi pubbliche degli elettori. Con RSA da manuale calcola $\\Enc(s, k_{\\mathrm{voter}}^{\\mathrm{pub}}) = H(\\text{voto})$ e lo confronta con $H(\\text{sì})$ e $H(\\text{no})$; con qualsiasi schema di firma può semplicemente controllare se $s$ è valida su \\enquote{sì} o su \\enquote{no}. In entrambi i casi lo spazio di due candidati si esplora in un istante, e la cifratura del voto è inutile. Correzione: cifrare la firma insieme al voto, $c = \\Enc(\\text{voto} \\concat s, k_{\\mathrm{server}}^{\\mathrm{pub}})$ (in pratica con la cifratura ibrida), e includere nei dati firmati un nonce nuovo o l'identificatore dell'elezione contro il replay."
 
 #. type: exercise
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Alice sends Bob a signed and encrypted message \\enquote{I accept your offer}. Bob decrypts it and sends the plaintext and Alice's signature, encrypted, to Carol, who had made Alice a different offer. What does Carol conclude, and how should Alice have signed?"
-msgstr ""
+msgstr "Alice invia a Bob un messaggio firmato e cifrato: \\enquote{Accetto la tua offerta}. Bob lo decifra e invia il testo in chiaro e la firma di Alice, cifrati, a Carol, che aveva fatto ad Alice un'offerta diversa. Che cosa conclude Carol, e come avrebbe dovuto firmare Alice?"
 
 #. type: solution
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Carol decrypts, verifies Alice's signature successfully, and concludes that Alice accepted \\emph{her} offer: the signature binds Alice to the text, not to the recipient (surreptitious forwarding). Alice should sign a message that names the recipient and the offer, e.g.\\ $\\Sign(\\text{Bob} \\concat \\text{offer id} \\concat \\text{I accept},\\, k_A^{\\mathrm{priv}})$, so that the signed content is meaningless in any other context."
-msgstr ""
+msgstr "Carol decifra, verifica con successo la firma di Alice e conclude che Alice ha accettato la \\emph{sua} offerta, cioè quella di Carol: la firma lega Alice al testo, non al destinatario (inoltro surrettizio). Alice dovrebbe firmare un messaggio che nomini il destinatario e l'offerta, per esempio $\\Sign(\\text{Bob} \\concat \\text{id offerta} \\concat \\text{Accetto},\\, k_A^{\\mathrm{priv}})$, così che il contenuto firmato non abbia senso in nessun altro contesto."
 
 #. type: exercise
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "With the toy RSA key of \\cref{ex:rsa-small} ($n = 3233$, $e = 17$, $d = 2753$) and neither hashing nor padding, the signatures of the values 2 and 3 are $2^{d} \\bmod n = 1027$ and $3^{d} \\bmod n = 1857$. Without using $d$, produce a valid signature on 6. Why does this not work against real RSA signatures?"
-msgstr ""
+msgstr "Con la chiave RSA giocattolo dell'\\cref{ex:rsa-small} ($n = 3233$, $e = 17$, $d = 2753$) e senza hash né padding, le firme dei valori 2 e 3 sono $2^{d} \\bmod n = 1027$ e $3^{d} \\bmod n = 1857$. Senza usare $d$, produrre una firma valida su 6. Perché questo non funziona contro le vere firme RSA?"
 
 #. type: solution
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "$\\sigma = 1027 \\cdot 1857 = 1\\,907\\,139 \\equiv 2902 \\pmod{3233}$, because $2^d \\cdot 3^d = 6^d$. Anyone can check it with the public key: $2902^{17} \\bmod 3233 = 6$. Real signatures sign $\\mathrm{EM} = \\mathrm{pad}(H(m))$. The product of two encoded messages is not a correctly padded encoded message, and even without padding the forger would need a message whose digest equals the product of two other digests, i.e.\\ a preimage."
-msgstr ""
+msgstr "$\\sigma = 1027 \\cdot 1857 = 1\\,907\\,139 \\equiv 2902 \\pmod{3233}$, perché $2^d \\cdot 3^d = 6^d$. Chiunque può controllarla con la chiave pubblica: $2902^{17} \\bmod 3233 = 6$. Le firme reali firmano $\\mathrm{EM} = \\mathrm{pad}(H(m))$. Il prodotto di due messaggi codificati non è un messaggio codificato con un padding corretto, e anche senza padding a chi vuole falsificare servirebbe un messaggio il cui digest sia uguale al prodotto di altri due digest, cioè una preimmagine."
 
 #. type: exercise
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Two ECDSA signatures by the same key have the same $r = 37$, so they used the same nonce $k$. Working modulo the group order $n = 101$ (a toy value), the first has digest $z_1 = 15$ and $s_1 = 64$, the second $z_2 = 62$ and $s_2 = 43$. Recover $k$ and the private key $d$. (Useful inverses mod 101: $21^{-1} = 77$, $37^{-1} = 71$.)"
-msgstr ""
+msgstr "Due firme ECDSA fatte con la stessa chiave hanno lo stesso $r = 37$, quindi hanno usato lo stesso nonce $k$. Lavorando modulo l'ordine del gruppo $n = 101$ (un valore giocattolo), la prima ha digest $z_1 = 15$ e $s_1 = 64$, la seconda $z_2 = 62$ e $s_2 = 43$. Ricavare $k$ e la chiave privata $d$. (Inversi utili mod 101: $21^{-1} = 77$, $37^{-1} = 71$.)"
 
 #. type: solution
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "$k = (z_1 - z_2)(s_1 - s_2)^{-1} = (15 - 62) \\cdot 21^{-1} \\equiv 54 \\cdot 77 = 4158 \\equiv 17 \\pmod{101}$.  $d = (s_1 k - z_1)\\, r^{-1} = (64 \\cdot 17 - 15) \\cdot 37^{-1} = 1073 \\cdot 71 \\equiv 63 \\cdot 71 = 4473 \\equiv 29 \\pmod{101}$.  Check: $k^{-1}(z_1 + r d) = 17^{-1}(15 + 37 \\cdot 29) \\bmod 101 = 64 = s_1$. With $d$ the attacker signs anything in the owner's name."
-msgstr ""
+msgstr "$k = (z_1 - z_2)(s_1 - s_2)^{-1} = (15 - 62) \\cdot 21^{-1} \\equiv 54 \\cdot 77 = 4158 \\equiv 17 \\pmod{101}$. $d = (s_1 k - z_1)\\, r^{-1} = (64 \\cdot 17 - 15) \\cdot 37^{-1} = 1073 \\cdot 71 \\equiv 63 \\cdot 71 = 4473 \\equiv 29 \\pmod{101}$. Verifica: $k^{-1}(z_1 + r d) = 17^{-1}(15 + 37 \\cdot 29) \\bmod 101 = 64 = s_1$. Con $d$ l'attaccante può firmare qualsiasi cosa a nome del proprietario."
 
 #. type: exercise
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "A bank accepts signed orders of the form \\enquote{transfer \\emph{amount} from \\emph{account} to \\emph{account}}. What can an attacker who records one order do, and what must the signed message contain to prevent it?"
-msgstr ""
+msgstr "Una banca accetta ordini firmati della forma \\enquote{trasferire \\emph{importo} da \\emph{conto} a \\emph{conto}}. Che cosa può fare un attaccante che registra un ordine, e che cosa deve contenere il messaggio firmato per impedirlo?"
 
 #. type: solution
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "Replay it: the signature stays valid, so the same transfer is executed again and again. The signed content must make each order unique and checkable: a sequence number or nonce that the bank records and refuses to accept twice, and/or a timestamp with a short validity window. The bank's identity as recipient should also be signed, so the order cannot be presented elsewhere."
-msgstr ""
+msgstr "Può ripresentarlo (replay): la firma resta valida, quindi lo stesso bonifico viene eseguito più e più volte. Il contenuto firmato deve rendere ogni ordine unico e controllabile: un numero di sequenza o un nonce che la banca registra e rifiuta di accettare due volte, e/o un timestamp con una breve finestra di validità. Va firmata anche l'identità della banca come destinataria, così che l'ordine non si possa presentare altrove."
