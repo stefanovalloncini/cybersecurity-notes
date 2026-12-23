@@ -21,192 +21,192 @@ msgstr ""
 #. type: section{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "The Unix Shell"
-msgstr ""
+msgstr "La shell Unix"
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "The command line comes first because it is the administrator's first tool for finding out what is happening on a machine. The shell serves two purposes in the rest of the course:"
-msgstr ""
+msgstr "La riga di comando viene per prima perché è il primo strumento con cui chi amministra una macchina scopre che cosa vi sta succedendo. Nel resto del corso la shell serve a due scopi:"
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "as an \\textbf{interactive tool}, to check the status of the computer and the network you are working on: which processes run, which files exist, what they contain;"
-msgstr ""
+msgstr "come \\textbf{strumento interattivo}, per controllare lo stato del computer e della rete su cui si lavora: quali processi sono in esecuzione, quali file esistono, che cosa contengono;"
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "as a \\textbf{programming environment}, to write small \\textbf{scripts} that do these checks automatically, for example reading an application's log, the accesses to the machine, or its errors."
-msgstr ""
+msgstr "come \\textbf{ambiente di programmazione}, per scrivere piccoli \\textbf{script} che fanno questi controlli in automatico, per esempio leggendo il log di un'applicazione, gli accessi alla macchina o i suoi errori."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Many shells exist (\\texttt{sh}, \\texttt{bash}, \\texttt{ksh}, \\texttt{zsh}, \\dots) with small differences. The course uses \\textbf{bash},\\idxcmd{bash} the default on most Linux distributions, and does not go into the differences."
-msgstr ""
+msgstr "Esistono molte shell (\\texttt{sh}, \\texttt{bash}, \\texttt{ksh}, \\texttt{zsh}, \\dots), con piccole differenze tra loro. Il corso usa \\textbf{bash},\\idxcmd{bash} quella predefinita nella maggior parte delle distribuzioni Linux, e non entra nel merito delle differenze."
 
 #. type: definition[#1]
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Shell"
-msgstr ""
+msgstr "Shell"
 
 #. type: definition
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "A \\term{shell} is a user interface to a Unix operating system (also Linux and macOS) that processes a sequence of characters: it splits the command line into tokens and words, executes the commands with the given parameters, and combines and outputs the results. The shell is not the operating system, only an interface to it. It works as a \\textbf{command processor}, reading commands typed on the command line, or as a \\textbf{programming environment}, reading commands from a file called a \\term{script}."
-msgstr ""
+msgstr "Una \\term{shell} è un'interfaccia utente verso un sistema operativo Unix (anche Linux e macOS) che elabora una sequenza di caratteri: suddivide la riga di comando in token e parole, esegue i comandi con i parametri indicati, combina i risultati e li restituisce in output. La shell non è il sistema operativo, ne è solo un'interfaccia. Funziona come \\textbf{interprete di comandi}, quando legge i comandi digitati sulla riga di comando, o come \\textbf{ambiente di programmazione}, quando li legge da un file chiamato \\term{script}."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "A first script."
-msgstr ""
+msgstr "Un primo script."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "The Hello World script of the slides shows all the components: comments, commands, and options."
-msgstr ""
+msgstr "Lo script Hello World delle slide mostra tutti gli elementi: commenti, comandi e opzioni."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Lines starting with \\texttt{\\#} are comments. The first line, the \\emph{shebang}\\index{shebang} \\texttt{\\#!}, names the interpreter: the kernel uses it when the script is made executable and run directly (\\texttt{chmod +x hello.sh}, then \\texttt{./hello.sh}). Scripts can also be run by naming the shell (\\texttt{bash hello.sh}), which works without execute permission and ignores the shebang. The argument \\texttt{*.sh} is already an \\emph{expansion}: the shell replaces it with the names of all files ending in \\texttt{.sh} before \\texttt{ls} runs (\\cref{sec:shell-expansions})."
-msgstr ""
+msgstr "Le righe che iniziano con \\texttt{\\#} sono commenti. La prima riga, lo \\emph{shebang}\\index{shebang} \\texttt{\\#!}, indica l'interprete: il kernel la usa quando lo script è reso eseguibile e lanciato direttamente (\\texttt{chmod +x hello.sh}, poi \\texttt{./hello.sh}). Uno script si può lanciare anche nominando la shell (\\texttt{bash hello.sh}): così funziona senza permesso di esecuzione e lo shebang viene ignorato. L'argomento \\texttt{*.sh} è già un'\\emph{espansione}: la shell lo sostituisce con i nomi di tutti i file che finiscono in \\texttt{.sh} prima che \\texttt{ls} venga eseguito (\\cref{sec:shell-expansions})."
 
 #. type: warning[#1]
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\texttt{sh} is not always bash"
-msgstr ""
+msgstr "\\texttt{sh} non è sempre bash"
 
 #. type: warning
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Beyond the slides. The slides also run scripts with \\texttt{sh script.sh}. On macOS \\texttt{sh} is bash in POSIX mode, but on Debian and Ubuntu \\texttt{/bin/sh} is \\texttt{dash},\\idxcmd{dash} a minimal POSIX shell that lacks several bash features used in this chapter:"
-msgstr ""
+msgstr "Oltre le slide. Le slide lanciano gli script anche con \\texttt{sh script.sh}. Su macOS \\texttt{sh} è bash in modalità POSIX, ma su Debian e Ubuntu \\texttt{/bin/sh} è \\texttt{dash},\\idxcmd{dash} una shell POSIX minimale a cui mancano diverse funzionalità di bash usate in questo capitolo:"
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "substrings \\texttt{\\$\\{v:0:7\\}} (\\enquote{Bad substitution}) and \\texttt{source} (\\enquote{not found}) are errors, and after a failed \\texttt{source} the script simply carries on with the next line, without the variables it was supposed to load;"
-msgstr ""
+msgstr "le sottostringhe \\texttt{\\$\\{v:0:7\\}} (\\enquote{Bad substitution}) e \\texttt{source} (\\enquote{not found}) danno errore, e dopo un \\texttt{source} fallito lo script prosegue semplicemente con la riga successiva, senza le variabili che avrebbe dovuto caricare;"
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "brace expansion fails without any message: dash leaves the braces as they are, so \\texttt{mkdir -p docs/\\{2030,2031\\}} creates a single directory literally called \\texttt{\\{2030,2031\\}}."
-msgstr ""
+msgstr "l'espansione delle parentesi graffe fallisce senza alcun messaggio: dash lascia le graffe come sono, quindi \\texttt{mkdir -p docs/\\{2030,2031\\}} crea un'unica directory che si chiama proprio \\texttt{\\{2030,2031\\}}."
 
 #. type: warning
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Run bash scripts with \\texttt{bash}, or make them executable with a \\texttt{\\#!/bin/bash} shebang. Also, the \\texttt{/bin/bash} of macOS is the old version 3.2; a few details below differ from bash~4 and~5, and are pointed out where they matter."
-msgstr ""
+msgstr "Gli script bash vanno lanciati con \\texttt{bash}, oppure resi eseguibili con uno shebang \\texttt{\\#!/bin/bash}. Inoltre la \\texttt{/bin/bash} di macOS è la vecchia versione 3.2; alcuni dettagli più avanti sono diversi rispetto a bash~4 e~5, e vengono segnalati dove contano."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Command-line structure"
-msgstr ""
+msgstr "Struttura della riga di comando"
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "A command line consists of one or more \\term[token]{tokens} separated by metacharacters\\index{metacharacter|idxmain} (space, tab, newline, \\texttt{;}, \\texttt{(}, \\texttt{)}, \\texttt{<}, \\texttt{>}, \\texttt{|}, \\texttt{\\&}). The first word is the \\textbf{command}; the others, if any, are its \\term[argument]{arguments} (parameters). Before running anything, the shell goes through four steps:"
-msgstr ""
+msgstr "Una riga di comando è composta da uno o più \\term{token} separati da metacaratteri\\index{metacarattere|idxmain} (spazio, tabulazione, a capo, \\texttt{;}, \\texttt{(}, \\texttt{)}, \\texttt{<}, \\texttt{>}, \\texttt{|}, \\texttt{\\&}). La prima parola è il \\textbf{comando}; le altre, se ci sono, sono i suoi \\term[argomento]{argomenti} (parametri). Prima di eseguire qualcosa, la shell passa per quattro fasi:"
 
 #. type: enumerate
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\textbf{tokenization} of the input;"
-msgstr ""
+msgstr "\\textbf{suddivisione in token} dell'input;"
 
 #. type: enumerate
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\term[expansion]{expansions}: tokens are transformed into the final list of command, arguments and file names (\\cref{sec:shell-expansions});"
-msgstr ""
+msgstr "\\term[espansione]{espansioni}: i token vengono trasformati nell'elenco definitivo di comando, argomenti e nomi di file (\\cref{sec:shell-expansions});"
 
 #. type: enumerate
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\term[redirection]{redirections}, if any, of the input and output streams (\\cref{sec:shell-redirections});"
-msgstr ""
+msgstr "\\term[redirezione]{redirezioni}, se ce ne sono, dei flussi di input e di output (\\cref{sec:shell-redirections});"
 
 #. type: enumerate
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\textbf{execution} of the command."
-msgstr ""
+msgstr "\\textbf{esecuzione} del comando."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Only after the expansions does the shell have the \\enquote{complete} command, with every piece it needs to run it."
-msgstr ""
+msgstr "Solo dopo le espansioni la shell ha il comando \\enquote{completo}, con tutti i pezzi che servono per eseguirlo."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Kinds of commands."
-msgstr ""
+msgstr "Tipi di comandi."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\term[built-in command]{Built-ins}: internal commands executed by the shell itself, without starting another program: \\texttt{echo}, \\texttt{printf}, \\texttt{cd}, \\texttt{pwd}, \\texttt{history}, \\texttt{kill}, \\dots"
-msgstr ""
+msgstr "\\term[comando built-in]{Built-in}: comandi interni, eseguiti dalla shell stessa senza avviare un altro programma: \\texttt{echo}, \\texttt{printf}, \\texttt{cd}, \\texttt{pwd}, \\texttt{history}, \\texttt{kill}, \\dots"
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\textbf{External} commands: executable files that the shell runs, usually as a child process (\\texttt{ls}, \\texttt{grep}, \\texttt{cat})."
-msgstr ""
+msgstr "Comandi \\textbf{esterni}: file eseguibili che la shell lancia, di solito come processo figlio (\\texttt{ls}, \\texttt{grep}, \\texttt{cat})."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\textbf{Functions}: a named sequence of commands, with parameters, defined in the shell or in a script."
-msgstr ""
+msgstr "\\textbf{Funzioni}: una sequenza di comandi con un nome e dei parametri, definita nella shell o in uno script."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\term[alias]{Aliases}: a string replaced by another one (\\emph{alias expansion}), often used to define personal commands or to change the default behaviour of existing ones, e.g.\\ \\mintinline{bash}{alias ll='ls -l'}. Beyond the slides: bash expands aliases only in interactive shells, so an alias defined in \\texttt{\\textasciitilde/.bashrc} does not exist inside a script; scripts use functions instead."
-msgstr ""
+msgstr "\\term[alias]{Alias}: una stringa sostituita da un'altra (\\emph{espansione degli alias}), usata spesso per definire comandi personali o per cambiare il comportamento predefinito di quelli esistenti, per esempio \\mintinline{bash}{alias ll='ls -l'}. Oltre le slide: bash espande gli alias solo nelle shell interattive, quindi un alias definito in \\texttt{\\textasciitilde/.bashrc} non esiste dentro uno script; negli script si usano invece le funzioni."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Beyond the slides: \\texttt{type -a}\\idxcmd{type} \\emph{name} tells which kind a command is, and lists every definition in order (\\texttt{type -a echo} shows both the built-in and \\texttt{/bin/echo})."
-msgstr ""
+msgstr "Oltre le slide: \\texttt{type -a}\\idxcmd{type} \\emph{nome} dice di che tipo è un comando ed elenca in ordine tutte le definizioni (\\texttt{type -a echo} mostra sia il built-in sia \\texttt{/bin/echo})."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Arguments and options."
-msgstr ""
+msgstr "Argomenti e opzioni."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Commands receive the words after their name as space-separated \\emph{positional arguments}. An argument starting with \\texttt{-} is an \\term{option} and selects a particular behaviour of the command. Single-letter options can be grouped: \\texttt{ls -l -s /var/www/} is the same as \\texttt{ls -ls /var/www/}, and \\texttt{ls -lsa} adds \\texttt{-a}. For example, options change the output of \\texttt{ls}\\idxcmd{ls} (the long listing of \\texttt{-l}, the size of each file with \\texttt{-s}) and of \\texttt{du},\\idxcmd{du} whose \\texttt{-h} prints sizes in human-readable units. For reference: \\texttt{ls -s} gives the space allocated to each file, in blocks; \\texttt{-a} includes hidden files; \\texttt{du -s} prints one total per argument instead of one line per subdirectory. Every command has its own options, and nobody remembers them all: they are looked up in the documentation."
-msgstr ""
+msgstr "Un comando riceve le parole che seguono il suo nome come \\emph{argomenti posizionali}, separati da spazi. Un argomento che inizia con \\texttt{-} è un'\\term{opzione} e seleziona un particolare comportamento del comando. Le opzioni di una sola lettera si possono raggruppare: \\texttt{ls -l -s /var/www/} equivale a \\texttt{ls -ls /var/www/}, e \\texttt{ls -lsa} aggiunge \\texttt{-a}. Le opzioni cambiano, per esempio, l'output di \\texttt{ls}\\idxcmd{ls} (l'elenco dettagliato di \\texttt{-l}, la dimensione di ogni file con \\texttt{-s}) e di \\texttt{du},\\idxcmd{du} che con \\texttt{-h} stampa le dimensioni in unità leggibili. Come promemoria: \\texttt{ls -s} indica lo spazio allocato per ogni file, in blocchi; \\texttt{-a} include i file nascosti; \\texttt{du -s} stampa un solo totale per argomento invece di una riga per ogni sottodirectory. Ogni comando ha le sue opzioni, e nessuno le ricorda tutte: si cercano nella documentazione."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Help and manual."
-msgstr ""
+msgstr "Aiuto e manuale."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\texttt{help}\\idxcmd{help} documents the bash built-ins: \\texttt{help -s cd} prints a one-line synopsis (\\texttt{cd [-L|-P] [dir]} in the slides; bash~5 lists a few more options). \\texttt{man}\\idxcmd{man} shows the manual page of an external command (\\texttt{man ls}, and \\texttt{man man} for the manual itself). Many programs also keep documentation in \\texttt{/usr/share/doc/}. Beyond the slides: most Linux commands print a short summary of their options when run with \\texttt{-{}-help}."
-msgstr ""
+msgstr "\\texttt{help}\\idxcmd{help} documenta i built-in di bash: \\texttt{help -s cd} stampa la sintassi in una riga (\\texttt{cd [-L|-P] [dir]} nelle slide; bash~5 elenca qualche opzione in più). \\texttt{man}\\idxcmd{man} mostra la pagina di manuale di un comando esterno (\\texttt{man ls}, e \\texttt{man man} per il manuale stesso). Molti programmi hanno della documentazione anche in \\texttt{/usr/share/doc/}. Oltre le slide: la maggior parte dei comandi Linux stampa un breve riepilogo delle proprie opzioni se lanciata con \\texttt{-{}-help}."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Copying commands from the slides"
-msgstr ""
+msgstr "Copiare i comandi dalle slide"
 
 #. type: remark
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "In the PDF of the slides many options are typeset with an en dash instead of a hyphen (\\enquote{\\texttt{ls –l}}, \\enquote{\\texttt{grep –i}}). Copied into a terminal, the en dash is not an option marker: \\texttt{ls} looks for a file called \\enquote{–l} and fails. Retype the hyphens."
-msgstr ""
+msgstr "Nel PDF delle slide molte opzioni sono scritte con una lineetta al posto del trattino (\\enquote{\\texttt{ls –l}}, \\enquote{\\texttt{grep –i}}). Copiata in un terminale, la lineetta non introduce un'opzione: \\texttt{ls} cerca un file chiamato \\enquote{–l} e fallisce. I trattini vanno ribattuti a mano."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Variables"
-msgstr ""
+msgstr "Variabili"
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Scripts become reusable when they take parameters: the name of a directory, of a file, of the user whose directory should be checked. A variable\\index{variable|idxmain} is assigned with \\texttt{NAME=value} and read with \\texttt{\\$NAME}, which is the simplest form of \\emph{parameter expansion}\\index{expansion!parameter} (\\cref{sec:shell-expansions}). Two syntax rules: there must be \\textbf{no spaces} around \\texttt{=}, and \\textbf{no \\texttt{\\$}} on the left side."
-msgstr ""
+msgstr "Uno script diventa riutilizzabile quando accetta parametri: il nome di una directory, di un file, dell'utente di cui controllare la directory. A una variabile\\index{variabile|idxmain} si assegna un valore con \\texttt{NAME=value} e lo si legge con \\texttt{\\$NAME}, che è la forma più semplice di \\emph{espansione dei parametri}\\index{espansione!parametro} (\\cref{sec:shell-expansions}). Due regole di sintassi: \\textbf{nessuno spazio} intorno a \\texttt{=} e \\textbf{nessun \\texttt{\\$}} a sinistra."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\texttt{NAME = 8} is not an assignment: the shell sees three words and tries to run a command called \\texttt{NAME} with arguments \\texttt{=} and \\texttt{8}. Adding spaces around \\texttt{=} for readability, as in higher-level languages, is a common source of errors. \\texttt{\\$NAME=8} fails for a subtler reason, and it shows the order of the steps above (\\cref{fig:shell-assignment-or-command}). A word is an assignment only if it starts with a valid variable name followed by \\texttt{=}, and \\texttt{\\$NAME} is not a name, so the shell treats the word as a command. It first expands \\texttt{\\$NAME} to its value, and only then looks for the command, here a command called \\texttt{Alice=8}, which does not exist (the result of an expansion is never read again as an assignment)."
-msgstr ""
+msgstr "\\texttt{NAME = 8} non è un'assegnazione: la shell vede tre parole e prova a eseguire un comando chiamato \\texttt{NAME} con gli argomenti \\texttt{=} e \\texttt{8}. Aggiungere spazi intorno a \\texttt{=} per leggibilità, come nei linguaggi di più alto livello, è una causa frequente di errori. \\texttt{\\$NAME=8} fallisce per un motivo più sottile, che mostra l'ordine delle fasi viste sopra (\\cref{fig:shell-assignment-or-command}). Una parola è un'assegnazione solo se inizia con un nome di variabile valido seguito da \\texttt{=}, e \\texttt{\\$NAME} non è un nome, quindi la shell tratta la parola come un comando. Prima espande \\texttt{\\$NAME} nel suo valore e solo dopo cerca il comando, in questo caso un comando chiamato \\texttt{Alice=8}, che non esiste (il risultato di un'espansione non viene mai riletto come assegnazione)."
 
 #. type: Plain text
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "For the same reason a value that contains spaces must be quoted, as in the exercise below: \\mintinline{bash}{MSG=\"Hello World\"}. Without the quotes, \\texttt{MSG=Hello World} is the command \\texttt{World}, run with \\texttt{MSG=Hello} in its environment: \\enquote{World: command not found}, and \\texttt{MSG} stays unset."
-msgstr ""
+msgstr "Per lo stesso motivo un valore che contiene spazi va messo tra virgolette, come nell'esercizio più avanti: \\mintinline{bash}{MSG=\"Hello World\"}. Senza le virgolette, \\texttt{MSG=Hello World} è il comando \\texttt{World}, eseguito con \\texttt{MSG=Hello} nel suo ambiente: \\enquote{World: command not found}, e \\texttt{MSG} resta non definita."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/01_shell_basics.tex
@@ -240,63 +240,90 @@ msgid ""
 "    \\row{4.4}{-2.55}  \\W{violet}{MSG=Hello} \\W{strong}{World}\n"
 "    \\node[res] at (8.75,-2.55) {\\texttt{World: command not found},\\\\\\texttt{MSG} stays unset};"
 msgstr ""
+"[\n"
+"    w/.style={data=#1, font=\\footnotesize\\ttfamily, minimum width=0pt, minimum height=5.5mm, inner xsep=3pt,\n"
+"        text height=7pt, text depth=2pt},\n"
+"    w/.default=plain,\n"
+"    hd/.style={heading, anchor=west},\n"
+"    res/.style={lbl, anchor=west, align=left, font=\\footnotesize\\frenchspacing}]\n"
+"    \\def\\row#1#2{\\coordinate (last) at (#1,#2);}\n"
+"    \\def\\W#1#2{\\node[w=#1, right=1mm of last] (last) {#2};}\n"
+"    \\node[hd] at (-0.1,0.65) {parole digitate};\n"
+"    \\node[hd] at (4.4,0.65) {dopo le espansioni};\n"
+"    \\node[hd] at (8.75,0.65) {risultato};\n"
+"    \\foreach \\y in {0, -0.85, -1.7, -2.55} {\n"
+"        \\draw[flow] (3.35,\\y) -- (4.35,\\y);\n"
+"        \\draw[flow] (7.65,\\y) -- (8.6,\\y);\n"
+"    }\n"
+"    \\row{-0.1}{0}     \\W{violet}{NAME=Alice}\n"
+"    \\row{4.4}{0}      \\W{violet}{NAME=Alice}\n"
+"    \\node[res] at (8.75,0) {\\texttt{NAME} contiene \\texttt{Alice}};\n"
+"    \\row{-0.1}{-0.85} \\W{strong}{NAME} \\W{plain}{=} \\W{plain}{8}\n"
+"    \\row{4.4}{-0.85}  \\W{strong}{NAME} \\W{plain}{=} \\W{plain}{8}\n"
+"    \\node[res] at (8.75,-0.85) {\\texttt{NAME: command not found}};\n"
+"    \\row{-0.1}{-1.7}  \\W{strong}{\\$NAME=8}\n"
+"    \\row{4.4}{-1.7}   \\W{strong}{Alice=8}\n"
+"    \\node[res] at (8.75,-1.7) {\\texttt{Alice=8: command not found}};\n"
+"    \\row{-0.1}{-2.55} \\W{violet}{MSG=Hello} \\W{strong}{World}\n"
+"    \\row{4.4}{-2.55}  \\W{violet}{MSG=Hello} \\W{strong}{World}\n"
+"    \\node[res] at (8.75,-2.55) {\\texttt{World: command not found},\\\\\\texttt{MSG} resta non definita};"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Assignment or command. The role of each word is decided on the words as typed, before the expansions: violet words are assignments, the blue one is the command, and the others are its arguments. \\texttt{\\$NAME=8} does not start with a name, so it is a command, and its expansion \\texttt{Alice=8} is not read again as an assignment."
-msgstr ""
+msgstr "Assegnazione o comando. Il ruolo di ogni parola si decide sulle parole così come sono state digitate, prima delle espansioni: le parole viola sono assegnazioni, quella blu è il comando e le altre sono i suoi argomenti. \\texttt{\\$NAME=8} non inizia con un nome, quindi è un comando, e la sua espansione \\texttt{Alice=8} non viene riletta come assegnazione."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "The shell is the user interface to the operating system: interactive command processor, or interpreter of scripts. Administrators use it to inspect the machine and to automate checks (logs, accesses, errors)."
-msgstr ""
+msgstr "La shell è l'interfaccia utente verso il sistema operativo: interprete di comandi interattivo oppure interprete di script. Chi amministra un sistema la usa per ispezionare la macchina e per automatizzare i controlli (log, accessi, errori)."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "A command line is split into tokens; the first word is the command, the rest are arguments; arguments starting with \\texttt{-} are options, and can be grouped."
-msgstr ""
+msgstr "Una riga di comando viene suddivisa in token; la prima parola è il comando, le altre sono argomenti; gli argomenti che iniziano con \\texttt{-} sono opzioni e si possono raggruppare."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Processing order: tokenization, expansions, redirections, execution."
-msgstr ""
+msgstr "Ordine di elaborazione: suddivisione in token, espansioni, redirezioni, esecuzione."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Commands are built-ins, external programs, functions, or aliases. Documentation: \\texttt{help} for built-ins, \\texttt{man} for programs."
-msgstr ""
+msgstr "I comandi sono built-in, programmi esterni, funzioni o alias. Documentazione: \\texttt{help} per i built-in, \\texttt{man} per i programmi."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Variables: \\texttt{NAME=value} with no spaces and no \\texttt{\\$}, the value quoted if it contains spaces; \\texttt{\\$NAME} reads the value. Expansion happens before the command is looked up."
-msgstr ""
+msgstr "Variabili: \\texttt{NAME=value} senza spazi e senza \\texttt{\\$}, con il valore tra virgolette se contiene spazi; \\texttt{\\$NAME} legge il valore. L'espansione avviene prima della ricerca del comando."
 
 #. type: itemize
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "\\texttt{sh} may be a different shell (dash on Debian and Ubuntu): run bash scripts with \\texttt{bash}."
-msgstr ""
+msgstr "\\texttt{sh} può essere una shell diversa (dash su Debian e Ubuntu): gli script bash vanno lanciati con \\texttt{bash}."
 
 #. type: exercise
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "(Slides, \\enquote{Exercise Hello World}.) Write a script that clears the terminal screen, stores the string \\enquote{Hello World script:} in a variable, prints the value of the variable followed by a newline, and then prints the full content of the script itself."
-msgstr ""
+msgstr "(Slide, \\enquote{Exercise Hello World}.) Scrivere uno script che pulisce lo schermo del terminale, salva la stringa \\enquote{Hello World script:} in una variabile, stampa il valore della variabile seguito da un a capo e poi stampa l'intero contenuto dello script stesso."
 
 #. type: solution
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "In a script, \\texttt{\\$0} holds the name the script was run with, so \\texttt{cat \"\\$0\"} prints the script itself."
-msgstr ""
+msgstr "In uno script \\texttt{\\$0} contiene il nome con cui lo script è stato lanciato, quindi \\texttt{cat \"\\$0\"} stampa lo script stesso."
 
 #. type: solution
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Run it with \\texttt{bash hello.sh}. Writing \\texttt{echo MSG} would print the word \\texttt{MSG}, not the value. Any editor works for writing the script, for example \\texttt{pico}."
-msgstr ""
+msgstr "Si lancia con \\texttt{bash hello.sh}. Con \\texttt{echo MSG} si stamperebbe la parola \\texttt{MSG}, non il valore. Per scrivere lo script va bene qualsiasi editor, per esempio \\texttt{pico}."
 
 #. type: exercise
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "What do \\texttt{COUNT = 3} and \\texttt{\\$COUNT=3} do in bash, if \\texttt{COUNT} currently holds \\texttt{7}?"
-msgstr ""
+msgstr "Che cosa fanno \\texttt{COUNT = 3} e \\texttt{\\$COUNT=3} in bash, se in quel momento \\texttt{COUNT} contiene \\texttt{7}?"
 
 #. type: solution
 #: chapters/03_computer_security/01_shell_basics.tex
 msgid "Neither assigns. \\texttt{COUNT = 3} runs a command named \\texttt{COUNT} with the arguments \\texttt{=} and \\texttt{3} (\\enquote{command not found}). In \\texttt{\\$COUNT=3} the shell first expands \\texttt{\\$COUNT}, giving the single word \\texttt{7=3}, and tries to run a command with that name. The assignment is \\texttt{COUNT=3}."
-msgstr ""
+msgstr "Nessuno dei due è un'assegnazione. \\texttt{COUNT = 3} esegue un comando chiamato \\texttt{COUNT} con gli argomenti \\texttt{=} e \\texttt{3} (\\enquote{command not found}). In \\texttt{\\$COUNT=3} la shell prima espande \\texttt{\\$COUNT}, ottenendo l'unica parola \\texttt{7=3}, e poi prova a eseguire un comando con quel nome. L'assegnazione è \\texttt{COUNT=3}."
