@@ -30,8 +30,14 @@ def without_spaces(formula):
     return re.sub(r"(\\[A-Za-z]+)\s+(?=[A-Za-z])|(\\.)|\s+", kept, formula, flags=re.DOTALL)
 
 
+def without_separators(formula):
+    """formula with one mark for the separators inside its numbers: 15{,}000 and 0.04 may become
+    15{.}000 and 0{,}04. A plain comma separates items, as in (3,5), and stays."""
+    return re.sub(r"(?<=\d)(?:\{[.,]\}|\.)(?=\d)", "{sep}", formula)
+
+
 def formulas(found):
-    """The formulas without spaces and the words of \\text, and each as written."""
+    """The formulas without spaces, separators and the words of \\text, and each as written."""
     written = {}
     counted = collections.Counter()
     for formula in found.maths:
@@ -41,7 +47,7 @@ def formulas(found):
             if argument is not None and text.start() >= i:
                 pieces += [formula[i:text.end()], "{}"]
                 i = end
-        bare = without_spaces("".join([*pieces, formula[i:]]))
+        bare = without_separators(without_spaces("".join([*pieces, formula[i:]])))
         counted[bare] += 1
         written[bare] = i18n_tex.collapse(formula)
     return counted, written

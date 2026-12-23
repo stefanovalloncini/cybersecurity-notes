@@ -112,7 +112,7 @@ What `make check-po` wants of a translation:
 - The numbers of the English, in digits, in any order. `.` and `,` between digits are interchangeable.
 - In a figure, the numbers in the same order and written the same.
 - Index entries, acronyms and the openings as in the glossary.
-- Keys (of `\label`, `\cref`, `\cite`), code and maths unchanged. The words in `\text` are translated.
+- Keys (of `\label`, `\cref`, `\cite`), code and maths unchanged. The words in `\text` are translated. The numbers of a formula may take the separators of the language: `15{,}000` and `0.04` become `15{.}000` and `0{,}04`.
 
 It also lists, without failing, the paragraphs that are the same as the English or much shorter.
 
