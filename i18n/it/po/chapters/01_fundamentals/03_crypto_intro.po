@@ -1,0 +1,1041 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabular
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/12_pgp.tex chapters/01_fundamentals/14_kerberos.tex
+#: chapters/01_fundamentals/15_blockchain.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/12_firewalls_vpn.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\toprule"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+#: chapters/01_fundamentals/07_python_lab.tex
+#: chapters/01_fundamentals/08_key_distribution.tex
+#: chapters/01_fundamentals/09_digital_signatures.tex
+#: chapters/01_fundamentals/13_user_authentication.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+msgid "\\leavevmode"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+msgid "\\toprule Attack"
+msgstr ""
+
+#.  Source: Romandini, 02_Introduction_Cryptography (+ lecture of 14 Nov 2026, morning)
+#. type: section{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Introduction to Cryptography"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Where cryptography fits in security"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Of the three CIA\\index{CIA triad} properties (\\cref{sec:security-basics}), cryptography\\index{cryptography} is the main technical tool for \\textbf{confidentiality}:\\index{confidentiality} data stays unreadable for anyone but the intended parties. It also supports two further properties:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Integrity}:\\index{integrity} the receiver can \\emph{detect} that someone has tampered with the data while it travelled. Cryptography cannot stop an attacker from changing bits on the wire; it makes the change visible."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[authenticity]{Authenticity}, i.e.\\ integrity of the \\emph{sender}: the receiver can be sure that a message signed \\enquote{Mario Rossi} was really produced by Mario Rossi and not forged by someone else on his behalf."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Cryptography does \\textbf{not} provide availability. Defences against DoS (resource placement, scaling) or ransomware (backups) are system-level measures, not cryptographic algorithms."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Threat model."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Throughout the cryptography sections the \\emph{endpoints are trusted} and the \\emph{channel is untrusted}.\\index{threat model|idxmain} The sender and receiver (by convention \\textbf{Alice} and \\textbf{Bob})\\index{Alice and Bob|idxmain} are assumed to run secure machines (no malware on their computers), while everything that travels between them can be read, recorded, modified, or injected by the adversary. This is the classical Dolev--Yao view\\index{Dolev--Yao model|idxmain} \\cite{dolev1983}. The Internet is the textbook untrusted infrastructure: the only \\enquote{secure} alternative would be a private cable laid between the two parties and guarded along its whole length, and even then anyone who taps it can listen; on wireless links an antenna in a public square is enough."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The historic motivation of cryptography is therefore \\emph{private communication over a public channel}, an old problem driven above all by military needs."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A short history"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Milestones in the history of cryptography."
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\toprule Period"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Milestone \\\\ \\midrule Antiquity"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Scytale\\index{scytale} (Sparta, transposition: letters rearranged) and Caesar cipher (substitution: letters shifted), all by hand. \\\\ 9th century"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Al-Kindi describes \\emph{frequency analysis}, which breaks simple substitution ciphers. \\\\ 16th--19th century"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Polyalphabetic ciphers (Vigenère), considered unbreakable for centuries and broken in the 19th century (Babbage, Kasiski). \\\\ 1920s--1940s"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Electro-mechanical rotor machines (Enigma), broken first by Polish cryptanalysts (1932) and then, on a large scale, at Bletchley Park. \\\\ 1949"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Shannon's\\index{Shannon, Claude} \\emph{Communication Theory of Secrecy Systems} \\cite{shannon1949} turns cryptography into a science. \\\\ 1970s"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "DES (1977), the first public standard cipher, and public-key cryptography (Diffie--Hellman and Merkle, 1976; RSA, 1977). \\\\ 2001"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "AES becomes the symmetric standard. \\\\ 2024"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "NIST publishes the first post-quantum standards (FIPS 203, 204, 205). \\\\ \\bottomrule"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The paradigm shift: from obscurity to Kerckhoffs"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Security through obscurity"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A design in which the protection relies on the \\emph{algorithm itself} being secret: anyone who learns how the transformation works can read every message.\\index{security through obscurity|idxmain}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Classical ciphers worked this way, like the secret alphabet children invent: it is secure only until someone figures out the alphabet. At that point \\emph{every} message ever sent is readable, including old ones the adversary has recorded. In their own time these systems did work (try breaking a Caesar ciphertext without knowing anything about the method), but the approach does not scale."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Kerckhoffs' principle"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A cryptosystem must remain secure even if everything about it, except the key, is public \\cite{kerckhoffs1883}.\\index{Kerckhoffs' principle|idxmain}\\index{Kerckhoffs, Auguste} In Shannon's words:\\index{Shannon, Claude} \\enquote{the enemy knows the system} \\cite{shannon1949}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The algorithm is public (published, often open source, with all its mathematics); the only secret is a \\emph{parameter} of the algorithm, the \\term{key}. Why is this better, even though it hands the attacker the full blueprint? There are two reasons:"
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Public scrutiny.} A public algorithm is analysed by the whole community; independent researchers can find weaknesses and say \\enquote{stop using it}. Users do not have to trust the designer's claim that it is secure: they can check. Secret designs are reviewed by no one and usually fail as soon as they are reverse-engineered."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Recovery after compromise.} Suppose an adversary who has been recording traffic eventually learns the secret. If the secret is a key, you generate a new one and immediately regain the same security guarantees. If the secret is the algorithm, you must invent a whole new algorithm. A key is short and easy to change; an algorithm is not."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Keys get lost or leaked all the time; Kerckhoffs' principle is what makes this a routine event rather than a catastrophe. When designing or evaluating a cipher, assume the attacker knows \\emph{everything} except the key."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Passive and active attacks"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A \\term{passive attack} only observes the channel (eavesdropping:\\index{eavesdropping} listening and recording). The message still reaches the destination unchanged and neither party knows it was read. Property at risk: \\textbf{confidentiality} (interception)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "An \\term{active attack} interferes with the communication. The attacker either \\emph{modifies} a message in transit (attack on \\textbf{integrity}) or \\emph{fabricates} a message in someone else's name (attack on \\textbf{authenticity})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\Cref{fig:passive-active} compares the normal flow with the three attacks."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#, no-wrap
+msgid ""
+"[pt/.style={host=#1, minimum width=10.5mm}, pt/.default=blue]\n"
+"    % four panels with the same layout: Alice at (0,0), Bob at (2.1,0), the attacker X below\n"
+"    \\foreach \\i/\\title/\\kind/\\risk in {\n"
+"        0/{(a) Normal flow}/{no attacker}/{},\n"
+"        1/{(b) Interception}/{passive attack on}/{confidentiality},\n"
+"        2/{(c) Modification}/{active attack on}/{integrity},\n"
+"        3/{(d) Fabrication}/{active attack on}/{authenticity}} {\n"
+"        \\begin{scope}[shift={(\\i*3.95,0)}]\n"
+"            \\draw[panel] (-0.8,-2.8) rectangle (2.9,1.1);\n"
+"            \\node[heading] at (1.05,0.75) {\\title};\n"
+"            \\node[lbl, anchor=base] at (1.05,-2.1) {\\kind};\n"
+"            \\node[lbl, anchor=base, font=\\footnotesize\\bfseries] at (1.05,-2.5) {\\risk};\n"
+"            \\node[pt] (b\\i) at (2.1,0) {Bob};\n"
+"        \\end{scope}\n"
+"    }\n"
+"    \\foreach \\i in {0,1,2} \\node[pt] (a\\i) at (\\i*3.95,0) {Alice};\n"
+"    \\node[pt=muted] (a3) at (3*3.95,0) {Alice};\n"
+"    \\foreach \\i in {1,2,3} \\node[pt=red] (x\\i) at (\\i*3.95+1.05,-1.25) {$X$};\n"
+"    % (a)\n"
+"    \\draw[flow] (a0) -- node[lbl, above] {$m$} (b0);\n"
+"    % (b) the message arrives; X gets a copy\n"
+"    \\draw[flow] (a1) -- node[lbl, above, pos=0.25] {$m$} (b1);\n"
+"    \\node[dot] (tap) at (x1 |- a1) {};\n"
+"    \\draw[flow bad] (tap) -- node[lbl, left] {copy} (x1);\n"
+"    % (c) X replaces m with m'\n"
+"    \\draw[flow] (a2.south) |- node[lbl, left, pos=0.25] {$m$} (x2.west);\n"
+"    \\draw[flow bad] (x2.east) -| node[lbl, right, pos=0.75] {$m'$} (b2.south);\n"
+"    % (d) Alice sends nothing; X sends m' in her name\n"
+"    \\draw[flow bad] (x3.east) -| node[lbl, right, pos=0.75] {$m'$} (b3.south);\n"
+"    \\node[note, below=1pt of a3] {idle};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Attacks on a communication between Alice and Bob; $X$ is the attacker. In (b) the message arrives intact and nobody notices the copy. In (c) Bob receives $m'$ instead of $m$. In (d) Alice sent nothing: $X$ sends $m'$ in her name."
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Sending a message over an open Wi-Fi network without encryption: the bits travel through the air and anyone in range can copy them. Copying does not consume the message, so the receiver gets it normally: a passive attack. A man-in-the-middle\\index{MITM} who changes the amount in a bank transfer, or who sends a letter signed with someone else's name, performs an active attack."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+msgid "Countermeasures."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "There are always two options:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Channel access control}: control physically who can reach the channel (the guarded cable). Effective but expensive, and impossible on wireless or on the Internet."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Cryptographic protection}, cheaper and usable on any channel:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "against passive attacks, an \\emph{unintelligible representation} of the data: without the key the transformed data cannot be read (encryption);"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "against active attacks, \\emph{integrity and origin attestation}: mechanisms that let the receiver verify that the content is unchanged and comes from the claimed sender (MACs and digital signatures, \\cref{sec:base-mechanisms,sec:asymmetric})."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Terminology and notation"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Basic terms"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[plaintext]{Plaintext} $m$: the original message or data, input to the encryption algorithm."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[encryption]{Encryption algorithm}: transforms the plaintext to make it unintelligible (private)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[key]{Key} $k$: second input of the encryption algorithm, a \\emph{parameter} that determines the exact transformation applied to the plaintext."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[ciphertext]{Ciphertext} $c$: the transformed plaintext, output of the encryption algorithm."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[decryption]{Decryption algorithm}: the inverse of encryption; from the ciphertext and the appropriate key it reproduces the plaintext."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[cryptanalyst]{Cryptanalyst} $X$: the adversary who tries to break the scheme."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\Cref{fig:comm-scenario} puts the terms together."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#, no-wrap
+msgid ""
+"    \\node[data] (m1) at (0,0) {$m$};\n"
+"    \\node[op] (enc) at (1.9,0) {$\\Enc$};\n"
+"    \\node[op] (dec) at (8.9,0) {$\\Dec$};\n"
+"    \\node[data] (m2) at (10.8,0) {$m$};\n"
+"    \\node[data=orange] (k1) at (1.9,1.15) {$k$};\n"
+"    \\node[data=orange] (k2) at (8.9,1.15) {$k$};\n"
+"    \\node[block=red] (x) at (5.4,-1.45) {cryptanalyst $X$};\n"
+"    \\draw[flow] (m1) -- (enc);\n"
+"    \\draw[flow] (k1) -- (enc);\n"
+"    \\draw[flow] (enc) -- node[lbl, above] {$c = \\Enc_k(m)$} node[note, below, pos=0.27] {public channel} (dec);\n"
+"    \\draw[flow] (k2) -- (dec);\n"
+"    \\draw[flow] (dec) -- (m2);\n"
+"    \\node[dot] (tap) at (x |- enc) {};\n"
+"    \\draw[flow bad] (tap) -- node[lbl, right] {$c$} (x);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(m1)(enc)(k1), label={[heading]above:Alice}] {};\n"
+"        \\node[zone, fit=(dec)(m2)(k2), label={[heading]above:Bob}] {};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The basic communication scenario. The endpoints are trusted, the channel is not: $X$ sees every ciphertext and knows $\\Enc$ and $\\Dec$, but not the key."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Notation."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The slides write $C_k(m)$ and $D_k(c)$; these notes use $\\Enc_k(m)$ and $\\Dec_k(c)$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "$\\Enc_k(m) = c$: encryption of $m$ with key $k$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "$\\Dec_k(c) = m$: decryption of $c$ with key $k$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Correctness: $\\Dec_k$ is the inverse of $\\Enc_k$, i.e.\\ $\\Dec_k(\\Enc_k(m)) = m$ for every $m$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "If also $\\Enc_k(\\Dec_k(m)) = m$, the two functions are \\term[commutative encryption]{commutative}. This property matters for public-key schemes such as RSA, where it is what makes digital signatures possible (\\cref{sec:asymmetric})."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Two families of cryptography"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric and asymmetric cryptography"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Symmetric} (secret-key) cryptography:\\index{symmetric cryptography|idxmain}\\index{secret-key cryptography|see{symmetric cryptography}} the \\emph{same} key is used to encrypt and to decrypt, so it must be shared by sender and receiver. Encryption and decryption are often the same (or very similar) function: XOR-based stream ciphers apply the identical operation in both directions, and Feistel ciphers such as DES decrypt with the same circuit, taking the round keys in reverse order (\\cref{sec:symmetric})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Asymmetric} (public-key) cryptography:\\index{asymmetric cryptography|idxmain}\\index{public-key cryptography|see{asymmetric cryptography}} \\emph{different} keys are used to encrypt and to decrypt, and the encryption and decryption functions are different."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The slides also call the symmetric family \\enquote{private-key} cryptography. These notes avoid the term, because \\enquote{private key} normally means the secret half of an asymmetric key pair."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Cryptanalysis and attack models"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Cryptanalysis"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The science of breaking cryptographic schemes.\\index{cryptanalysis|idxmain} Cryptography and cryptanalysis together form \\emph{cryptology}.\\index{cryptology|idxmain}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Motives range from curiosity to espionage and malice. The cryptanalyst may be \\emph{passive} (eavesdrops only) or \\emph{active} (injects or modifies messages). By Kerckhoffs' principle the cryptanalyst always knows the encryption and decryption algorithms, plus anything that can be learnt by observing past communications between A and B (and by any other means, e.g.\\ social engineering or guessing likely plaintexts). The only assumption that holds is that the \\emph{key} is secret: if the attacker also knew the key, no system could be built."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "What the cryptanalyst knows \\emph{in addition} to the algorithms defines the attack model\\index{attack model|idxmain} (\\cref{tab:attack-models}). Going down the table the attacker knows more, and a modern cipher must resist all of these models."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Attack models, from weakest to strongest attacker."
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "What the cryptanalyst has (besides the algorithms) \\\\ \\midrule Brute force"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Nothing but a ciphertext: tries every possible key. \\\\ Ciphertext only\\index{ciphertext-only attack|idxmain}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A collection of ciphertexts $c_1, \\dots, c_n$. \\\\ Known plaintext\\index{known-plaintext attack|idxmain}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Ciphertexts plus some pairs $(m_i, c_i)$, e.g.\\ because messages start with standard headers, greetings or file-format markers. \\\\ Chosen plaintext\\index{chosen-plaintext attack|idxmain}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Pairs $(m_i, c_i)$ where the $m_i$ are \\emph{chosen by the attacker}, e.g.\\ by tricking the sender or a server into encrypting messages of the attacker's choice. \\\\ Chosen ciphertext\\index{chosen-ciphertext attack|idxmain}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "In addition, the decryptions of ciphertexts of the attacker's choice, e.g.\\ from a server that decrypts whatever it receives and reveals something about the result. \\\\ \\bottomrule"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Brute force"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Brute force\\index{brute force|idxmain} is always possible: knowing the algorithm and one ciphertext, the attacker enumerates all keys until the output \\enquote{makes sense}. Strictly speaking it needs a ciphertext and a way to recognise the right plaintext, so the slide's \\enquote{nothing other than the algorithms} really means \\enquote{nothing other than the algorithms and a ciphertext}. It cannot be prevented, only made \\emph{infeasible} with a large key space:\\index{key space} symmetric keys have 128 to 256 bits, and no realistic amount of time and computing power is enough to try $2^{128}$ keys (the numbers are in \\cref{sec:symmetric}). RSA keys are much longer (2048 to 4096 bits) for another reason: the best attack on RSA is not key search but factoring, which is far faster (\\cref{sec:asymmetric})."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A large key space is \\emph{necessary but not sufficient}: a cipher with a huge key space can still fall to a smarter attack. A monoalphabetic substitution has $26! \\approx 2^{88}$ keys and is broken by frequency analysis."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Perfect and computational secrecy"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Can we build a \\enquote{perfect} cipher, i.e.\\ one whose confidentiality is always guaranteed? Two notions must be distinguished."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[perfect secrecy]{Perfect secrecy}: confidentiality is guaranteed against an adversary with \\emph{unlimited} resources. Formally (Shannon), the ciphertext leaks nothing about the plaintext: $\\Pr[M = m \\mid C = c] = \\Pr[M = m]$ for every $m$ and $c$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[computational secrecy]{Computational secrecy}: confidentiality is guaranteed only if the adversary's \\emph{resources are limited} (computing power, time, memory, bandwidth, \\dots). An adversary with realistic resources can do no better than guessing."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Shannon (1949)\\index{Shannon, Claude} proved that perfect secrecy is achievable, but only if the key is \\textbf{truly random}, \\textbf{at least as long as the message}, and \\textbf{never reused}: the one-time pad\\index{one-time pad} (\\cref{sec:symmetric}). With a key shorter than the message, perfect secrecy is impossible. A ciphertext can decrypt to at most as many different plaintexts as there are keys; if the keys are fewer than the possible messages, the ciphertext rules some messages out (\\cref{fig:perfect-secrecy}), and that is information about the plaintext. An adversary with unlimited resources exploits it by brute force, trying keys until the text \\enquote{makes sense}."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#, no-wrap
+msgid ""
+"[pm/.style={data=#1, minimum width=9mm}, pm/.default=plain]\n"
+"    \\foreach \\px/\\n/\\title in {0/a/{(a) One-time pad: as many keys as messages}, 8.6/b/{(b) Fewer keys than messages}} {\n"
+"        \\node[heading, anchor=base] at (\\px,1.1) {\\title};\n"
+"        \\node[data] (c\\n) at (\\px,0.3) {$c$};\n"
+"    }\n"
+"    % (a) every plaintext comes out of some key\n"
+"    \\foreach \\i/\\x in {1/-2.1, 2/-0.7, 3/0.7, 4/2.1} {\n"
+"        \\node[pm] (a\\i) at (\\x,-1.55) {$m_\\i$};\n"
+"        \\draw[flow] (ca.south) -- node[lbl on, pos=0.5] {$k_\\i$} (a\\i.north);\n"
+"    }\n"
+"    % (b) two keys, four messages\n"
+"    \\foreach \\i/\\x/\\t in {1/-2.1/plain, 2/-0.7/muted, 3/0.7/plain, 4/2.1/muted}\n"
+"        \\node[pm=\\t] (b\\i) at (8.6+\\x,-1.55) {$m_\\i$};\n"
+"    \\draw[flow] (cb.south) -- node[lbl on, pos=0.5] {$k_1$} (b1.north);\n"
+"    \\draw[flow] (cb.south) -- node[lbl on, pos=0.5] {$k_2$} (b3.north);\n"
+"    \\foreach \\i in {2,4} \\node[note, below=1pt of b\\i] {ruled out};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Decrypting one ciphertext $c$ with every possible key: each arrow is $\\Dec_{k_i}(c)$, and the bottom row holds the possible plaintexts. With a one-time pad (a) every plaintext comes out of some key, so $c$ says nothing about which was sent. With fewer keys (b) some plaintexts come out of no key, and $c$ rules them out."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "What \\enquote{perfect} means"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Note that perfect secrecy does \\emph{not} mean that brute force is impossible. You can still try every key, but with a one-time pad every plaintext of the right length comes out of some key, so all candidates are equally plausible and the ciphertext reveals nothing about which one was sent. The one-time pad is impractical: the key must be exchanged securely, it must be as long as all the traffic, and it must be truly random rather than pseudo-random, which needs a physical entropy source and is slow to produce in large quantities (\\cref{sec:base-mechanisms})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "In practice we use ciphers with \\textbf{computational secrecy}. If breaking a cipher takes a billion years of computation, or all the computing power in the world, it is \\enquote{breakable} in theory but \\emph{secure enough}. We want something usable, not something unbreakable."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric cryptography"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Metaphor."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A chest sent over a public channel, closed with a padlock: Alice and Bob each hold an identical padlock and an identical key, and whoever has the key can both lock and unlock the chest. The catch is in the slide's caption: they \\emph{need to agree on a common key before use}."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Features."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Sender and receiver both know a common secret key $k$, both can encrypt and decrypt, and both promise to keep $k$ secret."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The two parties must \\textbf{agree on the key before use}, and they cannot do it over the public channel they want to protect (an eavesdropper would learn the key). Classically they use an \\term[out-of-band channel]{out-of-band} channel used only once: meeting in person, a courier, a sealed envelope. It is slow and expensive, but its cost is amortised over the many later exchanges on the public channel. Some processes still require people to physically meet to exchange keys, but over the Internet this is infeasible in general; key exchange is solved with public-key techniques (\\cref{sec:asymmetric})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The \\textbf{key space must be very large}\\index{key space} to resist brute force (necessary but not sufficient, see above)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Advantage}: symmetric algorithms\\index{symmetric cryptography} are \\emph{very efficient}, much faster than asymmetric ones."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Ciphers in use."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "DES (56-bit key) and Triple-DES are obsolete; Blowfish and IDEA are legacy; \\textbf{AES} is the current standard (details in \\cref{sec:symmetric})."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/08_key_distribution.tex
+msgid "Number of keys."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "With $n$ parties who all want to talk privately in pairs, every pair needs its own key. Each receiver has $n-1$ possible senders, and each key is shared by two people, so the total is \\[ \\binom{n}{2} = \\frac{n(n-1)}{2} = O(n^2)  \\] keys, and each party must store $n-1$ of them. This, together with key distribution, is the main defect of symmetric cryptography.\\index{symmetric cryptography!number of keys}"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Asymmetric (public-key) cryptography"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Is it possible to exchange information confidentially \\emph{without} first agreeing on a key? The answer came in 1976 with Diffie--Hellman (and Merkle),\\index{Diffie, Whitfield}\\index{Hellman, Martin}\\index{Merkle, Ralph} a turning point with huge theoretical and economic consequences: public-key cryptography\\index{asymmetric cryptography} is the foundation of e-commerce and of secure communication on the Internet."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Idea."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Break the symmetry between encrypting and decrypting: \\emph{whoever knows how to encrypt must not know how to decrypt}."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The destination generates a key pair\\index{key pair|idxmain} $(k_{\\mathrm{priv}}, k_{\\mathrm{pub}})$; the two keys are mathematically linked."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "$k_{\\mathrm{priv}}$ is kept secret by the destination and used to \\textbf{decrypt}.\\index{private key|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "$k_{\\mathrm{pub}}$ is published (it is a \\enquote{key}, but not secret at all) and used by \\emph{everyone} to \\textbf{encrypt} messages for the destination.\\index{public key|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "It must be computationally hard to derive $k_{\\mathrm{priv}}$ from $k_{\\mathrm{pub}}$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "If Alice encrypts with Bob's public key, only Bob, the sole holder of the matching private key, can decrypt."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "One-way trapdoor function"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A function that is \\emph{easy to compute}, \\emph{hard to invert} in general, but \\emph{easy to invert given some extra information} (the trapdoor, which plays the role of the private key).\\index{one-way trapdoor function|idxmain}"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Metaphors and the classic instance"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A padlock is easy to snap shut but hard to open without the key. A letterbox is easy to drop a letter into, but hard to take one out of unless you have the key. Mathematically: given two large primes $p$ and $q$, computing $n = pq$ is easy; given only $n$, finding $p$ is hard, unless you already know $q$, in which case $p = n/q$. This is the basis of RSA (\\cref{sec:asymmetric}), where the function everyone can compute is $x \\mapsto x^e \\bmod n$ and the trapdoor that inverts it is the factorisation of $n$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Each receiver has one public key, which all $n-1$ potential senders use.\\index{asymmetric cryptography!number of keys} For $n$ parties, $n$ key pairs ($n$ public plus $n$ private keys) suffice: $O(n)$ instead of $O(n^2)$ (\\cref{fig:key-count})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    tag/.style={field=#1, minimum width=7mm, minimum height=4.2mm},\n"
+"    pair/.pic={\\node[tag=muted, anchor=east] at (0,0) {pub}; \\node[tag=orange, anchor=west] at (0,0) {priv};}]\n"
+"    % symmetric: one key for every pair of parties\n"
+"    \\foreach \\n/\\a in {A/90, B/18, C/-54, D/-126, E/162}\n"
+"        \\node[vertex] (s\\n) at (\\a:1.5) {\\n};\n"
+"    \\foreach \\u/\\v in {A/B, A/C, A/D, A/E, B/C, B/D, B/E, C/D, C/E, D/E}\n"
+"        \\draw[wire, draw=themeorange!85!black] (s\\u) -- (s\\v);\n"
+"    \\node[lbl] at (0,-2.1) {symmetric: one secret key per pair,\\\\$5 \\cdot 4 / 2 = 10$ keys};\n"
+"    % asymmetric: one key pair for every party\n"
+"    \\begin{scope}[xshift=8.4cm]\n"
+"        \\foreach \\n/\\a in {A/90, B/18, C/-54, D/-126, E/162}\n"
+"            \\node[vertex] (p\\n) at (\\a:1.5) {\\n};\n"
+"        \\pic at ($(pA)+(1.15,0)$) {pair};\n"
+"        \\pic at ($(pB)+(1.15,0)$) {pair};\n"
+"        \\pic at ($(pC)+(1.15,0)$) {pair};\n"
+"        \\pic at ($(pD)+(-1.15,0)$) {pair};\n"
+"        \\pic at ($(pE)+(-1.15,0)$) {pair};\n"
+"        \\node[lbl] at (0,-2.1) {asymmetric: one key pair per party,\\\\$5$ pairs};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Keys needed by five parties. Each line on the left is a secret key shared by two parties, and a sixth party would add five more; on the right a newcomer adds one pair, and only the private halves are secret."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric vs asymmetric key count"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "For $n = 1000$ employees, pairwise symmetric keys: $1000 \\cdot 999 / 2 = 499{,}500$ keys. Public-key: $1000$ key pairs."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric vs asymmetric cryptography."
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Asymmetric \\\\ \\midrule Keys"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "One shared secret key"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Key pair: public + private \\\\ Prior agreement"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Needed, on a secret (out-of-band) channel"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "No secret to share; public keys must be \\emph{authentic} \\\\ Keys for $n$ parties"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "$n(n-1)/2$"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "$n$ pairs \\\\ Speed"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Very fast"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Much slower \\\\ Basis"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Substitutions, permutations, XOR"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Hard mathematical problems (trapdoors) \\\\ Equivalent key length"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "128 bits"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "3072 bits (RSA), 256 bits (ECC) \\\\ Examples"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "AES, ChaCha20"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "RSA, ECC \\\\ \\bottomrule"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "In practice the two families are combined (\\emph{hybrid encryption}):\\index{hybrid encryption|idxmain} public-key cryptography is used to agree on or transport a fresh symmetric key, and the bulk data is then encrypted symmetrically for speed. TLS works this way."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Beyond the slides: a public key needs no secrecy, but Alice must be sure that the key she uses is really Bob's. If an active attacker can hand her his own public key in Bob's place, he reads everything she sends. Binding public keys to identities is the job of certificates (\\cref{sec:pki})."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Properties of modern cryptography"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Modern cryptography is much more than confidentiality. Three further properties are required:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Integrity}: the receiver can determine whether the message has been tampered with (modified or replaced)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Authentication}:\\index{message authentication} the receiver can ascertain that the message was sent by the presumed sender."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[non-repudiation]{Non-repudiation}: the sender cannot later deny having sent the message, and the receiver can convince a \\emph{third party} (a judge) that the sender really sent it. This is obtained with \\textbf{digital signatures}.\\index{digital signature}"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Non-repudiation needs asymmetric cryptography. With a shared symmetric key (e.g.\\ a MAC), either party could have produced the authentication tag, so the receiver cannot prove to a judge that the sender, and not the receiver, created the message. Only the holder of a private key can produce a digital signature."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The quantum threat: harvest now, decrypt later"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A large quantum computer\\index{quantum computer} running \\term{Shor's algorithm} (1994) could factor integers and compute discrete logarithms efficiently, breaking today's public-key cryptography (RSA, Diffie--Hellman, ECC). Longer keys do not help."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\textbf{Symmetric ciphers} are much less affected: Grover's algorithm\\index{Grover's algorithm|idxmain} only gives a quadratic speed-up on key search (about $2^{k/2}$ steps for a $k$-bit key instead of $2^k$), so \\emph{doubling the key length} (AES-128 $\\to$ AES-256) restores the security level."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "\\term[harvest now, decrypt later]{Harvest now, decrypt later}: adversaries are \\emph{already} recording encrypted traffic, to decrypt it once a powerful enough quantum computer exists. The problem is not \\enquote{in 20 years we will need to adapt}: data that must stay confidential for many years is at risk today (\\cref{fig:harvest-now})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "No such machine exists today. The answer is \\textbf{post-quantum cryptography}:\\index{PQC} public-key algorithms for ordinary computers, based on problems that quantum computers are not known to solve. NIST published the first three standards in August 2024: ML-KEM (FIPS 203)\\index{ML-KEM}\\acro{FIPS}{Federal Information Processing Standard} for key establishment, ML-DSA (FIPS 204)\\index{ML-DSA} and SLH-DSA (FIPS 205)\\index{SLH-DSA} for signatures (\\cref{sec:asymmetric}). Its transition schedule, final since October 2026, deprecates RSA, Diffie--Hellman and ECC after 2030 and disallows them after 2035 \\cite{nistir8547}."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#, no-wrap
+msgid ""
+"[seg/.style={tone=#1, line width=0.5pt}]\n"
+"    \\draw[flow] (-0.3,0) -- (14.6,0);\n"
+"    \\node[note, anchor=north east] at (14.6,-0.05) {time};\n"
+"    \\foreach \\x/\\l in {0/{today: the adversary\\\\records the ciphertexts}, 8.6/{a powerful enough\\\\quantum computer exists}} {\n"
+"        \\draw[wire, draw=themegray, line width=0.4pt] (\\x,0) -- (\\x,0.35);\n"
+"        \\node[dot] at (\\x,0) {};\n"
+"        \\node[lbl, anchor=south] at (\\x,0.35) {\\l};\n"
+"    }\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\draw[lifeline] (8.6,0) -- (8.6,-2.05);\n"
+"    \\end{scope}\n"
+"    % data that must stay secret for a long time\n"
+"    \\path[seg=blue] (0,-0.55) rectangle (8.6,-1.05);\n"
+"    \\path[seg=red] (8.6,-0.55) rectangle (13.2,-1.05);\n"
+"    \\node[lbl] at (4.3,-0.8) {long-lived secret: still confidential};\n"
+"    \\node[lbl] at (10.9,-0.8) {decrypted};\n"
+"    % data that only needs to stay secret for a short time\n"
+"    \\path[seg=blue] (0,-1.45) rectangle (5.2,-1.95);\n"
+"    \\node[lbl] at (2.6,-1.7) {short-lived secret};\n"
+"    \\node[note, anchor=west] at (5.3,-1.7) {no longer sensitive\\\\when it can be read};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Harvest now, decrypt later. Ciphertexts recorded today become readable once a powerful enough quantum computer exists. Data whose confidentiality must outlast that date is exposed already."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "AI and cryptanalysis"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "AI is also being applied to the mathematical problems behind public-key cryptography (e.g.\\ factoring). To be precise, what would break RSA is an efficient \\emph{factoring} algorithm, not a way of generating primes: generating large primes is already easy, and is exactly how RSA keys are made. A proof that P\\,=\\,NP with a practical algorithm would also break it. No such result exists today. What AI has already done is speed up the \\emph{engineering}: in September 2026 two RSA challenge numbers (RSA-260 and RSA-896) were factored with GPU versions of the classical number field sieve written with the help of AI coding agents (\\cref{sec:asymmetric}). That moves the record, but it is not a new algorithm, and 2048-bit keys remain far out of reach."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Cryptography provides confidentiality, integrity (tamper \\emph{detection}) and authenticity, never availability. Threat model: trusted endpoints, untrusted channel."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Kerckhoffs: everything is public except the key, because public algorithms get reviewed and a leaked key is easy to replace."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Passive attacks (interception) threaten confidentiality; active attacks threaten integrity (modification) and authenticity (fabrication)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Attack models: brute force, ciphertext only, known plaintext, chosen plaintext, chosen ciphertext."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Perfect secrecy (one-time pad) is possible but impractical; real ciphers offer computational secrecy."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric: one shared key, fast, but needs prior key agreement and $n(n-1)/2$ keys. Asymmetric: key pair based on a one-way trapdoor function, $n$ pairs, no prior agreement."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Modern goals: integrity, authentication, non-repudiation (digital signatures)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Shor breaks RSA, Diffie--Hellman and ECC; symmetric crypto survives by doubling key lengths (Grover). Harvest now, decrypt later makes the move to post-quantum algorithms (FIPS 203, 204, 205) urgent."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "State Kerckhoffs' principle and give two reasons why it is preferable to security through obscurity."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A cryptosystem must remain secure even if everything about it except the key is public. Reasons: (1) a public algorithm can be analysed by the whole community, so weaknesses are found and reported, and users need not trust the designer; (2) if the secret leaks, a key can be replaced immediately and the same guarantees are restored, whereas a leaked secret algorithm requires designing a new algorithm, and all past messages are exposed."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "For each scenario, say whether the attack is passive or active and which property it targets: (a) sniffing unencrypted traffic on a café Wi-Fi; (b) altering the IBAN in a payment order in transit; (c) sending an e-mail that pretends to come from the CEO."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "(a) Passive, confidentiality (interception). (b) Active, integrity (modification). (c) Active, authenticity (fabrication)."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "An attacker convinces a web server to encrypt, with its secret key, messages chosen by the attacker, and observes the resulting ciphertexts. Which attack model is this? Which model applies if instead the attacker only knows that every encrypted message starts with a fixed protocol header?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "The first is a chosen-plaintext attack (the attacker selects the $m_i$ and obtains the $c_i$). The second is a known-plaintext attack: the attacker knows part of the plaintext for each ciphertext but did not choose it."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "A company of 200 employees wants every pair of employees to communicate confidentially. How many keys are needed with symmetric cryptography, and how many with public-key cryptography? What other problem does the symmetric solution have?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Symmetric: $200 \\cdot 199 / 2 = 19{,}900$ keys (each employee stores 199). Public-key: 200 key pairs. Moreover, each symmetric key must be agreed on in advance over a secure out-of-band channel, which does not scale."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Distinguish perfect secrecy from computational secrecy. Why is a cipher with a 128-bit key used for a 1 MB file not perfectly secret, and why do we use it anyway?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Perfect secrecy means the ciphertext reveals nothing about the plaintext even to an unbounded adversary; computational secrecy holds only against adversaries with limited resources. A 1 MB file has $2^{8{,}000{,}000}$ possible contents but the ciphertext can decrypt to at most $2^{128}$ of them, so it rules out almost all candidates; an unbounded adversary could try all $2^{128}$ keys and recognise the one that yields a meaningful file. Perfect secrecy is therefore impossible (Shannon). We use it because trying $2^{128}$ keys is far beyond any realistic resources, and a perfectly secret one-time pad would need a truly random, never-reused 1 MB key exchanged in advance."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Explain \\enquote{harvest now, decrypt later}. Why does it make the migration to post-quantum cryptography urgent even though no cryptographically relevant quantum computer exists yet, and why are symmetric ciphers less concerned?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/03_crypto_intro.tex
+msgid "Adversaries record encrypted traffic today and store it until a quantum computer running Shor's algorithm can break the public-key cryptography (RSA, ECC) that protected the key exchange; then they decrypt the stored data. Any data that must remain confidential longer than the time until such machines exist is therefore already at risk. Symmetric ciphers are only weakened by Grover's quadratic speed-up, so doubling the key length (AES-256) is enough."
+msgstr ""

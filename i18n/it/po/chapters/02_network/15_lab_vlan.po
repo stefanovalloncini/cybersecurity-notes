@@ -1,0 +1,353 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#.  Source: Cerroni, lab deck Cerroni-05-VLAN-HandsOn (37 slides) with its command list, and
+#.          Cerroni-05-Exercise-solution.txt (official solution of the lab exercise, alternative
+#.          Part 1, sent to the tutor on 18 Dec); lab of 12 Dec 2026, afternoon, in person with
+#.          remote students. The theory of slides 3-24 (about 0:26-1:16) is in sec:net-vlan; here the
+#.          OVS and Linux commands (slides 23-24, 1:07-1:16), steps 1-2 (slides 27-32, 1:35-2:19),
+#.          step 3 (slide 33, 2:19-2:32, summarised only), step 4 (slide 34, 2:32-2:37), OpenStack
+#.          (2:37-2:41), the exercise of slides 35-37 with Cerroni's hints (2:42-2:49, 3:20-3:35) and
+#.          the 2-minute tail recording (network design and redundancy). The solution of the
+#.          exercise's first version (Part 1 of slide 35) is mine, not the instructors'.
+#. type: section{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Lab: VLANs with Open vSwitch"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The attacks of the previous lab were possible because attacker and victim shared a broadcast domain. One way to stop them is to isolate the segments of a local network, which is what VLANs are for (\\cref{sec:net-vlan}). This lab configures VLANs on the lab network of \\cref{sec:net-lab-config}, interconnects them with a router that filters the traffic, shows how a lazy configuration of the native VLAN breaks the isolation, and fixes it."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "VLANs in Open vSwitch and Linux"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Open vSwitch."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "By default \\emph{every OVS port is in trunk mode on every VLAN}, and the native VLAN has ID 0. It is a design choice for clouds, where many VLANs separate the traffic of different customers (tenants) and it is handy to have ports that accept all of them without configuring each one; but it must be used with care, as step 3 shows. The commands (slide 23):"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Beware of the name: OVS calls \\texttt{tag} the setting of an access port, which sends and receives frames \\emph{without} a tag; it is a logical tag inside the switch."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Sub-interfaces in Linux."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The Linux kernel supports 802.1Q: a sub-interface on an existing interface sends and receives the frames of one VLAN, tagged, and can be given its own address (slide 24)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "\\texttt{ip link add}\\idxcmd{ip link} is the same command that creates veth pairs, with another type. Both the main interface and its sub-interfaces appear in \\texttt{ip addr}, as \\texttt{veth1.20@veth1}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Separating ns12 in VLAN 20"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Step 1: the VLAN."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Starting from the network of the previous lab (steps 1--9 of \\cref{sec:net-lab-config}), ns12 is moved to VLAN 20. Its switch port goes to access mode on VLAN 20: no sub-interface is needed on the host. ns12 must still reach the router, which must therefore be on VLAN 20 too, while staying on the native VLAN with the other hosts: its port becomes a trunk carrying VLAN 0 untagged and VLAN 20 tagged, and the router needs a matching sub-interface, since the configuration must be consistent at both ends of the cable."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Note that by default the router's port already carried every VLAN; setting \\texttt{trunks} limits it to the listed ones, so VLAN 0 must be listed explicitly, and \\texttt{native-untagged} says that frames without a tag belong to it. The change is minimal: everything stays as it was, and VLAN 20 is added."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Step 2: addresses."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The logical topology has changed: ns12 is in another broadcast domain, so it needs an address in another network, \\texttt{10.20.20.0/24}, and r13's sub-interface becomes its gateway."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "After the flush the routing table of ns12 is empty; adding the address brings back only the entry of the local network, and the default route must be added again. What if ns12 kept its old address? It would believe it was still on \\texttt{10.0.0.0/24}, and try to reach ns11 directly; its ARP request would reach the router but no further, since the router does not forward broadcasts and ns11 is in another VLAN; nobody would answer. The same network would be used in two broadcast domains, a wrong configuration."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Where the tags are."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "With the ping from the Kali host running (\\cref{fig:net-lab-vlan-tags}a), Wireshark shows plain Ethernet frames on the Kali host's interface and on ns12's (both access ports); on r13's port \\texttt{v-r13-1} each echo request appears twice, untagged as it comes from VLAN 0 and then tagged with VLAN 20 as the router sends it on, and the replies likewise. \\texttt{tcpdump} inside r13 on \\texttt{veth1} shows the same; on \\texttt{veth1.20} it shows one copy only, without the tag, which the kernel strips before handing the frame to the capture. The tags are added and removed by the switch, according to the mode of each port, and by the router's sub-interface. Pinging ns12 from ns31, the frames are untagged up to r13, tagged between r13 and s1, untagged again on ns12's port: in this topology the tag appears only on the link to the router, and only for VLAN 20."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/15_lab_vlan.tex
+#, no-wrap
+msgid ""
+"[trunk/.style={link, line width=1.8pt}, ip/.style={lbl, font=\\scriptsize\\ttfamily}, tg/.style={lbl on, font=\\scriptsize}]\n"
+"    \\foreach \\oy/\\k in {0/a, -4.1/b} {\n"
+"        \\begin{scope}[yshift=\\oy cm]\n"
+"            \\node[router] (r\\k) at (0,0) {r13};\n"
+"            \\node[switch] (sa\\k) at (3.4,0) {s1};\n"
+"            \\node[switch] (sb\\k) at (7.0,0) {s2};\n"
+"            \\node[host] (h11\\k) at (1.6,1.55) {ns11};\n"
+"            \\node[host=violet] (h12\\k) at (3.4,1.55) {ns12};\n"
+"            \\node[host] (h21\\k) at (7.0,1.55) {ns21};\n"
+"            \\draw[trunk] (r\\k) -- (sa\\k);\n"
+"            \\draw[link] (sa\\k) -- (sb\\k);\n"
+"            \\draw[link] (h11\\k) -- (sa\\k);\n"
+"            \\draw[link] (h12\\k) -- node[tg, pos=0.45] {20} (sa\\k);\n"
+"            \\draw[link] (h21\\k) -- (sb\\k);\n"
+"        \\end{scope}\n"
+"    }\n"
+"    % (a) the ping from the Kali host to ns12, through r13\n"
+"    \\node[heading, anchor=west] at (-1.2,2.75) {(a) Steps 1--2: a ping from the Kali host to ns12};\n"
+"    \\node[host=orange, minimum width=18mm] (ka) at (10.4,0) {Kali host};\n"
+"    \\draw[link] (ka) -- (sba);\n"
+"    \\node[ip, above=0pt of h11a] {10.0.0.11};\n"
+"    \\node[ip, above=0pt of h12a] {10.20.20.12};\n"
+"    \\node[ip, above=0pt of h21a] {10.0.0.21};\n"
+"    \\node[ip, above=1pt of ka] {veth0: 10.0.0.200};\n"
+"    \\node[ip, above=1pt of ra, align=left] {veth1: 10.0.0.254\\\\veth1.20: 10.20.20.254};\n"
+"    \\draw[flow, rounded corners=3pt] (ka.south) -- (10.4,-0.65) -- node[tg, pos=0.5] {untagged} (0,-0.65) -- (ra.south);\n"
+"    \\draw[flow] (0.5,0.22) -- node[tg] {tag 20} (2.7,0.22);\n"
+"    \\draw[flow] (3.7,0.35) -- node[tg, anchor=west, right=1pt] {untagged} (3.7,1.2);\n"
+"    % (b) the same frames forged with the tag of VLAN 20\n"
+"    \\node[heading, anchor=west] at (-1.2,-1.6) {(b) Step 3: frames forged with the tag of VLAN 20};\n"
+"    \\node[host=red, minimum width=18mm] (kb) at (10.4,-4.1) {Kali host};\n"
+"    \\draw[link] (kb) -- (sbb);\n"
+"    \\draw[flow bad, rounded corners=3pt] (kb.south) -- (10.4,-4.75) -- node[tg, pos=0.5] {tag 20} (3.7,-4.75) -- (3.7,-4.42);\n"
+"    \\draw[flow bad] (3.7,-3.75) -- node[tg, anchor=west, right=1pt] {untagged} (3.7,-2.9);\n"
+"    \\node[note, below=2pt of rb] {bypassed, with its firewall};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Where the tags are. (a) After steps 1--2, ns12's port is an access port of VLAN 20 (violet), r13's port a trunk carrying VLAN 0 untagged and VLAN 20 tagged; all the other ports keep OVS's default. A ping from the Kali host is untagged up to r13, tagged only from r13 back to s1, and untagged again on ns12's port. (b) Frames that the Kali host sends with the tag of VLAN 20 are accepted and carried to s1, which strips the tag and delivers them to ns12: r13 is never crossed."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Securing VLAN 20."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "With no filter, every host can still reach ns12 through r13. Two rules on r13 protect it (\\texttt{iptables} is treated with firewalls, \\cref{sec:net-firewalls-vpn}):"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Packets that ns12 sends out enter r13 from \\texttt{veth1.20}, so the second rule does not concern them, and they pass; the replies belong to a connection the router has already seen, so the first rule lets them in: a \\textbf{stateful}\\index{stateful inspection} filter. A packet coming from outside towards ns12 starts no known connection, so it reaches the second rule and is dropped. It is the typical protection of a private network: connections from inside to outside are allowed, attempts to come in are blocked. As a check, ns12 can ping ns31, while ns31 and the Kali host cannot ping ns12, and a capture on r13's port shows the untagged request arriving and no tagged copy leaving. With \\texttt{DROP} the sender gets no answer; with \\texttt{REJECT} the router would answer with an ICMP Destination Unreachable, an explicit indication of the refusal. Firewalls are usually configured with \\texttt{DROP}, because an answer reveals the firewall's own address to whoever is probing (\\cref{sec:net-firewalls-vpn})."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Broadcast isolation."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The last check is at layer 2: broadcast ARP requests sent from the Kali host for ns12's address (\\texttt{arping -b -I veth0 10.20.20.12}, while capturing on \\texttt{v-ns12}) get no reply and never reach ns12. A capture on r13's port shows them arriving untagged: they stay in VLAN 0, the router does not forward them, and the switch does not deliver them to a port of VLAN 20."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The native VLAN, and how to configure it"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Step 3: the weakness."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Slide 33, summarised here without the attack commands. The configuration above was lazy: the minimum needed to add a VLAN. The user ports were left in the native VLAN, and OVS ports accept by default frames tagged with any VLAN. A host on the native VLAN that sends frames carrying the tag of VLAN 20 therefore has them forwarded, tag included, through the switches, and delivered into VLAN 20 by s1, which strips the tag on ns12's access port: the router and its firewall are bypassed entirely (\\cref{fig:net-lab-vlan-tags}b). Broadcast ARP requests from the Kali host do reach ns12, and with a forged sender address ns12 even answers. One cannot open connections this way, but can flood the isolated host or probe it. It is the VLAN hopping\\index{VLAN hopping} of \\cref{sec:net-vlan}, in the form allowed by OVS's default. Discovering the VLAN ID is not easy (an attacker might try all of them, or learn it from an IT department's presentation that forgot to hide it, from social engineering, from a disgruntled former employee); but the defence must not rely on it. The same holds for any switch with a similar behaviour, or a bug in a specific version."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Step 4: no hosts on the native VLAN."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The fix is to stop using the native VLAN for users: they move to an ordinary VLAN (100 in the lab) in access mode, the router's trunk carries it tagged, and the router's address moves to a new sub-interface. All the user ports must be reconfigured, the Kali host's included, so that whatever port the attacker uses, he is isolated."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Now an access port accepts only untagged frames, which belong to VLAN 100; a frame arriving with a tag is dropped by the switch, and the captures on ns12's port stay empty. The lesson: do not be lazy, reconfigure everything that is needed."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The cloud case."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "OVS is used, for instance, by OpenStack, a platform for orchestrating virtual machines.\\index{OpenStack|idxmain} Each tenant gets a VLAN, and its virtual machines are attached to the virtual switch on access ports of that VLAN only; the connections between the infrastructure's switches keep the default configuration, which needs no change when tenants are added. The point is that a tenant's machine must never be attached to a port with the default behaviour, or it could leak into other tenants' VLANs: exactly this possibility has been found when studying OpenStack's networking. OVS is also chosen there because it can rewrite VLAN IDs, avoiding conflicts between the IDs a tenant uses in its own virtual networks and those of the infrastructure, which ordinary switches cannot do; and it can be driven by an SDN\\acro{SDN}{Software-Defined Networking} controller through OpenFlow\\index{OpenFlow}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The lab exercise"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The lab ends with an exercise in the style of the exam (deck 05, slides 35--37); an official solution exists for the alternative Part 1 (\\cref{sec:net-practical} for the exam)."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/15_lab_vlan.tex
+#, no-wrap
+msgid ""
+"[lan/.style={lbl, font=\\scriptsize, align=center}]\n"
+"    \\foreach \\ox/\\k/\\h in {0/a/{(a) Part 1}, 7.2/b/{(b) Alternative Part 1}} {\n"
+"        \\node[heading] at (\\ox+1.6,2.75) {\\h};\n"
+"        \\node[switch] (s1\\k) at (\\ox,0) {sw1};\n"
+"        \\node[switch] (s2\\k) at (\\ox+3.2,0) {sw2};\n"
+"        \\node[host] (h1\\k) at (\\ox,1.35) {h1};\n"
+"        \\node[host] (h2\\k) at (\\ox+3.2,1.35) {h2};\n"
+"        \\node[lan, above=0pt of h1\\k] {LAN1\\\\\\texttt{192.168.1.0/24}};\n"
+"        \\node[lan, above=0pt of h2\\k] {LAN2\\\\\\texttt{192.168.2.0/24}};\n"
+"        \\node[router] (r2\\k) at (\\ox+3.2,-1.45) {r2};\n"
+"        \\draw[link] (s1\\k) -- (s2\\k);\n"
+"        \\draw[link] (h1\\k) -- (s1\\k);\n"
+"        \\draw[link] (h2\\k) -- (s2\\k);\n"
+"        \\draw[link] (r2\\k) -- (s2\\k);\n"
+"    }\n"
+"    \\node[router] (r1a) at (0,-1.45) {r1};\n"
+"    \\draw[link] (r1a) -- (s1a);\n"
+"    \\node[router] (r1b) at (8.8,-1.45) {r1};\n"
+"    \\draw[link] (r1b) -- (s1b);\n"
+"    \\draw[link] (r1b) -- (s2b);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "The layer-2 topologies of the lab exercise. (a) Part 1: each router has one cable. (b) Alternative Part 1: r1 has one cable to each switch. In both, h1 is in LAN1 and h2 in LAN2, and each router must reach both LANs."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Part 1 (\\cref{fig:net-lab-vlan-ex}a): (1) build a layer-2 topology with switches sw1 and sw2 connected to each other, host h1 and router r1 on sw1, host h2 and router r2 on sw2, each with one cable; (2) configure the layer-3 topology in which r1 and r2 both connect LAN1 (\\texttt{192.168.1.0/24}, with h1) and LAN2 (\\texttt{192.168.2.0/24}, with h2), choosing the addresses. Alternative Part 1 (\\cref{fig:net-lab-vlan-ex}b): the same, but r1 has two cables, one to sw1 and one to sw2. Part 2: (3) configure and verify with ping the forwarding rules: packets from h1 to h2 go through r1, packets from h2 to h1 through r2; (4) connect the Kali host to LAN2 and perform the ARP man-in-the-middle between h2 and r2."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Hints. First decide whether VLANs are needed. Here they are, in both versions: h1 and h2 must end up in two broadcast domains, but the link between the switches cannot simply be cut, because each router must reach both LANs. A router with a single cable needs two sub-interfaces, and its switch port must be a trunk."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "\\emph{Alternative Part 1, the official solution.} sw1 can stay as it is: everything on it (h1, r1's first interface) belongs to LAN1, so it needs no VLAN and LAN1 can be sw1's native VLAN. On sw2: h2 and r1's second interface in access mode on VLAN 20 (LAN2); r2's port a trunk on VLANs 10 (LAN1) and 20; the port towards sw1 in access mode on VLAN 10, because only LAN1 traffic crosses that link, and it leaves sw2 untagged into sw1's native VLAN."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "\\emph{Part 1 of slide 35} (my solution, not an official one). Both routers have one cable, so both need sub-interfaces, and both LANs must exist on both switches: VLAN 10 and 20 everywhere, with the inter-switch link a trunk carrying both. (With OVS's default the link would carry them anyway, but it is better to configure it explicitly, to keep everything under control.) The namespaces, h1 and h2's cables and the switch link are as above; each router has a single cable, \\texttt{veth-r1}/\\texttt{v-r1} on sw1 and \\texttt{veth-r2}/\\texttt{v-r2} on sw2."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "\\emph{Part 2, step 3} (official solution, valid for both versions). The forwarding rules are only a matter of default gateways: h1 sends everything for other networks to r1, h2 to r2. Each router is directly connected to both LANs, so it needs no route."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "One might worry that a packet from h2 to h1 would go through r2 and then r1: it does not, since r2 delivers it directly on LAN1, and sw2 forwards it to sw1 at layer 2 without passing through r1. That is a forwarding question, not a switching one."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "\\emph{Part 2, step 4.} The Kali host joins LAN2 on sw2, on VLAN 20, with an address of LAN2 and a route to LAN1 through r2 (official solution):"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Then the host discovery and the ARP poisoning between h2 (\\texttt{192.168.2.2}) and r2 (\\texttt{192.168.2.252}) proceed as in the previous lab; these notes do not reproduce them."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Starting from scratch."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Namespaces and veth pairs disappear when the machine restarts, but OVS keeps its switches and ports in its database, and after a reboot it lists ports whose interfaces no longer exist. To start an exercise (and the exam) from a clean machine, restart it and remove the switches; if the switches do not reappear after a reboot, the OVS service has not been enabled, and it is needed for the saved configuration to be loaded. Without a reboot (my addition):"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/15_lab_vlan.tex
+msgid "VLANs or not?"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/15_lab_vlan.tex
+msgid "A final point concerns network design: with the switches and routers available one may arrange different paths, with each router reaching one part of the network one way and the Internet another, and add redundancy, for instance a further interface on r1. One could always use VLANs, but a configuration that the purpose does not require is overdoing it, with more commands and configuration than needed. The question to ask each time is whether the layer-2 topology requires VLANs: in Part 1 they are needed on both switches, in the alternative version only on sw2, since sw1 carries a single broadcast domain that involves nothing else."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/15_lab_vlan.tex
+msgid "OVS: every port is a trunk on every VLAN by default (native VLAN 0). \\texttt{tag=}$n$ makes an access port, \\texttt{trunks=} restricts a trunk, \\texttt{vlan\\_mode=native-untagged} adds an untagged VLAN. Linux sub-interfaces: \\texttt{ip link add link} \\emph{if} \\texttt{name} \\emph{if.n} \\texttt{type vlan id} $n$."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Moving a host to a VLAN means a new IP network: new address and gateway, a sub-interface and address on the router, a trunk port towards it. Tags appear only on trunk links."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Two stateful rules on the router (accept established, drop new traffic out towards the VLAN) protect a VLAN while letting it open connections."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Hosts left on the native VLAN of switches that accept any tag can inject frames into other VLANs, bypassing the router. Fix: users on ordinary VLANs in access mode, no hosts on the native VLAN."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/15_lab_vlan.tex
+msgid "Decide from the layer-2 topology where VLANs are needed; set default gateways to steer forwarding."
+msgstr ""

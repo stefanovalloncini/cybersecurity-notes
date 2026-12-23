@@ -1,0 +1,1398 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabular
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/12_pgp.tex chapters/01_fundamentals/14_kerberos.tex
+#: chapters/01_fundamentals/15_blockchain.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/12_firewalls_vpn.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\toprule"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex chapters/02_network/07_forwarding.tex
+#: chapters/02_network/11_routing.tex
+#: chapters/03_computer_security/04_shell_scripting.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "2"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+#: chapters/02_network/07_forwarding.tex
+msgid "Address"
+msgstr ""
+
+#.  Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 23-124; lecture of
+#.          4 Dec 2026, online (about 1:07-3:50): slides 23-46 and 48-91 (IP networks, netmask, /30
+#.          networks, direct and indirect delivery, routing table and longest prefix match, ARP,
+#.          examples 1 and 2), classes and subnetting as a short aside (92, 94-102), and the
+#.          aggregation and exception example (106-112) from an updated deck in Italian; ARP poisoning and
+#.          routing-table tampering at the end. Lecture of 11 Dec 2026, online: recap of direct and
+#.          indirect delivery (0:00-0:03, adding the case of a host talking to its router), then the numbering
+#.          plan exercise, slides 115-124 (0:03-0:22). From the slides only: the UniBo examples (47, 99),
+#.          the metric field, the special-purpose addresses, supernetting and the aggregation rules
+#.          (103-105), and the classful/CIDR comparison (114). The three figures are redrawn from the
+#.          slides' pictures (83-90, 106, 119-124).
+#. type: section{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "IP Addressing and Forwarding"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Applications on computers far apart talk to each other, normally with no direct link between them. How can a packet reach its destination across heterogeneous technologies that the source does not know in advance? Who decides which path it follows, and is the decision taken packet by packet or per data flow?"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "A network of networks"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "The Internet is a large \\enquote{network of networks}. Its elementary component is the \\term{IP network}, a sort of island:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "from the infrastructure point of view, its computers are connected by the same physical network (layers 1 and 2);"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "from the functional point of view, all its hosts can exchange packets \\emph{directly}, thanks to the technology that implements it. Between two hosts of the same network there is a direct communication channel; between hosts of different networks there is not."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Each IP network can use its own technology: Wi-Fi (wireless LAN), ADSL/xDSL/PON (medium-distance cable or fibre through a provider), Ethernet (private short-distance cable), 4G/5G (cellular radio through a provider's infrastructure)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "This rule is often not well understood: between two hosts of the same network there must be a direct channel, so they can talk with no help, thanks to the local technology (Ethernet, Wi-Fi, whatever it is); computers of two different networks cannot talk to each other \\emph{at all}, unless something in between helps them."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "To let the islands talk, there must be links between networks (often with yet other technologies), devices able to use them, and a way to choose the right link towards the destination network. These devices are \\term[router]{routers} or \\term[gateway]{gateways}: specialised computers connected to more than one IP network, speaking each network's technology, implementing layers 1 to 3, and able to receive a packet from one network and retransmit it on another (\\term{forwarding})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "For uniformity, links between routers are also considered IP networks, often with only two computers connected. In this picture, a link between two gateways is drawn as a small network that contains only those two (an ellipse instead of a line, \\cref{fig:net-islands}), so the Internet is made only of networks, which touch wherever there is a gateway. Hence the simplest definition: an Internet gateway is a device connected \\emph{at once} to more than one network. On one side it talks like every other computer of its network; on the other it talks with a similar device far away. An end-to-end path is a chain of hops from gateway to gateway, from the first one, on the source's network, to the last one, on the destination's network. There may be several such paths, and different packets of the same flow may even follow different ones."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[gw/.style={router, minimum size=6mm}]\n"
+"    % three ordinary networks and three links, each link a network of two gateways\n"
+"    \\newcommand{\\islands}{(0,0) ellipse (1.6 and 1.15) (5.6,0.883) ellipse (1.5 and 0.9)\n"
+"        (11.2,0) ellipse (1.6 and 1.15) (2.788,0.575) ellipse (1.6 and 0.45)\n"
+"        (8.412,0.575) ellipse (1.6 and 0.45) (5.6,-0.739) ellipse (4.6 and 0.45)}\n"
+"    \\path[tone=muted, draw=none] \\islands;\n"
+"    \\path[tone=muted, fill=none, line width=0.5pt] \\islands;\n"
+"    \\node[host] (s) at (-0.45,0) {source};\n"
+"    \\node[host] (d) at (11.65,0) {destination};\n"
+"    \\node[gw] (g1) at (1.386,0.575) {};  \\node[gw] (g2) at (4.190,0.575) {};\n"
+"    \\node[gw] (g3) at (7.010,0.575) {};  \\node[gw] (g4) at (9.814,0.575) {};\n"
+"    \\node[gw] (g5) at (1.226,-0.739) {}; \\node[gw] (g6) at (9.974,-0.739) {};\n"
+"    % one end-to-end path, hop by hop, and another one\n"
+"    \\draw[flow] ([yshift=1.5pt]s.east) -- (g1);\n"
+"    \\draw[flow] (g1) -- (g2);\n"
+"    \\draw[flow] (g2) -- (g3);\n"
+"    \\draw[flow] (g3) -- (g4);\n"
+"    \\draw[flow] (g4) -- ([yshift=1.5pt]d.west);\n"
+"    \\draw[flow weak] ([yshift=-1.5pt]s.east) -- (g5);\n"
+"    \\draw[flow weak] (g5) -- (g6);\n"
+"    \\draw[flow weak] (g6) -- ([yshift=-1.5pt]d.west);\n"
+"    \\node[note] at (0,-1.45) {network of the source};\n"
+"    \\node[note] at (11.2,-1.45) {network of the destination};\n"
+"    \\node[note] at (5.6,2.05) {another IP network};\n"
+"    \\node[note] at (2.5,1.3) {a link: a network\\\\with two gateways};\n"
+"    \\node[note] at (5.6,-1.45) {another link};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The Internet drawn as networks only, which touch where there is a gateway (the circles), each gateway belonging to two networks at once. The arrows follow one end-to-end path from gateway to gateway; the dashed arrows are another path between the same two hosts."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "IP is agnostic with respect to the technology: it has a purely logical function, separate from the physical implementation, and its goal is to make communication between networks possible regardless of their implementation and location."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Every node faces one crucial question: \\emph{should this packet go on my own network, or must I use a gateway?} It is the key issue, trivial but to be understood very clearly, because the two answers lead to completely different actions. If the destination is on my network, I rely on my own capabilities, the hardware with which I am connected to the network, to reach it directly. If it is not, I can never reach it by myself: I must rely on a gateway, which is on my network, and so use my own technology to reach the gateway, not the destination. Every Internet node has a database of possible destinations; it starts from the destination IP address, reads the database, and decides: use its own network's technology either to reach the final destination, or to reach the first gateway. Once the packet is handed to the gateway, the host forgets about it: it is now the gateway's problem, and the gateway makes the same kind of choice. Each router decides in which direction to forward the datagram; a single step is called a \\term{hop}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Network ID, host ID and netmask"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Net ID and host ID"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/07_forwarding.tex
+msgid "An IP address is logically split into two contiguous parts: the \\term{network ID} (on the left), a prefix shared by all the addresses of the same IP network, and the \\term{host ID} (on the right), which identifies the host, or rather the interface, within the network."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Netmask"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/07_forwarding.tex
+msgid "A 32-bit mask associated with the address: the bits set to 1 identify the bits of the address that belong to the net ID.\\index{netmask|idxmain} The ones and the zeros must stay together (ones on the left, zeros on the right). It can be written in dotted decimal (\\texttt{255.255.255.192}), in hexadecimal (\\texttt{ff.ff.ff.c0}), or as a \\term{prefix length} (\\texttt{/26}, the number of ones: since the ones are contiguous, their number is enough)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Where does the net ID end and the host ID start? The answer is that it depends: on the netmask, the companion of the address. An address alone is global and should be unique on the Internet, but it does not say the most important thing: which is my network, i.e.\\ which companions I can reach directly. So the address is meaningful only together with its netmask, and an IP interface is \\emph{fully configured} only when it has 32 bits of address \\emph{and} 32 bits of netmask. This may differ from how addressing is often presented, sometimes in a way that makes it confusing."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Address \\texttt{137.204.191.85}, netmask \\texttt{255.255.255.192}"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "In binary:"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{10001001.11001100.10111111.01|010101}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{137.204.191.85} \\\\ Netmask"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{11111111.11111111.11111111.11|000000}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{255.255.255.192} \\\\ Network"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{10001001.11001100.10111111.01|000000}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{137.204.191.64} \\\\ Broadcast"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{10001001.11001100.10111111.01|111111}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{137.204.191.127} \\\\"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "Net ID: the first 26 bits; host ID: \\texttt{010101}. Bit strings of variable length are awkward to write, so the 32-bit form is kept: the \\term{network address} is the net ID with the host ID set to 0, \\texttt{137.204.191.64} (the bitwise AND of address and netmask); it is the network's \\enquote{name} and cannot be used for a host. The \\term[IP broadcast address]{broadcast address}, used to reach all the computers of one's own network at once, is the one with the host ID all ones: \\texttt{137.204.191.127}. It cannot be a host's address either. The hosts take what lies in between, \\texttt{.65} to \\texttt{.126}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "With a net ID of $N$ bits, $H = 32 - N$ bits remain for the host ID, giving $2^H$ addresses, two of which are reserved (all zeros: the network; all ones: broadcast). The usable addresses are \\[ I' = 2^H - 2 .  \\]"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "University of Bologna"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "Net ID \\texttt{137.204}: the network has address \\texttt{137.204.0.0} and every University address shares this prefix. The host ID is any combination of the remaining 16 bits, except \\texttt{137.204.0.0} and \\texttt{137.204.255.255}: the UniBo web server is \\texttt{137.204.24.35}, the DEIS web server \\texttt{137.204.24.40}, the DEISNet web server \\texttt{137.204.57.85}."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Point-to-point links."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "A link between two routers needs only 2 addresses. In principle a one-bit host ID would do (0 for one gateway, 1 for the other), but with one bit the host ID is always all zeros or all ones, both reserved; so two bits are used: \\texttt{00} names the network, \\texttt{11} is the broadcast, \\texttt{01} and \\texttt{10} go to the two gateways. A /24 network would give 254, wasting 252; ideally a \\term[30 network@/30 network]{/30} network is used (4 addresses: network, two hosts, broadcast), and such networks are used a lot later on. A /31 (RFC 3021) can be used too, but requires routers compatible with that RFC."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Direct and indirect delivery"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "To send a datagram, a host compares the destination's network ID (destination address AND the host's own netmask) with its own:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\term{direct delivery}: same network, the source sends the datagram directly to the destination;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\term{indirect delivery}: different networks, the source sends the datagram to an intermediate router."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "\\term[routing]{Routing} is the choice of the path: routers form an interconnected, cooperating structure, and datagrams pass from one router to the next until they reach the one that can deliver them directly. On the way from sender to receiver there is always exactly one direct delivery (the last), and there may be zero, one or more indirect deliveries. \\Cref{fig:net-delivery} shows both cases on the addresses of the examples below."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The routing table"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "How does a host know which gateway to use? Every computer running IP has a \\term{routing table} (or forwarding table): a database whose rows (routes, entries) each describe one forwarding option and whose columns (fields) hold information of the same type. Its format depends on the operating system, and even on the version of the same system, but the information is the same. Typical fields:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\textbf{prefix}: destination and netmask together, identifying a set of addresses (a network or a single host);"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\textbf{gateway} (next hop): the IP address to which the datagram is handed over, which also indicates the type of delivery;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\textbf{interface}: the network interface (including loopback) through which to deliver it, i.e.\\ the hardware device used;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\term[routing table!metric]{metric}: the cost of the route, since there may be several routes to the same destination."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Prefix and CIDR notation"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/07_forwarding.tex
+msgid "An \\term[prefix]{IP prefix} is a contiguous sequence of the most significant bits of an address, identifying a set of addresses: any 32-bit sequence is just an address, but together with a netmask it becomes a prefix. The \\term[CIDR!notation]{CIDR notation} writes it compactly as \\emph{network address / number of ones in the netmask}: \\texttt{192.168.8.0} netmask \\texttt{255.255.252.0} is \\texttt{192.168.8.0/22}."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Routing table of router R1 in \\cref{ex:net-aggr} (topology in \\cref{fig:net-aggr})."
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+msgid "\\toprule Prefix"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Next hop"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Interface"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Metric \\\\ \\midrule \\texttt{0.0.0.0/0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{192.168.10.1}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{ppp0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\texttt{137.204.64.0/24}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "on link"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{en0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\texttt{137.204.65.0/24}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{en1}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\texttt{137.204.66.0/24}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{en2}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\texttt{137.204.67.0/24}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{en3}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\texttt{192.168.10.0/30}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\bottomrule"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The gateway field."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "It specifies the type of delivery. For direct delivery the syntax depends on the implementation: today the label \\enquote{on link} is usually shown; in the past Windows wrote the local IP address of the interface, and Linux/Unix \\texttt{0.0.0.0}. For indirect delivery, it is the IP address of the router to contact. Gateway and interface are both needed because a computer may have several interfaces, each with its own address and network; and even with a single interface the same interface is used in two different ways, direct delivery to the computers of its network and indirect delivery to a gateway, which imply different operations. The route \\texttt{0.0.0.0/0} matches every address: it is the \\term{default route}, and its next hop the \\term{default gateway}. The gateway's address must belong to one of the node's own networks: a host can talk directly only with its own network, so a gateway outside it would be unreachable."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Where \\enquote{on link} comes from"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/07_forwarding.tex
+msgid "The label \\enquote{on link} is sometimes attributed to Linux, but it is what Windows prints (\\texttt{route print} shows \\texttt{On-link} in the gateway column). Linux's \\texttt{ip route}\\idxcmd{ip route} marks a direct route by the absence of a \\texttt{via} (\\texttt{137.204.64.0/24 dev eth0 proto kernel scope link src 137.204.64.1}), while the older \\texttt{route -n} shows the gateway \\texttt{0.0.0.0}, as the slides say; macOS \\texttt{netstat -rn} shows \\texttt{link\\#N}. Linux does have an \\texttt{onlink} keyword (\\texttt{ip route add \\dots\\ via X dev eth0 onlink}), but it means something else: treat gateway X as directly reachable on that interface even if no route says so."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Longest prefix match"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/07_forwarding.tex
+msgid "When a node receives (or must send) a datagram, it extracts the destination address $IP_D$ and compares it with the routes, \\term[longest prefix match]{starting from the longest prefix} (the netmask with the most ones) towards the shortest. For each route with prefix $D$ and netmask $N$: if $IP_D \\mathbin{\\mathrm{AND}} N = D$, the route is selected and the process ends; otherwise the next route is tried. If no route matches, the datagram is discarded and an error is typically notified to the source (ICMP Destination Unreachable, \\cref{sec:net-icmp-dhcp-nat}). Real implementations may not literally scan the table this way, but logically this is what must happen."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "A table may be shown sorted by prefix length, the default route (no ones) on top and the most specific prefix at the bottom, so that it must be read from the bottom up. The rule is best taken first as an algorithm to apply, as if writing the software, without asking yet why it works this way: the reason becomes clear with exceptions (\\cref{ex:net-aggr}). The name follows from the rule: the longest network ID is tried first."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Lookups"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "A table holds three routes: (1) \\texttt{0.0.0.0/0}, (2) \\texttt{192.168.2.0/24}, (3) \\texttt{192.168.2.0/30} (\\cref{fig:net-lpm})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "$IP_D = $ \\texttt{192.168.2.1}: row 3 first: \\texttt{192.168.2.1} AND \\texttt{255.255.255.252} = \\texttt{192.168.2.0}, a match. Row 3 is used (the 30-bit prefix)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "$IP_D = $ \\texttt{192.168.2.21}: row 3 gives \\texttt{192.168.2.20} $\\ne$ \\texttt{192.168.2.0}; row 2 gives \\texttt{192.168.2.0}, a match: the network-specific route."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "$IP_D = $ \\texttt{80.48.15.170}: row 3 gives \\texttt{80.48.15.168}, row 2 \\texttt{80.48.15.0}, neither matches; row 1, with netmask \\texttt{0.0.0.0}, always gives \\texttt{0.0.0.0}: the default gateway."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[set/.style={tone=#1, rounded corners=4pt, line width=0.5pt},\n"
+"    row/.style={lbl, anchor=north west, align=left},\n"
+"    pt/.style={dot, minimum size=3.5pt},\n"
+"    hit/.style={lbl, anchor=west}]\n"
+"    \\path[set=muted]  (0,0) rectangle (14.6,3.3);\n"
+"    \\path[set=blue]   (4.9,0.3) rectangle (14.3,2.75);\n"
+"    \\path[set=strong] (9.8,0.6) rectangle (14.0,2.2);\n"
+"    \\node[row] at (0.1,3.2)  {row 1: \\texttt{0.0.0.0/0}\\\\every address};\n"
+"    \\node[row] at (5.0,2.65) {row 2: \\texttt{192.168.2.0/24}\\\\\\texttt{192.168.2.0} to \\texttt{.255}};\n"
+"    \\node[row] at (9.9,2.1)  {row 3: \\texttt{192.168.2.0/30}\\\\\\texttt{192.168.2.0} to \\texttt{.3}};\n"
+"    \\node[pt] (a) at (0.4,0.9) {};  \\node[hit] at (a.east) {\\texttt{80.48.15.170}: row 1};\n"
+"    \\node[pt] (b) at (5.3,0.9) {};  \\node[hit] at (b.east) {\\texttt{192.168.2.21}: row 2};\n"
+"    \\node[pt] (c) at (10.2,0.9) {}; \\node[hit] at (c.east) {\\texttt{192.168.2.1}: row 3};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The three routes of the example as nested sets of addresses (not to scale). A destination lies in every set that contains it, and longest prefix match picks the smallest one: \\texttt{192.168.2.1} matches all three rows and takes row 3, while \\texttt{80.48.15.170} matches only the default route."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "ARP: from IP address to MAC address"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "The network layer knows only IP addresses, but hosts communicate through a physical network (e.g.\\ a LAN) that has its own layer-2 addresses. How does host A obtain the physical address of B from B's IP address? Physical addresses depend on the technology and hardware, and may change when hardware is replaced or the network changes, so they must be associated with IP addresses \\emph{dynamically}. In IPv4 this is the job of the \\textbf{Address Resolution Protocol} (ARP, RFC 826):\\acro{ARP}{Address Resolution Protocol}"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/07_forwarding.tex
+msgid "the source sends a \\textbf{broadcast} frame, an \\emph{ARP request}, containing the IP address whose layer-2 address it wants; all stations of the local network read it;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/07_forwarding.tex
+msgid "the target (if it exists) replies with a \\emph{unicast} \\emph{ARP reply} containing its own layer-2 address;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/07_forwarding.tex
+msgid "the source associates that address with the IP address and stores the mapping in its \\term{ARP cache}, the table of mappings already known (shown by \\texttt{arp -a}).\\idxcmd{arp -a}"
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[cache/.style={data=muted, font=\\scriptsize, align=left}]\n"
+"    \\node[party, minimum height=10mm] (s) at (0,0) {Source};\n"
+"    \\node[party=muted, minimum height=10mm] (o) at (8.2,0) {Other hosts};\n"
+"    \\node[party, minimum height=10mm] (t) at (13.4,0) {Target\\\\[-2pt]{\\scriptsize\\ttfamily\\mdseries 137.204.57.10}};\n"
+"    \\draw[lifeline] (s.south) -- (0,-3.3);\n"
+"    \\foreach \\n in {o, t} \\draw[lifeline] (\\n.south) -- ++(0,-2.6);\n"
+"    \\draw[msg] (0,-1.3) -- node[lbl, above, pos=0.306] {(1) ARP request, broadcast: who is \\texttt{137.204.57.10}?} (13.4,-1.3);\n"
+"    \\node[dot] at (8.2,-1.3) {};\n"
+"    \\node[note, anchor=north] at (10.8,-1.35) {read by every station,\\\\ignored by all but the target};\n"
+"    \\draw[msg] (13.4,-2.6) -- node[lbl, above, pos=0.694] {(2) ARP reply, unicast: its MAC address} (0,-2.6);\n"
+"    \\node[cache, anchor=north west] at (-0.9,-3.3) {(3) ARP cache of the source:\\\\\\texttt{137.204.57.10} $\\to$ its MAC address, for a while};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Address resolution with ARP, on the example in the text. The request is a broadcast, so every station of the network reads it, but only the host with the address in question answers, in unicast; the source caches the mapping and forgets it after some time."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "This is the broadcast with which, as anticipated in \\cref{sec:net-lan}, every communication on a LAN starts: the IP address comes from the DNS, the MAC address from ARP. ARP is a companion protocol that helps IP implement direct delivery, which is why its box sits between IP and the link layer in the architecture. In the example of \\cref{fig:net-arp}, a host on \\texttt{137.204.57.0/24} broadcasts \\enquote{who is \\texttt{137.204.57.10}?}: everybody receives it, everybody else ignores it, and the one host with that address (there is only one, since addresses are unique) answers with its MAC address, which it knows from its own card. The mapping is cached \\emph{for a while}, not forever: layer-2 addresses are tied to hardware and may change, so entries are forgotten after some time and asked again. On Windows, \\texttt{arp -a} lists the cached pairs with type \\texttt{dynamic}, meaning learned through ARP; run again after some activity, the list has changed (on Linux, \\texttt{ip neigh} shows the same table).\\idxcmd{ip neigh} \\Cref{sec:net-lab-config} explores it on a virtual network."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "The layer-2 destination differs between the two kinds of delivery, while the IP destination never changes (\\cref{fig:net-delivery}):"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "direct delivery: the frame carries L2 address = destination host, IP address = destination host;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "indirect delivery: the frame carries L2 address = \\emph{router}, IP address = final destination."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "In both cases the sender uses ARP, but for different targets: the destination in direct delivery, the gateway in indirect delivery. The router that receives the frame strips the layer-2 header, reads the IP destination, chooses the next gateway from its own table, and repeats. That is the trick: packets are delivered hop by hop through layer-2 addresses, while the layer-3 address keeps the final destination intact. From sender to receiver there is one direct delivery if they share a network; otherwise a chain of indirect deliveries from gateway to gateway, then a final direct delivery from the last gateway."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[ip/.style={lbl, font=\\scriptsize\\ttfamily},\n"
+"    cell/.style={field=#1, anchor=west}]\n"
+"    % two IP networks joined by R1\n"
+"    \\draw[bus] (0,0) -- (6.4,0);\n"
+"    \\draw[bus] (9.4,0) -- (13.6,0);\n"
+"    \\node[host] (a) at (1.3,1.4) {A};\n"
+"    \\node[host] (b) at (4.6,1.4) {B};\n"
+"    \\node[host] (c) at (11.9,1.4) {C};\n"
+"    \\node[router] (r) at (7.9,0) {R1};\n"
+"    \\foreach \\h/\\x in {a/1.3, b/4.6, c/11.9} \\draw[link] (\\h) -- (\\x,0);\n"
+"    \\draw[link] (6.4,0) -- (r) -- (9.4,0);\n"
+"    \\node[ip, above=0pt of a] {137.204.64.1};\n"
+"    \\node[ip, above=0pt of b] {137.204.64.95};\n"
+"    \\node[ip, above=0pt of c] {137.204.67.3};\n"
+"    \\node[ip, anchor=north] at (3.2,-0.6) {network 137.204.64.0/24};\n"
+"    \\node[ip, anchor=north] at (11.5,-0.6) {network 137.204.67.0/24};\n"
+"    \\node[ip, anchor=south east] at (7.55,0.1) {.64.254};\n"
+"    \\node[ip, anchor=south west] at (8.25,0.1) {.67.254};\n"
+"    % where the three frames travel\n"
+"    \\draw[flow, rounded corners=3pt] (1.55,1.1) -- (1.55,0.3) -- node[stepno] {1} (4.35,0.3) -- (4.35,1.1);\n"
+"    \\draw[flow, rounded corners=3pt] (1.05,1.1) -- (1.05,-0.3) -- node[stepno] {2} (7.58,-0.3);\n"
+"    \\draw[flow, rounded corners=3pt] (8.22,-0.3) -- node[stepno] {3} (12.15,-0.3) -- (12.15,1.1);\n"
+"    % the frames\n"
+"    \\foreach \\n/\\y/\\mac/\\dst/\\what in {\n"
+"        1/-1.9/B/137.204.64.95/{direct delivery, A to B},\n"
+"        2/-2.65/R1/137.204.67.3/{indirect delivery, A to its gateway},\n"
+"        3/-3.4/C/137.204.67.3/{direct delivery, R1 to C}} {\n"
+"        \\node[stepno] at (0.25,\\y) {\\n};\n"
+"        \\node[cell=l2, minimum width=4.0cm] (e\\n) at (0.7,\\y) {Ethernet: to the MAC of \\mac};\n"
+"        \\node[cell=l3, minimum width=3.4cm] (i\\n) at (e\\n.east) {IP: to \\texttt{\\dst}};\n"
+"        \\node[cell, minimum width=1.3cm] (d\\n) at (i\\n.east) {data};\n"
+"        \\node[lbl, anchor=west] at ($(d\\n.east)+(0.2,0)$) {\\what};\n"
+"    }"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Direct and indirect delivery with the addresses of the example below. Frame 1 goes straight from A to B. To reach C, A sends frame 2 to its gateway and R1 sends frame 3 to C: the IP destination is C in both, only the MAC destination changes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "One more case completes the picture. A host may want to talk to its router \\emph{as a destination}, for whatever reason (to manage it, for instance). Then the frame carries the router's address at layer 2 \\emph{and} at layer 3: the two must correspond if the packet is to stop inside the router rather than be forwarded. It is a direct delivery whose destination happens to be a gateway."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "A host with one interface, slides 87--90"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "Host \\texttt{137.204.64.1} on \\texttt{137.204.64.0/24}, interface \\texttt{en0}, gateway \\texttt{137.204.64.254}. Routing table: \\texttt{0.0.0.0/0} via \\texttt{137.204.64.254} on \\texttt{en0}; \\texttt{137.204.64.0/24} on link on \\texttt{en0}."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "To \\texttt{137.204.64.95}: same network, so the destination itself is the next hop (direct delivery). If its L2 address is in the ARP cache, the packet is sent on \\texttt{en0}; otherwise ARP runs on \\texttt{en0} first."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "To \\texttt{137.204.67.3}: another network, so the next hop is the gateway \\texttt{137.204.64.254}. The host needs the gateway's L2 address (from the cache, or by running ARP on \\texttt{en0}) and sends it the packet, still addressed at the IP level to \\texttt{137.204.67.3}."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "A host with a second interface \\texttt{en1} on \\texttt{10.0.0.0/24} has a third route, \\texttt{10.0.0.0/24} on link on \\texttt{en1}: to reach \\texttt{10.0.0.15} it runs ARP and delivers directly on \\texttt{en1}. The routing table thus tells on which interface to run ARP, and whether the next hop is the destination itself or a gateway."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "ARP trusts everybody"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/07_forwarding.tex
+msgid "ARP travels in clear and in broadcast: everybody sees your requests, so everybody learns that you exist. And somebody can answer with the wrong MAC address, so that your packets reach a host that is not the real destination, because what delivery really delivers is not the IP address but the MAC address. If the attacker convinces you that host 3's MAC address is the one owned by host 2, your packets addressed to host 3 end up at host 2, which can sniff the traffic. This is \\term{ARP poisoning} or \\textbf{ARP spoofing}\\index{ARP spoofing|see{ARP poisoning}}, a very typical attack, put into practice on the lab network of \\cref{sec:net-lab-config}."
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/07_forwarding.tex
+msgid "Beyond the slides. ARP has no authentication. Hosts accept ARP replies they never requested, and update an existing entry from any ARP packet that carries that IP address as sender, including \\enquote{gratuitous} ARP announcements\\index{gratuitous ARP|idxmain} (a host announcing its own mapping). An attacker on the LAN can therefore send replies associating the gateway's IP address with its own MAC address: the victims send it all their outgoing traffic, which it can read, modify, and forward, as a man in the middle. It only works within the broadcast domain, another reason to keep broadcast domains small. Switches can validate ARP messages against the address assignments seen by DHCP (dynamic ARP inspection);\\index{dynamic ARP inspection|idxmain} critical mappings can be fixed as static entries."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "From classes to CIDR"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "An IP address is meaningful only together with its netmask, which complicates table management. The address has an absolute meaning (a public address must be unique on the Internet, and source and destination addresses are part of the datagram header), but the netmask is \\emph{relative to the node} that processes the datagram: it is not carried in the header, and the same address may correspond to different netmasks in different nodes. It was not always so."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Network classes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "In the early Internet the split between net ID and host ID was absolute: the first bits of the address identified the class, which every router knew, so the net ID could be derived from the address alone.\\index{classful addressing|idxmain} A short aside avoids confusion for those who learned addressing this way: the netmask was not given beside the address but \\emph{inside} it. An address starting with \\texttt{0} was read as a /8, with \\texttt{10} as a /16, with \\texttt{110} as a /24. This proved too rigid as the Internet grew, and the standard moved to CIDR, which is what the rest of this section describes."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "IPv4 address classes."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\toprule Class"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "First bits"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Range"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Net ID / host ID \\\\ \\midrule A"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{0.0.0.0}--\\texttt{127.255.255.255}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "8 / 24 bits \\\\ B"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{10}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{128.0.0.0}--\\texttt{191.255.255.255}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "16 / 16 bits \\\\ C"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{110}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{192.0.0.0}--\\texttt{223.255.255.255}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "24 / 8 bits \\\\ D (multicast)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{1110}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{224.0.0.0}--\\texttt{239.255.255.255}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "-- \\\\ E (experimental)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{1111}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{240.0.0.0}--\\texttt{255.255.255.255}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+msgid "-- \\\\ \\bottomrule"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Special-purpose addresses"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "(RFC 6890):\\index{special-purpose address|idxmain} \\texttt{0.0.0.0} is \\enquote{this host}, used while its address is not yet known; the all-zeros host ID identifies the network and the all-ones host ID is the network's broadcast address; \\texttt{0.x.y.z} is a given host ID on the current network; \\texttt{255.255.255.255} is the broadcast on the local link, never forwarded by routers; \\texttt{127.x.y.z} is the \\term{loopback}, which sends datagrams back up to the upper layers of the same host."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Subnetting."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "An organisation assigned one network may be split into logically separate sub-organisations, and it is convenient to split the network accordingly.\\index{subnetting|idxmain} The split is decided \\emph{locally}, independently of the classes: the host ID is divided into a \\term{subnet ID} and the host part, with a custom netmask configured on each interface. It must be local and reversible: the rest of the Internet still sees a single network. The University of Bologna's class B network \\texttt{137.204.0.0} is split using the first byte of the host ID as subnet number (netmask \\texttt{255.255.255.0}), giving 256 networks the size of a class C for schools, departments, and research centres. Different subnets are different networks: \\texttt{137.204.59.4} cannot reach \\texttt{137.204.57.18} directly, a gateway is needed for indirect delivery between them, even when they share the same physical infrastructure. By now this is nothing new: hosts that are not on the same network need a gateway, and that's it."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "CIDR"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/07_forwarding.tex
+msgid "With the growth of the Internet, the rigid three-class split made routing inflexible and not scalable. \\textbf{Classless Inter-Domain Routing} (CIDR, RFC 4632)\\acro{CIDR}{Classless Inter-Domain Routing} abandons the classes: the net ID can have any length, so routing tables must also include the netmask. It generalises subnetting and supernetting: an IP network is defined by net ID and netmask. Its goals: allocate networks of variable size, using the address space more efficiently; aggregate routing information, representing several contiguous networks with a single row;\\index{route aggregation|idxmain} and so mitigate the scarcity of class A and B networks and the explosive growth of routing tables."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Supernetting."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "The dual of subnetting: in subnetting, $n$ host-ID bits become part of the net ID; in supernetting, $n$ net-ID bits become part of the host ID, grouping networks with consecutive addresses into a single entry.\\index{supernetting|idxmain} An organisation needing about 2000 addresses would waste a class B (65536 addresses); 8 class C networks give $8 \\times 256 = 2048$, from \\texttt{194.24.0.0} to \\texttt{194.24.7.0}, and can be merged into the supernet \\texttt{194.24.0.0/21} (mask \\texttt{255.255.248.0}, hosts \\texttt{194.24.0.1}--\\texttt{194.24.7.254}, broadcast \\texttt{194.24.7.255}). $N = 2^n$ networks can be aggregated only if they are"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\emph{contiguous}: \\texttt{194.24.0.0/24} + \\texttt{194.24.1.0/24} = \\texttt{194.24.0.0/23}, but \\texttt{194.24.0.0/24} + \\texttt{194.24.2.0/24} cannot be merged;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\emph{aligned} on multiples of $2^n$: \\texttt{194.24.0.0/24} to \\texttt{194.24.3.0/24} = \\texttt{194.24.0.0/22}, but \\texttt{194.24.2.0/24} to \\texttt{194.24.5.0/24} is not aligned (it is two /23s; \\cref{fig:net-supernet})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[x=1.5cm, net/.style={field, minimum width=1.5cm, minimum height=7mm, anchor=west, font=\\small},\n"
+"    pfx/.style={lbl, font=\\scriptsize\\ttfamily}]\n"
+"    \\foreach \\i in {0,...,7} \\node[net] at (\\i,0) {\\i};\n"
+"    \\node[lbl, anchor=east] at (-0.1,0) {third byte of\\\\\\texttt{194.24.}$x$\\texttt{.0/24}};\n"
+"    \\draw[brace] (0.03,0.45) -- node[pfx, above=4pt] {194.24.0.0/22} (3.97,0.45);\n"
+"    \\draw[brace] (0.03,1.2) -- node[lbl, above=4pt] {\\texttt{194.24.0.0/21}, the supernet} (7.97,1.2);\n"
+"    \\draw[brace mirror] (0.03,-0.45) -- node[pfx, below=4pt] {194.24.0.0/23} (1.97,-0.45);\n"
+"    \\draw[brace mirror] (2.03,-0.45) -- node[pfx, below=4pt] {194.24.2.0/23} (3.97,-0.45);\n"
+"    \\draw[brace mirror] (4.03,-0.45) -- node[pfx, below=4pt] {194.24.4.0/23} (5.97,-0.45);\n"
+"    \\draw[brace mirror] (2.03,-1.15) -- node[lbl, below=4pt] {contiguous but not aligned: two /23s, not one /22} (5.97,-1.15);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The eight /24 networks of the supernetting example, by their third byte. A block of $2^n$ networks merges into one prefix only if it starts at a multiple of $2^n$: 0 to 3 form a /22, while 2 to 5, just as contiguous, can only be written as two /23s."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Route aggregation, and an exception"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "Router R1 connects networks \\texttt{137.204.64.0/24} to \\texttt{137.204.67.0/24} (interfaces \\texttt{en0}--\\texttt{en3}, address \\texttt{.254} on each) and, through the point-to-point network \\texttt{192.168.10.0/30}, router R2 (\\texttt{.1}), which leads to the rest of the Internet (\\cref{fig:net-aggr}). R1's table is \\cref{tab:net-rt}."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[ip/.style={lbl, font=\\scriptsize\\ttfamily},\n"
+"    net/.style={block=muted, font=\\footnotesize\\ttfamily, minimum width=3.1cm}]\n"
+"    \\foreach \\n/\\y in {64/1.5, 65/0.5, 66/-0.5, 67/-1.5}\n"
+"        \\node[net] (n\\n) at (0,\\y) {137.204.\\n.0/24};\n"
+"    \\node[router] (r1) at (4.4,0) {R1};\n"
+"    \\node[router] (r2) at (8.8,0) {R2};\n"
+"    \\node[netcloud] (inet) at (12.0,0) {Internet};\n"
+"    \\foreach \\n/\\i in {64/en0, 65/en1, 66/en2, 67/en3}\n"
+"        \\draw[link] (n\\n.east) -- node[lbl on, pos=0.4, font=\\scriptsize\\ttfamily] {\\i} (r1);\n"
+"    \\draw[link] (r1) -- node[ip, above] {192.168.10.0/30}\n"
+"        node[ip, below, pos=0.2] {.2 ppp0} node[ip, below, pos=0.8] {ppp0 .1} (r2);\n"
+"    \\draw[link] (r2) -- node[ip, above] {ppp1} (inet);\n"
+"    \\node[note, below=3pt of r1] {\\texttt{.254} on each\\\\of its networks};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone=orange, fit=(n64)(n67), label={[heading]above:for R2, one route: \\texttt{137.204.64.0/22}}] {};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The topology of the example. R1 must tell its four networks apart, one per interface; R2 reaches all of them through R1 on \\texttt{ppp0}, so a single aggregated route is enough for it."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "The example, step by step:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "The numbers are deliberately crossed: R2 is \\texttt{.1} and R1 is \\texttt{.2} on the /30, to stress that a router's name and its address are unrelated. R1 takes the highest address (\\texttt{.254}) on each of its networks: any convention works (the first address is another common one), but having one makes the gateways' addresses easy to remember."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "A host on \\texttt{137.204.64.0/24} has the table of the host with one interface above: its own network on link, and a default route via \\texttt{137.204.64.254}."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "R2 knows the same five networks as R1 (the /30 and the four on the left) plus a default towards the Internet, but reaches the four networks through R1 (\\texttt{192.168.10.2}), always on \\texttt{ppp0}, while R1 reaches each of them on link, on a different interface. Same destinations, very different actions: R1 runs ARP and delivers; R2 hands the packet to R1."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\emph{Outwards}: the host sends a packet for an Internet address to its gateway (ARP for \\texttt{.254}); R1 finds only its default route, so it runs ARP for \\texttt{192.168.10.1} and passes the packet to R2; R2 uses its own default towards the Internet."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\emph{Inwards}: a packet for \\texttt{137.204.65.x} reaches R2, whose route sends it to R1 over the /30; R1 finds the network on link on \\texttt{en1}, runs ARP there, and delivers it."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "Must R2 know the details of R1's networks? No: it reaches all four via R1 anyway. The third bytes 64--67 are \\texttt{010000}\\textbf{\\texttt{00}} to \\texttt{010000}\\textbf{\\texttt{11}}: they share the first 6 bits, so with netmask \\texttt{255.255.252.0} each of them ANDs to \\texttt{137.204.64.0}. R2 needs a single route (\\cref{tab:net-aggr}). Since the net-ID/host-ID split is local, defined by each node's netmask, the same address \\texttt{137.204.66.100} belongs to network \\texttt{137.204.66.0/24} for R1 and to \\texttt{137.204.64.0/22} for R2: the same address may be interpreted differently at different points of the network."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "The netmask changes \\emph{only in R2}. On the hosts it must stay /24: a host with a /22 would believe that the other three networks are its own and try direct delivery to them, which cannot work, since R1 is in between. Nor can R1 aggregate, since it must keep the four networks apart to choose the right interface. R2 can, because for R2 the four networks mean the same action: this gateway, on this interface."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "R2's table, without and with an exception."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\toprule Destination"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Gateway"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Interface \\\\ \\midrule \\texttt{0.0.0.0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{0.0.0.0}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/13_transport.tex
+msgid "--"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{ppp1} (to the provider) \\\\ \\texttt{137.204.64.0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{255.255.252.0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{192.168.10.2} (R1)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{ppp0} \\\\ \\texttt{192.168.10.0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{255.255.255.252}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{ppp0} \\\\ \\midrule \\multicolumn{4}{@{}l}{\\emph{if \\texttt{137.204.66.0/24} is moved behind R2, add:}} \\\\ \\texttt{137.204.66.0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{255.255.255.0}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{en0} \\\\ \\multicolumn{4}{@{}l}{\\emph{and, with the later host route:}} \\\\ \\texttt{137.204.66.130}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{255.255.255.255}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{en1} \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "Now suppose network \\texttt{137.204.66.0/24} is moved and attached directly to R2. R2 keeps the aggregate \\texttt{/22} towards R1 and adds the more specific \\texttt{/24} on its own interface: by longest prefix match, the exception wins for \\texttt{137.204.66.x} and the aggregate handles the other three networks. R1 drops its route to \\texttt{.66} and sends that traffic to its default gateway, R2. The slides push this further with a host route\\index{host route} (netmask \\texttt{/32}) for a single machine, \\texttt{137.204.66.130}, reached on another interface of R2 (whose own address on that link is \\texttt{.129})."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "This is where the reading order pays off: the address \\texttt{137.204.66.130} lies inside three prefixes of R2's table besides the default (the /32, the /24 and the /22). Read from the top (the shortest prefix), the table would give the general, wrong answer; read from the longest prefix, it gives the detailed one. The overlapping routes never conflict, because reading stops at the first match. A table can thus hold a general summary of the topology and detailed exceptions at the same time."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Why aggregate."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "The table is read for every packet, on average half of it (50 routes out of 100, 500 out of 1000), and every route tried takes time; a longer table means fewer packets per second, hence fewer bits per second, hence a slower network. So router tables should be as small as possible, and the netmask is not given once and for all: near the destination it must be long, to keep the networks apart, while further away large groups of networks behind the same gateway can be summarised by shorter prefixes. On a large scale, tables with thousands of destinations can shrink to a few tens. Aggregation needs the numbers to be close, sharing the first part of the address."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "How real routers look up routes"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/07_forwarding.tex
+msgid "Beyond the slides. The linear scan explains the logic, but routers do not read their tables line by line: they store the prefixes in trees (tries) or in TCAM hardware, which finds the longest match in one or a few memory accesses, so lookup time grows little with the table size. Small tables still matter: fast memory (TCAM above all) is expensive and limited, every route must be stored and exchanged by the routing protocols, and the global IPv4 table of the Internet's core holds around a million prefixes in the mid-2020s, a number that only aggregation keeps from being far larger."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Classful addressing versus CIDR."
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Classful"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "CIDR \\\\ \\midrule Pro"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Simplifies gateway implementation"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Maximum flexibility in network size; smaller routing tables \\\\ Con"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Networks only of a few predefined sizes"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Implementation complexity \\\\ Trade-off"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Simplicity at the expense of flexibility"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex
+msgid "Flexibility at the expense of simplicity \\\\ \\bottomrule"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Routing tables as a target"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/07_forwarding.tex
+msgid "Routing tables decide where packets go, so they are a possible vulnerability. Whoever can tamper with them sends your information not where you think but somewhere else; this is why the mechanisms must be known in detail, to be able to check that they have not been poisoned. Beyond the slides, some ways it happens: a rogue DHCP server handing out its own address as default gateway (\\cref{sec:net-icmp-dhcp-nat}); forged ICMP Redirect messages telling a host to use another gateway; and on the Internet, false routing announcements (BGP hijacking)\\index{BGP hijacking}, which exploit longest prefix match itself. In 2008 a provider announced \\texttt{208.65.153.0/24}, more specific than YouTube's own \\texttt{208.65.152.0/22}, and routers worldwide preferred it, sending YouTube's traffic to the wrong network for about two hours."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "Planning a numbering plan"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "A simple exercise of IP network planning (slides 115--124) shows how to split one block of addresses among the networks of a company.\\index{numbering plan|idxmain}"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/07_forwarding.tex
+msgid "Three sites, one /24"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "A company has three sites, each with a LAN and a router interconnecting it with the other sites: S1 and S2 with 50 hosts each, S3 with 20. It acquires the pool \\texttt{196.200.96.0/24}, hence 254 usable addresses. The sites are far apart, so they cannot share a LAN: their routers are joined by some wider technology, drawn in the slides as a metropolitan area network (MAN).\\acro{MAN}{Metropolitan Area Network} Borrowing bits from the last byte gives:"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "\\toprule Last byte of the netmask"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Hosts per subnet"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "Subnets \\\\ \\midrule \\texttt{00000000} (/24)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "254"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "1 \\\\ \\texttt{10000000} (/25)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "126"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "2 \\\\ \\texttt{11000000} (/26)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "62"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "4 \\\\ \\texttt{11100000} (/27)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "30"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "8 \\\\ \\texttt{11110000} (/28)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "14"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "16 \\\\ \\texttt{11111000} (/29)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+msgid "6"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "32 \\\\ \\texttt{11111100} (/30)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex
+msgid "64 \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "\\emph{Option 1}: four /26 subnets (62 hosts each), three for the sites and one, M, for the shared metropolitan network joining the three routers: S1 \\texttt{196.200.96.0/26} (hosts \\texttt{.1}--\\texttt{.61}, router \\texttt{.62}, broadcast \\texttt{.63}); S2 \\texttt{.64/26} (hosts \\texttt{.65}--\\texttt{.125}, router \\texttt{.126}, broadcast \\texttt{.127}); S3 \\texttt{.128/26} (hosts \\texttt{.129}--\\texttt{.189}, router \\texttt{.190}, broadcast \\texttt{.191}); M \\texttt{.192/26} (routers anywhere in \\texttt{.193}--\\texttt{.254}, broadcast \\texttt{.255}). Simple, but the whole pool is used, and M wastes 59 addresses on three routers."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/07_forwarding.tex
+msgid "\\emph{Option 2}: subnets of different sizes (beyond the slides' wording: \\emph{variable-length subnet masks}).\\index{variable-length subnet mask|idxmain} S1 \\texttt{.0/26} and S2 \\texttt{.64/26} (62 hosts each), S3 \\texttt{.128/27} (30 hosts, enough for 20), and the routers joined by point-to-point /30 links: \\texttt{.240/30} (S1--S2), \\texttt{.244/30} (S1--S3), \\texttt{.248/30} (S2--S3). Still free for future use: \\texttt{.160/27}, \\texttt{.192/27}, \\texttt{.224/28}, \\texttt{.252/30}. \\Cref{fig:net-plan} compares the two plans."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/07_forwarding.tex
+#, no-wrap
+msgid ""
+"[x=0.06cm, y=1cm,\n"
+"    blk/.style={field=#1, minimum height=9mm, anchor=west}, blk/.default=blue,\n"
+"    tick/.style={note, font=\\scriptsize, anchor=north}]\n"
+"    % \\planblock[tone]{first address}{size}{y}{text}\n"
+"    \\newcommand{\\planblock}[5][blue]{\\node[blk=#1, minimum width=#3*0.06cm] at (#2,#4) {#5};}\n"
+"    \\node[heading, anchor=south west, inner xsep=0pt] at (0,0.5) {Option 1: four equal /26 subnets};\n"
+"    \\planblock{0}{64}{0}{S1: 50 hosts\\\\\\texttt{.0/26}}\n"
+"    \\planblock{64}{64}{0}{S2: 50 hosts\\\\\\texttt{.64/26}}\n"
+"    \\planblock{128}{64}{0}{S3: 20 hosts\\\\\\texttt{.128/26}}\n"
+"    \\planblock[violet]{192}{64}{0}{M: 3 routers\\\\\\texttt{.192/26}}\n"
+"    \\foreach \\t in {0,64,128,192} \\node[tick] at (\\t,-0.45) {\\t};\n"
+"    \\node[tick] at (256,-0.45) {255};\n"
+"    \\node[heading, anchor=south west, inner xsep=0pt] at (0,-1.5) {Option 2: each subnet sized to its needs};\n"
+"    \\planblock{0}{64}{-2}{S1: 50 hosts\\\\\\texttt{.0/26}}\n"
+"    \\planblock{64}{64}{-2}{S2: 50 hosts\\\\\\texttt{.64/26}}\n"
+"    \\planblock{128}{32}{-2}{S3: 20 hosts\\\\\\texttt{.128/27}}\n"
+"    \\planblock[muted]{160}{32}{-2}{free\\\\\\texttt{.160/27}}\n"
+"    \\planblock[muted]{192}{32}{-2}{free\\\\\\texttt{.192/27}}\n"
+"    \\planblock[muted]{224}{16}{-2}{free\\\\\\texttt{/28}}\n"
+"    \\foreach \\t in {240,244,248} \\planblock[violet]{\\t}{4}{-2}{}\n"
+"    \\planblock[muted]{252}{4}{-2}{}\n"
+"    \\foreach \\t in {0,64,128,160,192,224,240} \\node[tick] at (\\t,-2.45) {\\t};\n"
+"    \\node[tick] at (256,-2.45) {255};\n"
+"    \\draw[brace] (240,-1.5) -- (256,-1.5);\n"
+"    \\node[lbl, anchor=south east, inner xsep=0pt] at (256,-1.35) {three /30 links, one /30 free};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/07_forwarding.tex
+msgid "The 256 addresses of \\texttt{196.200.96.0/24} under the two plans, to scale (the numbers are the first address of each block). Option 1 spends a quarter of the pool on three router interfaces and leaves nothing; Option 2 keeps 84 addresses in four free blocks."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Option 1 comes first, as the obvious choice: four networks to number (the three sites and the interconnection), so four equal slices. Why /26? To create more than one network out of the /24, the network ID is extended into the last byte. One bit (/25) gives two subnets of 126 hosts, too few subnets; two bits (/26) give four subnets of 62, enough for every site. The two borrowed bits take the values \\texttt{00}, \\texttt{01}, \\texttt{10}, \\texttt{11}, which as the top bits of the byte are worth 0, 64, 128 and 192: hence the four network numbers, and each broadcast is the number just before the next network. The netmask is \\texttt{255.255.255.192}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Is this a good plan? No: it wastes addresses. The two sites with 50 hosts are fine with 62 addresses, and could not use less, since sizes go by powers of two and half a /26 has only 30. S3 needs 20, so a /27 would do. Most of all, M spends 62 addresses on three router interfaces. Addresses allocated to a network are locked in it: they cannot be reused in another site, because they are part of that network."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "Option 2 tailors each network to its real size, by successive splits. The first two /26 blocks go to S1 and S2. The third /26 is split in two /27s: \\texttt{.128/27} for S3, \\texttt{.160/27} spare. The last /26 is also split: \\texttt{.192/27} stays spare, and the remaining 32 addresses are split into two /28s; the first, \\texttt{.224/28}, stays spare, and the second is split into four /30s. Three of these number point-to-point links between the routers, which replace the shared network M; this is cleaner, since each link then has a clear direction. The result: every network is about as large as it needs, and four blocks are free (two /27s, a /28 and a /30)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "The advantage shows when the company changes. As it stands, the network needs no further addresses. But if one day a site grows beyond 62 hosts, its network cannot be enlarged, since a network is fixed at the size it was given; a spare block, however, can be connected to that site's router, which becomes the gateway of two networks. With Option 1 there is no room left: the company would have to renumber (always possible, but every interface must be reconfigured) or acquire more addresses, at a cost. The lessons:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "planning is not complex, but not trivial either: cutting as many equal slices as there are networks can turn into a bad choice, with big slices even for small mouths;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "\\textbf{the netmask does not need to be the same everywhere}: each network gets the size closest to its needs, within the constraint of powers of two (strictly, it is not the number of hosts that must be a power of two but the block, which has $2^n$ addresses, of which $2^n - 2$ can be hosts, so 62, 30, 14);"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "today the allocation is usually found already done, but whoever builds a new infrastructure faces this problem."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/07_forwarding.tex
+msgid "With private addresses the problem largely disappears, as long as the hosts do not need the Internet or a NAT is provided (\\cref{sec:net-icmp-dhcp-nat})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "The Internet is a network of IP networks; inside a network delivery is direct, between networks routers forward hop by hop."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Netmask: ones over the net ID; network address = address AND netmask; broadcast = host ID all ones; $2^H - 2$ usable addresses; /30 for point-to-point links."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Routing table rows: prefix, gateway (on link for direct delivery, router address for indirect), interface, metric; \\texttt{0.0.0.0/0} is the default route."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Longest prefix match: try routes from the longest prefix; first match wins."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "ARP: broadcast request, unicast reply, temporary ARP cache. Direct delivery: L2 address of the destination; indirect: L2 address of the router, IP address of the destination. ARP is unauthenticated and broadcast: ARP poisoning redirects traffic within the broadcast domain."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Classes (A, B, C, D, E) fixed the net ID; CIDR makes it arbitrary, enabling subnetting, supernetting, and aggregation; more specific routes handle exceptions."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Aggregate only where all the grouped networks mean the same action (far from them); hosts and the routers attached to them keep the long prefixes. Smaller tables, faster forwarding."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Routing tables are a target: whoever tampers with them (rogue DHCP, ICMP Redirect, BGP hijacking) decides where traffic goes."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/07_forwarding.tex
+msgid "Numbering plan: the netmask need not be the same everywhere. Size each subnet to its hosts (blocks of $2^n$ addresses, $2^n - 2$ hosts), use /30s for links between routers, and keep spare blocks for growth; equal slices waste addresses that stay locked in their networks."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "Find the range of host addresses, their number, and the broadcast address of: (a) \\texttt{192.168.8.0} netmask \\texttt{255.255.252.0}; (b) \\texttt{10.0.0.128} netmask \\texttt{255.255.255.128}. Write both in CIDR notation. (Slide 46.)"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "(a) \\texttt{192.168.8.0/22}: 10 host bits; hosts \\texttt{192.168.8.1}--\\texttt{192.168.11.254}, $2^{10} - 2 = 1022$ addresses; broadcast \\texttt{192.168.11.255}. (b) \\texttt{10.0.0.128/25}: 7 host bits; hosts \\texttt{10.0.0.129}--\\texttt{10.0.0.254}, $2^7 - 2 = 126$; broadcast \\texttt{10.0.0.255}."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "Host \\texttt{137.204.191.85/26} wants to send datagrams to \\texttt{137.204.191.120} and to \\texttt{137.204.191.130}. Which delivery is used in each case, and which MAC address does the frame carry?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "The host's network is \\texttt{137.204.191.64/26} (\\texttt{.64}--\\texttt{.127}). \\texttt{.120} is in it: direct delivery, frame addressed to the MAC address of \\texttt{.120} (from ARP). \\texttt{.130} is in \\texttt{137.204.191.128/26}, another network: indirect delivery, the frame carries the MAC address of the default gateway, while the IP destination remains \\texttt{.130}."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "A routing table contains \\texttt{0.0.0.0/0} via G0, \\texttt{10.1.0.0/16} via G1, \\texttt{10.1.2.0/24} via G2, \\texttt{10.1.2.128/25} via G3. Which gateway is used for \\texttt{10.1.2.200}, \\texttt{10.1.2.100}, \\texttt{10.1.3.7}, \\texttt{10.2.0.1}?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "\\texttt{10.1.2.200}: matches the /25 (\\texttt{.128}--\\texttt{.255}), G3. \\texttt{10.1.2.100}: not in the /25, matches the /24, G2. \\texttt{10.1.3.7}: matches only the /16, G1. \\texttt{10.2.0.1}: only the default route, G0."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "Can the four networks from \\texttt{172.16.4.0/24} to \\texttt{172.16.7.0/24} be aggregated into a single route? And the four from \\texttt{172.16.5.0/24} to \\texttt{172.16.8.0/24}?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "The first four: the third bytes 4--7 are \\texttt{000001}\\textbf{\\texttt{00}} to \\texttt{000001}\\textbf{\\texttt{11}}, contiguous and aligned on a multiple of 4, so they form \\texttt{172.16.4.0/22}. The second set (5--8) is contiguous but not aligned: 5 and 8 differ already in the fifth bit of the byte, and the smallest prefix covering all four, \\texttt{172.16.0.0/20}, would include other networks too. The best is three routes: \\texttt{172.16.5.0/24}, \\texttt{172.16.6.0/23}, \\texttt{172.16.8.0/24}."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "In \\cref{ex:net-aggr}, after network \\texttt{.66} has moved, R2 has \\texttt{137.204.64.0/22} via R1 and \\texttt{137.204.66.0/24} on \\texttt{en0}. (a) Where does R2 send datagrams for \\texttt{137.204.66.7} and \\texttt{137.204.67.7}? (b) An administrator, seeing R2's table, also sets a /22 netmask on a host of \\texttt{137.204.64.0/24}. What happens when that host sends to \\texttt{137.204.65.20}, and to an Internet address?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "(a) \\texttt{137.204.66.7} matches both routes; the /24 is longer, so R2 delivers it directly on \\texttt{en0} (after ARP). \\texttt{137.204.67.7} matches only the /22, so it goes to R1, which delivers it on its \\texttt{en3}. (b) With a /22 the host believes that \\texttt{137.204.65.20} is on its own network and tries direct delivery: it broadcasts an ARP request on its LAN, where nobody has that address, so nothing answers and the datagram is never sent (unless R1 happened to answer on the other host's behalf, a feature called proxy ARP). Traffic to the Internet still works: the address is outside the /22, so the default route via \\texttt{.254} is used. The netmask may be shortened only where all the grouped networks really mean the same action."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "A company receives \\texttt{192.0.2.0/24} and must number four LANs with 100, 40, 25 and 10 hosts, plus three point-to-point links between its routers. Write a plan with subnets sized to their needs, and list what remains free."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "Assign the largest blocks first, so that each starts on a multiple of its size: 100 hosts need a /25 (126), \\texttt{192.0.2.0/25}; 40 need a /26 (62), \\texttt{.128/26}; 25 need a /27 (30), \\texttt{.192/27}; 10 need a /28 (14), \\texttt{.224/28}; the links take three /30s, \\texttt{.240/30}, \\texttt{.244/30}, \\texttt{.248/30}. Free: \\texttt{.252/30}. Each LAN also needs one address for its router, and 101, 41, 26 and 11 still fit. With equal slices the plan would be impossible: seven networks need eight slices, i.e.\\ /27s of 30 hosts, too small for the first two LANs."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/07_forwarding.tex
+msgid "Why must a router's routing table store the netmask of each route, while the netmask never appears in the IP header?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/07_forwarding.tex
+msgid "With CIDR the length of the net ID is not implied by the address: it is a local decision, and the same address may belong to a /24 for one router and to an aggregate /22 for another. Each router therefore needs, for each route, the netmask to apply when matching. The sender does not need to tell anyone how its address is split: the receiver's and each router's tables decide."
+msgstr ""

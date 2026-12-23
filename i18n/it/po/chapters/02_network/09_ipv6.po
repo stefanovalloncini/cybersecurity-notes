@@ -1,0 +1,736 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabularx
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/02_network/09_ipv6.tex
+msgid "\\toprule Type"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/12_pgp.tex chapters/02_network/09_ipv6.tex
+msgid "\\toprule Function"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/06_ipv4.tex chapters/02_network/09_ipv6.tex
+msgid "The header"
+msgstr ""
+
+#.  Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 164-190: IPv6;
+#.          lecture of 11 Dec 2026, online (about 1:29-1:41: slides 164-167, 169-171 and 173-176; after the
+#.          break, 1:50-2:03: slides 177-188 and 190). From the slides only: the field-by-field slide
+#.          168 (skipped: "here is just the description of the..."), slide 172 (unicast, multicast and
+#.          anycast in particular) and the address-assignment example (189).
+#. type: section{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "After NAT, the natural question is what comes after IPv4. IPv6 was standardised by the IETF in RFC 2460 (1998), replaced by RFC 8200 (2017).\\index{IPv6|idxmain} Its main goal is to replace the addressing scheme of IPv4: addresses of 16 bytes instead of 4, which makes the address space huge. Its main changes with respect to IPv4:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "addresses extended to \\textbf{128 bits}: $2^{128} \\approx 3.4 \\times 10^{38}$ addresses. Covering the whole surface of the Earth with network devices, about $7 \\times 10^{23}$ addresses per square metre could be assigned: the space is designed to be inexhaustible even with inefficient allocation of networks;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "a simplified header of \\textbf{fixed size},\\index{IPv6!header|idxmain} 40 bytes, with fewer fields; fragmentation only at the source, never in routers;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "more efficient support for extensions and options (extension headers);\\index{IPv6!extension header|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "the ability to label packet flows;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "built-in support for authentication and encryption (IPsec, mandatory in the early specifications, now recommended)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6 improves on IPv4 but is \\textbf{not backward compatible}. The forwarding logic, however, is unchanged: connectionless and best effort, hop-by-hop forwarding, longest prefix match, end-to-end destination address (\\cref{sec:net-forwarding})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "This last point is the most important one: the header changes, but the logic does not. Direct and indirect delivery, gateways, a forwarding table read with longest prefix match, a packet that carries its end-to-end destination: all of it still holds, only the addressing is built differently. The summary slide at the end (slide 190) comes back to it: IPv6 enlarges the address space enormously; its configuration mechanisms are different and not backward compatible (and IPv6 as a whole is incompatible with IPv4 because of its different header and address format); but the forwarding logic of IP does not change, which has important implications for what comes later. One of them concerns the attacks on local delivery: whether you use IPv4 or IPv6 does not matter, because the problem is the same (\\cref{sec:net-attacks})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/09_ipv6.tex
+#, no-wrap
+msgid ""
+"    \\bitruler[0,4,12,16,24,31]\n"
+"    \\bitfield{0}{0}{4}{Version}\n"
+"    \\bitfield{4}{0}{8}{Traffic Class}\n"
+"    \\bitfield[violet]{12}{0}{20}{Flow Label}\n"
+"    \\bitfield{0}{1}{16}{Payload Length}\n"
+"    \\bitfield{16}{1}{8}{Next Header}\n"
+"    \\bitfield{24}{1}{8}{Hop Limit}\n"
+"    % the addresses are four rows each: \\bitfield draws single rows, so they are plain field nodes\n"
+"    \\node[field=strong, anchor=north west, minimum width=32\\bitunit, minimum height=4\\bitrowht]\n"
+"        at (0,-2\\bitrowht) {Source Address (128 bits)};\n"
+"    \\node[field=strong, anchor=north west, minimum width=32\\bitunit, minimum height=4\\bitrowht]\n"
+"        at (0,-6\\bitrowht) {Destination Address (128 bits)};\n"
+"    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {40 bytes} ($(32\\bitunit,-10\\bitrowht)+(4pt,0)$);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "The IPv6 header, 32 bits per row and to scale: the two addresses take 32 of its 40 bytes. The Flow Label (in violet) is the only field with no counterpart in the IPv4 header (\\cref{fig:net-ipv4-header})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Version} (4 bits): 6."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Traffic Class} (8 bits): the type of service, when the network differentiates traffic classes with different quality requirements."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Flow Label} (20 bits): identifies the flow the packet belongs to, so that routers can handle packets of the same flow consistently.\\index{IPv6!flow label|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Payload Length} (16 bits): size in bytes of everything after the fixed header, extension headers included."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Next Header} (8 bits): the type of the header that follows: a transport protocol (e.g.\\ TCP, UDP) or an IPv6 extension header.\\index{IPv6!next header|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Hop Limit} (8 bits): decremented by one by each router, which discards the packet when it reaches 0 (the IPv4 TTL).\\index{IPv6!hop limit|idxmain}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Compared with IPv4 (\\cref{fig:net-ipv4-header}), the header length, the fragmentation fields (Identification, Flags, Offset: moved to a Fragment extension header, which only the source inserts and only the destination processes), the header checksum, and the options (replaced by extension headers) are gone. Type of Service became Traffic Class, Protocol became Next Header, TTL became Hop Limit, and Total Length became Payload Length, which no longer counts the 40-byte fixed header. The Flow Label is the only new field. A fixed header without checksum is what makes fast hardware processing easier (\\cref{sec:net-icmp-dhcp-nat})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Beyond the slides: the extension headers form a chain. Each header says in its Next Header field what follows it: 6 for TCP, 17 for UDP, 58 for ICMPv6, or another extension header (0 Hop-by-Hop Options, 43 Routing, 44 Fragment, 50 and 51 for the IPsec headers ESP and AH, 60 Destination Options). A fragment of a TCP segment is thus an IPv6 header with Next Header 44, a Fragment header with Next Header 6, then the piece of the segment (\\cref{fig:net-ipv6-chain}). Routers read the fixed header and, when present, the Hop-by-Hop Options; the rest of the chain is for the node the packet is addressed to."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/09_ipv6.tex
+#, no-wrap
+msgid ""
+"[hd/.style={field=#1, anchor=west, minimum height=9mm, font=\\scriptsize},\n"
+"    nh/.style={flow, shorten <=1pt, shorten >=1pt},\n"
+"    tag/.style={lbl, anchor=east}]\n"
+"    \\node[tag] at (-0.2,0) {(a) a TCP segment};\n"
+"    \\node[hd=l3, minimum width=3.2cm] (a1) at (0,0) {IPv6 header\\\\Next Header $= 6$};\n"
+"    \\node[hd=l4, minimum width=6.4cm] (a2) at (a1.east) {TCP segment};\n"
+"    \\draw[nh] ([xshift=6mm]a1.south) to[out=-50, in=-130] ([xshift=6mm]a2.south west);\n"
+"    \\node[tag] at (-0.2,-2.4) {(b) a fragment of it};\n"
+"    \\node[hd=l3, minimum width=3.2cm] (b1) at (0,-2.4) {IPv6 header\\\\Next Header $= 44$};\n"
+"    \\node[hd=l3, minimum width=3.2cm] (b2) at (b1.east) {Fragment header\\\\Next Header $= 6$};\n"
+"    \\node[hd=l4, minimum width=3.2cm] (b3) at (b2.east) {a piece of the\\\\TCP segment};\n"
+"    \\draw[nh] ([xshift=6mm]b1.south) to[out=-50, in=-130] ([xshift=6mm]b2.south west);\n"
+"    \\draw[nh] ([xshift=6mm]b2.south) to[out=-50, in=-130] ([xshift=6mm]b3.south west);\n"
+"    \\draw[brace] ([yshift=3pt]b1.north west) -- node[lbl, above=4pt] {read by every router} ([yshift=3pt]b1.north east);\n"
+"    \\draw[brace] ([yshift=3pt]b2.north west) -- node[lbl, above=4pt] {read only by the destination} ([yshift=3pt]b3.north east);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "The chain of headers. Each Next Header field (the arrows) says what follows: TCP directly in (a); in (b) a Fragment header, which in turn announces the piece of the TCP segment. With no Hop-by-Hop Options, routers read only the fixed header."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "The IPv6 header is made mostly of the two large addresses plus a few other things, while the IPv4 header carried much more information for additional functions, fragmentation first of all: it was decided that IPv4's fragmentation along the way should not be used any more, and if a packet must be fragmented, the source itself does it. Of the few remaining fields, the notable ones are the version, which tells IPv6 apart from IPv4; the traffic class, similar to the old type of service; and the flow label, which carries into the header the concept of flow seen earlier (\\cref{sec:net-addressing}), a more modern idea absent from the IPv4 header, which can be used to link a set of packets together logically. The TTL survives as Hop Limit, with exactly the same logic."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Addresses"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "An IPv6 address is written as eight 16-bit groups in hexadecimal, separated by colons.\\index{IPv6!address|idxmain} Leading zeros in each group can be omitted, and \\emph{one} run of all-zero groups can be replaced by \\texttt{::} (never twice in the same address, or the address would be ambiguous): \\[ \\texttt{2001:0db8:1234:0000:0000:0000:0000:0042} \\;\\longrightarrow\\; \\texttt{2001:db8:1234::42} \\] In this example the address is taken two bytes at a time, each pair written in hexadecimal, with a colon (\\texttt{:}, not a semicolon) in between; the long run of zeros becomes \\texttt{::}, only once per address; \\texttt{0042} shrinks to \\texttt{42} and \\texttt{0db8} to \\texttt{db8}. The result is more compact, but still longer, less friendly and harder to remember than an IPv4 address."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6 address types. No broadcast addresses are defined."
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "Prefix or example"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "Meaning \\\\ \\midrule Global unicast"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "\\texttt{2000::/3}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "Globally routable \\\\ Link-local"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "\\texttt{fe80::/10}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "Valid only on the link \\\\ Multicast"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "\\texttt{ff00::/8}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "One-to-many; replaces most uses of broadcast \\\\ Anycast"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "same format as unicast"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "Reaches one of the interfaces of the group \\\\ Unspecified, loopback"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "\\texttt{::}, \\texttt{::1}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "No address; the local node \\\\ Unique local"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "\\texttt{fc00::/7}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/09_ipv6.tex
+msgid "Beyond the slides: private addresses, the counterpart of RFC 1918 (RFC 4193) \\\\ \\bottomrule"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Global unicast addresses are the equivalent of IPv4 public addresses, each identifying one interface and routable wherever it is in the world; link-local addresses are valid only on the link, inside the local network;\\index{link-local address|idxmain} multicast means one-to-many; anycast is a new feature that did not exist before. In more detail, from the slides:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Unicast} identifies a single interface; a packet is delivered only to it. The address may be link-local or global."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Multicast} identifies a set of interfaces; a packet is delivered to all of them. Broadcast is replaced by multicast."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\term[anycast]{Anycast} identifies a set of interfaces; a packet is delivered to only \\emph{one} of them, typically the one the routing protocols consider \\enquote{nearest}."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "Why no broadcast"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/09_ipv6.tex
+msgid "It is tempting to explain the absence of broadcast as a security choice: broadcast is a possible threat, since sending to everyone discloses information with no control over who sees it (the theme of \\cref{sec:net-attacks}). The standards give a different reason: broadcast's function is \\enquote{superseded by multicast addresses} (RFC 4291), which reach only the nodes concerned instead of interrupting every host on the link, as the solicited-node address below shows. Less exposure is at most a side benefit, and a partial one: the all-nodes group \\texttt{ff02::1} still reaches every host on the link, and Router Advertisements are sent to it."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "The prefix has the same meaning as in IPv4: in \\texttt{2001:db8:1234:5678::42/64} the first 64 bits are the prefix and the rest identifies the interface (\\cref{fig:net-ipv6-split}). A typical split is a global routing prefix (e.g.\\ /48), a 16-bit subnet ID, and a 64-bit \\term{interface identifier}: here \\texttt{2001:db8:1234}, \\texttt{5678} and \\texttt{::42} (that is, \\texttt{0000:0000:0000:0042}). The /64 is by far the most typical case, not a universal rule for every link."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/09_ipv6.tex
+#, no-wrap
+msgid ""
+"    \\bitruler[0,48,64,127]\n"
+"    \\bitfield[strong]{0}{0}{48}{global routing prefix (48 bits)}\n"
+"    \\bitfield[violet]{48}{0}{16}{subnet ID\\\\(16 bits)}\n"
+"    \\bitfield[blue]{64}{0}{64}{interface identifier (64 bits)}\n"
+"    \\bitfield{0}{1}{48}{\\texttt{2001:db8:1234}}\n"
+"    \\bitfield{48}{1}{16}{\\texttt{5678}}\n"
+"    \\bitfield{64}{1}{64}{\\texttt{0000:0000:0000:0042}}\n"
+"    \\draw[brace mirror] (0,-2\\bitrowht-2pt) -- node[lbl, below=4pt] {prefix: 64 bits, the network} (64\\bitunit,-2\\bitrowht-2pt);\n"
+"    \\draw[brace mirror] (64\\bitunit,-2\\bitrowht-2pt) -- node[lbl, below=4pt] {the interface, written \\texttt{::42}} (128\\bitunit,-2\\bitrowht-2pt);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "The typical split of an IPv6 address, on \\texttt{2001:db8:1234:5678::42/64}, to scale. An organisation receives the /48 and numbers its subnets with the next 16 bits; the last 64 bits identify the interface."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Anycast."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "A new concept (RFC 4291, section 2.6): a normal address assigned at the same time to several interfaces, usually on nodes in different places; the network delivers a packet to the one that the control plane (routing) considers most convenient. For example, the same DNS service in Bologna, Milan and Rome can use the same address \\texttt{2001:db8:53::53}: a client in Emilia-Romagna reaches Bologna, one in northern Italy Milan, one in central Italy Rome. IPv6 reserves no general prefix for anycast and the packet has no field saying \\enquote{this destination is anycast}: if the address is assigned to one interface it is unicast, if it is assigned to several and announced by routing it works as anycast. Only the nodes hosting the service and the routing system know. Anycast identifies not \\enquote{which node} but \\enquote{any reachable instance of a service} (\\cref{fig:net-anycast}). (Beyond the slides, a few specific anycast addresses are defined, such as the Subnet-Router anycast address: a subnet's prefix with an all-zero interface identifier, which reaches one of the routers of that subnet.)"
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/09_ipv6.tex
+#, no-wrap
+msgid ""
+"[ep/.style={host, minimum width=27mm, minimum height=9mm}]\n"
+"    \\foreach \\y/\\c/\\s in {1.3/northern Italy/Milan, 0/Emilia-Romagna/Bologna, -1.3/central Italy/Rome} {\n"
+"        \\node[ep] (c) at (0,\\y) {client in\\\\[-2pt]\\c};\n"
+"        \\node[router] (r) at (6.0,\\y) {};\n"
+"        \\node[ep] (s) at (12.0,\\y) {DNS server, \\s\\\\[-2pt]{\\scriptsize\\ttfamily 2001:db8:53::53}};\n"
+"        \\draw[flow] (c) -- (r);\n"
+"        \\draw[flow] (r) -- (s);\n"
+"    }\n"
+"    \\draw[link] (6.0,0.875) -- (6.0,0.425) (6.0,-0.425) -- (6.0,-0.875);\n"
+"    \\node[note, anchor=north] at (6.0,-1.85) {each router knows more than one way to {\\upshape\\ttfamily 2001:db8:53::53}\\\\and chooses by its own criteria};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Anycast, with the example of the text. The three servers have the same address, and all three clients send their queries to it; the routing of the network, not the packet, decides which instance each client reaches."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Anycast can be seen as a violation of the idea of the network: an IPv4 address is bound to its own network, while an anycast address can be placed anywhere, regardless of how the networks are split. The three DNS servers, replicated for performance or reliability, are three hosts on the Internet with the same address. Each router knows more than one way towards that destination and decides which to take according to its own criteria (its position, the source of the packet, the time of day, anything): the choice depends only on how the routers are configured, purely locally, while the packet just carries an ordinary destination address."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "Anycast in IPv4"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/09_ipv6.tex
+msgid "It is tempting to think that anycast is forbidden in IPv4, or does not exist there. It is not part of IPv4's addressing architecture, but it is widely used on IPv4 all the same, by announcing the same prefix from several places through routing (RFC 4786): most DNS root servers and public resolvers such as \\texttt{8.8.8.8} and \\texttt{1.1.1.1} work this way. What IPv6 adds is the explicit definition in the addressing architecture."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Address assignment."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "From the slides only. IANA allocates large blocks to the RIRs (e.g.\\ \\texttt{2001:600::/23} and \\texttt{2a00::/12} to RIPE NCC); RIRs allocate blocks, typically /32, to LIRs and operators (\\texttt{2001:760::/32} to GARR, \\texttt{2a00:1620::/32} to CNR); LIRs assign blocks, typically /48, to organisations (\\texttt{2001:760::/48} to GARR itself, \\texttt{2a00:1620:a0::/48} to CNR's Bologna site); organisations use /64 networks internally (\\texttt{2a00:1620:a0:5a00::/64} inside CNR Bologna's /48). The slides' other example, \\texttt{2001:760:1a::/64} as a subnet of GARR's \\texttt{2001:760::/48}, is inconsistent: its third group is \\texttt{1a}, so it lies in \\texttt{2001:760:1a::/48}, inside GARR's /32 but not in that /48. A /64 inside \\texttt{2001:760::/48} looks like \\texttt{2001:760:0:1a::/64}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "ICMPv6 and Neighbor Discovery"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "\\term{ICMPv6} (RFC 4443) handles errors (Destination Unreachable, Packet Too Big, Time Exceeded, Parameter Problem: types 1 to 4) and diagnostics (Echo Request and Reply, types 128 and 129, the basis of \\texttt{ping}). Packet Too Big replaces the IPv4 \\enquote{fragmentation needed}, since routers no longer fragment: it tells the source the MTU of the link that refused the packet (beyond the slides: every IPv6 link must carry packets of at least 1280 bytes). ICMPv6 is also used for \\term[NDP]{Neighbor Discovery} between nodes on the same link (RFC 4861)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Recall a point made with ICMP (\\cref{sec:net-icmp-dhcp-nat}): whatever IPv4 does with its ancillary protocols must be done by someone in IPv6 too. ICMPv6 is the control protocol: its errors and diagnostics are very similar to those of IPv4, and it also takes over the job of ARP, router discovery (asking which gateways lead out of the network), the check that an address is not duplicated, and a neighbor reachability check, which has no direct counterpart in IPv4, where reachability is checked with ping and redirects exist: similar functions with another methodology."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "Three precisions"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/09_ipv6.tex
+msgid "Three common simplifications need qualifying. ICMPv6 is sometimes said to implement the functions of DHCP as well: only in part. Router Advertisements provide prefix and default router, and SLAAC builds the address from them, but other parameters, the DNS servers above all, came only from DHCPv6 until Router Advertisements gained a DNS option (RDNSS: experimental in RFC 5006, 2007, then RFC 6106, now RFC 8106); DHCPv6 itself is a separate protocol over UDP. Duplicate Address Detection is sometimes listed among the functions that detect \\enquote{malicious behaviour, anomalies}: it detects accidental duplicates, and gives no protection against a malicious node, which can answer every check and prevent others from getting an address (RFC 3756). And a Neighbor Solicitation does not ask for a MAC address \\enquote{if you know it}: the sender knows the target's IPv6 address and asks for the MAC address that goes with it. Beyond the slides, on the reachability check: Neighbor Unreachability Detection keeps track of whether the neighbors in use, the default router above all, still answer, using hints from upper layers (such as TCP acknowledgements) or unicast Neighbor Solicitations, so that a host notices a dead router and switches to another one in its list."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "Neighbor Discovery Protocol"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/09_ipv6.tex
+msgid "NDP\\acro{NDP}{Neighbor Discovery Protocol} is the set of ICMPv6 procedures by which a node manages the local link: the routing table identifies the next hop, NDP determines how to reach it on the link. A \\emph{neighbor} is any node directly reachable on the same link, host or router. Five messages:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Router Solicitation} (type 133): a host requests information from routers;\\index{NDP!router solicitation|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Router Advertisement} (134): a router announces prefixes, default route and parameters;\\index{NDP!router advertisement|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Neighbor Solicitation} (135): looks for a neighbor or checks an address;\\index{NDP!neighbor solicitation|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Neighbor Advertisement} (136): replies to an NS or announces a change;\\index{NDP!neighbor advertisement|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "\\textbf{Redirect} (137): tells a host a better next hop."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "NDP is one of the most important protocols of IPv6. Put simply, a neighbor is someone you can reach with direct delivery; a Router Solicitation is how a host asks whether there is a router that can act as its gateway, and a Router Advertisement is the router's answer, which can also be spontaneous; Redirect is used by gateways."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6 discovery mechanisms and their IPv4 equivalents."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6 mechanism"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv4 equivalent \\\\ \\midrule IPv6--L2 address resolution"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "Neighbor Solicitation/Advertisement"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "ARP \\\\ Router discovery"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "Router Solicitation/Advertisement"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "Gateway configuration \\\\ Uniqueness check"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "Duplicate Address Detection"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "ARP probe \\\\ Neighbor unreachability"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "Neighbor reachability check"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "No single equivalent \\\\ Redirect"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "Better next-hop indication"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/09_ipv6.tex
+msgid "ICMP Redirect \\\\ \\bottomrule"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Address resolution without broadcast."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "To find the MAC address of \\texttt{2001:db8:1::20}, host \\texttt{2001:db8:1::10} sends a Neighbor Solicitation not to everybody but to the \\term{solicited-node multicast address}: the prefix \\texttt{ff02::1:ff00:0/104} followed by the last 24 bits of the target address, here \\texttt{ff02::1:ff00:20}. Only hosts whose address ends with those 24 bits belong to that group (in the example, only the target, not \\texttt{2001:db8:1::30}). The target answers with a unicast Neighbor Advertisement containing its MAC address. In short: instead of a generic layer-2 broadcast that everybody sees, the request goes to a specific subset of the hosts of the network, through an IPv6 address built on purpose; only the host whose address matches treats it as a request for itself and replies."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Default router."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Routers send Router Advertisements periodically, and in response to Router Solicitations, announcing themselves as possible default routers. The host uses the Router Lifetime field to add, keep, or remove a router from its default router list, and configures the route \\texttt{::/0}. So a host does not need to be configured with its default router: the router itself keeps telling the network."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Duplicate Address Detection (DAD)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Before using a new address, the host considers it \\emph{tentative} and sends a Neighbor Solicitation with source \\texttt{::} (the new address is not yet usable) and target the address to check.\\acro{DAD}{Duplicate Address Detection} If a Neighbor Advertisement arrives (or, in some cases, a concurrent NS for the same address), the address is a duplicate and cannot be assigned."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "SLAAC."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Stateless Address Autoconfiguration (RFC 4862)\\acro{SLAAC}{Stateless Address Autoconfiguration} is the standard IPv6 autoconfiguration mechanism, not a standalone protocol with its own packets. The host generates a link-local address and checks it with DAD; receives an IPv6 prefix via Router Advertisement; combines the prefix with an interface identifier to build its own address, checked with DAD too; and receives the default router via Router Advertisement. It is \\emph{stateless}: no central server assigns addresses or keeps a lease table; the host keeps the information and lifetimes locally."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "In short, there is no DHCP here: a node that starts takes a number and checks whether it is already in use; if so, it generates a new one. (Precisely, RFC 4862: a duplicate address is simply not assigned, and if it is a link-local address derived from the MAC address, IP on that interface should be disabled until someone intervenes; only randomised identifiers, the stable opaque ones of RFC 7217 and the temporary ones of RFC 8981, are generated again.) It then receives the router's advertisement, configures the default router, and joins the router's prefix to the locally generated part to build its global address, which belongs to the router's network. It is a mechanism permitted by IPv6 that does not exist in IPv4 (beyond the slides: IPv4 only has link-local self-assignment in \\texttt{169.254.0.0/16}, RFC 3927, used when no DHCP server answers), and its appeal is that it is fully stateless: there is no server to install, configure and keep alive. The host manages itself; the network only needs a router."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "Interface identifier from the MAC address"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/09_ipv6.tex
+msgid "Beyond the slides. The classic way to obtain the 64-bit interface identifier is the \\emph{modified EUI-64} format (RFC 4291):\\index{EUI-64|idxmain} split the 48-bit MAC address into two halves, insert \\texttt{ff:fe} between them, and invert the seventh bit of the first byte (the universal/local bit). For \\texttt{00:1a:2b:3c:4d:5e}: with \\texttt{ff:fe} in the middle it becomes \\texttt{00:1a:2b:ff:fe:3c:4d:5e}; the first byte \\texttt{00} becomes \\texttt{02}; the identifier is \\texttt{021a:2bff:fe3c:4d5e} (\\cref{fig:net-eui64}). The link-local address is then \\texttt{fe80::21a:2bff:fe3c:4d5e} and, with the prefix \\texttt{2001:db8:1::/64}, the global one is \\texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e} (a single zero group is not shortened to \\texttt{::}). Such an identifier follows the device from network to network, which is why current systems prefer random ones (see the last remark of this section)."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/09_ipv6.tex
+#, no-wrap
+msgid ""
+"[x=1.05cm, by/.style={data=#1, font=\\small\\ttfamily, minimum width=1.05cm, minimum height=6.5mm, anchor=west},\n"
+"    by/.default=plain, rowlbl/.style={lbl, anchor=east}, side/.style={note, anchor=west, font=\\scriptsize}]\n"
+"    \\foreach \\b [count=\\i from 0] in {00,1a,2b} \\node[by] at (\\i,0) {\\b};\n"
+"    \\foreach \\b [count=\\i from 5] in {3c,4d,5e} \\node[by] at (\\i,0) {\\b};\n"
+"    \\foreach \\b [count=\\i from 0] in {00,1a,2b,ff,fe,3c,4d,5e} {\n"
+"        \\ifnum\\i=3 \\node[by=violet] at (\\i,-1.4) {\\b};\n"
+"        \\else\\ifnum\\i=4 \\node[by=violet] at (\\i,-1.4) {\\b};\n"
+"        \\else \\node[by] at (\\i,-1.4) {\\b};\\fi\\fi\n"
+"    }\n"
+"    \\foreach \\b [count=\\i from 0] in {02,1a,2b,ff,fe,3c,4d,5e} {\n"
+"        \\ifnum\\i=0 \\node[by=orange] at (\\i,-2.8) {\\b};\n"
+"        \\else \\node[by] at (\\i,-2.8) {\\b};\\fi\n"
+"    }\n"
+"    \\node[rowlbl] at (-0.2,0)    {MAC address};\n"
+"    \\node[rowlbl] at (-0.2,-1.4) {\\texttt{ff:fe} inserted};\n"
+"    \\node[rowlbl] at (-0.2,-2.8) {seventh bit inverted};\n"
+"    \\draw[flow] (4,-0.15) -- (4,-1.05);\n"
+"    \\draw[flow] (0.5,-1.75) -- (0.5,-2.45);\n"
+"    \\node[side] at (8.15,0) {split into two halves};\n"
+"    \\node[side] at (8.15,-1.4) {between the halves};\n"
+"    \\node[side, align=left] at (8.15,-2.8) {first byte: \\texttt{0000\\,0000} $\\to$ \\texttt{0000\\,0010}};\n"
+"    \\draw[brace mirror] (0,-3.25) -- node[lbl, below=4pt] {interface identifier \\texttt{021a:2bff:fe3c:4d5e}} (8,-3.25);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "The modified EUI-64 identifier of the example, built from the MAC address \\texttt{00:1a:2b:3c:4d:5e}. The two halves of the MAC address are moved apart to make room for \\texttt{ff:fe}, and inverting the universal/local bit turns the first byte \\texttt{00} into \\texttt{02}."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "DHCPv6."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "Runs over UDP like DHCP (server port 547, client 546), in two modes: \\emph{stateful}, where the server assigns addresses and leases (the basic sequence, Solicit, Advertise, Request, Reply, mirrors IPv4 DHCP); and \\emph{stateless}, assigning no addresses, only additional network parameters.\\index{DHCPv6|idxmain} Beyond the slides, one difference from IPv4: DHCPv6 has no default-gateway option. The host always learns its routers from Router Advertisements, whose M and O flags also tell it whether to use stateful or stateless DHCPv6."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6 host start-up."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/09_ipv6.tex
+msgid "The four steps, drawn in \\cref{fig:net-ipv6-slaac} with the addresses of the example above: (1) generate a link-local address and run DAD; (2) obtain prefix, router, and parameters via Router Solicitation and Advertisement; (3) obtain the global address via SLAAC or DHCPv6; (4) to deliver, resolve the L2 address of the next hop via Neighbor Solicitation and Advertisement. Without DHCPv6 no server is needed in the network for address configuration (DNS servers are still needed), only a gateway: the big difference with respect to IPv4."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/09_ipv6.tex
+#, no-wrap
+msgid ""
+"    \\node[party] (h) at (0,0)    {New host};\n"
+"    \\node[party=muted] (o) at (8.8,0)  {Other nodes};\n"
+"    \\node[party] (r) at (13.4,0) {Router};\n"
+"    \\foreach \\n in {h, o, r} \\draw[lifeline] (\\n.south) -- ++(0,-6.3);\n"
+"    \\draw[msg] (0,-1.2) -- node[lbl, above] {(a) NS for DAD, target \\texttt{fe80::21a:2bff:fe3c:4d5e}} (8.8,-1.2);\n"
+"    \\node[note, below] at (4.4,-1.2) {from {\\upshape\\ttfamily ::} to the solicited-node group {\\upshape\\ttfamily ff02::1:ff3c:4d5e}\\\\nobody answers: the link-local address is unique};\n"
+"    \\draw[msg] (0,-3.1) -- node[lbl, above] {(b) Router Solicitation, to \\texttt{ff02::2} (all routers)} (13.4,-3.1);\n"
+"    \\draw[msg] (13.4,-4.1) -- node[lbl, above] {(c) Router Advertisement, to \\texttt{ff02::1} (all nodes): prefix \\texttt{2001:db8:1::/64}} (0,-4.1);\n"
+"    \\node[dot] at (8.8,-4.1) {};\n"
+"    \\node[note, below] at (6.7,-4.1) {default route {\\upshape\\ttfamily ::/0} via the source of the advertisement};\n"
+"    \\draw[msg] (0,-5.45) -- node[lbl, above] {(d) NS for DAD, target \\texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e}} (8.8,-5.45);\n"
+"    \\node[note, below] at (4.4,-5.45) {nobody answers: the global address is assigned};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/09_ipv6.tex
+msgid "Start-up of an IPv6 host with SLAAC (steps 1 to 3 of the text). The host checks its link-local address (a), asks for the routers (b), learns the prefix and the default router from the advertisement (c), and checks the global address it has built from the prefix (d). No server is involved."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "SLAAC, DHCPv6 and trust"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/09_ipv6.tex
+msgid "It is sometimes said that DHCPv6 exists but should not be used, SLAAC being the preferred mechanism, and that the serverless design was chosen on purpose to avoid the vulnerability of the DHCP server. Both claims need qualifying. SLAAC is the default and is enough for many networks, but DHCPv6 is widely used in managed networks, where administrators want to control and log address assignment, and the two coexist: the M and O flags of Router Advertisements tell hosts whether to use DHCPv6 next to SLAAC. And SLAAC was designed for plug-and-play operation without servers (RFC 1971, 1996), not as a security measure. It does not remove the trust problem, it moves it: hosts believe any Router Advertisement, so a rogue router can play the part of a rogue DHCP server (\\cref{sec:net-attacks})."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/09_ipv6.tex
+msgid "Same trust problems, new names"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/09_ipv6.tex
+msgid "Beyond the slides. NDP inherits ARP's lack of authentication: forged Neighbor Advertisements allow the same man in the middle as ARP poisoning, and forged Router Advertisements the same as a rogue DHCP server; \\cref{sec:net-attacks} treats both; RA Guard (RFC 6105)\\index{RA Guard|idxmain} counters the latter, while against forged Neighbor Advertisements switches offer ND inspection and source address validation (SAVI, RFC 6620), the IPv6 counterparts of dynamic ARP inspection. A cryptographic fix exists (SEND, RFC 3971) but is rarely deployed. Since the interface identifier was originally derived from the MAC address, which made a device trackable across networks, hosts now use stable opaque identifiers (RFC 7217, recommended by RFC 8064) and temporary random addresses that change over time (RFC 8981). Finally, ICMPv6 cannot be blocked wholesale as ICMP sometimes is in IPv4: Neighbor Discovery runs on it, and Packet Too Big is indispensable because routers never fragment (RFC 4890 gives filtering recommendations)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "IPv6 (RFC 8200): 128-bit addresses, fixed 40-byte header (Version, Traffic Class, Flow Label, Payload Length, Next Header, Hop Limit, addresses), extension headers, no router fragmentation, no header checksum, not backward compatible; forwarding logic unchanged (hop by hop, longest prefix match, end-to-end destination)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "Notation: eight hex groups separated by colons, leading zeros omitted, one \\texttt{::}. Types: global unicast \\texttt{2000::/3}, link-local \\texttt{fe80::/10}, multicast \\texttt{ff00::/8}, anycast (unicast format), \\texttt{::}, \\texttt{::1}; no broadcast (superseded by multicast)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "Anycast: one address on several interfaces, the routers deliver to the nearest; a matter of routing configuration, invisible in the packet."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "Typical split: /48 per organisation, /64 per subnet, 64-bit interface identifier."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "ICMPv6 for errors, diagnostics, and Neighbor Discovery (RS, RA, NS, NA, Redirect): address resolution via solicited-node multicast, router discovery, DAD."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/09_ipv6.tex
+msgid "Configuration: SLAAC (stateless, prefix and router from RA, no server) or DHCPv6 (stateful or stateless). Router Advertisements are unauthenticated, like DHCP."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/09_ipv6.tex
+msgid "Write in compressed form the address\\\\ \\texttt{2001:0db8:0000:0000:0001:0000:0000:0001},\\\\ and expand \\texttt{fe80::1:2}. Why is \\texttt{2001::1::2} invalid?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/09_ipv6.tex
+msgid "Compressed: \\texttt{2001:db8::1:0:0:1}. Only one run of zero groups can become \\texttt{::}; the convention (RFC 5952) is to compress the longest run, the first if they are equal, never a single zero group, and to write hexadecimal digits in lowercase. Expanded: \\texttt{fe80:0000:0000:0000:0000:0000:0001:0002}. In \\texttt{2001::1::2} three groups are written, so five zero groups are missing, but there is no way to tell how they are split between the two \\texttt{::} (1 and 4, 2 and 3, \\dots): the address is ambiguous."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/09_ipv6.tex
+msgid "An organisation receives a /48. How many /64 subnets can it create? How many interface identifiers does each subnet offer?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/09_ipv6.tex
+msgid "$64 - 48 = 16$ bits of subnet ID: $2^{16} = 65536$ subnets. Each /64 leaves 64 bits for the interface identifier: $2^{64} \\approx 1.8 \\times 10^{19}$ identifiers per subnet."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/09_ipv6.tex
+msgid "Host \\texttt{2001:db8:1::10} wants the MAC address of \\texttt{2001:db8:1::abcd:20}. To which address does it send the Neighbor Solicitation, and why is this better than an ARP broadcast?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/09_ipv6.tex
+msgid "To the solicited-node multicast address formed by \\texttt{ff02::1:ff} and the last 24 bits of the target (\\texttt{cd:0020}): \\texttt{ff02::1:ffcd:20}. Only interfaces whose addresses end with those 24 bits join that group. The frame goes to the multicast MAC address \\texttt{33:33:ff:cd:00:20}, which the other hosts' cards discard in hardware, so in practice only the target processes the message, whereas an ARP broadcast is passed up to every host in the broadcast domain. (Without MLD snooping, the switch still floods the frame to all ports.)"
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/09_ipv6.tex
+msgid "List the four steps of IPv6 host start-up and, for each, the message or mechanism used."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/09_ipv6.tex
+msgid "(1) Link-local address generation plus DAD (Neighbor Solicitation from \\texttt{::}). (2) Router discovery: Router Solicitation and Router Advertisement (prefix, default router, parameters). (3) Global address by SLAAC (prefix + interface identifier, checked with DAD) or by DHCPv6. (4) Before sending, resolution of the next hop's L2 address with Neighbor Solicitation and Neighbor Advertisement."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/09_ipv6.tex
+msgid "A network has IPv6 routers but no DHCPv6 server. How does a host get a global address and a default route? Which single kind of message does it have to trust, and what can an attacker on the same link do with that?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/09_ipv6.tex
+msgid "With SLAAC: it builds a link-local address and checks it with DAD, then receives Router Advertisements carrying the prefix and announcing the router; it joins the prefix and its interface identifier into a global address (checked with DAD again) and installs \\texttt{::/0} via the advertising router. Everything rests on the Router Advertisement, which is not authenticated: an attacker on the link can send its own, announcing itself as default router (and possibly a prefix of its choice), and receive the hosts' IPv6 traffic, or announce a router lifetime of zero for the real router to cut them off. This is the IPv6 equivalent of a rogue DHCP server (\\cref{sec:net-attacks}); RA Guard on the switches is the usual defence."
+msgstr ""

@@ -1,0 +1,497 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: definition
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+#: chapters/01_fundamentals/07_python_lab.tex
+#: chapters/01_fundamentals/08_key_distribution.tex
+#: chapters/01_fundamentals/09_digital_signatures.tex
+#: chapters/01_fundamentals/13_user_authentication.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+msgid "\\leavevmode"
+msgstr ""
+
+#.  Source: Romandini, afternoon lecture of 14 Nov 2026 (hands-on part, demo code shown in class);
+#.          Romandini, ExMaster exercise slides (bit flipping, key reuse, RSA, hybrid encryption, tiny key).
+#. type: section{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Hands-on: Cryptography in Python"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "This section shows how the primitives seen so far are used in practice, from the command line and from Python. This part is for practice: the exam is theory only, with open and multiple-choice questions and no practical exercise. The code below is a cleaned-up version of the lab demos; every listing was run with Python~3.9 and 3.14 and version~51 of the \\texttt{cryptography} package\\idxcmd{cryptography} (\\texttt{pip install cryptography}), without deprecation warnings. Two rules apply to all of it:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "use \\textbf{well-reviewed libraries} and their high-level interfaces; never implement the primitives yourself;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "every function works on \\textbf{bytes}, not strings: write \\mintinline{python}{b\"...\"} or call \\mintinline{python}{\"...\".encode()}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The \\texttt{cryptography} package has two layers: a high-level \\emph{recipes} layer (Fernet), safe by default, and a low-level layer, \\texttt{cryptography.hazmat}\\idxcmd{cryptography.hazmat} (\\enquote{hazardous materials}), which exposes raw algorithms and modes and lets you make every mistake described in \\cref{sec:symmetric}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Hashing files and strings"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "On Linux, \\texttt{sha256sum}\\idxcmd{sha256sum} prints the SHA-256 digest of a file (on macOS: \\texttt{shasum -a 256});\\idxcmd{shasum} \\texttt{md5sum} and \\texttt{sha1sum} also exist, but MD5 and SHA-1 are broken (\\cref{tab:hash-state})."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The invisible newline"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The digest of a text file and the digest of the \\enquote{same} string computed in Python may not match. The reason: text editors terminate the file with a newline character, so the file contains \\texttt{abc123\\textbackslash n}, not \\texttt{abc123}. One extra byte, completely different digest: the avalanche effect\\index{avalanche effect} (\\cref{sec:base-mechanisms}) in action. When two hashes \\enquote{of the same thing} differ, first check the exact bytes (encoding, trailing newline, \\texttt{\\textbackslash r\\textbackslash n} on Windows)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "In Python, the standard library module \\texttt{hashlib}\\idxcmd{hashlib} is enough; the lab uses the equivalent interface of the \\texttt{cryptography} package. Both are incremental: \\mintinline{python}{update()} appends data, so hashing \\texttt{abc} then \\texttt{123} equals hashing \\texttt{abc123}, which is how large files are hashed without loading them into memory.\\idxcmd{hashlib.sha256}\\idxcmd{hashes.Hash}"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Python's built-in \\texttt{hash()}"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Python's built-in \\mintinline{python}{hash()}\\idxcmd{hash()} is \\emph{not} a cryptographic hash: it is designed for dictionaries, and for strings it is salted with a random per-process seed, so the same string gives different values in different runs. Whenever two systems must agree on a digest, or security is involved, use SHA-256 or SHA-3 from \\texttt{hashlib}: cryptographic hashes are deterministic everywhere (\\cref{sec:base-mechanisms})."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "HMAC"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "HMAC\\index{HMAC} (\\cref{sec:base-mechanisms}) needs a key: it must be \\textbf{random}, generated with the \\texttt{secrets} module\\idxcmd{secrets} (or \\texttt{os.urandom}),\\idxcmd{os.urandom} not a word typed by a human.\\idxcmd{hmac.new}\\idxcmd{secrets.token\\_bytes}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The receiver never \\enquote{decrypts} the tag: it recomputes it from the received message and its own copy of the key, and compares. A tag made up by someone without the key (the all-zero string above) is rejected. The tag is sometimes loosely called a \\enquote{signature}; strictly it is a MAC, since both parties hold the same key and it gives no non-repudiation."
+msgstr ""
+
+#. type: warning[#1]
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Compare tags in constant time"
+msgstr ""
+
+#. type: warning
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Comparing two tags with \\mintinline{python}{==} stops at the first differing byte, so the time taken leaks how many leading bytes are correct.\\index{constant-time comparison} An attacker who can submit many forged tags and measure response times can guess the correct tag byte by byte (a \\emph{timing attack}).\\index{timing attack|idxmain} \\mintinline{python}{hmac.compare_digest(a, b)}\\idxcmd{hmac.compare\\_digest} takes the same time wherever the two values differ, and the \\texttt{verify()} methods\\idxcmd{verify()} of \\texttt{cryptography} compare in constant time internally. Always use one of the two for MACs, tokens and password hashes."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Fernet: authenticated symmetric encryption"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Fernet\\index{Fernet|idxmain} is the high-level recipe of the \\texttt{cryptography} package for symmetric encryption: you get a key and two functions, and all the choices (algorithm, mode, IV, integrity) are made correctly for you.\\idxcmd{Fernet.generate\\_key}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The loop at the end shows the three ways a token is refused: one changed character, a different key, and a token that is two minutes old checked with \\mintinline{python}{ttl=60} (\\mintinline{python}{decrypt_at_time}\\idxcmd{decrypt\\_at\\_time} takes the current time as an argument, so the test does not have to wait). The caller cannot tell which of the three happened."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "What is inside a Fernet token."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The 256-bit key is split into a 128-bit \\emph{signing key} $k_s$ and a 128-bit \\emph{encryption key} $k_e$.\\index{Fernet!token format} A token is the base64 encoding of five fields (\\cref{fig:fernet-token}): a version byte (\\texttt{0x80}), the 64-bit creation time, a fresh random 128-bit IV, the AES-128-CBC ciphertext of the PKCS\\#7-padded message, and a 256-bit HMAC-SHA256 tag over all the previous fields. This is \\textbf{encrypt-then-MAC}\\index{encrypt-then-MAC} authenticated encryption (\\cref{fig:aead}): on decryption the HMAC is verified, in constant time, before anything is decrypted, and \\emph{any} modification of the token (one flipped bit) raises \\texttt{InvalidToken}.\\idxcmd{InvalidToken} This rules out the bit-flipping and padding-oracle attacks that plain CBC suffers from (\\cref{subsec:ae}). Because the IV is random, encrypting the same message twice gives two different tokens."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/07_python_lab.tex
+#, no-wrap
+msgid ""
+"[cell/.style={field=#1, minimum height=9mm, anchor=west}]\n"
+"    \\node[cell=muted, minimum width=20mm] (ver) at (0,0) {version\\\\1 byte};\n"
+"    \\node[cell=muted, minimum width=26mm] (ts) at (ver.east) {timestamp\\\\8 bytes};\n"
+"    \\node[cell=muted, minimum width=26mm] (iv) at (ts.east) {IV\\\\16 bytes};\n"
+"    \\node[cell=plain, minimum width=44mm] (ct) at (iv.east) {ciphertext\\\\a multiple of 16 bytes};\n"
+"    \\node[cell=violet, minimum width=30mm] (tag) at (ct.east) {HMAC tag\\\\32 bytes};\n"
+"    \\draw[brace] ([yshift=3pt]ver.north west) -- node[lbl, above=4pt] {authenticated: HMAC-SHA256 with $k_s$ over these four fields} ([yshift=3pt]ct.north east);\n"
+"    \\draw[brace mirror] ([yshift=-3pt]ver.south west) -- node[lbl, below=4pt] {readable by anyone} ([yshift=-3pt]iv.south east);\n"
+"    \\draw[brace mirror] ([yshift=-3pt]ct.south west) -- node[lbl, below=4pt] {AES-128-CBC with $k_e$} ([yshift=-3pt]ct.south east);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The fields of a Fernet token before base64 encoding. Only the message is encrypted; the version, the timestamp and the IV travel in clear, but the tag covers them too, so none of them can be changed."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The timestamp and \\texttt{ttl}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The timestamp travels in clear (anyone can read when a token was created) but it is covered by the HMAC, so it cannot be altered.\\index{Fernet!timestamp} With \\mintinline{python}{decrypt(token, ttl=N)} tokens older than $N$ seconds are rejected. This limits \\textbf{replay}:\\index{replay attack} an attacker who captures a valid token can resend it, but only inside a short window. (It does not detect a replay inside the window; for that you need nonces or sequence numbers.) \\mintinline{python}{encrypt_at_time()} and \\mintinline{python}{decrypt_at_time()} let you set the time explicitly, which is mainly useful for testing."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Two common imprecisions"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "It is tempting to think that an attacker \\enquote{can remove the timestamp and add another}. He cannot: the timestamp is inside the HMAC, so changing it invalidates the token. Only whoever holds the key (and uses \\texttt{encrypt\\_at\\_time}) chooses the timestamp."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Fernet is sometimes described as using \\enquote{the most advanced AES}. It uses AES-128 in CBC mode with HMAC-SHA256: a sound and conservative design, but not AES-256 or AES-GCM. To choose a specific algorithm, mode and IV you must use the low-level \\texttt{hazmat} layer."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Several keys and key rotation: MultiFernet"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\term[key rotation]{Key rotation} means periodically replacing the encryption key, so that a key leak exposes less data and a stolen old key eventually becomes useless. With MultiFernet\\idxcmd{MultiFernet} you put the new key \\emph{in front} of the list: new data are encrypted with it, old data remain readable, and \\texttt{rotate()} re-encrypts old tokens under the new key. One could also keep the keys of different correspondents in one MultiFernet. That works, but then you no longer know \\emph{which} key decrypted a token, i.e.\\ who sent it; rotation is the intended use."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Deriving a key from a password: PBKDF2"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "A Fernet key must be 32 random bytes, but people remember passwords. A password must \\textbf{never be used directly as a key}: it is short, low-entropy and predictable (\\cref{sec:base-mechanisms}). A \\emph{key derivation function}\\index{key derivation function|idxmain} turns it into a key of the right length.\\idxcmd{PBKDF2HMAC}"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "PBKDF2"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\emph{Password-Based Key Derivation Function 2}\\acro{PBKDF2}{Password-Based Key Derivation Function 2} computes the key by iterating HMAC (here HMAC-SHA256) $c$ times over the password and a \\term{salt}. It is deterministic: the same password, salt and $c$ give the same key, so only the salt and $c$ need to be stored, never the key."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The two parameters do different jobs:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The \\textbf{salt} is not secret. It makes the derivation different for each user or file: identical passwords give different keys, and an attacker cannot precompute a table of password $\\to$ key (a \\emph{rainbow table})\\index{rainbow table|idxmain} once and reuse it against everybody. He must attack each salt separately."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The \\term[PBKDF2!iteration count]{iteration count} makes each guess deliberately slow. The legitimate user pays $c$ HMACs once per login (a fraction of a second); an attacker trying a dictionary of guesses pays $c$ HMACs \\emph{per guess}. With $c = 600{,}000$ (the 2023 OWASP recommendation for PBKDF2-HMAC-SHA256) an offline attack is $600{,}000$ times slower than with a single hash. The count must grow over time as hardware gets faster."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The iterations are sometimes said to make the key \\enquote{unpredictable}. More precisely, they make guessing \\emph{expensive}; the key can never be less predictable than the password it comes from. A weak password (\\texttt{123456}) is found in the first few guesses whatever $c$ is. For password storage, memory-hard functions\\index{memory-hard function} such as scrypt\\index{scrypt} and Argon2\\index{Argon2} (also in \\texttt{cryptography}) are preferred today, because they also defeat GPU parallelism."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Low-level AES and the image demo"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "With the \\texttt{hazmat} layer\\idxcmd{cryptography.hazmat} you choose algorithm, mode and IV yourself, and you also handle padding:\\index{padding}\\idxcmd{Cipher}\\idxcmd{padding.PKCS7}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The message is 14 bytes long, so PKCS\\#7\\index{PKCS\\#7} appends two bytes \\texttt{02} (\\cref{sec:symmetric}) and the ciphertext is one 16-byte block. Nothing here protects integrity: this is the raw CBC of \\cref{sec:symmetric}, and Fernet exists precisely to add the HMAC around it. The package itself follows the verdicts of that section: in recent versions 3DES and RC4, and the CFB and OFB modes, have moved to \\texttt{cryptography.hazmat.decrepit},\\idxcmd{cryptography.hazmat.decrepit} and importing them from the usual modules raises a deprecation warning."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The section closes with the classic demonstration of why ECB must not be used\\index{ECB!weakness} (\\cref{sec:symmetric}): encrypt the raw pixels of an image with AES in different modes and save the result as an image again. The version of the lab slides draws its own test image, a black disc on a white square."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\texttt{ecb.png} still shows the disc, \\texttt{cbc.png} and \\texttt{ctr.png} are uniform noise (\\cref{fig:ecb-image}). The printed counts say why: the 4096 ciphertext blocks of ECB take only 32 distinct values (all white, all black, and the 30 ways in which the edge of the disc can cut a 16-pixel block), while in CBC and CTR all 4096 are different. In ECB equal 16-byte plaintext blocks give equal ciphertext blocks, so the outlines survive encryption, even though every individual block is perfectly encrypted. In CBC and CTR every block depends on the IV/nonce and on its position. To try a photograph, open it with \\mintinline{python}{Image.open(...).convert(\"RGB\")} and pad the bytes with zeros to a multiple of 16."
+msgstr ""
+
+#.  figures/ecb-demo-*.png are the files written by one run of the script above
+#. type: tikzpicture
+#: chapters/01_fundamentals/07_python_lab.tex
+#, no-wrap
+msgid ""
+"[pic/.style={draw=black!65, line width=0.5pt, inner sep=0.4pt}]\n"
+"    \\foreach \\file/\\x/\\title/\\what in {\n"
+"        plain/0/{(a) \\texttt{plain.png}}/{32 distinct blocks},\n"
+"        ecb/5.2/{(b) \\texttt{ecb.png}}/{32 distinct blocks},\n"
+"        cbc/10.4/{(c) \\texttt{cbc.png}}/{4096 distinct blocks}} {\n"
+"        \\node[pic] (\\file) at (\\x,0) {\\includegraphics[width=38mm]{ecb-demo-\\file}};\n"
+"        \\node[heading, above=2pt of \\file] {\\title};\n"
+"        \\node[note, below=2pt of \\file] {\\what};\n"
+"    }"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Output of the script. In ECB each of the 32 plaintext blocks becomes one fixed ciphertext block, so the white square and the disc turn into two regular patterns with the outline between them; in CBC no block repeats."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Bit flipping: confidentiality is not integrity"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The second demo of the lab slides changes one bit of an encrypted payment order, without knowing the key, and looks at what each mode notices (\\cref{subsec:ae}).\\index{bit-flipping attack}\\idxcmd{AESGCM}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The message is two 16-byte blocks, and byte 20 is the \\texttt{1} of \\texttt{100} (\\cref{fig:bitflip-bytes}). The characters \\texttt{1} (\\texttt{0x31}) and \\texttt{9} (\\texttt{0x39}) differ in a single bit, \\texttt{0x08}."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\textbf{CTR} prints \\texttt{PAY 900 EUR TO B}: the plaintext is the ciphertext XOR a keystream, so flipping a ciphertext bit flips exactly the same plaintext bit. The attacker changed the amount precisely, and decryption raised no error."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\textbf{CBC}: the bit is flipped in the \\emph{first} ciphertext block. The first plaintext block comes out as garbage, but since $C_1$ is XORed into $P_2$ (\\cref{fig:cbc-flip}), the second block reads \\texttt{PAY 900 EUR TO B}. The attacker still controls the change, at the price of one garbled block that the application may never check."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\textbf{GCM} raises \\texttt{InvalidTag}:\\idxcmd{InvalidTag} the authentication tag no longer matches, and no plaintext is released at all."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Whenever data can be modified on the way, use authenticated encryption\\index{AE} (AES-GCM,\\index{AES-GCM} ChaCha20-Poly1305, or Fernet)."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/07_python_lab.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    byte/.style={field=#1, font=\\scriptsize\\ttfamily, minimum width=4mm, anchor=north west},\n"
+"    byte/.default=plain,\n"
+"    idx/.style={font=\\scriptsize, text=themegray, anchor=south, inner sep=1.5pt}]\n"
+"    % x positions: block 1 starts at 0, block 2 at 6.9 (16 bytes of 4 mm, then a gap)\n"
+"    \\foreach \\i in {0,4,15} \\node[idx] at (\\i*0.4+0.2,0) {\\i};\n"
+"    \\foreach \\i in {16,20,31} \\node[idx] at (\\i*0.4-6.4+6.9+0.2,0) {\\i};\n"
+"    \\node[heading] at (3.2,0.55) {block 1};\n"
+"    \\node[heading] at (10.1,0.55) {block 2};\n"
+"    \\foreach \\row/\\y/\\name in {0/0/plaintext, 1/-0.9/{CTR, byte 20 flipped}, 2/-1.8/{CBC, byte 4 flipped}}\n"
+"        \\node[lbl, anchor=east] at (-0.15,\\y-0.3) {\\name};\n"
+"    % plaintext\n"
+"    \\foreach \\i/\\c in {0/{0}, 1/{1}, 2/{2}, 3/{3}, 4/{4}, 5/{5}, 6/{6}, 7/{7}, 8/{8}, 9/{9}, 10/{A}, 11/{B}, 12/{C}, 13/{D}, 14/{E}, 15/{F}} \\node[byte] at (\\i*0.4,0) {\\c};\n"
+"    \\foreach \\i/\\c in {0/{P}, 1/{A}, 2/{Y}, 3/{\\textvisiblespace}, 4/{1}, 5/{0}, 6/{0}, 7/{\\textvisiblespace}, 8/{E}, 9/{U}, 10/{R}, 11/{\\textvisiblespace}, 12/{T}, 13/{O}, 14/{\\textvisiblespace}, 15/{B}} \\node[byte] at (\\i*0.4+6.9,0) {\\c};\n"
+"    % CTR: only byte 20 changes\n"
+"    \\foreach \\i/\\c in {0/{0}, 1/{1}, 2/{2}, 3/{3}, 4/{4}, 5/{5}, 6/{6}, 7/{7}, 8/{8}, 9/{9}, 10/{A}, 11/{B}, 12/{C}, 13/{D}, 14/{E}, 15/{F}} \\node[byte] at (\\i*0.4,-0.9) {\\c};\n"
+"    \\foreach \\i/\\c in {0/{P}, 1/{A}, 2/{Y}, 3/{\\textvisiblespace}, 4/{9}, 5/{0}, 6/{0}, 7/{\\textvisiblespace}, 8/{E}, 9/{U}, 10/{R}, 11/{\\textvisiblespace}, 12/{T}, 13/{O}, 14/{\\textvisiblespace}, 15/{B}} \\node[byte] at (\\i*0.4+6.9,-0.9) {\\c};\n"
+"    % CBC: block 1 garbled, byte 20 changed\n"
+"    \\node[field=red, font=\\scriptsize, minimum width=64mm, anchor=north west] at (0,-1.8) {garbled};\n"
+"    \\foreach \\i/\\c in {0/{P}, 1/{A}, 2/{Y}, 3/{\\textvisiblespace}, 4/{9}, 5/{0}, 6/{0}, 7/{\\textvisiblespace}, 8/{E}, 9/{U}, 10/{R}, 11/{\\textvisiblespace}, 12/{T}, 13/{O}, 14/{\\textvisiblespace}, 15/{B}} \\node[byte] at (\\i*0.4+6.9,-1.8) {\\c};\n"
+"    \\foreach \\y in {-0.9,-1.8} \\node[byte=red] at (4*0.4+6.9,\\y) {9};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The bit-flipping demo byte by byte. In CTR the flipped bit of ciphertext byte 20 turns \\texttt{1} into \\texttt{9} in the same plaintext byte. In CBC the flip in byte 4 of $C_1$ garbles the whole first block and reaches the same position, byte 4, of the second block: again byte 20 of the message."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Keystream reuse"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The third demo reuses a one-time pad key,\\index{two-time pad} the mistake behind WEP's repeated IVs\\index{WEP} and behind nonce reuse\\index{nonce!reuse} in CTR and GCM (\\cref{sec:symmetric})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The first line prints \\texttt{True}: $c_1 \\xor c_2 = m_1 \\xor m_2$, the key has vanished. The second prints \\texttt{b'THE '}: guessing four characters of one message reveals the same four characters of the other. Sliding likely words (\\texttt{THE}, \\texttt{AND}, \\texttt{PASSWORD}, \\dots) along $c_1 \\xor c_2$ and keeping the positions where the other side also looks like text (\\emph{crib dragging})\\index{crib dragging|idxmain} recovers both messages piece by piece, without ever touching the key."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "RSA with the \\texttt{cryptography} package"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Asymmetric algorithms live in the \\texttt{hazmat} layer. The rules from the lab slides: keys of at least 2048 bits, public exponent 65537, \\textbf{PSS}\\index{PSS} padding for signatures and \\textbf{OAEP}\\index{OAEP} for encryption (PKCS\\#1 v1.5\\index{PKCS\\#1 v1.5} only to talk to legacy protocols).\\idxcmd{rsa.generate\\_private\\_key}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\mintinline{python}{sign()}\\idxcmd{sign()} hashes the message with SHA-256 and signs the hash with PSS padding, as recommended in \\cref{sec:rsa-practice}. Only \\texttt{alice\\_sk} can produce the signature; anyone with \\texttt{alice\\_pk} can check it. \\mintinline{python}{verify()}\\idxcmd{verify()} returns silently when the signature is valid and raises \\texttt{InvalidSignature}\\idxcmd{InvalidSignature} as soon as one byte of the message changes."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Encryption uses Bob's \\emph{public} key, decryption Bob's \\emph{private} key. The last line prints \\texttt{False}: OAEP is randomised, so the same message encrypts differently every time, which defeats the guess-and-compare attack on textbook RSA."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "OAEP with SHA-256 and a 2048-bit key accepts at most $256 - 2 \\cdot 32 - 2 = 190$ bytes; longer input raises \\texttt{ValueError}. This is the practical face of $m < n$: RSA encrypts keys, not documents."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Continuing the same script, \\textbf{hybrid encryption}\\index{hybrid encryption} (\\cref{sec:rsa-practice}) takes only a few more lines:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The RSA part, \\texttt{wrapped}, is always 256 bytes (the size of $n$), whatever the length of the document; the 21~kB document itself goes through Fernet. In the lab exercise Alice also signs \\texttt{wrapped} with her private key, so that Bob knows who sent the session key:\\index{session key} confidentiality comes from Bob's key pair, authenticity from Alice's."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Hash with \\texttt{sha256sum} / \\texttt{hashlib}; inputs are bytes, and one invisible newline changes the digest. Python's \\texttt{hash()} is not cryptographic."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "HMAC with a random key from \\texttt{secrets}; verify with \\texttt{hmac.compare\\_digest} or \\texttt{verify()}, never \\texttt{==} (timing attacks)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Fernet = AES-128-CBC with random IV + HMAC-SHA256 (encrypt-then-MAC) + authenticated timestamp; every failure raises \\texttt{InvalidToken}. \\texttt{ttl} bounds the replay window; MultiFernet handles key rotation."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Never use a password as a key: derive it with PBKDF2 (random salt against precomputation, many iterations against guessing), or better scrypt/Argon2."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "The \\texttt{hazmat} layer gives raw modes without integrity; the image demo shows ECB leaking structure while CBC and CTR do not."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Bit flipping: CTR lets an attacker change chosen plaintext bits, CBC too at the cost of a garbled block; AES-GCM rejects any change. Reusing a keystream leaks $m_1 \\xor m_2$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "RSA: 2048 bits or more, $e = 65537$, PSS to sign, OAEP to encrypt (randomised, at most 190 bytes with a 2048-bit key); bulk data goes through a symmetric session key wrapped with RSA."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "You compute \\texttt{sha256sum notes.txt} in a terminal and, in Python, \\texttt{hashlib.\\allowbreak sha256(b\"meeting at 5\").\\allowbreak hexdigest()}. The file was saved from a text editor and contains the text \\texttt{meeting at 5}. The digests differ. Is SHA-256 non-deterministic? What happened?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "No: cryptographic hashes are deterministic. The editor saved the file with a trailing newline (\\texttt{meeting at 5\\textbackslash n}, or \\texttt{\\textbackslash r\\textbackslash n} on Windows), so the two inputs differ by one or two bytes, and by the avalanche effect the digests are completely different. Hashing \\texttt{b\"meeting at 5\\textbackslash n\"} in Python gives the same digest as \\texttt{sha256sum}."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "A web service checks API request tags with \\texttt{if tag == expected:}. Explain the attack this enables and the fix."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\texttt{==} on bytes returns as soon as it finds a differing byte, so a tag whose first $j$ bytes are correct takes slightly longer to reject than one whose first byte is wrong. By sending many forged tags and timing the responses, the attacker finds the first byte (the value that takes longest), then the second, and so on: about $256 \\times 32$ attempts for a 32-byte tag instead of $2^{256}$. Fix: \\texttt{hmac.compare\\_digest(tag, expected)}, which runs in time independent of where the bytes differ (or use the library's \\texttt{verify()} method)."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "An attacker intercepts a Fernet token. (a) What can he learn without the key? (b) Can he change the message, or make an old token pass a \\texttt{ttl=60} check by rewriting its timestamp? (c) What can he still do, and how is it limited?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "(a) The creation time (the timestamp is in clear) and the approximate length of the message (from the ciphertext length); not its content, since it is AES-encrypted with a random IV. (b) No: the version, timestamp, IV and ciphertext are all covered by HMAC-SHA256 under the signing key, and any change makes \\texttt{decrypt} raise \\texttt{InvalidToken}. (c) He can replay the unmodified token. With \\texttt{ttl=60} the receiver rejects it after 60 seconds, so replay is possible only inside that window; detecting replays inside the window needs a nonce or sequence number in the message."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "An application stores, for each user, a random 16-byte salt and a Fernet-encrypted file whose key is $\\mathrm{PBKDF2\\text{-}HMAC\\text{-}SHA256}(\\text{password}, \\text{salt}, 600{,}000)$. The database leaks. (a) Why does the salt not need to be secret? (b) How much more work is a 10-million-word dictionary attack against one user, compared with keys derived by a single SHA-256 of the password? (c) What would change if all users shared the same salt?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "(a) The salt's job is not secrecy but uniqueness: it makes each user's derivation different, so the attacker cannot reuse work across users or precompute tables. The secret is the password. (b) Each guess costs 600{,}000 HMAC computations instead of 1, so $10^7 \\times 6 \\times 10^5 = 6 \\times 10^{12}$ HMACs instead of $10^7$ hashes: $600{,}000$ times more work, per user. A password that is in the dictionary is still eventually found. (c) With a shared salt, users with the same password get the same key (visible in the database), and the attacker can compute the derived key of each dictionary word once and test it against every user simultaneously: the per-user cost advantage disappears."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "In the bit-flipping demo, the attacker now wants the CTR-encrypted order to pay recipient \\texttt{C} instead of \\texttt{B}. Which ciphertext byte must be changed, and with which XOR mask? Would the same trick work against AES-GCM?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "\\texttt{B} is \\texttt{0x42} and \\texttt{C} is \\texttt{0x43}, so the mask is \\texttt{0x01}, applied to the last byte of the message, index 31 (\\texttt{ct[31] \\textasciicircum= 0x01}). In CTR the plaintext becomes \\texttt{PAY 100 EUR TO C} with no error. Against AES-GCM the tag covers the whole ciphertext, so decryption raises \\texttt{InvalidTag}: the attacker would need the key to compute a new tag."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "A P-256 public key is known to have a private scalar $d < 1000$ (the eMudhra mistake of \\cref{sec:base-mechanisms}). How do you recover $d$ with the \\texttt{cryptography} package, and what can you do with it? Is ECDSA broken?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/07_python_lab.tex
+msgid "Try $d = 1, 2, \\dots, 999$: for each, \\mintinline{python}{ec.derive_private_key(d, ec.SECP256R1())} gives a key whose \\mintinline{python}{public_key().public_numbers()} can be compared with the $x$, $y$ coordinates of the target. At most 999 scalar multiplications: a fraction of a second. With $d$ recovered you can sign any message, and the signature verifies with the published public key, i.e.\\ you can impersonate the key owner (for a CA, issue certificates in its name). ECDSA and the curve are not broken: a correctly generated $d$ is uniform over about $2^{256}$ values. The failure is entirely in key generation."
+msgstr ""

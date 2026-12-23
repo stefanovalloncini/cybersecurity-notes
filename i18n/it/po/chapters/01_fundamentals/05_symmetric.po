@@ -1,0 +1,2009 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabular
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/12_pgp.tex chapters/01_fundamentals/14_kerberos.tex
+#: chapters/01_fundamentals/15_blockchain.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/12_firewalls_vpn.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\toprule"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+#: chapters/01_fundamentals/07_python_lab.tex
+#: chapters/01_fundamentals/08_key_distribution.tex
+#: chapters/01_fundamentals/09_digital_signatures.tex
+#: chapters/01_fundamentals/13_user_authentication.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+msgid "\\leavevmode"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "no"
+msgstr ""
+
+#.  Source: Romandini, 04_SymmetricEncryption
+#.  Lectures: 14 Nov 2026, morning (from the Caesar cipher) and afternoon (up to authenticated encryption);
+#.            20 Nov 2026, recap of XOR and of the BEAST attack at the start of the lecture.
+#. type: section{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Symmetric Encryption"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "In symmetric (secret-key) encryption\\index{symmetric cryptography} the sender and the receiver share the \\emph{same} key $K$: $C = \\Enc_K(P)$ and $P = \\Dec_K(C)$. The algorithms are public (Kerckhoffs' principle, \\cref{sec:crypto-intro}); all the secrecy is in the key. This section follows the historical path: classical ciphers and why they fall to statistics, the one-time pad as the theoretical ideal, then the two practical families (stream and block ciphers), DES as the reference block cipher, brute force, the modes of operation, and authenticated encryption."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Classical ciphers"
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The Caesar cipher"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Julius Caesar was among the first to use cryptography. The Caesar cipher is a \\term{substitution cipher}: each letter of the plaintext is replaced by a fixed other letter, obtained by a \\emph{cyclic right shift} of the alphabet; decryption is the cyclic left shift."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Caesar cipher"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Let $\\mathrm{pos}(\\alpha) \\in \\{0,\\dots,25\\}$ be the position of letter $\\alpha$ in the alphabet, $\\mathrm{chr}(j)$ the letter in position $j$, and $k$ the key (the shift).\\index{Caesar cipher|idxmain} For the $i$-th plaintext letter $m_i$ and ciphertext letter $c_i$: \\[ \\Enc_k(m_i) = \\mathrm{chr}\\bigl((\\mathrm{pos}(m_i) + k) \\bmod 26\\bigr), \\qquad \\Dec_k(c_i) = \\mathrm{chr}\\bigl((\\mathrm{pos}(c_i) - k) \\bmod 26\\bigr).  \\] With $k = 3$: \\texttt{a}$\\to$\\texttt{D}, \\texttt{b}$\\to$\\texttt{E}, \\dots, \\texttt{z}$\\to$\\texttt{C}."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Why it is weak."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Brute force\\index{brute force} is trivial because (i)~the algorithms are known, (ii)~there are only \\textbf{25 useful keys} (shift 0 is the identity), and (iii)~the plaintext language is known and easy to recognise. The attacker decrypts with every key and keeps the one that produces meaningful text: among 25 candidates, usually only one (at most two) reads as natural language."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Cryptanalysis of \\texttt{AJSN ANIN ANHN}"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Shifting back by $1,2,3,\\dots$ gives \\texttt{zirm zmhm zmgm}, \\texttt{yhql ylgl ylfl}, \\texttt{xgpk xkfk xkek}, \\texttt{wfoj wjej wjdj}, and with a shift of 5: \\texttt{veni vidi vici}. Only one candidate is meaningful, so the key is $k=5$."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Monoalphabetic substitution and frequency analysis"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Instead of a shift, the key can be an arbitrary \\emph{permutation} of the alphabet (e.g.\\ \\texttt{a}$\\to$\\texttt{Q}, \\texttt{b}$\\to$\\texttt{W}, \\dots). There are $26! \\approx 4 \\times 10^{26} \\approx 2^{88}$ keys, so brute force is no longer practical. However, the cipher is still \\term[monoalphabetic cipher]{monoalphabetic}: the same plaintext letter always becomes the same ciphertext letter, so the \\emph{statistics} of the language survive encryption."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Frequency analysis"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Statistical cryptanalysis that compares the relative frequency of symbols (single letters, then pairs and triples) in the ciphertext with their known frequency in the plaintext language, and maps the most frequent ones onto each other.\\index{frequency analysis|idxmain}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "In English the most frequent letters are \\texttt{e} ($\\approx 12.7\\%$), \\texttt{t} ($\\approx 9.1\\%$), then \\texttt{a}, \\texttt{o}, \\texttt{i}, \\texttt{n}, \\texttt{s}, \\texttt{h}; the rarest are \\texttt{v}, \\texttt{k}, \\texttt{j}, \\texttt{x}, \\texttt{q}, \\texttt{z}. The most common digram is \\texttt{th} and the most common trigram \\texttt{the}."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Breaking a substitution cipher"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "In the ciphertext from the slides (\\texttt{UZQSOVUOHXMOPVGPOZPEVSGZWSZOPFPESXUDBMETSXAIZVUEP\\dots}) the counts give:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\texttt{P} ($13.3\\%$) and \\texttt{Z} ($11.7\\%$) are the most frequent: probably \\texttt{e} and \\texttt{t};"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\texttt{S}, \\texttt{U}, \\texttt{O}, \\texttt{M}, \\texttt{H}, \\texttt{D} probably correspond to \\texttt{a}, \\texttt{o}, \\texttt{i}, \\texttt{n}, \\texttt{s}, \\texttt{h};"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "the rarest, \\texttt{A}, \\texttt{B}, \\texttt{G}, \\texttt{Y}, \\texttt{I}, \\texttt{J}, probably correspond to \\texttt{v}, \\texttt{k}, \\texttt{j}, \\texttt{x}, \\texttt{q}, \\texttt{z}."
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Digrams resolve the ambiguities: \\texttt{ZW} occurs three times (no pair occurs more often) and the most common English pair is \\texttt{th}, so \\texttt{Z}$=$\\texttt{t} and \\texttt{W}$=$\\texttt{h}; then \\texttt{P}$=$\\texttt{e}, and the sequence \\texttt{ZWP}, which appears in the text, is \\texttt{the}. The rest follows by trial and error."
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Beyond the slides. The plaintext is"
+msgstr ""
+
+#. type: center
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\ttfamily\\small it was disclosed yesterday that several informal but direct contacts"
+msgstr ""
+
+#. type: center
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "have been made with political representatives of the viet cong in moscow"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The guesses for \\texttt{P}, \\texttt{Z} and \\texttt{S} were right; the six rare letters are in fact \\texttt{b}, \\texttt{f}, \\texttt{y}, \\texttt{p}, \\texttt{u}, \\texttt{g}. On 120 letters the single-letter counts are only a starting hint, and pairs and whole words do the rest."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "For a Caesar cipher frequency analysis is even easier: plot the ciphertext letter histogram and slide it over the English one until the peaks align; the offset is the key (\\cref{fig:frequency-shift}). This works better the \\emph{longer} the ciphertext: a single word is hard to break statistically, but in a long text the frequency profile emerges clearly."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"[x=5.5mm, y=1.15mm, bar/.style={tone=#1, line width=0.5pt}]\n"
+"    % top: relative frequency (%) of the letters in English; bottom: the same bars, 5 places on\n"
+"    \\foreach \\v [count=\\i from 0] in {8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.77, 4.0, 2.4,\n"
+"                                     6.7, 7.5, 1.9, 0.1, 6.0, 6.3, 9.1, 2.8, 1.0, 2.4, 0.15, 2.0, 0.07} {\n"
+"        \\pgfmathtruncatemacro{\\j}{mod(\\i+5,26)}\n"
+"        \\pgfmathsetmacro{\\t}{\\i==4 || \\i==19 ? \"orange\" : \"strong\"}\n"
+"        \\path[bar=\\t] (\\i-0.36,0) rectangle (\\i+0.36,\\v);\n"
+"        \\path[bar=\\t] (\\j-0.36,-26) rectangle (\\j+0.36,\\v-26);\n"
+"        \\node[lbl, anchor=north, font=\\footnotesize\\ttfamily] at (\\i,0) {\\char\\numexpr97+\\i\\relax};\n"
+"        \\node[lbl, anchor=north, font=\\footnotesize\\ttfamily] at (\\i,-26) {\\char\\numexpr65+\\i\\relax};\n"
+"    }\n"
+"    \\foreach \\y in {0,-26} \\draw[wire] (-0.6,\\y) -- (25.6,\\y);\n"
+"    \\draw[flow] (4.25,-4) -- node[lbl, above right=-2pt] {$k = 5$} (8.75,-12.7);\n"
+"    \\draw[flow] (19.25,-4) -- node[lbl, above right=-2pt] {$k = 5$} (23.75,-16.3);\n"
+"    \\node[lbl, anchor=east] at (-0.8,5) {English};\n"
+"    \\node[lbl, anchor=east] at (-0.8,-21) {ciphertext};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Letter frequencies in English (top) and in a long text encrypted with a Caesar cipher with $k = 5$ (bottom). The profile is the same, moved by five places and wrapped around: \\texttt{e} has become \\texttt{J} and \\texttt{t} has become \\texttt{Y}, so the distance between the peaks gives the key."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Polyalphabetic and polygraphic ciphers"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Polyalphabetic cipher"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A cipher that uses \\emph{several} substitution alphabets, chosen according to the position of the letter in the plaintext (typically via a repeating key).\\index{polyalphabetic cipher|idxmain} The best-known example is the \\term{Vigenère cipher}: $c_i = (m_i + k_{i \\bmod \\ell}) \\bmod 26$, where $k_0 \\dots k_{\\ell-1}$ is a keyword of length $\\ell$."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Vigenère, from the slides"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Key \\texttt{gcai} (repeated), plaintext \\texttt{dadybeca}: \\["
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\text{key}"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "g"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "c"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "a"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "i"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\text{plaintext}"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "d"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "y"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "b"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "e"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\text{ciphertext}"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "J"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "C"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "D"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "G"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "H"
+msgstr ""
+
+#. type: array
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "I"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\] e.g.\\ $\\texttt{d}+\\texttt{g} = 3+6 = 9 = \\texttt{J}$, $\\texttt{y}+\\texttt{i} = 24+8 = 32 \\equiv 6 = \\texttt{G}$. Note that the two \\texttt{d}'s become \\texttt{J} and \\texttt{D}: the same letter is no longer always mapped to the same letter, which flattens the frequency profile."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Statistical attacks are still possible but harder. The weak point is that the key is short and \\emph{repeats}: once the attacker guesses the period $\\ell$, letters at distance $\\ell$ are encrypted with the same alphabet, and the ciphertext splits into $\\ell$ independent Caesar ciphers, each broken by frequency analysis."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Polygraphic (block) substitution"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Substitute \\emph{blocks} of letters instead of single letters (e.g.\\ with blocks of 3: \\texttt{AAA}$\\to$\\texttt{SOM}, \\texttt{AAB}$\\to$\\texttt{PLW}, \\dots).\\index{polygraphic substitution|idxmain} This hides the frequencies of single letters and pairs, but identical blocks still map to identical blocks, so block frequencies leak (the same flaw we will meet again in ECB mode)."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Enigma"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Polyalphabetic substitution is the basis of the cipher machines of World War II, such as the German \\term{Enigma} (a rotor machine)\\index{rotor machine} and the Japanese \\emph{Purple}\\index{Purple (cipher machine)} (which used telephone stepping switches instead of rotors, but the same idea). Enigma (patented in 1918) was a portable electro-mechanical device (\\cref{fig:enigma}):"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "a \\term[Enigma!plugboard]{plugboard} wired to perform an initial letter substitution;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\term[Enigma!rotor]{three rotors} set to a daily configuration; each rotor is a substitution, and one or more rotors \\emph{step} at each key press, so the same letter is encrypted differently every time;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "the signal goes through the rotors, is reflected, and comes back, so encryption and decryption are the same operation."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The plugboard and the rotors define the key, with about $1.6 \\times 10^{20}$ (${\\approx}\\,2^{67}$) possible settings."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"[part/.style={block=#1, minimum width=15mm, minimum height=16mm}]\n"
+"    \\node[part=orange, minimum width=19mm] (pb) at (0,0) {plugboard};\n"
+"    \\foreach \\i/\\x in {1/2.55, 2/4.6, 3/6.65}\n"
+"        \\node[part=orange] (r\\i) at (\\x,0) {rotor \\i};\n"
+"    \\node[part=blue, minimum width=22mm] (rf) at (9.35,0) {};\n"
+"    \\node[lbl, anchor=east] (in) at (-1.6,0.45) {input letter};\n"
+"    \\node[lbl, anchor=east] (out) at (-1.6,-0.45) {output letter};\n"
+"    % forward path (top), turn in the reflector, return path (bottom)\n"
+"    \\draw[flow] (in.east) -- (pb.west |- 0,0.45);\n"
+"    \\foreach \\a/\\b in {pb/r1, r1/r2, r2/r3, r3/rf} {\n"
+"        \\draw[flow] (\\a.east |- 0,0.45) -- (\\b.west |- 0,0.45);\n"
+"        \\draw[flow] (\\b.west |- 0,-0.45) -- (\\a.east |- 0,-0.45);\n"
+"    }\n"
+"    \\draw[wire, rounded corners=3pt] (rf.west |- 0,0.45) -- ++(0.3,0) |- (rf.west |- 0,-0.45);\n"
+"    \\node[font=\\small] at (9.65,0) {reflector};\n"
+"    \\draw[flow] (pb.west |- 0,-0.45) -- (out.east);\n"
+"    \\draw[brace] ([yshift=3pt]r1.north west) -- node[note, above=4pt] {one or more rotors step at each key press} ([yshift=3pt]r3.north east);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The path of the signal through Enigma. Each letter crosses the plugboard and the three rotors, is turned back by the reflector and crosses them again in the opposite direction. The settings of the orange parts are the key."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "How it was broken."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Building on earlier work by the Polish cryptologists Rejewski, Różycki, and Zygalski, the British team at Bletchley Park\\index{Bletchley Park} led by Alan Turing\\index{Turing, Alan} and Gordon Welchman decoded thousands of messages per day from the early 1940s, with electro-mechanical \\enquote{Bombes}\\index{Bombe} (also built by the US Navy). Two weaknesses were decisive:\\index{Enigma!cryptanalysis}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{No letter is ever encrypted to itself} (a consequence of the reflector). Seeing a \\texttt{G} in the ciphertext rules out \\texttt{G} as plaintext at that position, which prunes the search space."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Known plaintext (cribs).}\\index{crib|idxmain}\\index{known-plaintext attack} Messages had predictable content (e.g.\\ a weather report starting with the word for \\enquote{weather}). The Bombes did not search all settings; they only looked for rotor configurations that turn the known word into the observed ciphertext and discarded the rest."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$10^{20}$ ($\\approx 2^{67}$) keys was enormous for hand work and for the Bombes, which is why the cribs mattered. By modern standards it is small: still a lot for one computer, but feasible for a large GPU cluster, and modern statistical attacks break Enigma messages on a laptop without trying all settings. AES-128 has $2^{128}$ keys, i.e.\\ $2^{61}$ times more. Breaking Enigma is widely considered to have been decisive for the Allied victory."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The one-time pad and perfect secrecy"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "One-time pad"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Let the message be an $n$-bit string $m$.\\index{one-time pad|idxmain} The key $k \\sample \\{0,1\\}^n$ is chosen \\emph{truly} at random (not pseudo-random), is \\emph{as long as the message}, and is \\emph{used only once}. Then \\[ c = \\Enc_k(m) = m \\xor k, \\qquad m = \\Dec_k(c) = c \\xor k.  \\]"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "XOR\\index{XOR|idxmain} outputs 0 when the two bits are equal and 1 when they differ. It is its own inverse: $(m \\xor k) \\xor k = m$, which is why the same operation encrypts and decrypts. The one-time pad is a \\emph{stream} cipher: each ciphertext bit depends only on the corresponding plaintext bit and key bit. The same idea works on letters by adding the key modulo 26."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Perfect secrecy"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "An encryption scheme has \\textbf{perfect (information-theoretic) secrecy}\\index{perfect secrecy|idxmain}\\index{information-theoretic secrecy|see{perfect secrecy}} if the ciphertext gives the attacker no information about the plaintext, \\emph{even with unlimited computing power}. Formally, for every distribution of $M$, every message $m$ and every ciphertext $c$ with $\\Pr[C=c] > 0$: \\[ \\Pr[M = m \\mid C = c] = \\Pr[M = m].  \\]"
+msgstr ""
+
+#. type: theorem[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Shannon \\cite{shannon1949}"
+msgstr ""
+
+#. type: theorem
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The one-time pad has perfect secrecy.\\index{Shannon, Claude}"
+msgstr ""
+
+#. type: proof
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Fix $n$, a message $m \\in \\{0,1\\}^n$ and a ciphertext $c \\in \\{0,1\\}^n$. Since $c = m \\xor k$ if and only if $k = m \\xor c$, and $k$ is uniform and independent of $M$, \\[ \\Pr[C = c \\mid M = m] = \\Pr[K = m \\xor c] = 2^{-n}.  \\] This does not depend on $m$, so $\\Pr[C=c] = \\sum_{m'} \\Pr[C=c \\mid M=m']\\Pr[M=m'] = 2^{-n}$. By Bayes' theorem, \\[ \\Pr[M=m \\mid C=c] = \\frac{\\Pr[C=c \\mid M=m]\\,\\Pr[M=m]}{\\Pr[C=c]} = \\frac{2^{-n}\\Pr[M=m]}{2^{-n}} = \\Pr[M=m]. \\qedhere \\]"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Every plaintext is possible"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\emph{1 bit}: $c = m \\xor k$ with $k$ a random bit. Whether $m$ is 0 or 1, $c$ is 0 or 1 with probability $1/2$: seeing $c$ says nothing about $m$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\emph{Letters} (key added mod 26): the ciphertext \\texttt{YMOGB} decrypts to \\texttt{HELLO} with key \\texttt{RIDVN} and to \\texttt{WORLD} with key \\texttt{CYXVY} (e.g.\\ $\\texttt{Y}-\\texttt{R} = 24-17 = 7 = \\texttt{H}$, $\\texttt{Y}-\\texttt{C} = 22 = \\texttt{W}$). Both keys are equally likely, so the attacker cannot tell which message was sent. In fact \\emph{every} five-letter word is a possible decryption."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Perfect secrecy is not about brute force."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Perfect secrecy does not mean that brute force is impossible; it means brute force is \\emph{useless}. With a 1000-bit message and a 1000-bit key, trying all $2^{1000}$ keys produces all $2^{1000}$ possible plaintexts, each equally plausible, so the attacker learns nothing."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Why the key must be as long as the message."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "With a 1000-bit message and only a 100-bit key, there are at most $2^{100}$ keys, hence at most $2^{100}$ candidate plaintexts for a given ciphertext out of the $2^{1000}$ possible messages. Most messages are ruled out, so the ciphertext \\emph{does} leak information. A toy example: a 2-bit key repeated over an 8-bit message allows only 4 candidate plaintexts out of $2^8 = 256$, while an 8-bit key allows them all. Shannon proved in general that perfect secrecy requires at least as many keys as messages, i.e.\\ a key at least as long as the message. (The counting argument will not be asked at the exam, but the intuition matters.)"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "One-time pad versus real ciphers."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Real ciphers such as AES-128 use a short key for long messages. For a given ciphertext, typically only \\emph{one} key yields a meaningful plaintext, so brute force would eventually find it. What protects us is that $2^{128}$ keys are far too many to try: this is \\textbf{computational secrecy}\\index{computational secrecy} (secure against attackers with realistic resources), as opposed to the information-theoretic secrecy of the one-time pad."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Advantages and limitations."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Advantage}: with a truly random key the ciphertext gives no information about the plaintext (perfect secrecy)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Key length}: the key is as long as the message; to encrypt 1~GB we need 1~GB of key."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{One time only}: reusing the key leaks the XOR of the plaintexts (see below)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Key distribution}: the key must be agreed upon beforehand through a secure channel. The price of perfect secrecy is distributing and storing as much key as data."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "For these reasons the one-time pad is more a theoretical reference than a practical solution."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Key reuse: the \\enquote{two-time pad}"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "If the same key encrypts two messages, $c_1 \\xor c_2 = (m_1 \\xor k) \\xor (m_2 \\xor k) = m_1 \\xor m_2$.\\index{two-time pad|idxmain}\\index{keystream reuse|see{two-time pad}} The key cancels out: the attacker obtains the XOR of the two plaintexts, which, given the redundancy of natural language or file formats, is usually enough to recover both. If one plaintext is known, the other is immediate: $m_2 = c_1 \\xor c_2 \\xor m_1$."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Stream ciphers and block ciphers"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Practical symmetric ciphers belong to two families."
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Stream ciphers"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Stream cipher"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Encrypts a data stream one bit or one byte at a time, by XORing it with a \\term{keystream} produced by a pseudo-random generator seeded with the key: $c_i = m_i \\xor z_i$, with $z = \\mathrm{PRG}(K)$.\\index{stream cipher|idxmain}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A stream cipher imitates the one-time pad: a short key is \\enquote{expanded} into a long keystream. In the ideal case the keystream would be truly random and as long as the plaintext (and then the cipher would be unbreakable), but it would have to be shared in advance through a secure channel. Design requirements:"
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Large period.} A PRNG is deterministic and its output eventually repeats. The period must be (at least) as long as the messages, otherwise the same keystream segment is reused within the message."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Statistical randomness.} The keystream should approximate a true random stream as closely as possible (e.g.\\ roughly as many 1s as 0s; see the randomness tests in \\cref{sec:base-mechanisms})."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Long key.} The output depends only on the key, so brute force tries all keys: a 20-bit key gives only $2^{20}$ keystreams to test. The key must be long enough to make this infeasible."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Why the period matters"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "What does the period have to do with security?\\index{keystream!period} If the keystream repeats every $p$ bits (\\texttt{0111 0111 0111\\dots} has period 4), plaintext bits that are $p$ positions apart are XORed with the same keystream bits: $c_i \\xor c_{i+p} = m_i \\xor m_{i+p}$, the key reuse of the one-time pad inside a single message. A simple picture: a word such as \\texttt{hello} that occurs twice, at a distance that is a multiple of $p$, gives the same ciphertext fragment twice, and the attacker sees the repetition. Practical generators have periods far longer than any message."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "WEP"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\emph{Wired Equivalent Privacy},\\acro{WEP}{Wired Equivalent Privacy} the original (now deprecated) Wi-Fi security protocol, used the RC4 stream cipher\\index{RC4|idxmain} as in \\cref{fig:wep}. For every packet the sender picks a 24-bit \\textbf{initialisation vector} (IV),\\acro{IV}{Initialisation Vector} concatenates it with the shared key to form the seed, and XORs the RC4 output with the plaintext; the IV is sent \\emph{in clear} with the ciphertext so that the receiver can rebuild the same keystream. The key is fixed, so the keystream of a packet depends only on its IV. Two flaws follow."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{The IV repeats.} With 24 bits all values are used up after $2^{24} \\approx 16.7$ million packets (hours on a busy network), and some 802.11 cards reset the IV to 0 at every power cycle. With random IVs it is worse: by the birthday paradox (\\cref{sec:base-mechanisms}) a repetition is likely after about $1.2\\sqrt{2^{24}} \\approx 5000$ packets. A repeated IV means a repeated seed, hence a repeated keystream: the two-time pad."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{RC4 leaks the key through related seeds.} The seeds $\\mathrm{IV} \\concat K$ of different packets share $K$ and start with a known IV. From enough captured packets the attacker recovers $K$ itself (Fluhrer, Mantin, and Shamir, 2001; later refinements need only tens of thousands of packets, a few minutes of traffic)."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    % sender\n"
+"    \\node[data=orange] (ks) at (0,0) {key $K$};\n"
+"    \\node[data] (ss) at (3,0) {$\\mathrm{IV} \\concat K$};\n"
+"    \\node[op] (rs) at (3,-1.25) {RC4};\n"
+"    \\node[xor] (xs) at (3,-2.6) {};\n"
+"    \\node[data] (ps) at (0,-2.6) {plaintext};\n"
+"    % what travels\n"
+"    \\node[data=muted] (iv) at (6.6,0) {IV (24 bits)};\n"
+"    \\node[data] (ct) at (6.6,-2.6) {ciphertext};\n"
+"    % receiver\n"
+"    \\node[data] (sr) at (10.2,0) {$\\mathrm{IV} \\concat K$};\n"
+"    \\node[data=orange] (kr) at (13.2,0) {key $K$};\n"
+"    \\node[op] (rr) at (10.2,-1.25) {RC4};\n"
+"    \\node[xor] (xr) at (10.2,-2.6) {};\n"
+"    \\node[data] (pr) at (13.2,-2.6) {plaintext};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(iv)(ct)] (air) {};\n"
+"    \\end{scope}\n"
+"    \\node[heading, above=2pt of air] (hp) {packet, in clear};\n"
+"    \\node[heading] at (1.5,0 |- hp) {sender};\n"
+"    \\node[heading] at (11.7,0 |- hp) {receiver};\n"
+"    \\draw[flow] (ks) -- (ss);\n"
+"    \\draw[flow] (iv) -- (ss);\n"
+"    \\draw[flow] (iv) -- (sr);\n"
+"    \\draw[flow] (kr) -- (sr);\n"
+"    \\draw[flow] (ss) -- node[note, right] {seed} (rs);\n"
+"    \\draw[flow] (sr) -- node[note, left] {seed} (rr);\n"
+"    \\draw[flow] (rs) -- node[note, right] {keystream} (xs);\n"
+"    \\draw[flow] (rr) -- node[note, left] {keystream} (xr);\n"
+"    \\draw[flow] (ps) -- (xs);\n"
+"    \\draw[flow] (xs) -- (ct);\n"
+"    \\draw[flow] (ct) -- (xr);\n"
+"    \\draw[flow] (xr) -- (pr);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "WEP as a stream cipher. Both sides seed RC4 with $\\mathrm{IV} \\concat K$ and obtain the same keystream; the only part of the seed that changes from packet to packet is the public 24-bit IV."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Block ciphers"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Block cipher"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Encrypts a fixed-size block of $b$ bits as a whole into a ciphertext block of the same size, using the shared key: $\\Enc_K : \\{0,1\\}^b \\to \\{0,1\\}^b$ is a key-dependent permutation.\\index{block cipher|idxmain} Typical block sizes are 64 bits (DES) and 128 bits (AES)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A message longer than one block is split into blocks, and the last one is \\term[padding]{padded} if needed (filled with extra bytes up to a multiple of the block size). Unlike stream ciphers, block ciphers do not simply XOR: each block goes through rounds of permutations, substitutions, and other operations. How consecutive blocks are combined is defined by the \\emph{mode of operation} (\\cref{subsec:modes}); some modes turn a block cipher into a stream cipher."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Beyond the slides. The usual padding scheme is \\term{PKCS\\#7}: if $n$ bytes are missing to fill the last block, append $n$ bytes, each of value $n$. With 16-byte blocks the 14-byte message \\texttt{attack at dawn} gets \\texttt{02 02}. A message that already ends on a block boundary gets a whole extra block (sixteen bytes \\texttt{10}), otherwise the receiver could not tell padding from data: it always reads the last byte and removes that many bytes."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Stream versus block ciphers."
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Block ciphers \\\\ \\midrule Pros"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Fast and simple (just XOR), small hardware; no padding, work on one byte at a time"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Standard and well studied (AES); modes of operation add flexibility \\\\ Cons"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Never reuse the keystream; no integrity: flipped ciphertext bits flip plaintext bits unnoticed"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Last block needs padding; unsafe alone (ECB leaks patterns): a mode is needed \\\\ Examples"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "RC4 (broken), ChaCha20"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "DES, 3DES, AES \\\\ \\bottomrule"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Bit flips and integrity"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Bits can flip in transit even without an attacker\\index{bit-flipping attack} (radio noise, collisions). Network checksums catch accidental errors, but neither stream ciphers nor the classical block modes detect \\emph{deliberate} modifications: confidentiality and integrity are separate goals (see authenticated encryption, \\cref{subsec:ae})."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The Data Encryption Standard (DES)"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "History."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "In 1973 the US National Bureau of Standards (now NIST) published a call for proposals. IBM submitted a cipher derived from its internal product \\emph{Lucifer};\\index{Lucifer} a version modified with changes suggested by the NSA was adopted as \\textbf{DES},\\acro{DES}{Data Encryption Standard} certified, and made public in 1977. It was the first robust, NSA-certified cipher that the research community could study openly."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Characteristics."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Symmetric block cipher with 64-bit blocks and 64-bit keys, of which only \\textbf{56 bits are used}: the other 8 are parity bits."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Basic operations"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Block ciphers are built by composing simple bit-level operations (\\cref{tab:des-ops})."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Basic operations used in DES."
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\toprule Operation"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Effect \\\\ \\midrule Permutation"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Reorders the bits: each input bit determines exactly one output bit \\\\ Substitution"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Replaces a block of input bits with a unique block of output bits (e.g.\\ \\texttt{000}$\\to$\\texttt{010}); in DES these are the S-boxes \\\\ Expansion"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Some input bits are repeated in the output, so the output is longer \\\\ Choice (contraction)"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Some input bits are dropped, so the output is shorter \\\\ Permuted choice"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A choice followed by a permutation \\\\ Circular shift"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Rotates the bits left or right \\\\ \\bottomrule"
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Structure"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The whole cipher is drawn in \\cref{fig:des}."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    stage/.style={op, minimum width=24mm},\n"
+"    ks/.style={op=blue, minimum width=30mm}]\n"
+"    % data path\n"
+"    \\node[data] (pt) at (-3.4,0) {plaintext};\n"
+"    \\node[stage] (ip) at (0,0) {IP};\n"
+"    \\foreach \\r/\\y in {1/-1.1, 2/-2.2, 16/-4.0} {\n"
+"        \\node[stage] (r\\r) at (0,\\y) {round \\r};\n"
+"        \\node[ks] (pc\\r) at (4.3,\\y) {permuted choice 2};\n"
+"        \\node[op=blue] (rot\\r) at (8.6,\\y) {rotate left};\n"
+"        \\draw[flow] (rot\\r) -- node[note, above] {56} (pc\\r);\n"
+"        \\draw[flow] (pc\\r) -- node[lbl, above] {$K_{\\r}$} (r\\r);\n"
+"    }\n"
+"    \\node[stage] (sw) at (0,-5.1) {32-bit swap};\n"
+"    \\node[stage] (ipi) at (3.9,-5.1) {IP$^{-1}$};\n"
+"    \\node[data] (ct) at (7.4,-5.1) {ciphertext};\n"
+"    % key schedule\n"
+"    \\node[data=orange] (key) at (12.2,0) {key};\n"
+"    \\node[ks] (pc1) at (8.6,0) {permuted choice 1};\n"
+"    \\draw[flow] (pt) -- node[note, above] {64} (ip);\n"
+"    \\draw[flow] (ip) -- (r1);\n"
+"    \\draw[flow] (r1) -- (r2);\n"
+"    \\draw[flow] (r2) -- node[lbl, fill=white, inner ysep=2.5pt] {$\\vdots$} (r16);\n"
+"    \\draw[flow] (r16) -- (sw);\n"
+"    \\draw[flow] (sw) -- (ipi);\n"
+"    \\draw[flow] (ipi) -- node[note, above] {64} (ct);\n"
+"    \\draw[flow] (key) -- node[note, above] {64} (pc1);\n"
+"    \\draw[flow] (pc1) -- node[note, right] {$C_0, D_0$} (rot1);\n"
+"    \\draw[flow] (rot1) -- node[note, right] {$C_1, D_1$} (rot2);\n"
+"    \\draw[flow] (rot2) -- node[lbl, fill=white, inner ysep=2.5pt] {$\\vdots$} (rot16);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The structure of DES. The data path (left) applies IP, sixteen Feistel rounds, the swap of the two halves and IP$^{-1}$; the key schedule (right) drops the parity bits, then for every round rotates the two 28-bit halves and selects the 48-bit round key $K_i$. Numbers are widths in bits."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Initial permutation} (IP)\\acro[IP (DES)]{IP}{Initial Permutation} of the 64-bit plaintext block. The tables are public (e.g.\\ the first output bit is input bit 58); IP adds no security, it only rearranges bits."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\term[key schedule]{Key schedule.} \\emph{Permuted choice 1} drops the 8 parity bits (64 $\\to$ 56) and splits the key into two 28-bit halves $C_0, D_0$. For each round $i$, both halves are rotated left by 1 or 2 positions and \\emph{permuted choice 2} selects 48 bits: the round key $K_i$.\\index{round key|idxmain}"
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{16 rounds} of a Feistel network,\\index{Feistel network|idxmain} each using its own $K_i$."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A final \\textbf{32-bit swap} of the two halves and the \\textbf{inverse initial permutation} IP$^{-1}$ give the 64-bit ciphertext."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Feistel round"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The 64-bit block is split into two 32-bit halves $L_{i-1}, R_{i-1}$.\\index{Feistel network!round|idxmain} Round $i$ computes (\\cref{fig:feistel})  \\[ L_i = R_{i-1}, \\qquad R_i = L_{i-1} \\xor F(R_{i-1}, K_i).  \\] In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table), (ii)~XORs it with the 48-bit round key, (iii)~passes the result through eight \\term[S-box]{S-boxes} that substitute and contract it back to 32 bits, and (iv)~applies a permutation P."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Why Feistel networks are convenient"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Decryption uses the \\emph{same} circuit with the round keys in reverse order: from $L_i, R_i$ one recovers $R_{i-1} = L_i$ and $L_{i-1} = R_i \\xor F(L_i, K_i)$. So $F$ does not need to be invertible. The details of the round are beyond the scope of the course: the point is that repeating simple operations (XOR, permutation, expansion, substitution) 16 times scrambles the plaintext thoroughly, and we trust the public analysis of the design rather than its secrecy."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"[half/.style={data, minimum width=20mm}]\n"
+"    \\node[half] (L) at (0,0) {$L_{i-1}$};\n"
+"    \\node[half] (R) at (11,0) {$R_{i-1}$};\n"
+"    \\node[data=orange] (K) at (6.9,0) {$K_i$};\n"
+"    % the round function, read from right to left\n"
+"    \\node[dot] (j) at (11,-1.7) {};\n"
+"    \\node[op] (E) at (9.0,-1.7) {expansion E};\n"
+"    \\node[xor] (xk) at (6.9,-1.7) {};\n"
+"    \\node[op] (S) at (5.1,-1.7) {S-boxes};\n"
+"    \\node[op] (P) at (2.35,-1.7) {permutation P};\n"
+"    \\node[xor] (x) at (0,-1.7) {};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[panel, fit=(E)(P), inner ysep=10pt] (F) {};\n"
+"    \\end{scope}\n"
+"    \\node[heading, anchor=south west] at (F.north west) {round function $F$};\n"
+"    \\draw[flow] (R) -- (j) -- node[note, above, pos=0.3] {32} (E);\n"
+"    \\draw[flow] (E) -- node[note, above] {48} (xk);\n"
+"    \\draw[flow] (K) -- node[note, right, pos=0.3] {48} (xk);\n"
+"    \\draw[flow] (xk) -- node[note, above] {48} (S);\n"
+"    \\draw[flow] (S) -- node[note, above] {32} (P);\n"
+"    \\draw[flow] (P) -- node[note, above, pos=0.6] {32} (x);\n"
+"    \\draw[flow] (L) -- node[note, left] {32} (x);\n"
+"    % the two halves swap\n"
+"    \\node[half] (Li) at (0,-4.7) {$L_i = R_{i-1}$};\n"
+"    \\node[half] (Ri) at (11,-4.7) {$R_i = L_{i-1} \\xor F(R_{i-1}, K_i)$};\n"
+"    \\draw[flow, rounded corners=4pt] (x) -- (0,-2.8) -- (4.4,-2.8) -- (6.6,-3.7) -- (11,-3.7) -- (Ri);\n"
+"    \\draw[flow, rounded corners=4pt] (j) -- (11,-2.8) -- (6.6,-2.8) -- (4.4,-3.7) -- (0,-3.7) -- (Li);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "One Feistel round of DES (numbers are widths in bits). The right half goes through unchanged and becomes the new left half; the left half is XORed with $F(R_{i-1}, K_i)$ and becomes the new right half. Inside $F$, data flows from right to left."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "DES replacements"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{DES}\\index{DES!security} has been considered insecure since 1999 because of its short key: 56 bits can be brute-forced (dedicated hardware did it in days in 1998, and in under a day in 1999)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Triple-DES} (3DES)\\acro{3DES}{Triple-DES} applies DES three times (48 rounds in total) with 64-bit blocks: $C = E_{K_3}(D_{K_2}(E_{K_1}(P)))$, with three keys of 56 bits (168 bits in all). It is slow, and its small block size is a weakness on large volumes of data; NIST withdrew it in 2024."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\term{Blowfish} and \\term{IDEA}: legacy ciphers with 64-bit blocks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{AES} (Advanced Encryption Standard):\\acro{AES}{Advanced Encryption Standard} chosen by NIST through an open public competition (the Rijndael algorithm,\\index{Rijndael} standardised in 2001). Block of \\textbf{128 bits}, keys of \\textbf{128, 192, or 256 bits}. It is the current standard."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\term{ChaCha20}: a modern stream cipher, very fast in software."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Block size versus key size"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "It is tempting to think that AES-256 uses 256-bit blocks.\\index{AES!block size and key length} That is not correct: AES \\emph{always} has 128-bit blocks; the number in \\enquote{AES-128/192/256} is the \\emph{key} length (it also changes the number of rounds: 10, 12, or 14). Also note that a modern stream cipher such as ChaCha20 does not rely on the operating system's random generator to produce its keystream: the keystream is a deterministic function of the key and a nonce. Both stream and block ciphers need a random key, and both need a fresh nonce/IV."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Beyond the slides: 3DES and AES in a little more detail"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The 168-bit key of 3DES gives only about 112 bits of security: a \\emph{meet-in-the-middle} attack\\index{meet-in-the-middle attack|idxmain} tabulates the first encryption for all $2^{56}$ values of $K_1$ and matches it against the other two steps undone for all $2^{112}$ pairs $(K_2, K_3)$. The same attack is why double DES was never used: it would cost about $2^{57}$ operations instead of $2^{112}$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "With 64-bit blocks, two ciphertext blocks under the same key are expected to collide after about $2^{32}$ blocks (32~GB, birthday paradox), and in CBC a collision reveals the XOR of two plaintext blocks. This is the Sweet32 attack (2016)\\index{Sweet32|idxmain} on 3DES and Blowfish in TLS and VPNs. With 128-bit blocks the bound moves to $2^{64}$ blocks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "AES is not a Feistel network.\\index{AES!structure} Each round transforms the whole 128-bit block, seen as $4 \\times 4$ bytes: a byte-wise S-box, a shift of the rows, a mixing of the columns, and an XOR with the round key. Every step is invertible, and decryption runs the inverse steps."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Brute-force attacks and key length"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Exhaustive key search"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Try every possible key until the decryption makes sense.\\index{exhaustive key search|idxmain}\\index{brute force} With an $n$-bit key there are $2^n$ keys; on average the right one is found after $2^{n-1}$ attempts."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Generating the candidate keys is easy; the cost is running the decryption algorithm for each of them and checking the result, so the time grows exponentially with the key length\\index{key length} (\\cref{tab:bruteforce})."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Average time for exhaustive key search."
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\toprule Key size"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Number of keys"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "At $1$ decryption/µs"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "At $10^6$ decryptions/µs \\\\ \\midrule 32 bits"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$2^{32} \\approx 4.3 \\times 10^{9}$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "35.8 minutes"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "2.15 ms \\\\ 56 bits (DES)"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$2^{56} \\approx 7.2 \\times 10^{16}$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "1142 years"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "10 hours \\\\ 128 bits (AES-128)"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$2^{128} \\approx 3.4 \\times 10^{38}$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$5.4 \\times 10^{24}$ years"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$5.4 \\times 10^{18}$ years \\\\ 168 bits (3DES)"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$2^{168} \\approx 3.7 \\times 10^{50}$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$5.9 \\times 10^{36}$ years"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$5.9 \\times 10^{30}$ years \\\\ 26 letters (permutation)"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$26! \\approx 4 \\times 10^{26}$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$6.4 \\times 10^{12}$ years"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$6.4 \\times 10^{6}$ years \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Brute force today"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The slides quote a \\$250,000 cluster that tests about 350 billion guesses per second (a 25-GPU machine shown in 2012, working on Windows NTLM hashes). It guesses \\emph{password hashes}, a much easier problem than searching a key space: passwords are short and predictable. For AES-128, even at $10^{18}$ keys per second, the search takes about $3.4 \\times 10^{38} / 10^{18} \\approx 3.4 \\times 10^{20}$~s, i.e.\\ about $10^{13}$ years: roughly a thousand times the age of the universe."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Quantum computers."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The security of symmetric ciphers does not rest on a mathematical problem that a quantum algorithm can solve (unlike RSA, \\cref{sec:asymmetric}); the best known attack remains a search over the keys. Grover's algorithm\\index{Grover's algorithm} speeds up this search quadratically ($\\sqrt{2^n} = 2^{n/2}$ steps), which \\emph{halves the effective key length}: AES-128 offers about 64 bits of security against a quantum attacker,\\index{quantum computer} AES-256 about 128 bits. The countermeasure is simply to use longer keys: \\textbf{AES-256 is considered quantum-safe}. No quantum computer today comes anywhere close to running such an attack."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A common phrasing is \\enquote{for a quantum computer, breaking 128 bits is like breaking 64 bits for a classical one}, hence the advice to use AES-256 for long-lived secrets. This is right as an order of magnitude. In practice Grover's algorithm parallelises poorly, so AES-128 is still considered adequate for most uses today."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Modes of operation"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Mode of operation"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A technique that specifies how to apply a block cipher to messages longer than one block, adapting the algorithm to an application.\\index{mode of operation|idxmain} NIST\\index{NIST} defined five modes (ECB, CBC, CFB, OFB, CTR), usable with any symmetric block cipher (3DES, AES)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Notation: $P_1,\\dots,P_N$ are the plaintext blocks, $C_1,\\dots,C_N$ the ciphertext blocks, $E_K$/$D_K$ the block cipher's encryption and decryption with key $K$."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Electronic Codebook (ECB)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\[ C_i = E_K(P_i), \\qquad P_i = D_K(C_i).  \\] Each block is encrypted independently with the same key.\\acro{ECB}{Electronic Codebook} The name comes from the fact that, for a given key, there is a fixed ciphertext for every $b$-bit plaintext block, like a giant codebook."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    \\foreach \\i/\\x/\\tone/\\tp/\\tc in {1/0/orange/{P_1}/{C_1}, 2/3.2/plain/{P_2}/{C_2}, 3/6.4/orange/{P_3 = P_1}/{C_3 = C_1}} {\n"
+"        \\node[data=\\tone] (p\\i) at (\\x,0) {$\\tp$};\n"
+"        \\node[op] (e\\i) at (\\x,-1.1) {$E_K$};\n"
+"        \\node[data=\\tone] (c\\i) at (\\x,-2.2) {$\\tc$};\n"
+"        \\draw[flow] (p\\i) -- (e\\i);\n"
+"        \\draw[flow] (e\\i) -- (c\\i);\n"
+"    }\n"
+"    \\node[lbl] at (8.2,-1.1) {$\\cdots$};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "ECB encryption: every block is encrypted independently, so a repeated plaintext block (shaded) shows up as a repeated ciphertext block."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/02_network/12_firewalls_vpn.tex
+msgid "The problem."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "With a single key, \\textbf{identical plaintext blocks give identical ciphertext blocks},\\index{ECB!weakness} inside one message and across messages. The ciphertext leaks the structure of the plaintext. For example, if an attacker learns once that $C_1$ corresponds to \\texttt{hello}, every future occurrence of $C_1$ in any conversation encrypted with that key reveals \\texttt{hello}. The classic picture is the Linux penguin encrypted in ECB: the colours are scrambled, but every pixel of the same colour maps to the same ciphertext, so the outline of the penguin remains clearly visible (\\cref{ex:image-demo})."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Where ECB is acceptable."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "It is fast and simple (no IV, blocks independent and parallelisable, a lost block does not affect the others). It is suitable only for very short data that fits in one block and has no patterns, such as \\textbf{encrypting a single random key}. Never use it for general messages."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Cipher Block Chaining (CBC)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\[ C_0 = \\mathrm{IV}, \\qquad C_i = E_K(P_i \\xor C_{i-1}), \\qquad P_i = D_K(C_i) \\xor C_{i-1}.  \\] The input to the cipher is the XOR of the current plaintext block and the \\emph{previous ciphertext block}; the first block uses an initialisation vector.\\acro{CBC}{Cipher Block Chaining}"
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    \\node[data=muted] (iv) at (-1.8,-0.9) {IV};\n"
+"    \\foreach \\i/\\x in {1/0, 2/3.2, 3/6.4} {\n"
+"        \\node[data] (p\\i) at (\\x,0) {$P_{\\i}$};\n"
+"        \\node[xor] (x\\i) at (\\x,-0.9) {};\n"
+"        \\node[op] (e\\i) at (\\x,-1.9) {$E_K$};\n"
+"        \\node[data] (c\\i) at (\\x,-3.1) {$C_{\\i}$};\n"
+"        \\draw[flow] (p\\i) -- (x\\i);\n"
+"        \\draw[flow] (x\\i) -- (e\\i);\n"
+"        \\draw[flow] (e\\i) -- (c\\i);\n"
+"    }\n"
+"    \\draw[flow] (iv) -- (x1);\n"
+"    \\draw[flow] (c1.east) -- ++(0.7,0) |- (x2.west);\n"
+"    \\draw[flow] (c2.east) -- ++(0.7,0) |- (x3.west);\n"
+"    \\draw[flow] (c3.east) -- ++(0.7,0) |- ++(0.7,2.2) node[right, lbl] {$\\cdots$};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "CBC encryption: each ciphertext block is chained into the next."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Chaining makes every ciphertext block depend on all previous plaintext blocks, so equal plaintext blocks inside a message produce different ciphertext blocks. The IV makes every \\emph{message} different too: without it (or with a fixed IV) the same message would always encrypt to the same ciphertext."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Requirements on the IV"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The IV is \\textbf{not secret}: it is sent in clear in front of the ciphertext, because the receiver needs it to undo the XOR on the first block.\\index{IV!requirements} (It is sometimes said that \\enquote{you cannot encrypt it, because how could you decrypt it otherwise}. The point is rather that it does not need to be hidden: it is used for one message and then discarded.) It must be \\textbf{random, used only once, and unpredictable}. With a reused IV, two messages that start with the same blocks give the same first ciphertext blocks, the ECB problem again; a \\emph{predictable} IV enables the BEAST attack."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Properties: encryption is sequential (block $i$ needs $C_{i-1}$); decryption can be parallelised since all $C_{i-1}$ are known; padding is required."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The BEAST attack (2011)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "In TLS 1.0,\\index{TLS} IVs were not random: the IV of each record was the \\emph{last ciphertext block of the previous record}.\\acro{BEAST}{Browser Exploit Against SSL/TLS} TLS splits data into records (a 1000-byte message may travel as ten 100-byte records), which logically form one long CBC chain. The attacker who sniffs the traffic therefore \\emph{knows in advance} the IV that will be used for the next record. If the attacker can also inject chosen plaintext into the victim's stream (e.g.\\ through JavaScript in the victim's browser), CBC with a predictable IV allows checking guesses about earlier blocks."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "BEAST step by step"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Bob encrypts with DES-CBC (8-byte blocks). Block~1 is \\texttt{Dearest} followed by a space, block~2 is the secret \\texttt{Kimberly}. Dan sniffs $C_1 = \\texttt{ed d7 a5 09 67 d9 89 26}$ and $C_2 = \\texttt{f3 3c 02 a7 b8 fd 22 7d}$, so he knows that $C_2 = E_K(P_2 \\xor C_1)$."
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Dan suspects that $P_2 = \\texttt{Kimberly} = \\texttt{4b 69 6d 62 65 72 6c 79}$ (call his guess $G$). Simply injecting $G$ does not work: it would be XORed with a different chaining value and produce an unrelated block. But Dan knows the chaining value that will be used for his injected block (the last ciphertext block sent, say $R = \\texttt{fe dc ba 98 76 54 32 10}$). He injects \\[ P^{*} = G \\xor C_1 \\xor R = \\texttt{58 62 72 f3 74 ff d7 4f}.  \\] Bob's software computes $E_K(P^{*} \\xor R) = E_K(G \\xor C_1 \\xor R \\xor R) = E_K(G \\xor C_1)$, because XORing $R$ twice cancels it. If the guess is right, $G \\xor C_1 = P_2 \\xor C_1$ and the output is exactly $C_2 = \\texttt{f3 3c 02 a7\\dots}$; otherwise it is unrelated. Dan never learns the key, but he can \\emph{confirm} guesses about secret plaintext (\\cref{fig:beast}). (The numbers can be reproduced: the slides use the 8-byte DES key \\texttt{password} and the IV \\texttt{01 23 45 67 89 ab cd ef}.)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Beyond the slides. In the real attack the party that encrypts the injected blocks is the victim's browser, driven by the attacker's JavaScript, and the secret is a session cookie. Guessing a whole block at once would be hopeless ($2^{64}$ candidates for 8 unknown bytes), so the attacker pads the request until a block holds known bytes plus \\emph{one} unknown byte of the cookie: at most 256 guesses reveal it, then the boundary is moved by one byte and the next byte is attacked."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    % Bob's second block\n"
+"    \\node[heading] at (0,0.8) {block 2 of Bob's message};\n"
+"    \\node[data] (p2) at (0,0) {$P_2$ (secret)};\n"
+"    \\node[data] (c1) at (-1.9,-1) {$C_1$};\n"
+"    \\node[xor] (x1) at (0,-1) {};\n"
+"    \\node[op] (e1) at (0,-2.1) {$E_K$};\n"
+"    \\node[data] (c2) at (0,-3.2) {$C_2$};\n"
+"    \\draw[flow] (p2) -- (x1);\n"
+"    \\draw[flow] (c1) -- (x1);\n"
+"    \\draw[flow] (x1) -- node[note, right] {$P_2 \\xor C_1$} (e1);\n"
+"    \\draw[flow] (e1) -- (c2);\n"
+"    % the block Dan injects\n"
+"    \\node[heading] at (7.4,0.8) {the block Dan injects};\n"
+"    \\node[data=red] (ps) at (7.4,0) {$P^{*} = G \\xor C_1 \\xor R$};\n"
+"    \\node[data=muted] (r) at (5.2,-1) {$R$ (known)};\n"
+"    \\node[xor] (x2) at (7.4,-1) {};\n"
+"    \\node[op] (e2) at (7.4,-2.1) {$E_K$};\n"
+"    \\node[data] (o) at (7.4,-3.2) {$E_K(G \\xor C_1)$};\n"
+"    \\draw[flow bad] (ps) -- (x2);\n"
+"    \\draw[flow] (r) -- (x2);\n"
+"    \\draw[flow] (x2) -- node[note, right] {$G \\xor C_1$} (e2);\n"
+"    \\draw[flow] (e2) -- (o);\n"
+"    % the comparison\n"
+"    \\node[op=orange, minimum width=15mm] (eq) at (3.6,-3.2) {equal?};\n"
+"    \\draw[flow] (c2) -- (eq);\n"
+"    \\draw[flow] (o) -- (eq);\n"
+"    \\node[lbl, below=2pt of eq] {yes if and only if $G = P_2$};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The BEAST check. $R$ cancels out inside Dan's block, so the block cipher receives $G \\xor C_1$; its output equals the intercepted $C_2$ exactly when the guess $G$ is the secret block $P_2$. The key is never needed."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). There is no need to memorise the byte-level details; what matters is the principle: \\emph{a predictable IV lets the attacker make the server encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A recap of BEAST."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "It helps to go over BEAST\\index{BEAST} again, starting from ECB. There, the attacker who suspects that block $C_2$ hides \\texttt{Kim} simply asks the server to encrypt \\texttt{Kim}: ECB is deterministic, so an equal output confirms the guess. A random IV stops this, because the same plaintext now gives a different block. TLS~1.0 brought the problem back by making the next IV predictable. The XOR facts the attack rests on are $x \\xor x = 0$, $x \\xor 0 = x$, and commutativity. If the next IV is $C_2$ itself (the last block sent), the attacker injects $G \\xor C_1 \\xor C_2$, and the server computes $E_K(G \\xor C_1 \\xor C_2 \\xor C_2) = E_K(G \\xor C_1)$, which equals $C_2$ exactly when the guess is right. The exam will not ask you to replay the attack. Instead it may ask a question such as \\emph{\\enquote{What was the problem in TLS~1.0 that led to the BEAST attack?}} (answer: the IV was predictable), either open or as a multiple choice."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Cipher Feedback (CFB)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "CFB\\acro{CFB}{Cipher Feedback} turns the block cipher into a (self-synchronising) \\textbf{stream cipher}. A shift register initialised with the IV is encrypted; the leftmost $s$ bits of the output are XORed with the next $s$ bits of plaintext; the resulting ciphertext bits are shifted into the register for the next step: \\[ C_i = P_i \\xor \\mathrm{MSB}_s\\bigl(E_K(\\text{register}_i)\\bigr), \\qquad \\text{register}_{i+1} = \\text{shift-in}(\\text{register}_i, C_i).  \\] $s$ can be 1, 8, or the whole block (128 for AES). Only the encryption function of the cipher is used, both to encrypt and to decrypt. No padding is needed. Like CBC, it needs the previous ciphertext: encryption is sequential, and losing $C_1$ prevents decrypting $P_2$."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Output Feedback (OFB)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Similar to CFB, but the feedback is the previous \\emph{cipher output}, not the ciphertext (\\cref{fig:cfb-ofb}), and full blocks are used:\\acro{OFB}{Output Feedback} \\[ O_0 = \\text{nonce}, \\qquad O_i = E_K(O_{i-1}), \\qquad C_i = P_i \\xor O_i.  \\] The keystream $O_1, O_2, \\dots$ depends only on the key and the nonce, not on the data, so it can be \\textbf{precomputed}, and a missing ciphertext block does not prevent decrypting the others. Computing $O_n$ still requires $n$ encryptions in sequence."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    % (a) CFB\n"
+"    \\node[heading] at (1.6,0.85) {(a) CFB};\n"
+"    \\node[data=muted] (r1) at (0,0) {IV};\n"
+"    \\node[op=blue, minimum width=15mm] (sh) at (2.2,0) {shift-in};\n"
+"    \\node[data=muted, minimum width=17mm] (r2) at (4.4,0) {$\\text{register}_2$};\n"
+"    \\foreach \\i/\\x in {1/0, 2/4.4} {\n"
+"        \\node[op] (e\\i) at (\\x,-1) {$E_K$};\n"
+"        \\node[op=blue, minimum width=14mm] (m\\i) at (\\x,-2) {$\\mathrm{MSB}_s$};\n"
+"        \\node[xor] (x\\i) at (\\x,-3) {};\n"
+"        \\node[data] (p\\i) at (\\x-1.4,-3) {$P_{\\i}$};\n"
+"        \\node[data] (c\\i) at (\\x,-4) {$C_{\\i}$};\n"
+"        \\draw[flow] (r\\i) -- (e\\i);\n"
+"        \\draw[flow] (e\\i) -- (m\\i);\n"
+"        \\draw[flow] (m\\i) -- (x\\i);\n"
+"        \\draw[flow] (p\\i) -- (x\\i);\n"
+"        \\draw[flow] (x\\i) -- (c\\i);\n"
+"    }\n"
+"    \\draw[flow] (r1) -- (sh);\n"
+"    \\draw[flow] (sh) -- (r2);\n"
+"    \\draw[flow] (c1.east) -| (sh.south);\n"
+"    \\node[lbl] at (5.75,-2) {$\\cdots$};\n"
+"    % (b) OFB\n"
+"    \\begin{scope}[xshift=8.4cm]\n"
+"        \\node[heading] at (1.6,0.85) {(b) OFB};\n"
+"        \\node[data=muted] (n) at (0,0) {nonce};\n"
+"        \\foreach \\i/\\x in {1/0, 2/4.4} {\n"
+"            \\node[op] (f\\i) at (\\x,-1) {$E_K$};\n"
+"            \\node[data] (o\\i) at (\\x,-2) {$O_{\\i}$};\n"
+"            \\node[xor] (y\\i) at (\\x,-3) {};\n"
+"            \\node[data] (q\\i) at (\\x-1.4,-3) {$P_{\\i}$};\n"
+"            \\node[data] (d\\i) at (\\x,-4) {$C_{\\i}$};\n"
+"            \\draw[flow] (f\\i) -- (o\\i);\n"
+"            \\draw[flow] (o\\i) -- (y\\i);\n"
+"            \\draw[flow] (q\\i) -- (y\\i);\n"
+"            \\draw[flow] (y\\i) -- (d\\i);\n"
+"        }\n"
+"        \\draw[flow] (n) -- (f1);\n"
+"        \\draw[flow] (o1.east) -- ++(0.9,0) |- (f2.west);\n"
+"        \\node[lbl] at (5.5,-2) {$\\cdots$};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Encryption in CFB and OFB. In CFB the register starts as the IV, and each ciphertext segment $C_i$ is shifted into it before the next encryption. In OFB the feedback is the cipher output $O_i$ itself, so the keystream never depends on the data."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Counter (CTR)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\[ C_i = P_i \\xor E_K(\\mathit{ctr}_i), \\qquad \\mathit{ctr}_i = \\mathit{ctr}_1 + (i-1).  \\] The block cipher encrypts a counter that starts from a nonce and is incremented for each block; the output is XORed with the plaintext.\\acro{CTR}{Counter}"
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    \\foreach \\i/\\x/\\ctr in {1/0/{\\mathit{ctr}_1}, 2/3.6/{\\mathit{ctr}_1+1}, 3/7.2/{\\mathit{ctr}_1+2}} {\n"
+"        \\node[data=muted] (n\\i) at (\\x,0) {$\\ctr$};\n"
+"        \\node[op] (e\\i) at (\\x,-1.1) {$E_K$};\n"
+"        \\node[xor] (x\\i) at (\\x,-2.2) {};\n"
+"        \\node[data] (p\\i) at (\\x-1.4,-2.2) {$P_{\\i}$};\n"
+"        \\node[data] (c\\i) at (\\x,-3.3) {$C_{\\i}$};\n"
+"        \\draw[flow] (n\\i) -- (e\\i);\n"
+"        \\draw[flow] (e\\i) -- (x\\i);\n"
+"        \\draw[flow] (p\\i) -- (x\\i);\n"
+"        \\draw[flow] (x\\i) -- (c\\i);\n"
+"    }\n"
+"    \\node[note, right=1pt] at (0,-1.68) {keystream};\n"
+"    \\node[lbl] at (9.0,-1.1) {$\\cdots$};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "CTR encryption: the encrypted counters form a keystream that is XORed with the plaintext. No block depends on another, and the plaintext never enters the block cipher."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Advantages listed on the slides:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{hardware and software efficiency}: blocks are independent, so encryption and decryption can be fully parallelised;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{preprocessing}: the encrypted counters can be computed before the data arrives;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{random access}: block $n$ can be decrypted directly, just by computing $\\mathit{ctr}_1 + n - 1$, without touching the previous blocks (in OFB one must run the chain $n$ times);"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{provable security} (as secure as the other modes) and \\textbf{simplicity} (only $E_K$ is needed, no padding)."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Common questions on CTR and OFB"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\emph{How does the receiver get the keystream?} Both parties know the key and the nonce, and the encryption function is public, so the receiver recomputes exactly the same chain of encrypted values and XORs it with the ciphertext."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\emph{Do all counters have to be sent?} No: only the initial value (the nonce) is sent; the others are obtained by incrementing it."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\emph{Must the counter be random?} A common answer is \\enquote{every IV and every counter should be random}. More precisely: in CTR (and OFB) the requirement is that a nonce/counter value is \\textbf{never reused}\\index{nonce!reuse} with the same key. If two messages use overlapping counter values, they are XORed with the same keystream, which is again the two-time pad.\\index{two-time pad} A random starting value is a common way to obtain uniqueness. In CBC (and CFB) the IV must also be \\emph{unpredictable}, as the BEAST attack shows."
+msgstr ""
+
+#. type: subsubsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Comparison and error propagation"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "What happens if one ciphertext bit is flipped, by noise or by an attacker?\\index{error propagation|idxmain} The rule is the same in every mode: a changed bit that goes \\emph{through the block cipher} garbles the whole output block (about half of its bits change, unpredictably), while a changed bit that is only \\emph{XORed} flips exactly the same bit of the plaintext."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{ECB}: only the corresponding plaintext block is garbled."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{CBC}: the corresponding plaintext block is garbled, and the \\emph{same bit} flips in the next plaintext block, because $C_i$ is XORed into $P_{i+1}$ (\\cref{fig:cbc-flip}). Block $i+2$ is correct again: the error is self-limiting."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{CFB}: the same bit flips in the corresponding block, and the next block is garbled (the corrupted ciphertext sits in the shift register). Then it recovers."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{OFB, CTR}: only the same plaintext bit flips: \\textbf{no propagation}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "No propagation suits noisy channels (e.g.\\ satellite links), but it also lets an attacker flip \\emph{chosen} plaintext bits\\index{bit-flipping attack} without being noticed: a confidentiality-only mode gives no integrity."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    \\node[data=muted] (iv) at (-1.8,-2.2) {IV};\n"
+"    \\foreach \\i/\\x/\\tone/\\fl in {1/0/plain/flow, 2/3.2/red/flow bad, 3/6.4/plain/flow} {\n"
+"        \\node[data=\\tone] (c\\i) at (\\x,0) {$C_{\\i}$};\n"
+"        \\node[op] (d\\i) at (\\x,-1.1) {$D_K$};\n"
+"        \\node[xor] (x\\i) at (\\x,-2.2) {};\n"
+"        \\draw[\\fl] (c\\i) -- (d\\i);\n"
+"        \\draw[\\fl] (d\\i) -- (x\\i);\n"
+"    }\n"
+"    \\node[data] (p1) at (0,-3.3) {$P_1$};\n"
+"    \\node[data=red] (p2) at (3.2,-3.3) {$P_2$};\n"
+"    \\node[data=red] (p3) at (6.4,-3.3) {$P_3$};\n"
+"    \\draw[flow] (x1) -- (p1);\n"
+"    \\draw[flow bad] (x2) -- (p2);\n"
+"    \\draw[flow bad] (x3) -- (p3);\n"
+"    \\draw[flow] (iv) -- (x1);\n"
+"    \\draw[flow] (c1.east) -- ++(0.7,0) |- (x2.west);\n"
+"    \\draw[flow bad] (c2.east) -- ++(0.7,0) |- (x3.west);\n"
+"    \\draw[flow] (c3.east) -- ++(0.7,0) |- ++(0.7,-2.2) node[right, lbl] {$\\cdots$};\n"
+"    \\node[lbl, above=1pt of c2] {one bit flipped};\n"
+"    \\node[lbl, below=1pt of p1] {intact};\n"
+"    \\node[lbl, below=1pt of p2] {garbled};\n"
+"    \\node[lbl, below=1pt of p3] {same bit flipped};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "CBC decryption with one bit of $C_2$ flipped. The altered block passes through $D_K$ and garbles $P_2$; it is also XORed into the next block, where it flips exactly the same bit of $P_3$. From $P_4$ on, everything is intact."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The question is often posed at block level (\\enquote{if $C_1$ is corrupted, can I still decrypt $C_2$?}), with a corrupted block treated as undecryptable in every mode. For CBC, CFB, OFB, and CTR, a single flipped bit in the \\emph{XOR part} affects only that bit of the plaintext, as listed above; a whole block is garbled only where the corrupted bits pass through the block cipher. A \\emph{lost} block (rather than a flipped bit) prevents decrypting the next block in CBC and CFB, which then recover on their own. ECB, OFB, and CTR lose only the missing block, provided the receiver knows where the gap is: if it does not, the OFB or CTR keystream is applied one block out of step and everything after the gap is garbled."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The five NIST modes of operation."
+msgstr ""
+
+#. type: table
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/14_kerberos.tex
+#: chapters/01_fundamentals/15_blockchain.tex
+msgid "\\small"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\toprule Mode"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Par.\\ enc"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Par.\\ dec"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Effect of 1 flipped bit in $C_i$"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "IV / nonce"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Padding"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Typical use \\\\ \\midrule ECB"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "yes"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$P_i$ garbled"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/14_kerberos.tex
+msgid "none"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A single value (e.g.\\ a key) \\\\ CBC"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$P_i$ garbled, same bit flips in $P_{i+1}$"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "random, unpredictable"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "General-purpose block transmission (legacy TLS) \\\\ CFB"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "same bit flips in $P_i$, $P_{i+1}$ garbled"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "General-purpose stream transmission \\\\ OFB"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "no\\textsuperscript{*}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "same bit flips in $P_i$ only"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "unique nonce"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Stream over noisy channels (satellite) \\\\ CTR"
+msgstr ""
+
+#. type: tabularx
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "High speed, random access; basis of GCM \\\\ \\bottomrule"
+msgstr ""
+
+#. type: table
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "{\\footnotesize \\textsuperscript{*} The OFB keystream is sequential, but it does not depend on the data and can be precomputed.}"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Encrypting an image: the course demo"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The course material includes a Python demo that encrypts the same image with AES in different modes, using standard libraries:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "with \\textbf{ECB}\\index{ECB!weakness} the output is scrambled, but the borders and shapes of the image are still recognisable (\\cref{fig:ecb-image}), because every block of identical pixels encrypts to the same ciphertext (the palette changes but stays consistent: if blue always becomes orange, the drawing survives);"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "with \\textbf{CBC} and \\textbf{CTR} the output is pure noise: the same plaintext block encrypts differently depending on its position."
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The attacker does not need the details of the image: the fact that equal inputs give equal outputs is enough to leak information."
+msgstr ""
+
+#.  ------------------------------------------------------------------
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Authenticated encryption"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The modes above protect \\textbf{confidentiality only}: an attacker can modify the ciphertext (e.g.\\ flip bits in CTR or OFB, which flips exactly the same plaintext bits) without the receiver noticing."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Authenticated encryption (AE / AEAD)"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A scheme that encrypts and authenticates in one operation, providing confidentiality, integrity, and authenticity of the message.\\acro{AE}{Authenticated Encryption} Decryption either returns the plaintext or \\emph{rejects} a ciphertext that has been tampered with. AEAD (\\emph{with associated data})\\acro{AEAD}{Authenticated Encryption with Associated Data} also authenticates data that is sent in clear, such as packet headers."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The standard choices today are \\term{AES-GCM}\\acro{GCM}{Galois/Counter Mode} (CTR-mode encryption plus a polynomial MAC called GHASH)\\index{GHASH} and \\term{ChaCha20-Poly1305} (the ChaCha20 stream cipher plus the Poly1305 MAC). The generic idea is to combine a cipher with a MAC (\\cref{sec:base-mechanisms}); the safe way to combine them is \\emph{encrypt-then-MAC}\\index{encrypt-then-MAC|idxmain} (\\cref{fig:aead}): encrypt, then compute the MAC over the ciphertext, and check the MAC before decrypting."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/05_symmetric.tex
+#, no-wrap
+msgid ""
+"    % sender\n"
+"    \\node[data=orange] (ke) at (1.9,1.05) {$K_e$};\n"
+"    \\node[data] (p) at (0,0) {$P$};\n"
+"    \\node[op] (enc) at (1.9,0) {encrypt};\n"
+"    \\node[data] (c) at (4.0,0) {$C$};\n"
+"    \\node[data=orange] (km) at (2.3,-1.2) {$K_m$};\n"
+"    \\node[op] (mac) at (4.0,-1.2) {MAC};\n"
+"    \\node[data=violet] (t) at (4.0,-2.4) {$T$};\n"
+"    % channel\n"
+"    \\node[block=red] (att) at (6.5,-1.2) {attacker};\n"
+"    % receiver\n"
+"    \\node[data] (c2) at (9.0,0) {$C$};\n"
+"    \\node[op] (mac2) at (9.0,-1.2) {MAC};\n"
+"    \\node[data=orange] (km2) at (10.7,-1.2) {$K_m$};\n"
+"    \\node[op] (cmp) at (9.0,-2.4) {equal?};\n"
+"    \\node[data=red] (rej) at (9.0,-3.6) {reject};\n"
+"    \\node[data=orange] (ke2) at (12.0,1.05) {$K_e$};\n"
+"    \\node[op] (dec) at (12.0,0) {decrypt};\n"
+"    \\node[data] (p2) at (14.0,0) {$P$};\n"
+"    \\node[heading] at (2.0,1.9) {sender};\n"
+"    \\node[heading] at (11.5,1.9) {receiver};\n"
+"    \\draw[flow] (p) -- (enc);\n"
+"    \\draw[flow] (ke) -- (enc);\n"
+"    \\draw[flow] (enc) -- (c);\n"
+"    \\draw[flow] (c) -- (mac);\n"
+"    \\draw[flow] (km) -- (mac);\n"
+"    \\draw[flow] (mac) -- (t);\n"
+"    \\draw[flow] (c) -- (c2);\n"
+"    \\draw[flow] (t) -- (cmp);\n"
+"    \\draw[flow bad] (att) -- (6.5,-0.05);\n"
+"    \\draw[flow bad] (att) -- (6.5,-2.35);\n"
+"    \\draw[flow] (c2) -- (mac2);\n"
+"    \\draw[flow] (km2) -- (mac2);\n"
+"    \\draw[flow] (mac2) -- node[note, right] {$T'$} (cmp);\n"
+"    \\draw[flow] (cmp) -- node[lbl, right] {no} (rej);\n"
+"    \\draw[flow] (cmp) -| node[lbl, above, pos=0.25] {yes} (dec);\n"
+"    \\draw[flow] (c2) -- (dec);\n"
+"    \\draw[flow] (ke2) -- (dec);\n"
+"    \\draw[flow] (dec) -- (p2);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Encrypt-then-MAC. The tag $T$ is a MAC of the ciphertext; the receiver recomputes it and decrypts only if the two tags are equal, so whatever the attacker changes in $C$ or $T$ is rejected before anything is decrypted. AES-GCM and ChaCha20-Poly1305 work this way with a single key, and their tag also covers the nonce and the associated data."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "It is tempting to say that these modes \\enquote{use the HMAC seen before}. Encrypt-then-HMAC is indeed a valid generic construction, but GCM and ChaCha20-Poly1305 use dedicated, faster MACs (GHASH and Poly1305), not HMAC."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Beyond the slides: the padding oracle"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Checking the MAC \\emph{before} decrypting matters, because without it CBC can be turned into a decryption service.\\index{padding oracle|idxmain} Suppose a server reacts differently (an error message, or only a different response time) depending on whether a ciphertext it receives decrypts to valid PKCS\\#7 padding. Since $P_i = D_K(C_i) \\xor C_{i-1}$, the attacker sends $C_i$ preceded by a block of his own and tries the 256 values of its last byte: the one that the server accepts (normally the one that turns the last plaintext byte into \\texttt{01}) reveals the last byte of $D_K(C_i)$, hence of $P_i$. Byte after byte, the whole message is decrypted without the key (Vaudenay, 2002; POODLE\\index{POODLE} against SSL~3.0, 2014). With encrypt-then-MAC a modified ciphertext is rejected before its padding is ever examined."
+msgstr ""
+
+#. type: warning[#1]
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Never reuse a nonce"
+msgstr ""
+
+#. type: warning
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "With the same key, a nonce must never be used twice.\\index{nonce!reuse|idxmain} In AES-GCM,\\index{AES-GCM} nonce reuse means keystream reuse (it is CTR underneath), which leaks the XOR of the plaintexts; it also reveals the authentication key, so the attacker can forge messages. Beyond the slides: GCM takes a 96-bit nonce. A message counter never repeats; with \\emph{random} nonces NIST allows at most $2^{32}$ messages per key, to keep the probability of a collision negligible. One message can be at most about 64~GiB long, because the block counter inside the nonce block has 32 bits."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Symmetric cryptography today"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{AES}:\\index{AES} hardware-accelerated almost everywhere (dedicated CPU instructions). AES-128 is adequate; AES-256 for long-lived secrets and as a margin against quantum attacks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{ChaCha20-Poly1305}: fast in software, used where AES hardware is missing (e.g.\\ some mobile devices)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Legacy, to avoid}: DES, 3DES, RC4, Blowfish, IDEA, and the ECB mode."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "\\textbf{Quantum computers} only halve the key strength of symmetric ciphers: AES-256 stays secure. The quantum threat is mainly to public-key cryptography (\\cref{sec:asymmetric})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Caesar (25 keys) falls to brute force; monoalphabetic substitution ($26!$ keys) falls to frequency analysis; polyalphabetic ciphers (Vigenère, Enigma) are harder but leak through key periodicity and known plaintext."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The one-time pad ($c = m \\xor k$, truly random key as long as the message, used once) has perfect secrecy: every plaintext is equally likely given the ciphertext. Key reuse leaks $m_1 \\xor m_2$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Real ciphers have only computational secrecy: a short key, safe because $2^{128}$ keys cannot be searched."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Stream ciphers XOR a pseudo-random keystream (long period, good randomness, long key); block ciphers transform fixed blocks (DES 64/56 bits, AES 128-bit blocks with 128/192/256-bit keys)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "DES: initial permutation, 16 Feistel rounds with 48-bit round keys, inverse permutation. Insecure since 1999 (56-bit key); replaced by AES."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Grover halves effective key length: use AES-256 for quantum resistance."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Modes: ECB leaks patterns; CBC chains blocks with a random, unpredictable IV (predictable IV $\\Rightarrow$ BEAST); CFB, OFB, CTR turn a block cipher into a stream cipher; CTR is parallel with random access; nonces must never repeat."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Classical modes give confidentiality only: a flipped ciphertext bit garbles a block where it goes through the cipher and flips the same plaintext bit where it is only XORed. Use authenticated encryption (AES-GCM, ChaCha20-Poly1305), which checks a MAC of the ciphertext before decrypting."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) Encrypt \\texttt{attack} with the Caesar cipher and $k=3$. (b) The ciphertext \\texttt{KHOOR} was produced with an unknown Caesar shift: find the plaintext and the key. (c) How many keys must be tried in the worst case?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) $\\texttt{a}\\to\\texttt{D}$, $\\texttt{t}\\to\\texttt{W}$, $\\texttt{c}\\to\\texttt{F}$, $\\texttt{k}\\to\\texttt{N}$: \\texttt{DWWDFN}. (b) Trying shifts back, $k=3$ gives \\texttt{hello}, the only meaningful candidate. (c) 25 (the shifts 1 to 25)."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Encrypt \\texttt{hello} with the Vigenère cipher and key \\texttt{key} (with $\\texttt{a}=0$). Why is this cipher harder to break by frequency analysis than a monoalphabetic substitution, and what is its weakness?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Key stream \\texttt{keyke}: $\\texttt{h}+\\texttt{k} = 7+10 = 17 = \\texttt{R}$; $\\texttt{e}+\\texttt{e} = 4+4 = 8 = \\texttt{I}$; $\\texttt{l}+\\texttt{y} = 11+24 = 35 \\equiv 9 = \\texttt{J}$; $\\texttt{l}+\\texttt{k} = 11+10 = 21 = \\texttt{V}$; $\\texttt{o}+\\texttt{e} = 14+4 = 18 = \\texttt{S}$. Ciphertext: \\texttt{RIJVS}. The two \\texttt{l}'s become different letters (\\texttt{J}, \\texttt{V}), so the letter frequencies are flattened. The weakness is that the key repeats with period 3: once the period is guessed, the letters at positions $1,4,7,\\dots$ form a Caesar cipher, and so on, each broken by frequency analysis."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "A careless system encrypts two 8-bit messages with the same one-time pad key. An attacker intercepts $c_1 = \\texttt{11011010}$ and $c_2 = \\texttt{10001101}$, and knows that $m_1 = \\texttt{10110110}$. Recover $m_2$ and the key. Which property of the one-time pad was violated?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "$c_1 \\xor c_2 = \\texttt{01010111} = m_1 \\xor m_2$, so $m_2 = \\texttt{01010111} \\xor \\texttt{10110110} = \\texttt{11100001}$. The key is $k = c_1 \\xor m_1 = \\texttt{11011010} \\xor \\texttt{10110110} = \\texttt{01101100}$ (check: $c_2 \\xor k = \\texttt{11100001} = m_2$). The key must be used only \\emph{once}: reusing it cancels the key in $c_1 \\xor c_2$."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Explain what \\emph{perfect secrecy} means, and why it is not achieved by AES-128 used to encrypt a 1~MB file."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Perfect secrecy means that observing the ciphertext does not change the probability of any plaintext: $\\Pr[M=m \\mid C=c] = \\Pr[M=m]$, even for an attacker with unlimited computing power. It requires at least as many keys as messages. AES-128 has $2^{128}$ keys, far fewer than the $2^{8\\,000\\,000}$ possible 1~MB files: for a given ciphertext only $2^{128}$ plaintexts are possible, and typically only one of them is meaningful, so an unbounded attacker could find it by brute force. AES only offers computational secrecy: the search is infeasible in practice."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "For each scenario choose a mode of operation and justify: (a) encrypting a single random 128-bit AES key; (b) a noisy satellite link where bit errors are frequent; (c) a large encrypted archive, written once, where any block must be readable directly, using many CPU cores; (d) why should ECB never be used for a bitmap image?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) ECB: the data is one block with no patterns, so ECB leaks nothing and needs no IV. (b) OFB or CTR: a flipped bit only flips the same plaintext bit, with no propagation (integrity must then be provided separately). (c) CTR: blocks are independent, so encryption and decryption are parallel and block $n$ can be decrypted directly from $\\mathit{ctr}_1 + n - 1$. (\\enquote{Written once} matters: rewriting a block in place under the same counter would reuse its keystream, which is why disk encryption uses a dedicated mode, XTS.) (d) In ECB identical blocks (e.g.\\ areas of the same colour) give identical ciphertext blocks, so the shapes of the image remain visible (the ECB penguin)."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "In CBC mode, one bit of ciphertext block $C_2$ is flipped in transit. Which plaintext blocks are affected after decryption, and how? Answer the same question for CTR mode."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "CBC: $P_2 = D_K(C_2) \\xor C_1$ is completely garbled, since the corrupted $C_2$ goes through the block cipher; $P_3 = D_K(C_3) \\xor C_2$ has exactly the same bit flipped; $P_4$ and the following blocks are correct. CTR: $P_2 = C_2 \\xor E_K(\\mathit{ctr}_2)$ has only that bit flipped; all other blocks are unaffected. In both cases the receiver does not notice anything without a MAC or authenticated encryption."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) On average, how long does an exhaustive search of a DES key take at $10^9$ keys per second? And an AES-128 key? (b) What changes if the attacker has a large quantum computer, and how do we respond?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) On average $2^{55} \\approx 3.6 \\times 10^{16}$ attempts for DES: $3.6 \\times 10^{7}$~s, about 417 days (dedicated or massively parallel hardware does it in hours). AES-128: $2^{127} \\approx 1.7 \\times 10^{38}$ attempts, about $1.7 \\times 10^{29}$~s $\\approx 5 \\times 10^{21}$ years. (b) Grover's algorithm reduces the search to about $2^{n/2}$ steps, so AES-128 drops to about 64-bit security. The response is to double the key length: AES-256 keeps about 128-bit security."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "Why was WEP's use of a 24-bit IV a security problem, and what is the general lesson about IVs and nonces?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "The seed is $\\mathrm{IV} \\concat K$ with a fixed $K$ (\\cref{fig:wep}), so the keystream depends only on the IV. With 24 bits the IV repeats after $2^{24} \\approx 16.7$ million packets (or immediately, on cards that reset it to 0), and every repetition reuses the same keystream: the XOR of two ciphertexts equals the XOR of the two plaintexts. Lesson: an IV or nonce can be public, but it must never repeat under the same key, and in CBC it must also be unpredictable (BEAST exploited a predictable IV in TLS 1.0)."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) What was the problem in TLS~1.0 that led to the BEAST attack, and how was it fixed? (b) Why must a CBC IV be unpredictable, while for CTR a nonce that is merely never reused is enough? (c) What does authenticated encryption add to CBC or CTR?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/05_symmetric.tex
+msgid "(a) The IV of each record was the last ciphertext block of the previous record, so it was known in advance. An attacker able to inject plaintext could submit $G \\xor C_{i-1} \\xor \\mathrm{IV}_{\\text{next}}$, obtain $E_K(G \\xor C_{i-1})$ and compare it with the intercepted $C_i$, confirming or discarding a guess $G$ for $P_i$. TLS~1.1 sends a fresh random IV with every record. (b) In CBC the IV is XORed with the plaintext \\emph{before} the block cipher, so whoever knows it in advance and chooses the plaintext can cancel it and control the cipher's input. In CTR the counter itself is the cipher's input and the plaintext never enters the cipher: knowing the counter does not help to predict $E_K(\\mathit{ctr})$, and the only danger is using the same counter, hence the same keystream, twice. (c) Integrity and authenticity: a tag computed over the ciphertext is verified before decryption, so neither the bit flipping of the CBC and CTR exercise above nor a padding oracle works any more: a modified message is rejected."
+msgstr ""

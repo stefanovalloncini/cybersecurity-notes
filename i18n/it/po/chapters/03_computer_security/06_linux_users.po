@@ -1,0 +1,784 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex chapters/02_network/11_routing.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "4"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex chapters/02_network/07_forwarding.tex
+#: chapters/02_network/11_routing.tex
+#: chapters/03_computer_security/04_shell_scripting.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "2"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/04_lan.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/04_shell_scripting.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "1"
+msgstr ""
+
+#.  Source: D'Angelo, "potpourri lesson" slides, "User management in Linux" part, slides 22-31;
+#.          lecture of 19 Dec 2026, morning, in person with remote students: users, groups and the
+#.          sudo group, slides 22-23, with the threat-model discussion on encrypted homes and full
+#.          disk encryption (1:19-1:45; break 1:45-2:06); deleting users and data, slides 24-25
+#.          (2:07-2:16); /etc/passwd, shadow, group and sudoers on a Kali VM, slides 26-27
+#.          (2:17-2:40); permission bits, chmod and chown, slides 28-29 (2:40-2:56); setuid and setgid,
+#.          slide 30, ending with the setuid ping (2:56-3:18). Slide 31 (sudo) was discussed at
+#.          1:22-1:24 and 2:34-2:37. Capabilities, slide 32: afternoon of the same day, whose recording
+#.          (from 14:23) starts in the middle of the topic, with CAP_NET_ADMIN and CAP_NET_RAW
+#.          (0:00-0:01), ping and getcap (0:01-0:07), the copy of ping (0:07-0:13), complexity and
+#.          integrity checkers (0:13-0:22); the beginning of the topic was not recorded. The demo of a
+#.          setuid copy of a shell left behind by an intruder (3:06-3:11), and the remark that a hidden
+#.          capability can serve the same purpose (0:15), are summarised only. The commands are mine,
+#.          written from the demos; the exercises and their solutions are mine.
+#. type: section{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Users and Permissions in Linux"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "This part may look a bit boring, but it is connected to the previous one: it shows how Linux implements discretionary access control, and how to survive in the modern world with an operating system that still supports only DAC, or a little more."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Users and groups"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Linux is a multi-user operating system, like almost every operating system today. Users can be added with a graphical interface, but the terminal is the better tool. The commands of slides 23--24 are those of Debian-based distributions, Kali included:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Beyond the slides: \\texttt{adduser} and\\idxcmd{adduser} \\texttt{deluser} are\\idxcmd{deluser} Debian's interactive front ends to the standard low-level tools \\texttt{useradd},\\idxcmd{useradd} \\texttt{usermod} and\\idxcmd{usermod} \\texttt{userdel},\\idxcmd{userdel} which exist on every distribution. In \\texttt{usermod -aG}, the \\texttt{-a} (append) matters: \\texttt{-G} alone \\emph{replaces} the list of supplementary groups, so forgetting \\texttt{-a} silently removes the user from every other group, \\texttt{sudo} included. On Fedora and Red Hat the administrators' group is called \\texttt{wheel}."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Groups."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Every new user also gets a new group, containing only that user.\\index{group|idxmain} Other groups give their members a specific ability. An example is Wireshark: reading raw traffic from a network interface normally requires root privileges, but on Debian-based systems the members of the group \\texttt{wireshark} can capture traffic, in promiscuous mode too (\\cref{sec:net-lan}). On a Kali VM, the user \\texttt{kali} is in many such groups (\\texttt{dialout}, \\texttt{audio}, \\texttt{video}, \\texttt{scanner}, \\texttt{wireshark}, \\dots)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The sudo group (slides 23 and 31)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{sudo}\\idxcmd{sudo} (\\enquote{substitute user do}, or \\enquote{super user do}) lets a user run a program as another user, most often root: \\mintinline{bash}{sudo cat /etc/shadow} lets an authorised ordinary user read the shadow file. The members of the group \\texttt{sudo} may use it. It exists to push users to do as much as possible as normal users. A program running as root that gets compromised compromises the whole operating system, even the kernel; but some tasks, like installing updates, need root, and forcing users to become root every time they check for updates would be worse. \\texttt{sudo} is a controlled shortcut, and its configuration can specify which programs each user may run, and when a password is needed (\\cref{subsec:access-files})."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Encrypted homes and the threat model"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Slide 23 also shows \\texttt{adduser -{}-encrypt-home}, which creates a user with an encrypted home directory, \\enquote{only if supported}: the traditional Linux implementation (eCryptfs) is no longer considered secure enough, and the alternatives are described in \\cref{sec:secure-files}. It raises the question of what encryption actually protects."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "By default a Linux installation is not encrypted, which hurts all three properties of the CIA triad. Whoever can read the disk, for example by taking it out of the computer, gets the browser's authentication cookies, an unencrypted cryptocurrency wallet, everything. Whoever can \\emph{write} it can do worse: they do not need to know a password if they can replace the password hash stored in \\texttt{/etc/shadow}, and then they are that user, or the administrator. A computer in a public space, with no camera watching (which would be only cosmetic security anyway), offers nearly zero physical protection: open the case, take the disk, change the files."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Home-only encryption is not full disk encryption."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "With only the home directory encrypted, a stolen laptop does not give away the user's data:\\index{encrypted home directory} the key that decrypts it is derived from the user's password, which is why that password matters so much. But the operating system is not protected. Someone with brief physical access, for example a security service at a border, can modify the system and wait for the owner to come back. \\textbf{Secure Boot} protects the chain of programs that ends with the kernel, but not what runs after it: the first program to see the password is the login program (on a terminal, over SSH, or in the graphical interface), and a modified one could send the password to the attacker. Preventing this needs \\term{full disk encryption} and a protected firmware: a firmware password, which in turn must not be resettable by opening the case. The password hashes in \\texttt{/etc/shadow}, on the other hand, are safe as long as the password is strong and the hash function holds, which is a matter of trust in the cryptographic community, and in the hope that AI and quantum computing do not change the picture (\\cref{sec:user-auth})."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "It depends on the threat model."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Whether a system should be encrypted depends on who the enemy is and how they would attack: on the job, on the secrets, on the use of the machine.\\index{threat model} A server that must reboot unattended cannot wait for someone to type a passphrase, so the key must be stored in the machine itself (for example in its TPM), and then a stolen server boots too: a trade-off between business continuity and security. Smartphones show a mix of physical and logical protection: the data is encrypted and decrypted only when the PIN is entered for the first time after a reboot, which is why biometric unlock is not accepted until then. Some threat models are unusual: a manufacturer of industrial machines that wants to guarantee the integrity of machines now owned and controlled by its customers, and isolated from the Internet. Traffic lights, and every computer in a public space, have similar ones: integrity is needed with almost no physical security. The trend of recent years is to hide secrets in parts of the hardware that are hard to reach, such as secure enclaves and trusted execution environments in the CPU.\\index{secure enclave}\\index{trusted execution environment} It is another kind of isolation: since software cannot be trusted, we rely on hardware again."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Deleting users, and data"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{deluser} leaves the home directory on disk; \\texttt{-{}-remove-home} removes it too. Is the user then securely removed? \\enquote{NO!} (slide 25).\\index{secure deletion|idxmain} A traditional file system deletes a file by removing the reference to it: the inode and the data blocks are marked as free, but the data stays in the blocks until the operating system reuses them for another file (\\cref{fig:file-deletion}), and there is no guarantee on when that happens. Physical access, or sometimes just access to the storage, is enough to read it back. Virtual machines are a typical case: the virtual disk is a file on another file system, and the unreferenced data is still inside it. The physical layer adds its own translation: an SSD avoids rewriting the same cells, since their write cycles are limited."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/06_linux_users.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    en/.style={data=#1, font=\\footnotesize, minimum width=26mm, minimum height=6.5mm},\n"
+"    en/.default=plain,\n"
+"    in/.style={block=#1, font=\\footnotesize, minimum width=22mm, minimum height=6.5mm},\n"
+"    in/.default=blue,\n"
+"    bk/.style={field=#1, font=\\footnotesize, minimum width=12mm, minimum height=6.5mm, anchor=west},\n"
+"    bk/.default=plain,\n"
+"    ttl/.style={lbl, anchor=west}]\n"
+"    \\foreach \\y/\\t in {0/(a)\\enspace a file, -1.65/(b)\\enspace after the deletion}\n"
+"        \\node[ttl] at (-1.45,\\y+0.65) {\\t};\n"
+"    % (a)\n"
+"    \\node[en] (e1) at (0,0) {directory entry};\n"
+"    \\node[in] (i1) at (3.7,0) {inode};\n"
+"    \\node[bk] (b1) at (6.4,0) {data};\n"
+"    \\node[bk] (b2) at (b1.east) {data};\n"
+"    \\node[bk] (b3) at (b2.east) {data};\n"
+"    \\draw[flow] (e1) -- (i1);\n"
+"    \\draw[flow] (i1) -- (b1);\n"
+"    \\node[lbl, right=2pt of b3] {blocks in use};\n"
+"    % (b)\n"
+"    \\node[en=muted, dashed] (e2) at (0,-1.65) {entry removed};\n"
+"    \\node[in=muted] (i2) at (3.7,-1.65) {inode, free};\n"
+"    \\node[bk=orange] (c1) at (6.4,-1.65) {data};\n"
+"    \\node[bk=orange] (c2) at (c1.east) {data};\n"
+"    \\node[bk=orange] (c3) at (c2.east) {data};\n"
+"    \\node[lbl, right=2pt of c3] {blocks marked free};\n"
+"    \\node[note, anchor=north] at (c2.south) {still readable until reused};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Deleting a file in a traditional file system. Only the reference is removed and the inode and the blocks are marked as free: the content stays on the disk until the operating system happens to reuse the blocks."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Once a file has been deleted in the standard way, the only way to make it likely that its content is overwritten is to fill \\emph{all} the free space of the file system with new data (slide 55, \\texttt{sfill}).\\idxcmd{sfill} Prevention is better than repair, and design better than implementation: either erase sensitive data properly in the first place, by overwriting it (slide 54, \\texttt{shred}),\\idxcmd{shred} or, better, never store it in clear, using encryption or a RAM disk."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Files of deleted users"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Beyond the slides. On disk, a file records the numeric user ID of its owner, not the name. After \\texttt{deluser} without \\texttt{-{}-remove-home}, the old home directory belongs to a UID that no longer has a name, and a user created later may be given the same UID, and with it all the old files. \\texttt{find / -xdev -nouser} lists the files whose owner does not exist, and they should be archived or removed when an account is closed."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The files behind access control"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\enquote{The whole access control mechanism is based on the integrity of some text files (and inodes) stored in the host file system} (slide 26): \\texttt{/etc/passwd}, \\texttt{/etc/shadow}, \\texttt{/etc/sudoers} and the directory \\texttt{/etc/sudoers.d}. The examples below come from a Kali VM."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{/etc/passwd}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "has one line per user, with seven fields separated by colons: name, password, user ID, group ID, a description, home directory, and login shell (\\cref{fig:passwd-line}).\\idxcmd[etc/passwd]{/etc/passwd} The line of the Kali user is"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The \\texttt{x} says that the password is elsewhere. In the past, \\texttt{/etc/passwd} contained the hashed passwords of every user, readable by everybody. The file must remain readable by everybody: many programs read it (tracing their system calls with \\texttt{strace}\\idxcmd{strace} shows it) to translate user IDs into names, and restricting its permissions breaks the system. Why should an ordinary user be able to read it at all? There is no rational reason, only a long tradition of programs that rely on it, which nobody wants to break."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/06_linux_users.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    pf/.style={field=#1, font=\\footnotesize\\ttfamily, minimum height=6.5mm, anchor=west},\n"
+"    pf/.default=plain,\n"
+"    sep/.style={lbl, font=\\footnotesize\\ttfamily, inner sep=0pt, anchor=west},\n"
+"    fl/.style={lbl, anchor=north, font=\\scriptsize, text height=1.5ex, text depth=0.4ex}]\n"
+"    \\node[pf=strong, minimum width=13mm] (f1) at (0,0) {kali};\n"
+"    \\node[sep] (c1) at (f1.east) {\\,:\\,};\n"
+"    \\node[pf=muted, minimum width=13mm] (f2) at (c1.east) {x};\n"
+"    \\node[sep] (c2) at (f2.east) {\\,:\\,};\n"
+"    \\node[pf, minimum width=13mm] (f3) at (c2.east) {1000};\n"
+"    \\node[sep] (c3) at (f3.east) {\\,:\\,};\n"
+"    \\node[pf, minimum width=13mm] (f4) at (c3.east) {1000};\n"
+"    \\node[sep] (c4) at (f4.east) {\\,:\\,};\n"
+"    \\node[pf, minimum width=17mm] (f5) at (c4.east) {Kali,,,};\n"
+"    \\node[sep] (c5) at (f5.east) {\\,:\\,};\n"
+"    \\node[pf, minimum width=21mm] (f6) at (c5.east) {/home/kali};\n"
+"    \\node[sep] (c6) at (f6.east) {\\,:\\,};\n"
+"    \\node[pf, minimum width=24mm] (f7) at (c6.east) {/usr/bin/zsh};\n"
+"    \\foreach \\i/\\t in {1/name, 2/password, 3/user ID, 4/group ID, 5/description, 6/home directory, 7/login shell}\n"
+"        \\node[fl] at (f\\i.south) {\\t};\n"
+"    \\node[note, anchor=north] at ([yshift=-3.5mm]f2.south) {elsewhere};\n"
+"    \\node[note, anchor=north] at ([yshift=-3.5mm]f3.south) {0 = root};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The line of the user \\texttt{kali} in \\texttt{/etc/passwd}: seven fields separated by colons. The \\texttt{x} says that the password hash is not here but in \\texttt{/etc/shadow}; the kernel identifies the user only by the numeric user ID."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The \\term[root user]{root} user is the one with user ID 0 and group ID 0, home \\texttt{/root}. Remember that the kernel checks only the numeric user ID, so \\emph{every} user with UID 0 is root, whatever its name. Ordinary users start from 1000 on Debian-based systems; the many other entries belong to system users, one per service (database, message broker, \\dots)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{/etc/shadow}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "holds the password hashes, and only root and the members of group \\texttt{shadow} can read it:\\idxcmd[etc/shadow]{/etc/shadow}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The owner can read and write it, the group can only read it, the others can do nothing. Reading it as \\texttt{kali} gives \\enquote{Permission denied}. Each line starts with the user name and the hash; the hash begins with an identifier of the hash function (\\texttt{\\$y\\$} for yescrypt,\\index{yescrypt} the default of recent Debian and Kali, or \\texttt{\\$6\\$} for SHA-512-crypt), followed by the salt and the hash itself (\\cref{sec:user-auth}), and then by auxiliary fields on password ageing. On Kali the root entry holds a value that is not a valid hash, so no password can log in as root directly. This is intended: an administrator logs in as an ordinary user and then escalates."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{/etc/group}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "defines the groups and their members, which is how \\texttt{kali} gets the abilities of the groups listed above.\\idxcmd[etc/group]{/etc/group}"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Integrity."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Whoever can modify these files can become root in many ways; for example, changing a user ID to 0 in \\texttt{/etc/passwd} is enough for the kernel to treat that user as root. All the security of a Linux machine depends on a few bytes in a file that is readable by everybody, and writable only by root. If the integrity of these files has been broken, nobody can guarantee that the system has not been compromised, and if the disk is not encrypted, physical access is enough to break it."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Backups."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The same concern applies to backups. If they are unencrypted and kept somewhere less protected than the system, an attacker can modify them, then cause a problem that forces a restore. The same holds for a firmware update tampered with in the supply chain. One defence is to compute a fingerprint (a hash) of each backup and store it in a separate, secure place, to check it before restoring. Another is to encrypt the backups, because their confidentiality matters as much as their integrity."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Precision: encryption and integrity"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Could someone who knows where a given file lies in an encrypted backup modify it? It is tempting to answer that with modern ciphers the change only produces garbage, which the decryption detects. That holds only for \\emph{authenticated} encryption: an AEAD mode such as AES-GCM, or encryption combined with a MAC (\\cref{sec:base-mechanisms}), as in the integrity check that GnuPG adds to what it encrypts. An unauthenticated mode detects nothing. In particular full disk encryption (dm-crypt/LUKS with AES-XTS) provides confidentiality only: a modified sector decrypts to garbage, and nothing reports it. To protect the integrity of a backup, use a tool that authenticates what it encrypts, or keep a hash of the backup in a safe place."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{/etc/sudoers} and \\texttt{/etc/sudoers.d}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "configure \\texttt{sudo}, and ordinary users cannot read them.\\idxcmd[etc/sudoers]{/etc/sudoers}\\idxcmd[etc/sudoers.d]{/etc/sudoers.d} As in most modern distributions, the configuration is not monolithic: \\texttt{/etc/sudoers} includes every file in \\texttt{/etc/sudoers.d}, so a local rule can be added as a separate file. On Kali, one of them lets the members of group \\texttt{kali-trusted} run any command without a password; whether that is acceptable is a decision for each system. A reasonable choice on machines connected to the Internet is to let users update the package lists and install updates without a password, while installing new software asks for it. A rule of that kind could look like this:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Here \\texttt{\\%sudo} is the group, \\texttt{ALL} the hosts, and \\texttt{(root)} the user the commands run as. Since the files of \\texttt{sudoers.d} are read after the main rule (\\texttt{\\%sudo ALL=(ALL:ALL) ALL}, which asks for the password), and the last matching rule wins, \\texttt{sudo apt update} runs without a password, while \\texttt{sudo apt install} still asks for it. Beyond the slides, three habits for these files:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "always edit them with \\texttt{visudo},\\idxcmd{visudo} which checks the syntax before saving (\\texttt{visudo -c} checks all of them): a syntax error disables \\texttt{sudo}, possibly for the only administrator; \\texttt{sudo -l} shows what the current user may run;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "a command listed with arguments matches only those arguments, without arguments it matches any; and a rule for a program that can start other programs (an editor, a pager, a shell, an interpreter) is a rule for root;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "their integrity must be guaranteed like that of \\texttt{/etc/shadow}: whoever can modify them can grant themselves root."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "At rest and at runtime (slide 27)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "File-system integrity has to be guaranteed both \\term[data at rest]{at rest}, when the machine is off and the disk can be modified from outside, which full disk encryption prevents, and \\textbf{at runtime}. Once the disk has been decrypted at boot, its files can be modified like those of any unencrypted system, and full disk encryption does nothing. The same distinction drives forensics: a device before the first unlock is very different from one after it, when the decryption keys are in memory and can be extracted from it. This is why phones ask for the PIN again every given number of hours even when they are already unlocked, and why the extended security modes of Android and iOS shorten that time."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Permission bits"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Unix file system permissions (slide 28) work as follows:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "every user has a unique user identification number, the \\term{user ID}, and belongs to a specific \\textbf{group};"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "every resource, for example a file, has \\term[permission bit]{12 protection bits}: nine of them specify read, write and execute permission for the \\textbf{owner} of the file, the members of its \\textbf{group}, and all \\textbf{other} users;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "the owner ID, the group ID and the protection bits are stored as part of the file's \\term{inode}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Every file has an owner: a file without an owner cannot exist. This is how Linux implements DAC: it has no big access matrix. The matrix is cut into pieces, and each file stores its own piece in its inode. So it is not the kernel protecting a region of memory: the matrix lives in a file system on a device, and whoever can modify the inodes on the device, outside the running system, can change owners and bits at will. Once more, the integrity of the file system is the prerequisite for everything. Beyond the slides: a matrix stored by object, as here, is an \\emph{access control list};\\index{ACL} the classic Unix list has only three entries (owner, group, others), and POSIX ACLs (\\texttt{getfacl},\\idxcmd{getfacl} \\texttt{setfacl})\\idxcmd{setfacl} extend it to named users and groups."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The nine permission bits. In octal each class is one digit, the sum of $r=4$, $w=2$, $x=1$: \\texttt{rw-r-{}-r-{}-} is \\texttt{644}, \\texttt{rwx-{}-{}-{}-{}-{}-} is \\texttt{700}. Beyond the slides, the meaning for directories."
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\toprule \\textbf{Bit}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\textbf{Octal}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\textbf{On a file}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\textbf{On a directory} \\\\ \\midrule \\texttt{r}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "read the content"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "list the names it contains \\\\ \\texttt{w}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "modify the content"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "create, delete and rename the files it contains \\\\ \\texttt{x}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "execute it as a program"
+msgstr ""
+
+#. type: tabularx
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "enter it and reach the files below it \\\\ \\bottomrule"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Could a user who cannot read a file still read it through a script they are allowed to execute? No: a script runs with the permissions of the user who runs it, and nothing more, so it gets the same error. A program that must do more than its user needs a specific mechanism, setuid (below)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{chmod} and \\texttt{chown} (slide 29)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{chmod} changes\\idxcmd{chmod} the protection bits of files and directories, \\texttt{chown} their\\idxcmd{chown} owner (user or group). A file created by root in \\texttt{/root}, for example, is readable and writable by root and \\emph{readable by everybody}: \\texttt{-rw-r-{}-r-{}-}. This comes from the default \\term{umask}, the mask of bits removed from every new file, a big failure in terms of security, and still the default of modern distributions: every new file is readable by every user and every process of the system. The \\texttt{/root} directory itself is \\texttt{rwx-{}-{}-{}-{}-{}-}, so nobody else can reach that file. But the same happens to a user's files: created in \\texttt{/tmp}, a really dangerous place where many programs keep their temporary files, they are readable by everyone. Kali gets the home directory right, readable by its owner only, while other systems also create home directories readable by everyone, which combines two bad defaults. On a shared system the umask should be changed, in the shell or in the profile, so that it applies to every session."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The umask\\idxcmd{umask} removes bits: programs normally create files with mode \\texttt{666} and directories with \\texttt{777}, so a umask of \\texttt{022} gives \\texttt{644} and \\texttt{755}, and \\texttt{077} gives \\texttt{600} and \\texttt{700}. In octal mode, \\texttt{chmod} sets all the bits at once; in symbolic mode, it adds (\\texttt{+}) or removes (\\texttt{-}) bits for the user (\\texttt{u}), group (\\texttt{g}), others (\\texttt{o}) or all (\\texttt{a}), and \\texttt{-R} works recursively."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "A second experiment, as root in \\texttt{/tmp}, shows that permissions are only bits. A text file can be marked as executable: nothing prevents it, although executing it works only if it really is a program or a script. Root then gives the file to \\texttt{kali} with \\texttt{chown}: only root can change the owner of a file (beyond the slides, the owner may change its group, to one of their own groups). Back as \\texttt{kali}, deleting the file only asks for a confirmation, because it is write-protected:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Beyond the slides: deleting a file is an operation on its \\emph{directory} (\\cref{tab:unix-permissions}), so the permissions of the file only make \\texttt{rm} ask first\\idxcmd{rm}. In \\texttt{/tmp}, which everybody can write, the sticky bit (below) is what restricts deletion to the owner of each file."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "SetUID and SetGID"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The 12 bits of slide 28 include three special ones, beyond the nine just seen (slide 30):"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\term[setuid]{set user ID} (setuid) and \\term[setgid]{set group ID} (setgid): when the file is executed, the system temporarily uses the rights of the file's \\emph{owner} (or group), in addition to those of the real user, when making access control decisions. This enables privileged programs to access files and resources that are not generally accessible;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\textbf{WARNING}: all this has a huge impact on the security of the system."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The third special bit, the \\emph{sticky} bit, was not on the slides (see the remark below). The classic example is changing your password. The \\texttt{kali} user must be able to change the password stored in \\texttt{/etc/shadow}, which only root can write; without a way to escalate, users would keep the same password all their life, which is not good for security. What is needed is a \\term[privilege escalation]{controlled privilege escalation}: specific programs that perform specific operations as root instead of as the user who runs them. That program is \\texttt{passwd},\\idxcmd{passwd} and \\texttt{ls} shows it in white on red, the conventional colour of danger:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The \\texttt{s} in place of the owner's \\texttt{x} is the setuid bit: \\texttt{passwd} runs with the user ID of its owner, root, whoever starts it, and so it can write the new hash into \\texttt{/etc/shadow}. A copy of \\texttt{passwd} in the home directory of \\texttt{kali} fails to change the password: the copy belongs to \\texttt{kali} and has no setuid bit, so it runs as \\texttt{kali} and cannot touch \\texttt{/etc/shadow} (\\cref{fig:setuid-passwd})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/06_linux_users.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    fi/.style={data, font=\\footnotesize, minimum height=10mm},\n"
+"    pr/.style={block=strong, font=\\footnotesize, minimum width=29mm, minimum height=10mm}]\n"
+"    \\node[block=muted, font=\\footnotesize, minimum height=10mm] (K) at (0,-0.9) {user\\\\\\texttt{kali}};\n"
+"    \\node[fi] (P) at (3.5,0.1)   {\\texttt{/usr/bin/passwd}\\\\\\texttt{-rwsr-xr-x root root}};\n"
+"    \\node[fi] (C) at (3.5,-1.9)  {copy in the home of \\texttt{kali}\\\\owner \\texttt{kali}, no setuid bit};\n"
+"    \\node[pr] (PP) at (7.4,0.1)  {process\\\\running as root};\n"
+"    \\node[pr] (PC) at (7.4,-1.9) {process\\\\running as \\texttt{kali}};\n"
+"    \\node[fi] (S) at (11.9,-0.9) {\\texttt{/etc/shadow}\\\\\\texttt{-rw-r-{}-{}-{}-{}- root shadow}};\n"
+"    \\draw[flow] (K.east) -- node[lbl, above, sloped] {runs} (P.west);\n"
+"    \\draw[flow] (K.east) -- node[lbl, below, sloped] {runs} (C.west);\n"
+"    \\draw[flow] (P) -- (PP);\n"
+"    \\draw[flow] (C) -- (PC);\n"
+"    \\draw[flow] (PP.east) -| node[lbl, above, pos=0.35] {writes the hash} (S.north);\n"
+"    \\draw[flow, draw=themered] (PC.east) -| (S.south)\n"
+"        node[pos=0.35, text=themered, font=\\small\\bfseries, inner sep=0pt] {$\\times$};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The setuid bit of \\texttt{passwd}. Whoever starts it, the process runs with the user ID of the file's owner, root, and can write the new hash into \\texttt{/etc/shadow}. The copy belongs to \\texttt{kali} and has no setuid bit, so its process runs as \\texttt{kali} and is refused."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Why setuid is dangerous."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Every setuid program is extremely dangerous: if an attacker finds a way to make it do something it was not designed for, or a vulnerability such as a buffer overflow that runs their own code, that code runs as the owner of the program, typically root. A setuid program that also reads data from the network exposes a root privilege escalation to remote attackers, and decades ago this was normal (the mail server \\texttt{sendmail} was setuid root and listening on a socket). The rules: keep setuid programs as few as possible, only for very specific and carefully hardened programs, and design the system for \\term{compartmentalisation} (containers, virtual machines), so that a compromise stays local. It is much better to avoid a loss of integrity than to try to rebuild it afterwards."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Finding setuid files."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "There is also a scarier side. An intruder who has become root once, and wants to come back later without leaving many traces, can hide a copy of a program with the setuid bit set somewhere in the file system; that single bit is a way back to root for anyone who finds it. How can an administrator be sure there are no unauthorised setuid files? The traditional answer is to scan the whole file system and compare what is found with the list of authorised ones:\\index{setuid!auditing}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{-perm -4000}\\idxcmd{find -perm} matches files that have \\emph{at least} the setuid bit; \\texttt{-xdev} keeps \\texttt{find} on the file system where it starts (out of \\texttt{/proc} and network mounts), so it is repeated for each mounted file system. The more modern answer is to forbid setuid files where they are not needed, typically in the users' home directories and in \\texttt{/tmp}, with the \\texttt{nosuid} mount option\\idxcmd{nosuid}. Beyond the slides, most distributions do not set it by default; it goes in \\texttt{/etc/fstab},\\idxcmd[etc/fstab]{/etc/fstab} and \\texttt{findmnt -o TARGET,OPTIONS}\\idxcmd{findmnt} shows where it is active. File-integrity monitors such as AIDE automate the comparison: they keep a database of the hashes, owners and permissions of the system files, and report any change. Frankly, a design in which a single bit is enough for a privilege escalation is a mess, even for those who like Linux."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{s} and \\texttt{S}, \\texttt{t} and \\texttt{T}"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Setting the setuid bit sometimes shows a capital \\texttt{S}, and the sticky bit has letters of its own. Beyond the slides, the explanation is that each special bit is shown in the place of the corresponding \\texttt{x}. A lowercase letter means that both the special bit and the execute bit are set; a capital letter means that the special bit is set \\emph{without} the execute bit, which for setuid and setgid is useless, since the file cannot be executed. The \\term{sticky bit} (octal \\texttt{1000}, shown as \\texttt{t} in the place of the others' \\texttt{x}) matters on directories: in a sticky directory, a file can be deleted or renamed only by its owner, the directory's owner, or root. That is how \\texttt{/tmp} (\\texttt{drwxrwxrwt}, mode \\texttt{1777}) can be writable by everybody without letting users delete each other's files. In octal, the special bits are a fourth digit in front (\\cref{fig:permission-bits}): \\texttt{chmod 4755} sets setuid, \\texttt{2755} setgid, \\texttt{1777} the sticky bit. Beyond the slides, Linux ignores the setuid bit on scripts (files starting with \\texttt{\\#!}), because their execution through an interpreter cannot be made safe."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/06_linux_users.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    nm/.style={field=muted, font=\\scriptsize, minimum width=10.5mm, minimum height=5.5mm},\n"
+"    bt/.style={field=#1, font=\\footnotesize\\ttfamily, minimum width=10.5mm, minimum height=5.5mm},\n"
+"    bt/.default=plain,\n"
+"    ls/.style={lbl, font=\\footnotesize\\ttfamily, inner sep=1pt, text height=1.5ex, text depth=0.3ex}]\n"
+"    \\foreach \\g/\\a/\\b/\\c in {0/setuid/setgid/sticky, 1/\\texttt{r}/\\texttt{w}/\\texttt{x}, 2/\\texttt{r}/\\texttt{w}/\\texttt{x}, 3/\\texttt{r}/\\texttt{w}/\\texttt{x}} {\n"
+"        \\node[nm] (n\\g0) at ({\\g*3.45},0) {\\a};\n"
+"        \\node[nm] (n\\g1) at ({\\g*3.45+1.05},0) {\\b};\n"
+"        \\node[nm] (n\\g2) at ({\\g*3.45+2.1},0) {\\c};\n"
+"    }\n"
+"    \\foreach \\g/\\a/\\b/\\c in {0/1/0/0, 1/1/1/1, 2/1/0/1, 3/1/0/1} {\n"
+"        \\node[bt] (b\\g0) at ({\\g*3.45},-0.55) {\\a};\n"
+"        \\node[bt] (b\\g1) at ({\\g*3.45+1.05},-0.55) {\\b};\n"
+"        \\node[bt] (b\\g2) at ({\\g*3.45+2.1},-0.55) {\\c};\n"
+"    }\n"
+"    \\node[bt=orange] at (b00) {1};\n"
+"    \\foreach \\g/\\t in {0/special: \\texttt{4}, 1/owner: \\texttt{7}, 2/group: \\texttt{5}, 3/others: \\texttt{5}}\n"
+"        \\draw[brace mirror] ([yshift=-3pt]b\\g0.south west) -- node[lbl, below=4pt] {\\t} ([yshift=-3pt]b\\g2.south east);\n"
+"    % what ls -l shows: the special bits take the place of an x\n"
+"    \\node[lbl, anchor=east, font=\\footnotesize] at ([xshift=0.15cm]n02.east |- 0,0.75) {\\texttt{ls -l} shows};\n"
+"    \\foreach \\g/\\a/\\b/\\c in {1/r/w/s, 2/r/-/x, 3/r/-/x} {\n"
+"        \\node[ls] at ({\\g*3.45},0.75) {\\a};\n"
+"        \\node[ls] at ({\\g*3.45+1.05},0.75) {\\b};\n"
+"        \\node[ls] (l\\g2) at ({\\g*3.45+2.1},0.75) {\\c};\n"
+"    }\n"
+"    \\node[ls, text=themeorange!70!black, font=\\footnotesize\\ttfamily\\bfseries] at (l12) {s};\n"
+"    \\draw[flow weak] (n00.north) |- ++(0,1.0) -| (l12.north);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The 12 permission bits of \\texttt{/usr/bin/passwd}, mode \\texttt{4755}. Each group of three bits is one octal digit; the special bits are the first one. \\texttt{ls -l} has no column of its own for them: the setuid bit appears as the \\texttt{s} in the place of the owner's \\texttt{x}, lowercase because that \\texttt{x} bit is set too, giving \\texttt{rwsr-xr-x}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Linux capabilities"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{ping} used to be\\idxcmd{ping} setuid root, and it is a program that sends packets and accepts data from outside the system: a buffer overflow in it would have given remote attackers root. It is good that it is no longer setuid, and no program that talks to the network should be. The kernel gained several mechanisms to reduce setuid programs to the bare minimum, at the price of more complexity for system administrators, although setuid is still used (\\texttt{passwd} being the example)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\term[capability]{Capabilities} (from the POSIX 1003.1e draft) permit a fine-grained control of program binaries without needing to set the setuid and setgid bits (slide 32). The privileges of root are split into separate units, and a binary can be given only the ones it needs. The slide points to a tutorial on hardening Linux binaries by removing setuid, and to \\texttt{man capabilities} for the full list. Two of them matter here:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{CAP\\_NET\\_ADMIN}:\\idxcmd{CAP\\_NET\\_ADMIN} modify the configuration of the network. Every user who joins a Wi-Fi network changes the network configuration, so the program that does it for them (NetworkManager) holds this capability, instead of being setuid root;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{CAP\\_NET\\_RAW}:\\idxcmd{CAP\\_NET\\_RAW} use raw and packet sockets."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Why \\texttt{ping} needed privileges."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Ordinary users communicate on the network without any privilege: an ordinary user can open a TCP connection to a web server with \\texttt{telnet} and get a reply, and DNS uses UDP in the same way. Both are transport protocols, and the kernel lets any user use them. \\texttt{ping} uses neither: it sends ICMP packets, which travel directly on IP without a transport layer (\\cref{sec:net-icmp-dhcp-nat}). With the old Linux kernel, sending and receiving them required a \\emph{raw} socket,\\index{raw socket} which lets a program write its own packets below the transport layer, and is reserved to root, since otherwise a user could forge packets or impersonate services. So \\texttt{ping} was setuid root. Today it should rely on capabilities instead, which \\texttt{getcap} shows\\idxcmd{getcap}:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{cap\\_net\\_raw=ep} means that the capability is in the \\emph{permitted} set of the program and is \\emph{effective} as soon as it starts: \\texttt{ping} can open its raw socket, and nothing else that root could do. Beyond the slides, the tutorial's hardening of a setuid binary amounts to \\texttt{chmod u-s} on it followed by \\texttt{setcap cap\\_net\\_raw+ep}\\idxcmd{setcap} (as root), after checking which capabilities the program really needs."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Precision on privileged ports"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "It is tempting to bring up the \\enquote{low ports} when explaining why \\texttt{ping} needed root. The privileged ports are 0--1023 (\\cref{sec:net-addressing}), and binding a server to one of them is a different privilege, the capability \\texttt{CAP\\_NET\\_BIND\\_SERVICE}.\\idxcmd{CAP\\_NET\\_BIND\\_SERVICE} What \\texttt{ping} needs is \\texttt{CAP\\_NET\\_RAW}, for the raw socket."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "A nasty question."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Copy \\texttt{ping} into your home directory, as an ordinary user. Copying keeps neither the setuid bit nor the capabilities, otherwise anyone could make complete copies of the setuid binaries, hide them, and defeat an administrator who wants to disable a function by removing its binary. (Root can copy a binary together with its attributes, but, beyond the slides, only on purpose: a plain \\texttt{cp} drops them even for root, and only a copy that explicitly preserves mode and extended attributes, such as \\texttt{cp -a} run by root, keeps them.) Would the copy, with neither setuid nor capabilities, still work? On the Kali VM it does not. But the question is a trick one: the kernel can be configured to let it work. Beyond the slides: since version 3.0, Linux offers unprivileged ICMP \\enquote{ping sockets}, which send only echo requests, to the groups listed in \\texttt{net.ipv4.ping\\_group\\_range}. Many recent distributions open them to every group, and there \\texttt{ping} needs neither setuid nor capabilities."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Complexity is the enemy of security."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "This is one of the first lessons of cybersecurity, and the Linux kernel illustrates it. We still have many setuid binaries, and the only way to find them is to scan the whole file system periodically. Now we also have capabilities, and every binary must be scanned for those too: an intruder who wants persistence can hide a capability in a binary instead of a setuid bit. On top of that, the kernel has a few exceptions in which even capabilities can be bypassed. The level of complexity is huge: the attack surface, instead of shrinking, grows every year, which is one reason why there are so many vulnerabilities, besides AI. The Linux kernel is developed by wonderful programmers who are not security people (Linus Torvalds' e-mails on the mailing list about security people are telling), and whose role is to balance performance, security, usability and manageability."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Integrity checkers."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Capabilities are stored in the inode, as an extended attribute of the file (\\texttt{security.capability}), so their integrity is again the integrity of the file system. Since we are bad at preserving integrity, tools were developed to detect unauthorised modifications of the file system:\\index{integrity checker|idxmain} \\term{Tripwire} and \\term{AIDE}. They compute a fingerprint of every file, made of its hash and of its metadata (owner, permissions, capabilities, \\dots), store it securely, and periodically compare the system with it: a modification raises an alert that also says \\emph{where} it happened. In theory this works very well; in the real world:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "the database must be updated after every system update, and updates may need installing three times a day, because so many critical ones arrive;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "the checker is a binary on the system it checks: if the attacker controls the system, they can modify the checker too, so the check should be run with an external tool;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "if the database is online, the attacker can modify it like anything else, so it must be offline; but then using it three times a day is hard."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "The lesson to be learned is to \\textbf{bound complexity}: without that, a decent level of security is impossible."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Users and groups are managed from the terminal (\\texttt{adduser}, \\texttt{usermod -aG}, \\texttt{deluser}); group membership grants abilities, and the group \\texttt{sudo} grants controlled root access."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Deleting a user, or a file, only removes references: the data stays on disk until overwritten. Prevent the problem: overwrite sensitive data, or never store it in clear."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Access control rests on the integrity of a few files: \\texttt{/etc/passwd} (readable by all; UID 0 is root), \\texttt{/etc/shadow} (the hashes, root and group \\texttt{shadow} only), \\texttt{/etc/group}, \\texttt{/etc/sudoers} and \\texttt{sudoers.d} (edit with \\texttt{visudo}). Integrity is needed at rest (full disk encryption) and at runtime."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Each file stores owner, group and 12 permission bits in its inode: \\texttt{rwx} for owner, group and others, plus setuid, setgid and sticky. The default umask \\texttt{022} makes new files readable by everybody."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Setuid programs run as their owner: needed for \\texttt{passwd}, dangerous everywhere else. Keep them few, audit them with \\texttt{find -perm}, and forbid them with \\texttt{nosuid} where they are not needed."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Capabilities split root's privileges: \\texttt{ping} needs only \\texttt{cap\\_net\\_raw} (\\texttt{getcap}). They replace many setuid binaries, but add complexity: both must be audited, and integrity checkers such as AIDE work only if the checker and its database are out of the attacker's reach."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "(Slide 25.) After \\texttt{deluser -{}-remove-home alice}, is alice's data securely removed? What could an administrator have done instead, before and after the deletion?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "No. Removing the home directory only unlinks its files: their blocks are marked as free, and the data stays on disk until the file system happens to reuse them; on an SSD, or inside the disk image of a virtual machine, there are further copies the operating system does not control. Before the deletion, sensitive files can be overwritten with \\texttt{shred} (with its limits on SSDs and journalled file systems, slide 54); better still, the data should never have been stored in clear (an encrypted home or disk). After the deletion, the only option is to overwrite all the free space of the file system, for example with \\texttt{sfill} (slide 55)."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Explain each of these lines of \\texttt{ls -l}, and give the octal mode:"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{/etc/shadow}, \\texttt{640}: root reads and writes, the group \\texttt{shadow} reads, the others have no access. \\texttt{/usr/bin/passwd}, \\texttt{4755}: everybody can read and execute it, only root can modify it, and it runs as root (setuid). \\texttt{/tmp}, \\texttt{1777}: a directory everybody can list, enter and write, with the sticky bit, so users can delete only their own files. \\texttt{notes.txt}, \\texttt{4644}: the setuid bit is set but the owner has no execute permission (capital \\texttt{S}), so the bit has no effect."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "With \\texttt{umask 027}, what are the permissions of a new file and of a new directory? Who can read the file?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Files are created with \\texttt{666} minus the umask bits: \\texttt{640}, \\texttt{rw-r-{}-{}-{}-{}-}. Directories: \\texttt{777} minus \\texttt{027} gives \\texttt{750}, \\texttt{rwxr-x-{}-{}-}. The owner reads and writes the file, the members of its group read it, the others cannot access it."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "Write a script for root that lists the setuid and setgid files of the root file system and compares the list with a baseline saved the first time it runs, printing any difference. Where should the baseline be kept?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "A possible script (\\cref{sec:shell-scripting}):"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "\\texttt{diff} exits with a non-zero status when the files differ, which triggers the warning after its output. A legitimate package update also changes the list, so the baseline must be updated after checking the differences. An intruder with root can also modify a baseline kept on the same machine: keep a copy, or its hash, somewhere the machine cannot write, such as another host or read-only media."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "A user cannot read the file \\texttt{payroll.csv}, but may execute \\texttt{report.sh}, a script that reads it. Does the script succeed when the user runs it? What if the script had the setuid bit and belonged to root?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "It fails: a script runs with the identity and permissions of the user who starts it, so it gets the same \\enquote{Permission denied}. On Linux the setuid bit does not help, since it is ignored on scripts. The controlled way to let the user run this report as another user is a \\texttt{sudo} rule for that exact script (which must then be writable only by root, or the user could change what it does)."
+msgstr ""

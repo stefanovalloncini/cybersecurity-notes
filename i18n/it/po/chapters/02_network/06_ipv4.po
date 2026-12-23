@@ -1,0 +1,552 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#.  Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 1-22: the IPv4
+#.          protocol, header and fragmentation; lecture of 4 Dec 2026, online (first hour, about
+#.          0:00-0:50: slides 1-6 and 11-22; the field-by-field slides 7-10 were skipped as reading
+#.          material, though Identification, flags, TTL and checksum were explained aloud; slide 5,
+#.          the address, deferred to 1:07; the summary of the header's functions at 1:04-1:07).
+#. type: section{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "The IPv4 Protocol"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "This section opens the second big part of the module: the network layer, with IPv4 and its forwarding first. Much of it may sound familiar, but this topic is surrounded by a good deal of mythology, with little clear understanding of how the system actually works; and security issues depend precisely on that detailed behaviour."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "The Internet architecture puts \\textbf{IP} at the network layer (layer 3), with \\textbf{ICMP} beside it for control and \\textbf{ARP} between it and the link layer; above it, the transport protocols \\textbf{TCP} and \\textbf{UDP} (layer 4) and the applications (e-mail, FTP, Telnet, web, \\dots). The link and physical layers are not specified by the Internet architecture: IP runs over Ethernet, Wi-Fi, and anything else (\\cref{fig:net-ip-arch})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/06_ipv4.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    pr/.style={field=#1, minimum height=5.6mm, font=\\footnotesize, anchor=south west},\n"
+"    row/.style={lbl, anchor=east}]\n"
+"    \\foreach \\x/\\t in {0/e-mail, 1.6/FTP, 3.2/Telnet, 4.8/web, 6.4/\\dots} \\node[pr=l7, minimum width=1.6cm] at (\\x,2.24) {\\t};\n"
+"    \\node[pr=l4, minimum width=4cm] at (0,1.68) {TCP};\n"
+"    \\node[pr=l4, minimum width=4cm] at (4,1.68) {UDP};\n"
+"    \\node[pr=l3, minimum width=6cm] at (0,1.12) {IP};\n"
+"    \\node[pr=l3, minimum width=2cm] at (6,1.12) {ICMP};\n"
+"    \\node[pr=l3, minimum width=2cm] at (4,0.56) {ARP};\n"
+"    \\foreach \\x/\\t in {0/Ethernet, 2.6667/Wi-Fi, 5.3333/\\dots} \\node[pr=l2, minimum width=2.6667cm] at (\\x,0) {\\t};\n"
+"    \\node[row] at (-0.15,2.52) {applications};\n"
+"    \\node[row] at (-0.15,1.96) {transport (layer 4)};\n"
+"    \\node[row] at (-0.15,1.4) {network (layer 3)};\n"
+"    \\node[row] at (-0.15,0.28) {link and physical};\n"
+"    \\node[note, anchor=west, align=left] at (8.15,0.28) {not specified by the\\\\Internet architecture};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "The protocols of the Internet architecture. The link technologies below IP are not part of it."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/06_ipv4.tex
+msgid "IPv4, RFC 791"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/06_ipv4.tex
+msgid "The Internet Protocol, version 4:\\acro[IP (protocol)]{IP}{Internet Protocol}\\index{IPv4|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "operates over packet switching in \\term{connectionless} mode;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "transmits packets, called \\term[datagram]{datagrams}, from source to destination across heterogeneous networks;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "identifies hosts and routers with fixed-length addresses, grouped into IP networks (\\cref{sec:net-forwarding});"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "fragments and reassembles datagrams when needed;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "provides a \\term[best-effort service]{best-effort} service: no mechanism increases the reliability of the end-to-end path, and there is no flow control or sequence control (no ARQ, automatic repeat request).\\acro{ARQ}{Automatic Repeat Request} Reliability, if needed, is left to higher layers (TCP)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "The name \\emph{datagram} was built after \\emph{telegram}: the service is meant to behave like the old telegraph system, each message sent on its own, with no control of its delivery. On the way from one end host to the other, IP must solve two problems: find the end-to-end path (\\cref{sec:net-forwarding}) and manage to use it, which is where fragmentation comes in."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "IPv4 addresses are 32 bits, written in dotted decimal notation (\\cref{sec:net-addressing}). The theoretical maximum is $2^{32} = 4{,}294{,}967{,}296$ addresses, but the usable number is much lower. They are allocated by IANA to the Regional Internet Registries (RIRs).\\acro{RIR}{Regional Internet Registry}"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/06_ipv4.tex chapters/02_network/09_ipv6.tex
+msgid "The header"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "Reading a header."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "On the wire a packet is just a stream of bits, with nothing that shows where it starts, where it ends, or where one part of the header gives way to the next: a receiver needs a parser that knows the structure.\\index{IPv4!header|idxmain} Headers are printed as rows of 32 bits (\\cref{fig:net-ipv4-header}) only because that is easier for humans to read; the bit after the end of one row is the first of the next. The \\textbf{Version} comes first, as in most protocols with several versions in use at the same time: from the first few bits the receiver learns which version the packet follows, and therefore how to parse the rest, since header formats differ from one version to the next (compare IPv6, \\cref{sec:net-ipv6}). Options are rare and were not discussed in class; without them the header is five 32-bit words, 20 bytes."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/06_ipv4.tex
+#, no-wrap
+msgid ""
+"    \\bitruler\n"
+"    \\bitfield{0}{0}{4}{Version}\n"
+"    \\bitfield{4}{0}{4}{IHL}\n"
+"    \\bitfield{8}{0}{8}{Type of Service}\n"
+"    \\bitfield{16}{0}{16}{Total Length}\n"
+"    \\bitfield[orange]{0}{1}{16}{Identification}\n"
+"    \\bitfield[orange]{16}{1}{3}{Flags}\n"
+"    \\bitfield[orange]{19}{1}{13}{Fragment Offset}\n"
+"    \\bitfield{0}{2}{8}{TTL}\n"
+"    \\bitfield{8}{2}{8}{Protocol}\n"
+"    \\bitfield{16}{2}{16}{Header Checksum}\n"
+"    \\bitfield[strong]{0}{3}{32}{Source Address}\n"
+"    \\bitfield[strong]{0}{4}{32}{Destination Address}\n"
+"    \\bitfield[muted]{0}{5}{24}{Options (variable)}\n"
+"    \\bitfield[muted]{24}{5}{8}{Padding}\n"
+"    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 bytes} ($(32\\bitunit,-5\\bitrowht)+(4pt,0)$);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "The IPv4 header, 32 bits per row. The header is followed by the user data."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "The fields (the protocol control information, PCI):\\acro{PCI}{Protocol Control Information}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!version]{Version}: the header format, 4 for IPv4."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\textbf{IHL} (Internet Header Length):\\acro{IHL}{Internet Header Length} header length in 32-bit words; minimum 5 (20 bytes)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!type of service]{Type of Service}: the requested type of service, also used as a sort of priority; today redefined as DSCP + ECN (RFC 2474, RFC 3168)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!total length]{Total Length}: length of the whole datagram in bytes; at most 65535, though not every implementation handles that size."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!identification]{Identification}: a value that associates the fragments of the same datagram. Its 16 bits are often chosen at random whenever a datagram is created: a sort of name of the datagram, copied into all its fragments (see the remark below)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!flags]{Flags}: bit 0 always 0; bit 1 \\textbf{DF} (Don't Fragment: 0 = fragmentation allowed, 1 = not allowed);\\acro{DF}{Don't Fragment} bit 2 \\textbf{MF} (More Fragments: 0 = last fragment, 1 = more follow).\\acro{MF}{More Fragments}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!fragment offset]{Fragment Offset}: position of this fragment in the original datagram, as a distance from the start in units of 64 bits (8 bytes)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\textbf{TTL} (Time To Live):\\index{TTL} the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram. An example: starting from 10, the TTL becomes 9 at the first node, then 8, 7, \\dots; a datagram that never reaches its destination, because of some error, is killed instead of travelling forever (and the node that kills it tells the source with an ICMP Time Exceeded message, \\cref{sec:net-icmp-dhcp-nat})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!protocol field]{Protocol}: the higher-layer protocol of the payload (beyond the slides: 1 = ICMP, 6 = TCP, 17 = UDP)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!header checksum]{Header Checksum}: error check on the header only, recomputed by every node, since the TTL changes. The header is what must be correct: an error in the address bits would send the datagram where it is not supposed to go."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\textbf{Source} and \\textbf{Destination Address}."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "\\term[IPv4!options]{Options}: related to the transfer (route recording, security mechanisms), hence of variable length; \\textbf{Padding} makes the header length a multiple of 32 bits."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "In summary, the IPv4 header provides three main functions: \\textbf{addressing} (source and destination), \\textbf{fragmentation} (adapting the datagram size along the path), and \\textbf{control} (the TTL removes packets that are not reaching their destination, mitigating malfunctions such as routing loops, and the header checksum detects errors in the header)."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "Fragmentation"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "The maximum payload a layer-2 frame can carry depends on the technology: the \\textbf{MTU} (Maximum Transmission Unit),\\acro{MTU}{Maximum Transmission Unit} in bytes (1500 for Ethernet). In other words, the MTU is the largest packet the layer-2 technology can carry, leaving aside its own header: the limit applies to the IP header plus the data. A datagram created on a network with a large MTU may have to cross one with a smaller MTU; in principle any node connected to different layer-2 technologies faces this problem. Link technologies are tailored to their links and stay independent of the layers above, so their MTUs vary a lot, and a source cannot know in advance whether its datagram will arrive intact: it must assume that fragmentation may happen.\\index{fragmentation|idxmain}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "A first example: an Ethernet frame is at most 1514 bytes, 14 of header and 1500 of payload. At the home gateway, where the LAN meets the wide-area link to the Internet, the limit might be 800 bytes: the datagram must be split into two smaller ones, each with a copy of the header carrying the same source and destination address, so that both still travel to the same place and the destination can glue the data back together in the right order. (Precisely: 1514 bytes count the Ethernet header but not the 4-byte FCS; with it, the maximum is the 1518 bytes of \\cref{fig:net-eth-frame}. The MTU is 1500 either way.)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "Therefore:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "any node running IP must be able to fragment a datagram, and may do so, unless the DF flag forbids it;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "fragments may be fragmented again in later nodes; numbering by offset was designed to make renumbering the fragments of a fragment easy;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "intermediate nodes do \\emph{not} reassemble: only the receiving end host does. In principle any node holding all the pieces could put them together, but the Internet agreed that only the final destination does: a datagram split in the network travels on as separate logical entities."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "The datagram's data are virtually divided into 8-byte blocks, numbered from 0; each fragment carries a copy of the header (adjusted: Total Length, MF, offset and checksum change), with the number of its first block in Fragment Offset. Hence every fragment except the last carries a multiple of 8 data bytes. The offset answers the question \\enquote{how far is this block from the header?}: the block next to the header is 0 blocks away, the third block is 2 blocks away."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "Why offsets, not fragment numbers."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "Numbering the pieces 1, 2, \\dots\\ would work for a single split. But a fragment may be split again further along the path, and the pieces would then need a hierarchical numbering (1.1, 1.2, 1.3) that nobody can plan, since the source does not know what will happen to its datagram. An offset is always relative to the \\emph{original} datagram, so a fragment can be fragmented again at any depth and the destination still knows where each piece goes."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "Why 8 bytes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "The block size follows from the header layout. The designers wanted the second row to stay one 32-bit word: 16 bits of Identification and 3 flags leave 13 bits for the offset. A datagram can be as large as $2^{16}$ bytes, which would need 16 bits to count byte by byte; with 13 bits one can count $2^{13}$ blocks, so a block must hold $2^{16} / 2^{13} = 2^3 = 8$ bytes. (Precisely: at most $2^{16} - 1$ bytes, which $2^{13}$ blocks of 8 bytes still cover.)"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "The More Fragments flag."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "In networking a flag is a one-bit message, true or false. MF = 1 means \\enquote{a piece of a fragmented datagram, not the last}. MF = 0 means either a datagram that was never fragmented (then the offset is 0) or, if the offset is not 0, the last piece of one. A receiver still missing the piece with MF = 0 knows that something has yet to arrive."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "Reassembly."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/06_ipv4.tex
+msgid "IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received.\\index{reassembly|idxmain} Fragments of the same datagram share \\emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete. How does a receiver know it has everything? The identification says which pieces belong together, the offsets give their order, and MF says which piece is the last; with the Total Length of each piece the count is complete. (Precisely: a fragment's Total Length is the length of that fragment only. The size of the original data becomes known when the last fragment arrives: its offset times 8, plus its data length; add one header for the size of the original datagram.)"
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/06_ipv4.tex
+msgid "Offset computation"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/06_ipv4.tex
+msgid "A datagram with a 20-byte header and 80 bytes of data (offset 0) reaches node X, whose outgoing link has an MTU of 64 bytes (512 bits). At most $64 - 20 = 44$ data bytes fit, rounded down to a multiple of 8: 40. Node X sends two fragments of $20 + 40 = 60$ bytes, with offsets 0 and $40/8 = 5$; the first has MF = 1, the second MF = 0 (\\cref{fig:net-frag-example})."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/06_ipv4.tex
+msgid "The first fragment then reaches node Y, whose MTU is 38 bytes (304 bits): at most 18 data bytes, rounded down to 16. Its 40 data bytes become three fragments with 16, 16 and 8 data bytes (36, 36 and 28 bytes in total), with offsets 0, 2 and 4. The offsets remain relative to the \\emph{original} datagram, and all three pieces have MF = 1, because the data of the original datagram end in the fragment with offset 5, not here."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/06_ipv4.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    hd/.style={field=l3, minimum width=1.4cm, anchor=west},\n"
+"    bk/.style={field, minimum width=0.62cm, anchor=west},\n"
+"    row/.style={lbl, anchor=east, align=right},\n"
+"    info/.style={lbl, anchor=north}]\n"
+"    % \\fragrow{x}{y}{first block}{last block}: a header followed by the data blocks\n"
+"    \\newcommand{\\fragrow}[4]{%\n"
+"        \\node[hd] at (#1,#2) {IP header};\n"
+"        \\foreach \\b in {#3,...,#4} \\node[bk] at ({#1+1.4+(\\b-#3)*0.62},#2) {\\b};}\n"
+"    \\node[row] at (-0.3,0) {from the source};\n"
+"    \\fragrow{0}{0}{0}{9}\n"
+"    \\draw[brace] (0,0.4) -- node[lbl, above=4pt] {20 bytes} (1.4,0.4);\n"
+"    \\draw[brace] (1.4,0.4) -- node[lbl, above=4pt] {80 bytes of data = 10 blocks of 8 bytes} (7.6,0.4);\n"
+"    \\node[lbl, anchor=west] at (7.8,0) {offset 0, MF = 0};\n"
+"    \\node[row] at (-0.3,-1.5) {after node X\\\\(MTU 64)};\n"
+"    \\fragrow{0}{-1.5}{0}{4}\n"
+"    \\fragrow{5.3}{-1.5}{5}{9}\n"
+"    \\node[info] at (2.25,-1.85) {60 bytes, offset 0, MF = 1};\n"
+"    \\node[info] at (7.55,-1.85) {60 bytes, offset 5, MF = 0};\n"
+"    \\node[row] at (-0.3,-3.3) {first fragment\\\\after node Y\\\\(MTU 38)};\n"
+"    \\fragrow{0}{-3.3}{0}{1}\n"
+"    \\fragrow{3.24}{-3.3}{2}{3}\n"
+"    \\fragrow{6.48}{-3.3}{4}{4}\n"
+"    \\node[info, align=center] at (1.32,-3.65) {36 bytes\\\\offset 0, MF = 1};\n"
+"    \\node[info, align=center] at (4.56,-3.65) {36 bytes\\\\offset 2, MF = 1};\n"
+"    \\node[info, align=center] at (7.49,-3.65) {28 bytes\\\\offset 4, MF = 1};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/06_ipv4.tex
+msgid "The worked example, with the number of each 8-byte block written inside it. Every fragment gets a copy of the header, and its offset is the number of its first block, always counted on the original datagram. Only the fragment that carries the last block has MF = 0."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/06_ipv4.tex
+msgid "A more realistic case"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/06_ipv4.tex
+msgid "A host on an open Wi-Fi network (MTU 2304 bytes) sends a datagram of $20 + 2284$ bytes, i.e.\\ 285.5 blocks of data: offset 0, MF = 0."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "Router X forwards it on Ethernet (MTU 1500): fragment 1 carries 1480 bytes (185 blocks), offset 0, MF = 1; fragment 2 carries the remaining 804 bytes (100.5 blocks), offset 185, MF = 0."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "In the slides' figure the two fragments then take different paths. Router Y sends fragment 1 into a VXLAN tunnel (MTU 1450): at most 1430 data bytes fit, rounded down to 1424 (178 blocks), offset 0, MF = 1; the remaining 56 bytes (7 blocks) follow with offset 178, MF = 1. Router Z forwards fragment 2 on another Ethernet link (MTU 1500), unchanged (offset 185, MF = 0)."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/06_ipv4.tex
+msgid "Note that the 56-byte piece keeps MF = 1 even though it is the last piece of fragment 1: only the piece that ends the \\emph{original} datagram has MF = 0."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/06_ipv4.tex
+msgid "The captures in the slides follow a simpler path: three links in a row, of MTU 2304, 1500 and 1450, with the destination \\texttt{172.16.8.5} on the last one. Each datagram is listed as (Total Length, offset, MF):"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "\\toprule MTU of the link"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "Datagrams captured on it"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "Sum of the lengths \\\\ \\midrule 2304"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "$(2304, 0, 0)$"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "2304 \\\\ 1500"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "$(1500, 0, 1)$, $(824, 185, 0)$"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "$2324 = 2304 + 20$ \\\\ 1450"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "$(1444, 0, 1)$, $(76, 178, 1)$, $(824, 185, 0)$"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/06_ipv4.tex
+msgid "$2344 = 2304 + 20 + 20$ \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/06_ipv4.tex
+msgid "Every split costs one more 20-byte header, and the receiver reassembles 2284 bytes of data. The reply in the opposite direction is fragmented differently, because the MTUs are met in the opposite order: its source is on the 1450-byte link and fragments it at once into $(1444, 0, 1)$ and $(880, 178, 0)$, i.e.\\ 1424 and 860 data bytes, which then cross the 1500 and 2304 links unchanged, arriving with TTL 62 after two routers."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/06_ipv4.tex
+msgid "Fragmentation and security"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/06_ipv4.tex
+msgid "Why fragmentation deserves this much attention: most \\emph{tunnelling} technologies add a header or other information to every packet, which changes its size and often requires fragmentation (the VXLAN link of the realistic example is one). That hurts performance, and so it is a subtle way to change the behaviour of a network; it comes back with the tunnels of \\cref{sec:net-firewalls-vpn}. What to remember is that the problem exists."
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/06_ipv4.tex
+msgid "Beyond the slides. Fragments are a classic tool for attacks and evasion:\\index{fragmentation attack|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \\emph{Teardrop} attack);\\index{Teardrop attack|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "overlapping fragments with inconsistent content are used to evade firewalls and intrusion detection systems, which may reassemble differently from the target host;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "tiny fragments can split the TCP header across two fragments: the ports are always in the first one, but the flags (SYN, ACK) end up in the second, where a filter that inspects only the first fragment does not see them (RFC 1858);"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "holding incomplete datagrams consumes the receiver's memory."
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/06_ipv4.tex
+msgid "Modern systems drop overlapping fragments, and IPv6 forbids them."
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/06_ipv4.tex
+msgid "The Identification field has a security history of its own. RFC 791 does not ask for randomness, only for a value unique to that source, destination and protocol while the datagram may still be in the network, and many older stacks simply incremented a global counter for every datagram they sent. Anyone could then probe a host twice and learn from the difference how many datagrams it had sent in between, the basis of the \\emph{idle scan},\\index{idle scan} a port scan bounced off an idle third host so that the target never sees the attacker's address (\\cref{subsec:net-idle-scan}). Modern stacks randomise the value or keep a separate counter per destination."
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/06_ipv4.tex
+msgid "Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\\emph{path MTU discovery}),\\index{path MTU discovery|idxmain} relying on ICMP \\enquote{fragmentation needed} messages (\\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\\cref{sec:net-ipv6})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "IPv4 (RFC 791): connectionless, best-effort datagram delivery across heterogeneous networks; 32-bit addresses."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "Header: 20 bytes minimum (IHL = 5); key fields: Total Length, Identification, DF/MF, Fragment Offset (8-byte units), TTL, Protocol, header-only checksum, addresses."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "TTL: decremented at each hop, datagram discarded at 0; checksum recomputed at each hop."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "Fragmentation when the MTU is too small (Ethernet: 1500): any node may fragment (unless DF), only the destination reassembles, using (source, destination, protocol, identification) and offsets; data in all fragments but the last are multiples of 8 bytes."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "Offsets, not sequence numbers, because a fragment may be fragmented again; 8-byte blocks because only 13 bits are left for the offset. MF = 0 marks the last piece, or a datagram never fragmented."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/06_ipv4.tex
+msgid "Tunnels add headers and so cause fragmentation: a subtle way to degrade a network."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/06_ipv4.tex
+msgid "A datagram of total length 4000 bytes (20-byte header, no options) must be sent on an Ethernet link with MTU 1500. Give, for each fragment, the total length, the Fragment Offset and the MF flag."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/06_ipv4.tex
+msgid "Data: $4000 - 20 = 3980$ bytes. Each fragment can carry at most $1500 - 20 = 1480$ bytes, a multiple of 8 (185 blocks). Fragments: 1480 data bytes, total 1500, offset 0, MF = 1; 1480 bytes, total 1500, offset 185, MF = 1; $3980 - 2960 = 1020$ bytes, total 1040, offset 370, MF = 0."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/06_ipv4.tex
+msgid "Why is the header checksum recomputed at every hop, while it covers only the header? Why is the offset expressed in 8-byte units?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/06_ipv4.tex
+msgid "Each router decrements the TTL (and may change other fields, e.g.\\ when fragmenting), so the header changes at every hop and the checksum must follow. It covers only the header to keep processing cheap at every router; protecting the data is left to the end hosts (transport layer). The offset field has 13 bits, while the total length can reach $2^{16} - 1$ bytes: counting in 8-byte units ($2^{13} \\cdot 8 = 2^{16}$) lets 13 bits cover any position in the largest datagram, at the price of fragments (except the last) carrying multiples of 8 bytes."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/06_ipv4.tex
+msgid "A receiver holds three fragments with the same source, destination, protocol and identification, each with a 20-byte header: (offset 0, MF = 1, Total Length 1500), (offset 370, MF = 0, Total Length 1040), (offset 185, MF = 1, Total Length 1500). Is the datagram complete? How long was the original datagram?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/06_ipv4.tex
+msgid "The data lengths are 1480, 1020 and 1480 bytes. Sorted by offset: the first fragment covers blocks 0--184 ($1480/8 = 185$ blocks), the next starts at 185 and covers 185--369, the last starts at 370: no gaps, and the piece with MF = 0 is there, so the datagram is complete. The original data length is $370 \\cdot 8 + 1020 = 3980$ bytes; with one 20-byte header, the original datagram was 4000 bytes long (the one of the first exercise)."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/06_ipv4.tex
+msgid "Why do routers not reassemble fragments?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/06_ipv4.tex
+msgid "Fragments of the same datagram may follow different paths, so an intermediate router may never see all of them; waiting for them would require buffers and timers in every router and slow down forwarding, and the next link might require fragmenting again anyway. Only the destination is certain to receive all the fragments, so it reassembles."
+msgstr ""

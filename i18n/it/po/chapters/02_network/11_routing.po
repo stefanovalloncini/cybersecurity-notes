@@ -1,0 +1,1764 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabular
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/12_pgp.tex chapters/01_fundamentals/14_kerberos.tex
+#: chapters/01_fundamentals/15_blockchain.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/12_firewalls_vpn.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\toprule"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/14_kerberos.tex chapters/02_network/11_routing.tex
+msgid "Requirements."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/02_layering.tex chapters/02_network/08_icmp_dhcp_nat.tex
+#: chapters/02_network/11_routing.tex
+msgid "5"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex chapters/02_network/11_routing.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "4"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/02_layering.tex chapters/02_network/08_icmp_dhcp_nat.tex
+#: chapters/02_network/11_routing.tex
+#: chapters/03_computer_security/04_shell_scripting.tex
+msgid "3"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex chapters/02_network/07_forwarding.tex
+#: chapters/02_network/11_routing.tex
+#: chapters/03_computer_security/04_shell_scripting.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "2"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/04_lan.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/04_shell_scripting.tex
+#: chapters/03_computer_security/06_linux_users.tex
+msgid "1"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+msgid "\\toprule Prefix"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+msgid "-- \\\\ \\bottomrule"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/13_transport.tex
+msgid "--"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+msgid "6"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/08_icmp_dhcp_nat.tex chapters/02_network/11_routing.tex
+msgid "11"
+msgstr ""
+
+#.  Source: Callegati/Cerroni, Unit5 slides (Internet routing); lecture of 11 Dec 2026, online
+#.          (about 2:18-3:36, break 2:44-2:56): slides 2-11 and 13-27
+#.          (2:18-3:14), 29-31 and back to 14 (3:15-3:20), BGP as policy routing on 33-35 (the session
+#.          details on them not discussed), 36-38 with the AS_PATH example (3:20-3:28), a live RADb lookup
+#.          of AS137 (3:29-3:31), slides 19/21 on default routes and the closing summary (3:31-3:36). From
+#.          the slides only: IPv4 processing in a router (12), RIP (28), OSPF areas and router roles (32),
+#.          BGP over TCP port 179, eBGP and iBGP (33-35) and route selection (39).
+#.          Lecture of 18 Dec 2026, in person with remote students (it started about 15 min late):
+#.          a BGP recap (slide 38, 0:00-0:01), then routing security, slides 40-46 (0:01-0:12), the
+#.          Facebook outage, slide 49, with the lecturer's own Russia example (0:12-0:18), the YouTube
+#.          hijack, slide 50 (0:18-0:19), and a closing message on syntax and semantics (0:19-0:22).
+#.          From the slides only: control-plane DoS (47) and the list of protections (48), apart from
+#.          the point on authentication; the protections listed on slides 42-43; RPKI and BGPsec.
+#. type: section{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Internet Routing"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "There is no room here for all the details of Internet routing, but some issues have to be clarified because they are very relevant to security, and because the labs touch on them too. Until now the notes have assumed that every router's table is simply there (\\cref{sec:net-forwarding}); this section is about where the table comes from."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Routing and forwarding"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "IP has three functions: addressing, fragmentation (in IPv4), and routing and forwarding, which determine how datagrams reach their destination from the source."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Forwarding} uses the information in the header, primarily the destination IP address, to send each datagram on its way: the table lookup of \\cref{sec:net-forwarding}."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Routing} determines the forwarding decisions made by routers: it builds the tables."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Put simply, forwarding is the action and routing is the \\emph{why} of that action. Routing is not specific to IP or to any network-layer protocol: every network in history, the telephone network included, has had to decide how to go from one place to another, i.e.\\ to choose the \\textbf{end-to-end path}, and has adopted its own solution."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Routing algorithm"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "Routing is \\term{path selection}; in IP, path selection means choosing, for each set of destinations (a prefix), the next router to which a packet is sent: the \\term{next hop}. A \\term{routing algorithm} is the method used to select it. Its design objectives are:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{simplicity}: low computational complexity;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{robustness}: adaptability to changes (faults, new nodes);"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{stability}: consistent routing decisions;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{efficiency}: effective use of the available resources."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "These principles conflict with one another: a network as good as possible, reliable, adaptable and efficient, but computed quickly. Routing algorithms must try to satisfy all the constraints at once, and that is what makes them very difficult to design."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Table-based routing."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Switching nodes may take their decisions from locally stored information, typically organised in tables. There are algorithms \\emph{without} tables, based on other concepts, which were not discussed (beyond the slides: \\emph{flooding}, for instance, sends every packet on every link except the one it came from). Conventional IP forwarding is table-based: the packets enter from the input links, a forwarding function reads the forwarding table, and the packets leave on the output links."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Store-and-forward."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The scenario considered is the one typical of IP routers:"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the incoming packet is checked and buffered: the \\emph{entire} packet is received before it is retransmitted, so the router knows it is complete and correct;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the header information is extracted (the destination address; QoS fields may affect the treatment);"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the destination address is looked up in the forwarding table, which maps the destination prefix to the next hop and the output interface, possibly choosing among equal-cost paths;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the packet is queued on the selected output interface, waiting its turn if other packets are being sent, and transmitted."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "First store, then process, then forward. Beyond the slides: the alternative is \\emph{cut-through} switching,\\index{cut-through switching} used by some Ethernet switches, which starts transmitting as soon as the destination address has been read, before the frame has fully arrived."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Shortest-path routing"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The Internet follows the \\term[shortest-path routing]{shortest-path} principle. Each link is assigned a length, or \\term[link cost]{cost}: a numerical weight that contributes to the total cost of a path. The routing algorithm looks for the minimum-cost path between source and destination. Shortest-path algorithms include \\term[Bellman-Ford algorithm]{Bellman-Ford} and \\term[Dijkstra's algorithm]{Dijkstra}; both are run on an example below (\\cref{tab:net-dijkstra,ex:net-bellman-ford})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The computation can be:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{centralised}: one node computes the routes for all nodes. This is how the old telephone networks worked, and it is dangerous, because it is a single point of failure: if the computer calculating the paths goes crazy, the whole network is jeopardised;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{distributed}: each node computes its own routes. A fault then affects only a small part of the network, but the nodes must share the information the computation needs (the link lengths), and different nodes may end up computing with different data. Distributed computation can be \\textbf{synchronous}, all nodes executing the same step at the same time, or \\textbf{asynchronous}, at different times."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The network is a living object: nodes appear and disappear, links fail. Making sure that everybody knows exactly the same things at the same time is almost impossible, so synchronous computation of optimal routes cannot really be implemented. Real networks compute asynchronously, which brings a number of issues, some shown below (\\cref{ex:net-count-inf})."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Representing the network."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The topology is described by a \\textbf{directed graph}: end systems and routers are vertices, links are edges, and the direction of an edge is the direction of transmission. Each edge $(i,j)$ has a real-valued weight $w(i,j)$, the link cost, which may be the geographic distance, the link delay, the inverse of the capacity, an economic cost, or a combination of these. In networks weights are usually positive, and if there is no edge from $i$ to $j$ one defines $w(i,j) = \\infty$. The cost of an end-to-end path is the sum of the costs of its links. In an undirected graph each link can be crossed both ways with the same cost."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    w/.style={lbl on, font=\\scriptsize},\n"
+"    tree/.style={wire, line width=1.5pt},\n"
+"    off/.style={link, line width=0.4pt},\n"
+"    dist/.style={data=orange, font=\\scriptsize, minimum width=0pt, minimum height=0pt, inner sep=1.5pt}]\n"
+"    % the seven vertices, at the same place in every panel\n"
+"    \\newcommand{\\graphvertices}[1][blue]{%\n"
+"        \\node[vertex] (1) at (1.5,2.9) {1}; \\node[vertex=#1] (2) at (3.5,2.9) {2};\n"
+"        \\node[vertex] (7) at (0,2.0) {7};   \\node[vertex] (3) at (2.8,1.55) {3};\n"
+"        \\node[vertex] (6) at (0,0.2) {6};   \\node[vertex] (4) at (2.8,0.2) {4};\n"
+"        \\node[vertex] (5) at (2.8,-1.15) {5};}\n"
+"    \\begin{scope}\n"
+"        \\node[heading] at (1.75,3.75) {Directed};\n"
+"        \\graphvertices\n"
+"        \\draw[flow] (7) to[bend left=40] node[w] {2} (1);\n"
+"        \\draw[flow] (1) to[bend left=40] node[w] {4} (7);\n"
+"        \\draw[flow] (1) -- node[w] {1} (2);\n"
+"        \\draw[flow] (1) -- node[w] {6} (3);\n"
+"        \\draw[flow] (2) -- node[w] {3} (3);\n"
+"        \\draw[flow] (7) -- node[w] {3} (6);\n"
+"        \\draw[flow] (3) -- node[w] {2} (6);\n"
+"        \\draw[flow] (4) -- node[w] {3} (3);\n"
+"        \\draw[flow] (4) -- node[w] {1} (6);\n"
+"        \\draw[flow] (6) to[bend right=40] node[w] {4} (4);\n"
+"        \\draw[flow] (4) -- node[w] {5} (5);\n"
+"    \\end{scope}\n"
+"    \\begin{scope}[xshift=5.4cm]\n"
+"        \\node[heading] at (1.75,3.75) {Undirected};\n"
+"        \\graphvertices\n"
+"        \\draw[wire] (1) -- node[w] {2} (7);\n"
+"        \\draw[wire] (1) -- node[w] {1} (2);\n"
+"        \\draw[wire] (1) -- node[w] {6} (3);\n"
+"        \\draw[wire] (2) -- node[w] {3} (3);\n"
+"        \\draw[wire] (7) -- node[w] {3} (6);\n"
+"        \\draw[wire] (3) -- node[w] {2} (6);\n"
+"        \\draw[wire] (3) -- node[w] {3} (4);\n"
+"        \\draw[wire] (6) -- node[w] {1} (4);\n"
+"        \\draw[wire] (4) -- node[w] {5} (5);\n"
+"    \\end{scope}\n"
+"    \\begin{scope}[xshift=10.8cm]\n"
+"        \\node[heading] at (1.75,3.75) {Shortest paths from 2};\n"
+"        \\graphvertices[orange]\n"
+"        \\draw[off] (1) -- (3);\n"
+"        \\draw[off] (7) -- (6);\n"
+"        \\draw[tree] (2) -- node[w] {1} (1);\n"
+"        \\draw[tree] (1) -- node[w] {2} (7);\n"
+"        \\draw[tree] (2) -- node[w] {3} (3);\n"
+"        \\draw[tree] (3) -- node[w] {2} (6);\n"
+"        \\draw[tree] (3) -- node[w] {3} (4);\n"
+"        \\draw[tree, dashed] (6) -- node[w] {1} (4);\n"
+"        \\draw[tree] (4) -- node[w] {5} (5);\n"
+"        \\node[dist, above=1.5pt of 1] {1};\n"
+"        \\node[dist, left=1.5pt of 7] {3};\n"
+"        \\node[dist, right=1.5pt of 3] {3};\n"
+"        \\node[dist, left=1.5pt of 6] {5};\n"
+"        \\node[dist, right=1.5pt of 4] {6};\n"
+"        \\node[dist, right=1.5pt of 5] {11};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Left and centre: the weighted graphs of slide 9. In the directed one $w(1,7) = 4$, $w(7,1) = 2$, $w(1,2) = 1$ and $w(2,1) = \\infty$; in the undirected one $w(1,7) = w(7,1) = 2$ and $w(1,6) = \\infty$. Right: the shortest-path tree from node 2 on the undirected graph, computed in \\cref{tab:net-dijkstra}, with each node's distance in the box next to it (dashed: the equal-cost alternative towards node 4)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "In the directed graph there is a link from 7 to 6 but none from 6 to 7, and the two links between 1 and 7 have different costs in the two directions. Between 7 and 3 there is no link at all: its length is infinite."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/11_routing.tex
+msgid "From node 2 to node 6"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "On the undirected graph, from 2 to 6 one can go 2--1--7--6 (cost $1 + 2 + 3 = 6$), 2--3--6 ($3 + 2 = 5$), 2--3--4--6 ($3 + 3 + 1 = 7$), 2--3--1--7--6 ($3 + 6 + 2 + 3 = 14$), and so on. Just by checking, the best is 2--3--6, with cost 5. On a small graph this is easy by hand; what requires real algorithms is that with many nodes and links the number of alternatives explodes. These are classic problems of operational research, which has plenty of theory and algorithms for them; the real difficulty is applying them effectively to a network whose links fail and whose nodes come and go."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides, \\textbf{Dijkstra's algorithm}\\index{Dijkstra's algorithm} finds the shortest paths from one node to all the others without listing the alternatives. Every node has a tentative distance $d$, at the start 0 for the source and $\\infty$ for the rest. At each step the unsettled node $u$ with the smallest tentative distance is \\emph{settled}: its distance is final, because the weights are not negative and any other path to it would have to pass through another unsettled node, all of which are at least as far. Then each neighbour $v$ of $u$ is updated with $d(v) \\leftarrow \\min\\bigl(d(v),\\, d(u) + w(u,v)\\bigr)$. \\Cref{tab:net-dijkstra} runs it from node 2."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Dijkstra's algorithm from node 2 on the undirected graph of \\cref{fig:net-graphs}. Each row gives the tentative distances after the node on the left has been settled (--: already settled). Nodes 3 and 7 tie at distance 3 and can be settled in either order."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "\\toprule Settled (distance)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "7 \\\\ \\midrule 2 (0)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "$\\infty$"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "$\\infty$ \\\\ 1 (1)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "3 \\\\ 3 (3)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "3 \\\\ 7 (3)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "-- \\\\ 6 (5)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "-- \\\\ 4 (6)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "-- \\\\ 5 (11)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The result is a shortest-path tree rooted at 2 (\\cref{fig:net-graphs}, right): nodes 1 and 7 are reached through next hop 1, nodes 3, 4, 5 and 6 through next hop 3. In the third row, for instance, settling node 3 at distance 3 gives $d(6) = 3 + 2 = 5$ and $d(4) = 3 + 3 = 6$. Node 4 has two equal-cost paths (2--3--4 and 2--3--6--4, both 6), which happen to share the next hop. Only the next hop goes into node 2's table: what happens after it is the next router's decision."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Routers"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Router classification."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{SOHO} (small office, home office)\\acro{SOHO}{Small Office, Home Office} routers typically integrate an Ethernet switch, Wi-Fi and Internet access;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{access routers} provide access services in ISP networks: they aggregate many subscriber connections, with access technologies such as Ethernet, PPPoE, DSL and fibre;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{enterprise} or \\textbf{campus routers} interconnect LANs and connect them to other networks, with high-speed Ethernet interfaces;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{backbone routers} operate in core networks and at inter-domain interconnections, with high-capacity interfaces (often tens or hundreds of Gbit/s) and carrier-grade reliability and resilience."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Note that \\enquote{router} is the name used for any Internet node, but it means very different things. The Wi-Fi router at home has nothing to do with a backbone router: it is a simple device made to take very easy choices (everything goes either to the inside or to the outside). Going down the list, the devices become more and more powerful: they must handle many user packets (the data plane) and, on top of that, a large amount of information about how to forward them correctly."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "What a router does."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Transmission}: sending bits over the outgoing links (and receiving them); without it a device is certainly not a router."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Switching}: transferring packets from input to output ports. Logically simple once the decision is taken, but with many interfaces at very high speed the number of packets to move becomes very large, and it is extremely challenging to implement in electronics."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Forwarding} (data plane): IP processing, i.e.\\ the forwarding-table lookup and the header update (in IPv4 the TTL and the checksum), for every single packet."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Routing} (control plane): running routing protocols (IGPs and BGP, below), processing routing information, computing routes and maintaining the routing information base."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The slides also show IPv4 processing inside a router (not discussed in class): after header processing, a datagram for a local IP destination goes to reassembly and then to the upper-layer and control protocols (TCP, UDP, ICMP, OSPF, \\dots); one for a remote destination goes to forwarding and, if needed, fragmentation, then down to layer 2. Errors produce ICMP messages (\\cref{sec:net-icmp-dhcp-nat})."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "RIB and FIB."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A router keeps two different tables:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "the \\textbf{routing table}, or \\textbf{Routing Information Base} (RIB),\\acro{RIB}{Routing Information Base} contains connected, static and dynamically learned routes; entries may include the destination prefix, the next hop, the route source and a metric. In other words, the RIB is the router's knowledge, all the prefixes it knows with the related gateways, as many paths as it knows;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "the \\textbf{forwarding table}, or \\textbf{Forwarding Information Base} (FIB),\\acro{FIB}{Forwarding Information Base} is derived from selected RIB entries, includes the resolved next hop and output interface, is used to forward datagrams, and is optimised for fast lookup (longest prefix match). The examples of \\cref{sec:net-forwarding} were all FIBs."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    wide/.style={block=#1, font=\\footnotesize, minimum width=6.4cm},\n"
+"    side/.style={block=#1, font=\\footnotesize, minimum width=4.8cm}]\n"
+"    \\node[wide=blue]   (in)  at (0,3.6)  {Updates from the neighbours\\\\(IS-IS, OSPF, RIP, BGP peers)};\n"
+"    \\node[side=muted]  (loc) at (6.4,3.6) {Connected, static and\\\\aggregate routes};\n"
+"    \\node[wide=violet] (imp) at (0,2.3)  {Import policies};\n"
+"    \\node[block=strong, minimum width=12.0cm, minimum height=8mm] (rib) at (2.8,1.1) {\\textbf{RIB}: every route the router knows};\n"
+"    \\node[wide=violet] (exp) at (0,-0.1) {Export policies};\n"
+"    \\node[side=blue]   (sel) at (6.4,-0.1) {Route selection};\n"
+"    \\node[wide=blue]   (out) at (0,-1.4) {Updates to the neighbours};\n"
+"    \\node[side=orange] (fib) at (6.4,-1.4) {\\textbf{FIB}: one next hop per prefix};\n"
+"    \\draw[flow] (in) -- (imp);\n"
+"    \\draw[flow] (imp) -- (imp |- rib.north);\n"
+"    \\draw[flow] (loc) -- (loc |- rib.north);\n"
+"    \\draw[flow] (sel |- rib.south) -- (sel);\n"
+"    \\draw[flow] (sel) -- (fib);\n"
+"    \\draw[flow] (sel) -- (exp);\n"
+"    \\draw[flow] (exp) -- (out);\n"
+"    \\node[note, right=3pt of fib, align=left] {data plane: one\\\\lookup per packet};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "From routing information to forwarding (after slide 14). Routes enter the RIB from the routing protocols, through the import policies, and from the router's own configuration. Route selection distils the FIB from it, and the selected routes are also what the router tells its neighbours, through the export policies. Only the FIB is consulted for every packet; everything else is control plane."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "How the router goes from the RIB to the FIB depends on its \\term{route selection} process, which is a matter of the router itself: not all routers have the same. For a given prefix the RIB may hold 10, 15, 20 possible paths, while the FIB needs one; typically the router compares their lengths and keeps the shortest. The router imports information from other routers to complete its RIB, and can tell its peers what it knows (export). Beyond the slides: lengths can be compared only between routes learned from the same protocol, since a RIP hop count and an OSPF cost are different units. Between sources the router first applies a fixed order of trust, on Cisco devices the \\emph{administrative distance} (connected 0, static 1, eBGP 20, OSPF 110, RIP 120, iBGP 200; the lowest wins),\\index{administrative distance|idxmain} and the metric decides only among the routes of the winning source."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Why \\emph{policies}? Because what a router takes from the others and what it tells them is not necessarily everything: it may depend on trust, on reachability, on agreements.\\index{routing policy|idxmain} Routes received through the protocols are filtered before entering the RIB: a router may decide never to accept anything about a certain network, whatever the reason. The same holds for what it tells: a router connected to a network with private numbers must not propagate them (\\cref{sec:net-icmp-dhcp-nat}), so its selection process makes sure that information never goes out. This picture is worth keeping well in mind, because in its simplicity it is the whole process that keeps the Internet alive: routers import information from their peers, distil from it what they really use to send packets to the next hop, and decide what to tell around. And all this getting and telling is a possible source of disruption: if somebody tells a router something wrong, or it propagates wrong information, things go wrong not just for that router but for everybody."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Sources of routes."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Connected routes}: derived automatically from the active IP interfaces, when the router starts.\\index{connected route|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Static routes}: configured manually, with the destination prefix and the next hop or output interface. In small networks they are all that is needed.\\index{static route|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Dynamic routes}: learned through routing protocols such as RIP, OSPF and BGP.\\index{dynamic route|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "The \\textbf{default route} \\texttt{0.0.0.0/0}, static or learned, used when no more specific prefix matches."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A simple example is the home router: its interfaces tell it the internal network and the external one towards the Internet, and that is all it needs. Its forwarding table is the local network on the inside and everything else on the outside: the local network plus a default. A default makes sense only where there is a clear one, which is not the case in most of the network (below)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Shortest-path routing in IP."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "At startup, routers know only their own interface configuration, static or dynamic (e.g.\\ via DHCP, where applicable); connected routes populate the initial routing table. To learn routes to remote destinations they need two things: \\term[routing protocol]{routing protocols}, to exchange reachability or topology information with other routers, and \\textbf{routing algorithms}, to select routes and determine the next hops. Sometimes, as will be seen, the two are mixed together. The key concept: the task of the routers is the minimum-cost end-to-end path, and to compute the next hop they need reachability information. Apparently simple, but quite complicated with large networks and many alternatives."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Autonomous systems"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The Internet is a network of networks: local networks connected by routers through a complicated mesh of links. Must every router know every IP network? Is the Internet just a flat architecture of interconnected networks? The answer is no."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Autonomous system"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "The Internet is organised into \\textbf{autonomous systems} (ASes).\\acro[AS (routing)]{AS}{Autonomous System} An AS is a group of IP networks and routers under a common administration, which operates with a coherent internal routing strategy and advertises the reachability of its IP prefixes to other ASes. Externally, it presents a clearly defined routing policy to the rest of the Internet."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "In short, an AS is an area with a consistent policy to manage routing; it may have sub-areas managed separately. Leaving out the peripheral parts and keeping only the routers, the Internet becomes a simplified topology of ASes, whose routers are connected internally, to routers of the same AS, and externally, to routers of other ASes (slide 22, redrawn in \\cref{fig:net-bgp-as}). Beyond the slides: each AS is identified by an \\textbf{AS number} (ASN),\\acro{ASN}{Autonomous System Number} assigned by the Regional Internet Registries like the address blocks. ASNs were 16 bits long and are now 32 bits (RFC 6793); the ranges 64512--65534 and 4200000000--4294967294 are reserved for private use (RFC 6996), like the private addresses. The general rule:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "routers \\emph{inside} an AS talk to each other with \\textbf{Interior Gateway Protocols} (IGPs);\\acro{IGP}{Interior Gateway Protocol}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "routers of \\emph{different} ASes talk with \\textbf{Exterior Gateway Protocols} (EGPs).\\acro{EGP}{Exterior Gateway Protocol}"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A route crossing several ASes, e.g.\\ from AS1 to AS2 through AS5, is an \\textbf{inter-domain} route; a route between two routers of the same AS is an \\textbf{intra-domain} (internal) route. Two ASes may also be connected directly, with no intermediary: \\term{peering} (on slide 23, AS2 and AS4). This distinction matters because the goals of interior and exterior protocols are different, as the rest of this section shows."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides, the two commercial relationships behind these links, which the security part needs. In a \\emph{customer--provider} (transit) relationship the customer pays the provider to be reachable from, and to reach, the whole Internet. In a \\emph{peering} relationship two ASes exchange, usually without payment, only the traffic of their own networks and of their customers: neither carries the other's traffic towards third parties."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Why defaults are not enough."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Consider again the picture of the network of networks (slides 19 and 21). For correct delivery, every router must know all the networks in the picture, or have a default. A router at the edge with a single way out has an obvious default; but a router connected to three other gateways has no obvious default: some destinations are better reached one way, others another way. With mixed connectivity a router needs lists of networks: these networks that way, those the other way, and perhaps the rest by default. The more central the router, the more complete its information must be; for the routers in the middle (AS5 in the slides), a default is impossible to define. Beyond the slides: the routers of the large transit providers carry no default route at all and know every advertised prefix, the so-called \\emph{default-free zone},\\index{default-free zone} with on the order of a million IPv4 prefixes today. The goal of routing protocols is thus to put the same prefixes, aggregated where possible because nearby numbers lie in the same direction (\\cref{sec:net-forwarding}), into the tables of all routers."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Distance vector and RIP"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Interior protocols follow two approaches, each with a representative protocol: \\textbf{distance vector}, implemented in RIP, and \\textbf{link state}, implemented in OSPF. The two ideas have been implemented in other protocols too, but these are the ones that survived."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Not only RIP and OSPF"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides. Other IGPs are in use: \\term{IS-IS}, a link-state protocol that appears in slide 14 and is widely used in large provider backbones, and Cisco's EIGRP, an advanced distance-vector protocol. RIP survives mostly in small or legacy networks."
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Distance vector"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "Based on the distributed \\textbf{Bellman-Ford}\\index{Bellman-Ford algorithm} algorithm. A router's \\term{distance vector} is the list of the destination prefixes it knows with their estimated costs. Each router knows the cost of its directly connected links, and advertises its estimated distance to the known prefixes to its \\textbf{neighbours} (the routers it is connected to); the neighbours use these advertisements to update their own routes: if a neighbour $v$ at distance $c(x,v)$ from router $x$ reaches prefix $P$ at distance $D_v(P)$, then $P$ is reachable through $v$ at distance $c(x,v) + D_v(P)$, and $x$ keeps the best such option (the Bellman-Ford equation): \\[ D_x(P) = \\min_{v \\,\\in\\, \\text{neighbours of } x} \\bigl( c(x,v) + D_v(P) \\bigr).  \\] The neighbour that gives the minimum is the next hop. RIP sends periodic updates, plus triggered updates after changes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "When a router starts it sees its interfaces, gets the direct routes (distance 1, or 0, depending on the configuration), and compiles a distance vector from them. Each router then sends its vector to its neighbours; a router learns the networks behind its neighbour, then tells its other neighbours, and so on, so that knowledge spreads iteratively."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Distance vectors spreading"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides, on the undirected graph of \\cref{fig:net-graphs}: how the nodes learn their distance to node 6, supposing that all of them exchange their vectors at the same time, in rounds. At the start only node 6 knows the destination, at distance 0. In every round each node applies the Bellman-Ford equation to what its neighbours advertised in the previous round."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "\\toprule Distance to 6 (next hop) at node"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "7 \\\\ \\midrule At the start"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "$\\infty$ \\\\ After round 1"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "2 (6)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "1 (6)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "3 (6) \\\\ After round 2"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "5 (7)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "5 (3)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "6 (4)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/11_routing.tex
+msgid "3 (6) \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "In round 1 the neighbours of 6 learn their direct links. In round 2 node 1 hears \\enquote{6 at distance 3} from node 7 and \\enquote{6 at distance 2} from node 3, compares $2 + 3 = 5$ with $6 + 2 = 8$ and keeps 5 through node 7; node 2 gets $3 + 2 = 5$ through node 3, and node 5 gets $5 + 1 = 6$ through node 4. A third round changes nothing: the vectors have converged, to the same distances Dijkstra finds (node 2 is at 5, as in \\cref{ex:net-paths}). No node ever sees a whole path: each knows only its own distance and next hop."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The protocol is extremely simple: a message containing the distance vector, sent periodically, and that is it. But it has a very big issue."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Count to infinity"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "Three routers in a row, A--B--C, links of cost 1 (\\cref{fig:net-count-inf}).\\index{count to infinity|idxmain} Initially $D(A,B) = 1$, $D(B,C) = 1$ and $D(A,C) = 2$ (A reaches C through B: $1 + 1$)."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "The link B--C fails: B sets $D(B,C) = \\infty$."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "Before B informs A, A sends its periodic update with its old estimate $D(A,C) = 2$."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "B reasons: \\enquote{I cannot reach C any more, but A can, at distance 2; worse than my old 1, but better than infinity}. It sets $D(B,C) = 1 + 2 = 3$ and chooses A as next hop to C. A still uses B as next hop to C, so packets for C now bounce between A and B."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "B advertises $D(B,C) = 3$; A, whose next hop to C is B, updates its estimate to $1 + 3 = 4$, without changing the next hop."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "A advertises 4, B goes to 5, and so on: at every exchange the distance grows, but the next hops never change."
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "The process repeats until the metric reaches infinity or the loop is broken."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    fail/.style={wire, draw=themered, line width=1.2pt},\n"
+"    sta/.style={lbl, anchor=east},\n"
+"    stb/.style={lbl, anchor=west}]\n"
+"    \\node[party] (A) at (0,0) {A};\n"
+"    \\node[party] (B) at (5,0) {B};\n"
+"    \\node[party=muted] (C) at (9.8,0) {C};\n"
+"    \\draw[link] (A) -- node[lbl, above] {cost 1} (B);\n"
+"    \\draw[link] (B) -- node[lbl, above, pos=0.32] {cost 1} coordinate[pos=0.68] (x) (C);\n"
+"    \\draw[fail] ($(x)+(-4pt,-4pt)$) -- ($(x)+(4pt,4pt)$) ($(x)+(-4pt,4pt)$) -- ($(x)+(4pt,-4pt)$);\n"
+"    \\node[lbl, text=themered, below=4pt of x] {fails};\n"
+"    \\draw[lifeline] (A.south) -- (0,-6.75);\n"
+"    \\draw[lifeline] (B.south) -- (5,-6.75);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\fill[themegray!7, rounded corners=3pt] (-4.25,-2.2) rectangle (11.15,-6.9);\n"
+"    \\end{scope}\n"
+"    % state of each router: its estimate of the distance to C and its next hop\n"
+"    \\node[sta] at (-0.2,-1.0) {$D(A,C) = 2$, via B};\n"
+"    \\node[stb] at (5.2,-1.0) {$D(B,C) = 1$, direct};\n"
+"    \\node[stb] at (5.2,-1.75) {link fails: $D(B,C) = \\infty$};\n"
+"    \\draw[msg] (0,-2.75) -- node[lbl, above] {$D(A,C) = 2$ (stale)} (5,-2.75);\n"
+"    \\node[stb] at (5.2,-2.75) {$D(B,C) = 1 + 2 = 3$, via A};\n"
+"    \\draw[msg] (5,-3.75) -- node[lbl, above] {$D(B,C) = 3$} (0,-3.75);\n"
+"    \\node[sta] at (-0.2,-3.75) {$D(A,C) = 1 + 3 = 4$, via B};\n"
+"    \\draw[msg] (0,-4.75) -- node[lbl, above] {$D(A,C) = 4$} (5,-4.75);\n"
+"    \\node[stb] at (5.2,-4.75) {$D(B,C) = 1 + 4 = 5$, via A};\n"
+"    \\draw[msg] (5,-5.75) -- node[lbl, above] {$D(B,C) = 5$} (0,-5.75);\n"
+"    \\node[sta] at (-0.2,-5.75) {$D(A,C) = 1 + 5 = 6$, via B};\n"
+"    \\node[lbl] at (2.5,-6.45) {\\dots\\ and so on, up to 16};\n"
+"    \\node[note, text width=2.3cm, anchor=north] at (9.9,-3.9) {packets for C go from A to B and back, until their TTL expires};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Count to infinity. A's periodic update, sent before A hears of the failure, makes B believe that C is reachable through A. From then on (shaded) each update raises the other router's estimate by one, and the next hops never change."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "This failure is serious: all those packets bouncing between A and B congest the A--B link, so even the legitimate traffic from A to B is disrupted. And it is not an exotic case. \\term[routing loop]{Routing loops} and slow convergence happen in distance-vector routing because each router mistakenly believes that the other offers the best next hop; packets loop until the routing state changes or their TTL expires. The cause:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "a distance vector reports a \\emph{metric}, not the complete path to the destination;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "updates are asynchronous and may contain stale information;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "so a router can accept an outdated route from its neighbour."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "The protocol gives each router a limited view of reality: the view of its neighbours. When A says \\enquote{distance 2}, it does not know the link is gone; B, receiving that view, gets a wrong perception of the network and takes a wrong decision. If A said \\enquote{I reach C at distance 2 \\emph{through you}}, B would know the route was useless. Here is a clear weakness: these protocols are prone to very disruptive attacks, since somebody who starts announcing a wrong distance makes the whole system take decisions that may be completely crazy."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "An obvious objection is that B will sooner or later send its own distance vector to A. It does not help: that update does not say that C is unreachable, it says that B reaches C at distance 3, so A raises its estimate to 4 but keeps B as next hop, and nothing changes. The counting does not literally go on for ever, though, and the slide on RIP (28, not shown in class) lists the usual mitigations."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/11_routing.tex
+msgid "RIP"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "The \\textbf{Routing Information Protocol}\\acro{RIP}{Routing Information Protocol} version 2 (RFC 2453) advertises IPv4 prefixes and their \\term[hop count]{hop-count} metrics to neighbours. Metrics from 1 to 15 hops are reachable; \\textbf{16 represents infinity} (unreachable). Periodic advertisements, plus triggered updates after changes. Loop mitigation: \\term{split horizon}, \\term{poisoned reverse} and triggered updates reduce the risk of loops. Limitation: slow convergence and a small network diameter make RIP mainly useful for teaching and simple networks."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides, how the mitigations work in \\cref{ex:net-count-inf}:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{split horizon}: a router never advertises a route back on the interface through which it learned it. A learned its route to C from B, so it does not tell B about C, and B never receives A's stale 2;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{poisoned reverse}: A does tell B about C, but with metric 16, which actively prevents B from using A;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\term[triggered update]{triggered updates} send the bad news immediately instead of waiting for the next periodic update;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{infinity at 16} bounds the counting: the loop ends when the metric reaches 16, which is also why a RIP network cannot be more than 15 hops across."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Split horizon does not prevent every loop, however: with three or more routers in a cycle, the stale route can come back through a third router. The timers of RFC 2453: a router sends its whole vector every 30 seconds (in UDP datagrams on port 520, to the multicast address \\texttt{224.0.0.9}), declares a route unreachable when it has not been refreshed for 180 seconds, and deletes it 120 seconds later."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Link state and OSPF"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Since distance-vector protocols were the oldest, their problems were discovered first, and the solution was, in short, to tell the shape instead of the distance: routers do not tell each other how far they are from the destinations, but how the network is built, so that when something changes everybody realises it."
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Link state"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "Each router builds a representation of the topology within the \\term{flooding scope}.\\index{link state|idxmain} A link-state protocol lets routers:"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{discover} their neighbouring routers (e.g.\\ with OSPF Hello packets);"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{learn} the state and cost of their local links (configured, or derived from interface properties);"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "originate link-state information (LSPs, or in OSPF \\textbf{LSAs}, link-state advertisements)\\acro{LSA}{Link-State Advertisement} describing their neighbours, local links and costs, and \\textbf{flood} it throughout the scope. An advertisement typically carries the originator's identifier, a \\textbf{sequence number} and age information;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "build a \\textbf{link-state database} (LSDB)\\acro{LSDB}{Link-State Database} from the received information, and \\textbf{compute} their own routes with \\textbf{Dijkstra's algorithm}, which gives a shortest-path tree rooted at the local router."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Informally, every router says \\enquote{I am connected to this, this and this; this costs zero, this costs three}, and sends it, in a sort of broadcast, to all the routers of the autonomous system, not only to its neighbours. Everybody receives the picture of everybody else, puts them together, and obtains the whole graph of the network, on which it runs a shortest-path algorithm. It is as if every node performed the centralised computation by itself. It is more complex: more information to send, a more difficult protocol, the extra phase of sending everything to everybody. The flooded packets must be numbered, so that an old packet still travelling in the network and arriving late cannot overwrite the knowledge a router acquired from a newer update. But done correctly, link state is much more reliable and effective than distance vector."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Flooding scope"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/11_routing.tex
+msgid "A precision on \\enquote{all the routers of the autonomous system}: in OSPF the flooding scope of most LSAs is an \\emph{area}, not the whole AS, which is exactly why OSPF is divided into areas (below). Beyond the slides, flooding is made reliable hop by hop: a router that receives an LSA newer than its copy (higher sequence number) stores it, acknowledges it and sends it on all its other interfaces, while an older or identical one is not propagated, so the flood stops by itself. Each router re-originates its LSAs every 30 minutes, and an LSA that reaches the age of one hour is removed from the databases."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/11_routing.tex
+msgid "OSPF"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Open Shortest Path First}\\acro{OSPF}{Open Shortest Path First} (OSPFv2, RFC 2328) is a link-state IGP for IPv4: each router runs SPF (shortest path first, i.e.\\ Dijkstra)\\acro{SPF}{Shortest Path First} over the topology of its area. Written from the slides:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\term[OSPF!area]{area 0} is the backbone and connects the other areas; the hierarchical design limits the scope of flooding and of the SPF computation;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "an \\textbf{Area Border Router} (ABR)\\acro{ABR}{Area Border Router} connects several areas and advertises inter-area reachability (\\cref{fig:net-ospf-areas});"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "an \\textbf{Autonomous System Boundary Router} (ASBR)\\acro{ASBR}{Autonomous System Boundary Router} injects routes learned from outside the OSPF routing domain;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "a \\textbf{Designated Router} (DR)\\acro{DR}{Designated Router} coordinates adjacency and flooding on eligible multi-access networks (e.g.\\ an Ethernet segment with many routers)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides: OSPF messages travel directly in IP datagrams (protocol 89), with no transport protocol. The cost of a link is configured or, by default on Cisco routers, computed as $10^8$ divided by the interface bandwidth in bit/s, so that faster links cost less (100 for 1~Mbit/s, 1 for 100~Mbit/s and for anything faster, unless the reference is raised). The DR avoids $n(n-1)/2$ adjacencies among the $n$ routers of a segment: each of them synchronises its database only with the DR and its backup."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[rt/.style={router, minimum size=6mm}, nr/.style={router, font=\\scriptsize}]\n"
+"    \\path[zone=blue] (2.6,1.6) rectangle (11.8,3.9);\n"
+"    \\path[zone] (0,-1.9) rectangle (6.4,1.6);\n"
+"    \\path[zone] (8.2,-1.9) rectangle (14.4,1.6);\n"
+"    \\node[heading, anchor=north west] at (2.7,3.85) {area 0 (backbone)};\n"
+"    \\node[heading, anchor=north west] at (0.1,1.55) {area 1};\n"
+"    \\node[heading, anchor=north west] at (8.3,1.55) {area 2};\n"
+"    % backbone\n"
+"    \\node[rt] (b1) at (5.0,2.8) {}; \\node[rt] (b2) at (7.2,3.15) {}; \\node[rt] (b3) at (9.4,2.8) {};\n"
+"    \\node[nr] (abr1) at (3.8,1.6) {ABR};\n"
+"    \\node[nr] (abr2) at (10.6,1.6) {ABR};\n"
+"    \\draw[link] (abr1) -- (b1) -- (b2) -- (b3) -- (abr2) (b1) -- (b3);\n"
+"    % area 1: a multi-access segment with a designated router\n"
+"    \\draw[bus] (0.7,0.2) -- (5.7,0.2);\n"
+"    \\draw[link] (abr1) -- (3.8,0.2);\n"
+"    \\node[nr] (dr) at (1.4,-0.7) {DR};\n"
+"    \\node[rt] (s2) at (2.8,-0.7) {};\n"
+"    \\node[rt] (s3) at (5.0,-0.7) {};\n"
+"    \\foreach \\n/\\x in {dr/1.4, s2/2.8, s3/5.0} \\draw[link] (\\n) -- (\\x,0.2);\n"
+"    \\node[note, anchor=north] at (3.2,-1.1) {every router of the segment\\\\synchronises with the DR};\n"
+"    % area 2 and the way out of OSPF\n"
+"    \\node[rt] (c1) at (9.4,0.1) {};\n"
+"    \\node[rt] (c2) at (11.2,-0.8) {};\n"
+"    \\node[nr] (asbr) at (13.0,0.3) {ASBR};\n"
+"    \\draw[link] (abr2) -- (c1) -- (c2) -- (asbr) -- (abr2);\n"
+"    \\node[netcloud] (ext) at (13.3,2.9) {outside the\\\\OSPF domain};\n"
+"    \\draw[link] (asbr) -- (ext);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "An OSPF domain divided into areas. Every area is attached to the backbone, area 0, through an ABR, which belongs to both; the ASBR brings in routes learned outside OSPF; on the multi-access segment of area 1 the routers synchronise their databases with the DR (and its backup) instead of with each other."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Coexistence."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Inside an AS there may be OSPF, RIP or both. Going back to the RIB picture (\\cref{fig:net-rib-fib}), the IGPs both provide information and receive what the router has learned, and the policies decide what is taken and what is given. A router may decide that RIP is not safe and never import its information, yet still export routes over RIP to neighbours that can do nothing else. Any combination is possible; what is expected in the end is that all the routers inside the AS converge to a state in which they know the prefixes of the AS and the shortest way to reach them. That is the goal of the IGPs: shortest path first, applied effectively inside that area of the network."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/11_routing.tex
+msgid "BGP"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "What happens on the links between ASes? Do they still compute shortest paths? The answer is no. ASes are large organisations, companies, countries, with different purposes when they think about connectivity. A first example: if AS5 and AS4 are at war with AS2, they do not want their traffic to cross the enemy's territory. A more realistic one: ASes are often companies selling Internet connectivity, bound by commercial agreements, so for one of them reaching another may be better through a third party that costs less. Between ASes the problem is therefore to be consistent with one's own policies; if they conflict with the shortest path, the shortest path loses, and the AS takes a longer one. Inside an AS the logic is mathematical, optimisation, because nobody wants to waste their own resources; between ASes it is different."
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/11_routing.tex
+msgid "The \\textbf{Border Gateway Protocol}\\acro{BGP}{Border Gateway Protocol} is the exterior protocol of the Internet. BGP-4 is specified in RFC 4271 (and later updates); it replaced the historical Exterior Gateway Protocol, so \\enquote{EGP} is both the name of the class and of that old protocol. BGP routers exchange routing information over \\textbf{TCP port 179}, in \\term[BGP!session]{BGP sessions}: TCP provides reliable, ordered delivery, while BGP handles its own protocol state and error notifications. Sessions are \\textbf{external} (eBGP),\\acro{eBGP}{External BGP} between peers in different ASes, or \\textbf{internal} (iBGP),\\acro{iBGP}{Internal BGP} between peers in the same AS (\\cref{fig:net-bgp-as}). BGP advertises reachability to classless prefixes (CIDR). It requires memory and processing resources to maintain the routing state."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    rt/.style={router, minimum size=6mm},\n"
+"    ibgp/.style={link, dashed},\n"
+"    adv/.style={flow, shorten <=1pt, shorten >=1pt},\n"
+"    pth/.style={lbl, font=\\scriptsize}]\n"
+"    \\node[rt] (1a) at (0.5,4.7) {}; \\node[rt] (1b) at (0.5,2.7) {};\n"
+"    \\node[rt] (5a) at (6.4,4.7) {}; \\node[rt] (5b) at (5.2,3.1) {}; \\node[rt] (5c) at (7.6,3.1) {};\n"
+"    \\node[rt] (3a) at (12.2,4.7) {};\n"
+"    \\node[rt] (2a) at (3.6,0.2) {};\n"
+"    \\node[rt] (4a) at (11.2,1.7) {}; \\node[rt] (4b) at (10.0,0.2) {};\n"
+"    \\node[lbl, font=\\scriptsize\\ttfamily, below=2pt of 3a] (pfx) {151.16.0.0/14};\n"
+"    % sessions: eBGP between the ASes, iBGP inside them\n"
+"    \\draw[link] (1a) -- (5a) (1b) -- (5b) (5a) -- (3a) (5b) -- (2a) (5c) -- (4a) (2a) -- (4b);\n"
+"    \\draw[ibgp] (1a) -- (1b) (5a) -- (5b) -- (5c) -- (5a) (4a) -- (4b);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(1a)(1b), inner sep=9pt, label={[heading]above:AS1}] {};\n"
+"        \\node[zone, fit=(5a)(5b)(5c), inner sep=9pt, label={[heading]above:AS5}] {};\n"
+"        \\node[zone=orange, fit=(3a)(pfx), inner sep=9pt, label={[heading]above:AS3}] {};\n"
+"        \\node[zone, fit=(2a), inner sep=9pt, label={[heading]below:AS2}] {};\n"
+"        \\node[zone, fit=(4a)(4b), inner sep=9pt, label={[heading]below:AS4}] {};\n"
+"    \\end{scope}\n"
+"    % the advertisement of AS3's prefix and its AS_PATH at each eBGP hop\n"
+"    \\draw[adv] (10.55,4.98) -- node[pth, above] {AS3} (8.5,4.98);\n"
+"    \\draw[adv] (4.3,4.98) -- node[pth, above] {AS5 AS3} (1.4,4.98);\n"
+"    \\draw[adv, flow bad] (1.4,2.44) -- node[pth, below=1pt, text=themered] {AS1 AS5 AS3\\\\rejected by AS5} (4.3,2.69);\n"
+"    \\draw[adv] (5.01,2.18) -- node[pth, right=1pt] {AS5 AS3} (4.28,0.85);\n"
+"    \\draw[adv] (8.42,3.08) -- node[pth, above right=-2pt] {AS5 AS3} (9.61,2.62);\n"
+"    \\draw[adv] (5.3,-0.08) -- node[pth, below] {AS2 AS5 AS3} (8.3,-0.08);\n"
+"    % legend\n"
+"    \\draw[link] (-0.1,1.1) -- ++(0.8,0) node[lbl, right] {eBGP session};\n"
+"    \\draw[ibgp] (-0.1,0.65) -- ++(0.8,0) node[lbl, right] {iBGP session};\n"
+"    \\draw[flow] (-0.1,0.2) -- ++(0.8,0) node[lbl, right] {advertisement};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "The five autonomous systems of the slides. Routers of different ASes are joined by eBGP sessions, routers of the same AS by iBGP sessions. The arrows follow the advertisement of AS3's prefix \\texttt{151.16.0.0/14} (\\cref{ex:net-aspath}): every AS that passes it on puts its own number in front of the \\texttt{AS\\_PATH}, and AS5 rejects the copy that comes back from AS1 because the path already contains AS5."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "AS\\_PATH and loop prevention."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "BGP uses the \\texttt{AS\\_PATH}\\idxcmd{AS\\_PATH} attribute: a \\term[path vector]{path-vector} approach, which extends the distance-vector idea by advertising, instead of a distance, the list of ASes the route advertisement has traversed. This is exactly the information whose absence caused count to infinity. A BGP speaker checks whether its own AS appears in a received \\texttt{AS\\_PATH}; if it does, the route is normally rejected, preventing an AS-level loop. When advertising a selected route to an external peer, the speaker prepends its own AS; iBGP does not add the local AS. Policies can then use the path information, not a single distance metric. Beyond the slides: since the path does not change inside an AS, it cannot reveal a loop there, so a route learned from one iBGP peer is never passed on to another iBGP peer. Every border router must then hear it directly from the router that learned it, which is why the three routers of AS5 in \\cref{fig:net-bgp-as} are all connected to each other (a \\emph{full mesh}; large ASes use route reflectors instead)."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Path-vector exchange"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "In the example on slide 37, AS3 contains the networks \\texttt{151.16.0.0/16}, \\texttt{151.17.0.0/16} and \\texttt{151.18.0.0/15}, which it summarises as \\texttt{151.16.0.0/14} (the four /16 from 151.16 to 151.19). The advertisements, with the most recent AS first in the path (those of the /14 are the arrows of \\cref{fig:net-bgp-as}):"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex chapters/02_network/13_transport.tex
+msgid "From $\\to$ to"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "\\texttt{AS\\_PATH}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Effect \\\\ \\midrule \\texttt{151.16.0.0/14}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS3 $\\to$ AS5"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS3"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS5 learns the prefix. \\\\ \\texttt{151.16.0.0/14}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS5 $\\to$ AS1, AS2, AS4"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS5 AS3"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS5 prepends itself and passes it on. \\\\ \\texttt{151.16.0.0/14}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS1 $\\to$ AS5"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS1 AS5 AS3"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS5 finds itself in the path: loop, rejected. \\\\ \\texttt{151.16.0.0/14}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS2 $\\to$ AS4"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS2 AS5 AS3"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS4 now has two paths to AS3. \\\\ \\texttt{80.128.0.0/12}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS2"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS2 announces its own prefix. \\\\ \\texttt{211.47.64.0/21}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS4 $\\to$ AS2"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS4"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "AS4 announces its own prefix. \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "AS3 says only which networks it contains (\\enquote{I can do this}), with no lengths and no gateways. AS5, forwarding the information, adds: these networks can be reached through AS5 first and AS3 last; is it fine for you to cross AS5? When the route comes back to AS5 from AS1, the router of AS5 sees its own AS in the list: using it would just bring the traffic back to itself, so it discards it. After a while every router knows a list of paths: destinations and the ASes to cross to get there. Then each decides whether those ASes are friends or enemies. AS4, for instance, may prefer to reach AS3 through AS2, a longer path than the direct one through AS5, because AS2 is a good friend with good agreements. Choices are based not on link lengths but on agreements; then the export and import policies decide what is taken and what is given."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Routing policies."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Export policies control which routes are advertised to each neighbour and with which attributes; import policies filter or modify received routes, e.g.\\ based on prefixes, \\texttt{AS\\_PATH} or communities.\\index{routing policy} ASes need no common cost metric: route selection is policy-based, and policies can implement commercial and engineering objectives."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Route selection."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "From the slides (not discussed in class): BGP is policy-based, not a shortest-path IGP, and may receive several routes to the same prefix from different peers.\\index{BGP!route selection|idxmain} The criteria are applied in order, and the first one on which the candidates differ decides (the explanations in brackets are beyond the slides):"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the highest \\texttt{LOCAL\\_PREF}\\idxcmd{LOCAL\\_PREF} (local preference: a number that the import policy attaches to a route and that is carried only inside the AS, over iBGP; this is where the commercial preferences go);"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the shortest \\texttt{AS\\_PATH}, commonly preferred after local policy, but not the only criterion;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "\\texttt{ORIGIN} (how the prefix entered BGP: an IGP is preferred to the old EGP, and that to \\enquote{incomplete});"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the lowest \\texttt{MED}, where comparable (multi-exit discriminator: a hint from a neighbouring AS with several links about which one it prefers to receive traffic on; comparable only between routes from the same neighbour AS)\\acro{MED}{Multi-Exit Discriminator};"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "a route learned over eBGP rather than over iBGP;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/11_routing.tex
+msgid "the lowest IGP cost to the next hop (the traffic leaves the AS at the nearest exit)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A selected route is advertised only if the local export policy permits it."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/11_routing.tex
+msgid "AS137 in RADb"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "RADb,\\index{RADb|idxmain} a public database of autonomous systems and their routing policies, can be queried for AS137: the AS of the GARR consortium, which connects the research institutions in Italy, and to which the University of Bologna's network is connected. Besides its name and contacts, the record lists from which ASes AS137 imports destinations: only three, AS20965, AS1299 and AS174. Note that this is not the list of ASes it is connected to, but the ones from which it learns where the networks are; the export list contains exactly the same three. There are huge numbers of ASes, but three relationships are enough to provide all possible destinations. Beyond the slides: AS20965 is GÉANT, the pan-European research and education network, while AS1299 (Arelion, formerly Telia Carrier) and AS174 (Cogent) are global transit providers."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/11_routing.tex
+msgid "What an IRR record says"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides. RADb is one of the \\emph{Internet Routing Registries} (IRRs):\\acro{IRR}{Internet Routing Registry} its \\texttt{aut-num} objects contain the policy that the operator \\emph{declares}, written in the RPSL language (e.g.\\ \\texttt{import: from AS20965 accept ANY}). It is useful documentation and is used to build route filters, but it is maintained by the operator and may be incomplete or out of date: it does not necessarily list every BGP session. What is actually announced on the Internet is seen through BGP looking glasses and route collectors."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "The three protocols of this section side by side (transport and message details are beyond the slides)."
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "RIPv2"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "OSPFv2"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "BGP-4 \\\\ \\midrule Used"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Inside an AS (IGP)"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Between ASes (EGP), and inside one as iBGP \\\\ Approach"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Path vector \\\\ A router tells"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Its neighbours: its distance to every prefix"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Everyone in the area: the state of its own links"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Its peers: prefixes with their \\texttt{AS\\_PATH} and other attributes \\\\ Routes computed by"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Distributed Bellman-Ford"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Dijkstra on the link-state database"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "A policy-driven selection per prefix \\\\ Metric"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Hop count, 16 = $\\infty$"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Sum of the link costs"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "No common metric \\\\ Carried in"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "UDP, port 520"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "IP, protocol 89"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "TCP, port 179 \\\\ Specification"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "RFC 2453"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "RFC 2328"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "RFC 4271 \\\\ Weak point"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Slow convergence, count to infinity"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "More state and a more complex protocol"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/11_routing.tex
+msgid "Trusts what the peers announce \\\\ \\bottomrule"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Routing in short."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Routing is a complex problem, and the Internet is too big to deal with it as a whole. It is divided into subsets, the ASes, each working on its own, coordinated by protocols designed for the purpose. Inside the ASes there can be different protocols, as long as they work correctly; between them there must be a single one, since everybody has to speak the same language. IGPs say: this destination is better reached through this gateway, because it costs less. BGP says: this set of networks is reachable through this AS, which knows how; you do not have to bother. What these protocols carry around is information about the reachability of networks, in packets that most of the time are not encrypted, can be seen by others, and could in principle be tampered with by attackers. The next subsection turns to the big issues behind these mechanisms, with examples of what happened when things went wrong."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Routing security"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Routing protocols exchange control-plane information that routers use to select paths and populate their forwarding tables. If that information is false or unavailable, a router may make wrong forwarding decisions even while functioning perfectly normally."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Put differently, routing protocols live in the control plane, so they influence the \\enquote{brain} of the network, the decisions it takes in order to work properly. The RIB and FIB machinery (\\cref{fig:net-rib-fib}) is built on distributed information that every router takes from the others, and the whole process assumes that this information is correct. The RIP example already showed what happens otherwise: a wrong distance vector sent at the wrong moment creates loops and count to infinity (\\cref{ex:net-count-inf}). So the real question with routing is the information itself: if it is false, unavailable or corrupted, the forwarding decisions will be wrong."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Authenticity of the peers, integrity and freshness of the updates, availability of the routing service."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A tempting conclusion is that authenticating the routers is enough, i.e.\\ that being sure to talk with the routers one is supposed to talk with solves the problem. It does not, because wrong information from a correct subject still has its effect on the result. To be safe one should authenticate every single piece of information, not just the peer."
+msgstr ""
+
+#. type: warning[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Trust is not correctness"
+msgstr ""
+
+#. type: warning
+#: chapters/02_network/11_routing.tex
+msgid "An authenticated router can still advertise incorrect or unauthorised routes. Authenticating the neighbours proves who is speaking, not that what they say is true: the hijacks and leaks described below come from legitimate routers with perfectly valid sessions. They are stopped by checking the \\emph{content} of the announcements (filters, origin validation), not by protecting the session."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Attack objectives."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Traffic redirection}: divert packets through a chosen network, for interception or traffic analysis."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Blackholing}: attract or remove routes so that packets are discarded or cannot reach their destination.\\index{blackholing|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Routing loops and suboptimal paths}: disrupt delivery, increase latency, consume link capacity."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "\\textbf{Routing instability}: force repeated changes in the routing state and exhaust control-plane resources."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Redirection is the easiest and most obvious one, a way to place some node on the end-to-end path that should not be there, and so a starting point for man-in-the-middle attacks. Blackholing creates a sink where traffic goes and never comes out, by advertising routes much shorter than the others or than reality. RIP is the easiest case to see: in RIP every link costs 1 and no link can cost less than 0, so a router that starts announcing distance 0 to some destination will sooner or later be on the optimal path to it, and becomes its gateway. Instability is less subtle: information that forces the routers to recompute their paths continuously congests their CPU, until they no longer work correctly. All these attacks end up in some form of denial of service. They are not common, because the attacker must be present on the network of the routers, inside or outside the autonomous system; but if one succeeds, the effect is very significant."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Attacks on IGPs."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "In a \\textbf{distance-vector} protocol such as RIP, routers learn reachability and metrics from their neighbours, so a rogue or compromised router advertising incorrect reachability or hop counts redirects traffic, discards it or sends it along inefficient paths, and the incorrect information spreads to other routers. Protection: authenticate updates, run routing only on trusted interfaces, filter unexpected routes. In a \\textbf{link-state} protocol such as OSPF, a compromised router can advertise an incorrect topology or incorrect link costs, so the others compute their routes on a misleading map and traffic may be diverted or disrupted. Protection: authenticate protocol messages, restrict adjacencies, monitor the topology and unexpected LSA changes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "With link state it is harder, because every router has a full view of the topology and is less easily convinced of something wrong; harder, not impossible, with counterfeit link-state packets announcing connections that do not exist or wrong link lengths, which give part of the routers a wrong view. It is also easier to protect, since here authentication does help: two OSPF routers exchange routing information only after forming an adjacency, so being connected is not enough, and if adjacencies require strict authentication each router knows and trusts who is on the other side."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "BGP prefix hijacking."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A network advertises a prefix it is not authorised to originate.\\index{BGP hijacking|idxmain} If the false route is selected, traffic is diverted to the hijacker's AS; a \\emph{more specific} accepted prefix attracts traffic regardless of path preferences, through longest prefix match. The outcome is blackholing, or interception if the hijacker forwards the traffic onwards to its real destination. The YouTube incident of 24 February 2008 (source: RIPE NCC) is the classic case, already told in \\cref{sec:net-forwarding}: Pakistan Telecom advertised a /24 within YouTube's /22, an upstream provider propagated it globally, and YouTube was unreachable from much of the Internet for about two hours (\\cref{fig:net-hijack}). The lesson in the slides: prefix filtering and route origin validation can reduce the risk of unauthorised announcements."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "BGP is even more sensitive, because it advertises prefixes that aggregate large numbers of networks, so corrupting it disrupts very large sections of the network. Since BGP is not strictly shortest path, some ASes may prefer the fake route to the correct one, with blackholing, interception, or longer paths and degraded performance. The key point of the YouTube case (slide 50) is the mechanism: the /24 inside YouTube's /22 was installed in the forwarding tables next to the /22 and, being more specific, won the lookup for its addresses (\\cref{sec:net-forwarding}); since its gateway was wrong, that traffic stopped. (The /24 is more specific, i.e.\\ a \\emph{longer} prefix, not a shorter one.) Such attacks are hard to prevent: every received set of prefixes should be checked for consistency with everything else, but receiving changed information is normal, it is what routing exists for, and telling a physiological change from one planted to disrupt the network is extremely difficult."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[as/.style={block=#1, minimum width=27mm}, as/.default=blue,\n"
+"    cell/.style={field=#1, font=\\scriptsize, minimum height=5.5mm, anchor=north west}, cell/.default=plain,\n"
+"    ann/.style={lbl, font=\\scriptsize}]\n"
+"    \\node[as] (yt) at (-0.8,1.4) {YouTube};\n"
+"    \\node[as=red] (pt) at (-0.8,-0.9) {Pakistan Telecom};\n"
+"    \\node[as] (up) at (5.0,-0.9) {upstream provider};\n"
+"    \\node[router] (r) at (5.0,0.6) {};\n"
+"    \\draw[flow] (yt.east) -- node[ann, above, sloped] {\\texttt{208.65.152.0/22}} (r);\n"
+"    \\draw[flow bad] (pt) -- node[ann, above, text=themered] {\\texttt{208.65.153.0/24}} (up);\n"
+"    \\draw[flow bad] (up) -- node[ann, right, text=themered] {passed on} (r);\n"
+"    \\node[heading, anchor=south west, inner xsep=0pt] at (7.0,1.3) {Forwarding table of a router elsewhere};\n"
+"    \\node[cell=muted, minimum width=2.6cm] at (7.0,1.3) {prefix};\n"
+"    \\node[cell=muted, minimum width=2.8cm] at (9.6,1.3) {towards};\n"
+"    \\node[cell, minimum width=2.6cm] at (7.0,0.75) {\\texttt{208.65.152.0/22}};\n"
+"    \\node[cell, minimum width=2.8cm] at (9.6,0.75) {YouTube};\n"
+"    \\node[cell=red, minimum width=2.6cm] at (7.0,0.2) {\\texttt{208.65.153.0/24}};\n"
+"    \\node[cell=red, minimum width=2.8cm] at (9.6,0.2) {Pakistan Telecom};\n"
+"    \\node[note, anchor=north west, align=left] at (7.0,-0.5) {for an address in {\\upshape\\ttfamily 208.65.153.0/24} both\\\\rows match, and the longer prefix wins};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "The YouTube hijack of 2008. Pakistan Telecom announced a /24 inside YouTube's /22, and its upstream provider passed it on. Routers that accepted it kept both routes, and longest prefix match sent the traffic for the /24 to Pakistan Telecom, where it stopped."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Route leaks."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A route is propagated beyond its intended routing policy: e.g.\\ a customer AS learns a route from provider A and re-exports it to provider B.\\index{route leak|idxmain} The origin may be perfectly valid, but the export policy is violated; traffic can shift to an unintended transit network, causing congestion or loss of reachability. Leaks can be accidental or deliberate, and origin validation alone does not prevent them. Concretely, provider A publishes a set of destinations to its customer, which by mistake (or not) lets them propagate to provider B; B may decide that those destinations are reachable through the customer, which was never meant to be a transit, and overloads it (\\cref{fig:net-leak})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/11_routing.tex
+#, no-wrap
+msgid ""
+"[as/.style={block=#1, minimum width=26mm}, as/.default=blue,\n"
+"    traffic/.style={flow bad, dashed}]\n"
+"    \\node[netcloud, minimum width=26mm] (d) at (0,1.2) {destinations\\\\of provider A};\n"
+"    \\node[as] (a) at (3.9,1.2) {Provider A};\n"
+"    \\node[as] (c) at (7.4,-0.8) {Customer AS};\n"
+"    \\node[as] (b) at (10.9,1.2) {Provider B};\n"
+"    \\draw[link] ([yshift=3pt]d.east) -- ([yshift=3pt]a.west);\n"
+"    \\draw[traffic] ([yshift=-3pt]a.west) -- ([yshift=-3pt]d.east);\n"
+"    \\draw[flow] (a) -- node[lbl, below left=0pt] {routes for those\\\\destinations} (c);\n"
+"    \\draw[flow bad] (c) -- node[lbl, below right=0pt, text=themered] {re-exported\\\\to B: the leak} (b);\n"
+"    \\draw[traffic] (b.west) to[out=180, in=70] ([xshift=3mm]c.north);\n"
+"    \\draw[traffic] ([xshift=-3mm]c.north) to[out=110, in=0] (a.east);\n"
+"    \\node[note, text=themered] at (7.4,1.6) {B's traffic for those destinations};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/11_routing.tex
+msgid "A route leak. The customer passes on to provider B the routes it learned from provider A, against the intended export policy; B then sends its traffic for those destinations (dashed) through the customer, which was never meant to carry it."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Path manipulation."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A malicious AS misrepresents the advertised \\texttt{AS\\_PATH} to influence route selection, so traffic may traverse unexpected networks or become unreachable.\\index{BGP!path manipulation|idxmain} Protection: AS-path filters and policies. Origin validation does not validate the full path; \\term{BGPsec} addresses path authorisation."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Control-plane DoS."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Attacks on routing sessions disrupt communication between neighbours, so routes may be withdrawn; excessive updates or route advertisements consume processing time and memory, delaying convergence and possibly exhausting resources. The effect is loss of reachability, unstable paths and widespread service disruption. Protection: protect the routing sessions, filter control-plane traffic, limit resource usage, monitor update rates."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex
+msgid "Protecting routing protocols."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Authenticate peers and protocol messages, restricting who may participate in routing; authentication alone cannot ensure route correctness."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Validate and filter routing information: prefix and AS-path filters, export policies, and BGP origin validation (\\textbf{RPKI/ROV})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Protect availability: control-plane policing, prefix limits, redundant paths."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Monitor routing behaviour: unusual origins, topology changes, route leaks, session failures, instability."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/11_routing.tex
+msgid "RPKI, ROV and BGPsec"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/11_routing.tex
+msgid "Beyond the slides. In the \\emph{Resource Public Key Infrastructure} (RPKI, RFC 6480)\\acro{RPKI}{Resource Public Key Infrastructure}, the holder of an address block signs a \\emph{Route Origin Authorisation} (ROA):\\acro{ROA}{Route Origin Authorisation} \\enquote{AS $X$ may originate prefix $P$, up to length $L$}. \\emph{Route Origin Validation} (ROV, RFC 6811)\\acro{ROV}{Route Origin Validation} checks each received route against the ROAs and classifies it as valid, invalid (wrong origin AS, or more specific than allowed) or not found; routers that enforce ROV drop invalid routes. It stops simple hijacks, but an attacker can forge a path that ends with the legitimate origin AS, which ROV accepts: that is path manipulation, which BGPsec (RFC 8205) addresses by having every AS sign the path, though it is hardly deployed. Session-level protections are separate: TCP MD5 signatures (RFC 2385) or TCP-AO (RFC 5925) on BGP sessions, and keyed authentication in OSPF and RIPv2."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Facebook, 4 October 2021"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/11_routing.tex
+msgid "An operational failure, not an attack (source: Meta Engineering, 5 October 2021).\\index{Facebook outage|idxmain} A maintenance command disabled Facebook's global backbone, and a safety check that should have stopped it failed. Facebook's DNS sites, isolated from the data centres, withdrew their BGP advertisements, so the authoritative DNS servers became unreachable: Facebook, Instagram and WhatsApp were inaccessible, and the internal tools needed for recovery were affected too (beyond the slides: for about six hours). The lesson: loss of routing reachability can disrupt an entire service ecosystem, even without an attack."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Note what \\enquote{inaccessible} means here: the global Internet forgot the Facebook prefixes. Everything apparently worked, but people could not reach the services, because the network no longer knew a path to them: an error in Facebook's own network corrupted, say, WhatsApp in Italy, since this is not a matter of connectivity in the infrastructure but of correct information in the control plane, which at the level of autonomous systems is global. A provider usually runs one large AS, worldwide and fully working, connected to the other ASes at a limited set of interconnection points: if something goes wrong there and the prefixes are no longer published, from the point of view of the world the AS disappears. In this case the DNS sites were cut off, so reachability was there but the publication of the name-to-address correspondence was not."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "A second example: when the war between Russia and Ukraine started, the news said at some point that Russia had disconnected from the Internet. That would not mean that somebody cut cables: it would mean that the main Russian ASes stopped publishing their BGP prefixes, so the capacity to communicate is still there but unused, because nobody knows a path through it."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/11_routing.tex
+msgid "Precisions on the two examples"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/11_routing.tex
+msgid "According to Meta's own account, the maintenance command took down all the connections of the backbone, disconnecting the data centres from one another and from the Internet; the DNS servers then withdrew their routes because they could no longer reach the data centres. So the data centres were not still correctly connected, as one might think: they were running but cut off, and the BGP withdrawal made the cut-off visible to everybody. As for Russia, these notes know of no episode in which the country withdrew its prefixes. What is documented is a 2019 law on a \\enquote{sovereign} Russian Internet with disconnection tests, and, in March 2022, two large transit providers, Cogent and Lumen, ending service to their Russian customers. The mechanism described above is nevertheless the right one: an AS whose routes are withdrawn vanishes from the Internet whatever the state of its cables."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/11_routing.tex chapters/02_network/13_transport.tex
+msgid "The main message."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/11_routing.tex
+msgid "Network mechanisms are built for a purpose and work logically in a certain way, but the same logic can be used to inject wrong information. Telling the new information that should be used from the wrong information that can be dangerous is almost impossible from the syntax alone. Antivirus software works on syntax: it checks footprints, and a syntax check is easy to implement (if it is not correct, reject it). When the problem is in the semantics, understanding that something is wrong is much harder. Attacks on routing are not common, because they are complicated to implement and mostly require direct access to the backbones; but when they happen, they can disrupt the behaviour of the whole system. The lab does not reproduce them, though it shows something that recalls the idea (the ARP attacks of \\cref{sec:net-lab-config})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Forwarding is the per-packet action (data plane); routing computes the tables (control plane). Routing = choosing the next hop for each prefix; goals (simplicity, robustness, stability, efficiency) conflict."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Store-and-forward: receive the whole packet, look up the destination, queue on the output interface."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Shortest-path routing on a weighted graph (missing link = $\\infty$); Bellman-Ford and Dijkstra; distributed and asynchronous in practice."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Routers range from SOHO to backbone; functions: transmission, switching, forwarding, routing. RIB (all known routes, from connected, static and dynamic sources, filtered by import policies) $\\to$ route selection $\\to$ FIB (best route per prefix, fast LPM lookup); export policies decide what is told to peers."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "The Internet is divided into autonomous systems: IGPs inside, one EGP (BGP) between. Defaults work only at the edges."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Distance vector (RIP, hop count, 16 = $\\infty$): simple, but reports metrics without paths, hence count to infinity and loops; split horizon, poisoned reverse, triggered updates mitigate."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Link state (OSPF, areas): flood the topology with sequence numbers, every router runs Dijkstra on the whole map."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "BGP (TCP 179, eBGP/iBGP): policy-based path vector; \\texttt{AS\\_PATH} detects loops; selection by local preference, then path length and other criteria."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/11_routing.tex
+msgid "Routing information is mostly unauthenticated and trusted: hijacks, leaks, path manipulation, DoS. Defences: authentication, filtering, RPKI/ROV, BGPsec, monitoring."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/11_routing.tex
+msgid "In \\cref{ex:net-count-inf}, using RIP: (a) give the next exchanges after B has set $D(B,C) = 3$; (b) when does the counting stop? (c) Show how poisoned reverse avoids the problem in this topology."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/11_routing.tex
+msgid "(a) B advertises 3; A's next hop to C is B, so A sets $D(A,C) = 1 + 3 = 4$. A advertises 4; B, whose next hop is now A, sets 5; then A 6, B 7, and so on: each advertisement is one higher than the previous one, so each router's estimate grows by 2 per round, while packets for C bounce between A and B until their TTL expires. (b) When the metric reaches 16, RIP's infinity: both routers then declare C unreachable. The advertised values go 2, 3, \\dots, 15, which brings A to 16 after fourteen advertisements, and one more brings B there. If only the periodic updates are sent, each router speaks once every 30 seconds, so the counting lasts about three and a half minutes. (c) Since A's route to C goes through B, A advertises C to B with metric 16. When B--C fails, B finds no usable alternative, marks C unreachable at once, and its triggered update tells A, which marks C unreachable too."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/11_routing.tex
+msgid "Run Dijkstra's algorithm from node 7 on the undirected graph of \\cref{fig:net-graphs}. Give the cost and the next hop for every destination."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/11_routing.tex
+msgid "Settle 7 (0): $d(1) = 2$, $d(6) = 3$. Settle 1 (2): $d(2) = 3$, $d(3) = 8$. Settle 2 (3): $d(3) = \\min(8, 3 + 3) = 6$. Settle 6 (3): $d(3) = \\min(6, 3 + 2) = 5$, $d(4) = 4$. Settle 4 (4): $d(5) = 9$ ($d(3)$ stays 5). Settle 3 (5), then 5 (9). Result: 1 at cost 2 and 2 at cost 3 via next hop 1; 6 at 3, 4 at 4 (7--6--4), 3 at 5 (7--6--3) and 5 at 9 (7--6--4--5) via next hop 6."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/11_routing.tex
+msgid "In \\cref{ex:net-aspath}: (a) what does the router of AS5 do with the advertisement of \\texttt{151.16.0.0/14} with \\texttt{AS\\_PATH} AS1 AS5 AS3, and why? (b) AS4 receives the prefix with AS\\_PATH AS5 AS3 and AS2 AS5 AS3. Which one does it use? (c) If AS4 advertises its choice to AS5, what happens?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/11_routing.tex
+msgid "(a) It finds its own AS in the path, so accepting the route would send traffic for AS3 out to AS1 only to come back through AS5: a loop. It rejects it. (b) It depends on AS4's policy. Its import policy can set a higher \\texttt{LOCAL\\_PREF} on routes from AS2 (e.g.\\ a cheaper peering link), and then it uses the longer path through AS2; with equal local preference, the shorter \\texttt{AS\\_PATH} (through AS5 directly) is normally preferred. (c) AS4 prepends itself (AS4 AS5 AS3, or AS4 AS2 AS5 AS3), so AS5 finds itself in the path and rejects it; AS4's export policy might also simply not advertise it to AS5."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/11_routing.tex
+msgid "What is the difference between a router's RIB and its FIB, and where do import and export policies act? Give an export policy that every border router should apply."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/11_routing.tex
+msgid "The RIB holds everything the router knows: connected, static and aggregate routes, and the routes learned from each routing protocol that passed the import policies, possibly several for the same prefix, with their sources and metrics. Route selection picks the best route per prefix, resolves its next hop and output interface, and installs it in the FIB, the structure actually used for the per-packet longest-prefix-match lookup. Import policies filter or modify routes received from peers before they enter the RIB; export policies decide which selected routes are advertised to each peer, and with which attributes. For example, never export private (RFC 1918) prefixes; and towards peers and upstream providers, export only the AS's own prefixes and its customers' (towards its customers, a transit AS exports its full table)."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/11_routing.tex
+msgid "AS3 originates \\texttt{151.16.0.0/14}. (a) AS X starts announcing \\texttt{151.18.0.0/16}: where does traffic for \\texttt{151.18.1.1} and for \\texttt{151.17.1.1} go? (b) What if AS X announces \\texttt{151.16.0.0/14} instead? (c) How does ROV help, given a ROA for \\texttt{151.16.0.0/14}, maximum length 14, origin AS3, and what does it not stop?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/11_routing.tex
+msgid "(a) Every router that accepts the /16 sends \\texttt{151.18.1.1} to AS X, whatever the path lengths or policies, because longest prefix match prefers the more specific route; \\texttt{151.17.1.1} matches only the /14 and still goes to AS3. (b) The two announcements of the same prefix compete in BGP route selection: ASes for which AS X's route is preferred (shorter \\texttt{AS\\_PATH}, or local preference) send their traffic there, the others keep going to AS3; the hijack is partial. (c) Both announcements are ROV-invalid (wrong origin AS, and in (a) also longer than the maximum length), so routers enforcing ROV drop them. ROV does not stop AS X from announcing the same /14 with a forged path ending in AS3 (\\enquote{AS X AS3}): the origin looks valid. That is path manipulation, which only BGPsec addresses. The same trick on the /16 of (a) is still ROV-invalid, because the prefix is longer than the ROA's maximum length (14): a tight maximum length is what blocks such forged-origin sub-prefix hijacks (RFC 9319). Finally, ROV does not stop route leaks, whose origin is genuine."
+msgstr ""

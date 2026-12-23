@@ -1,0 +1,268 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#.  Source: D'Angelo, "potpourri lesson" slides, "Secure operations with files" part, slides
+#.          51-61, written from the slides only: the lecture of 19 Dec 2026 stopped at slide 49-50.
+#.          Secure erasure and encryption were anticipated in class in the morning (1:24-1:45 and
+#.          2:07-2:16, see the section on users) and are cross-referenced. The explanations marked
+#.          "beyond the slides", the commands other than those on the slides, and the exercises and
+#.          their solutions are mine.
+#. type: section{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Secure Operations with Files"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "This part is written from the slides only. Two of its themes, that deleting a file does not erase it and that data should never be stored in clear, have already come up in \\cref{sec:linux-users}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Operational security"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "The \\textbf{operational security} (OPSEC)\\acro{OPSEC}{Operational Security} of running commands on a computer must be carefully considered (slide 52):"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "the shell \\term[shell history]{history file} is stored in clear (\\cref{subsec:history});"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "all the runtime parameters of executables can be seen by all users, and by every running process of the system;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "if the executables get keys or passwords from a file, are those files stored in clear on the file system?"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Beyond the slides: the command line of every process is readable in \\texttt{/proc/}\\emph{pid}\\texttt{/cmdline}, which is what \\texttt{ps} shows (\\cref{sec:processes}), so a password passed as an option, as in \\texttt{mysql -p}\\emph{secret}, is visible to every user while the program runs (some programs, the MySQL client among them, blank it after starting, but there is a window before they do), and it ends up in the history file as well. Programs should read secrets from a prompt, from a file readable only by their owner (mode \\texttt{600}), or from standard input. On a shared server, mounting \\texttt{/proc}\\idxcmd[proc]{/proc} with the option \\texttt{hidepid=2} hides other users' processes from ordinary users."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "RAM disks"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Some data can be placed in RAM, on a RAM drive,\\index{RAM disk|idxmain} which removes the need to securely erase it from a physical disk (slide 53): when the machine is switched off, it is gone. On Linux this is the \\term{tmpfs} file system type. It is very easy to use: \\texttt{/dev/shm} is\\idxcmd[dev/shm]{/dev/shm} already a tmpfs on every Linux system. And \\texttt{/tmp}, where many programs write temporary files, is a tmpfs by default on Debian~13 and Fedora, but on disk on Ubuntu:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Beyond the slides: the pages of a tmpfs can be written to the swap area when memory runs short, so the guarantee holds only if swap is encrypted or disabled."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Secure erasure"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "The secure deletion of files is complicated,\\index{secure deletion} SSDs are bad for securely erasing data, and you should check your threat model carefully (slide 54). \\textbf{\\texttt{shred}}\\idxcmd{shred} overwrites a file before deleting it, and its manual page is \\enquote{interesting}:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "The manual page explains when \\texttt{shred} does \\emph{not} work: it assumes that the file system overwrites data in place, which is false for journalling file systems in some modes, copy-on-write file systems (Btrfs, ZFS), RAID arrays, snapshots, network file systems and compressed file systems. On an SSD, the controller writes new data to fresh cells and keeps the old ones until it erases them on its own schedule (wear levelling)\\index{wear levelling}, so overwriting a file through the file system gives no guarantee at all (\\cref{fig:ssd-overwrite}). For a whole SSD, the slide points to \\texttt{nvme-sanitize},\\idxcmd{nvme-sanitize} the NVMe command that makes the drive itself erase all its cells."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/09_secure_files.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    fb/.style={op=blue, font=\\footnotesize, minimum width=28mm, minimum height=6.5mm},\n"
+"    cl/.style={field=#1, font=\\footnotesize, minimum width=17mm, minimum height=6.5mm, anchor=west},\n"
+"    cl/.default=plain,\n"
+"    rl/.style={lbl, anchor=east},\n"
+"    ttl/.style={lbl, anchor=west}]\n"
+"    \\node[rl] at (-0.2,0)    {file system};\n"
+"    \\node[rl] at (-0.2,-1.5) {SSD cells};\n"
+"    % (a) before\n"
+"    \\node[ttl] at (0,0.85) {(a)\\enspace before};\n"
+"    \\node[cl] (a1) at (0,-1.5) {data};\n"
+"    \\node[cl=muted] (a2) at (a1.east) {free};\n"
+"    \\node[cl=muted] (a3) at (a2.east) {free};\n"
+"    \\node[fb] (fa) at (a2 |- 0,0) {block of the file};\n"
+"    \\draw[flow] (fa.south) -- ++(0,-0.35) -| (a1.north);\n"
+"    % (b) after the overwrite\n"
+"    \\node[ttl] at (6.6,0.85) {(b)\\enspace after overwriting the file};\n"
+"    \\node[cl=orange] (b1) at (6.6,-1.5) {old data};\n"
+"    \\node[cl] (b2) at (b1.east) {new data};\n"
+"    \\node[cl=muted] (b3) at (b2.east) {free};\n"
+"    \\node[fb] (fb) at (b2 |- 0,0) {block of the file};\n"
+"    \\draw[flow] (fb) -- (b2);\n"
+"    \\node[note, anchor=north west] at (b1.south west) {kept until the controller erases it};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Overwriting a file on an SSD. The file system writes the same block again, but the controller puts the new data into a fresh cell and leaves the old content in its cell until it erases it on its own schedule: \\texttt{shred} cannot reach that copy."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "After a file has been deleted the ordinary way, the free space of the file system can be overwritten with \\textbf{\\texttt{sfill}}\\idxcmd{sfill} (slide 55, package \\texttt{secure-delete}): \\texttt{sfill} \\emph{mountpoint}. Its manual page is interesting too, and there are many other low- and high-level ways. As noted in \\cref{sec:linux-users}, both are repairs: it is better never to store sensitive data in clear."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Encrypted files"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Encrypting a single file is often necessary, and many tools can do it; which one depends on the need, for example public-key or symmetric encryption (slides 56--58). With a passphrase:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "GnuPG asks for a passphrase and derives the key from it (\\cref{sec:pgp}); \\texttt{gpg -d file.txt.gpg}\\idxcmd{gpg} decrypts. The \\texttt{openssl} line\\idxcmd{openssl} does the same with the OpenSSL implementation: \\texttt{-pbkdf2 -iter 600000} derives the key from the passphrase with PBKDF2\\index{PBKDF2} and 600{,}000 iterations, to slow down guessing, and \\texttt{-salt} adds a random salt; \\texttt{-d} instead of \\texttt{-e} decrypts. A modern alternative is \\textbf{age} (Actually Good Encryption)\\idxcmd{age}, which also encrypts to public keys (\\texttt{age -r} \\emph{recipient}) and supports plugins, one of them for YubiKeys."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "\\texttt{openssl enc} does not authenticate"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Beyond the slides. \\texttt{openssl enc} with CBC\\idxcmd{openssl enc} encrypts but adds no MAC: a modified \\texttt{test.enc} decrypts to partly garbled data, or fails only on the padding, and nothing reliably tells you that it was tampered with (\\cref{sec:base-mechanisms}); \\texttt{openssl enc} does not support authenticated modes such as GCM. GnuPG and age authenticate what they encrypt, so a modified file is rejected. For backups, where integrity matters as much as confidentiality (\\cref{sec:linux-users}), prefer them."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "File system, partition and full disk encryption"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "File system encryption"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "protects specific directories, for example the home directory (slide 59).\\index{file system encryption|idxmain} The classic solution, \\term{eCryptfs}, the one behind \\texttt{adduser -{}-encrypt-home}, works very well, but it has been removed from the Ubuntu installer, being \\enquote{buggy, under-maintained}, with some security concerns. The alternative is the native encryption of ext4, managed with \\term{fscrypt}, which encrypts chosen directories with their own keys."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Partition encryption."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "An entire partition can be encrypted with \\term{dm-crypt}, the kernel's block-device encryption, and managed with \\textbf{LUKS}, the Linux Unified Key Setup\\acro{LUKS}{Linux Unified Key Setup} (slide 60).\\index{partition encryption|idxmain} On the downside, to boot the system the key must be provided \\enquote{in some way}: a passphrase, a key file, or the TPM2 chip, through \\texttt{systemd-cryptenroll}.\\idxcmd{systemd-cryptenroll} On the upside, it works very well on top of RAID systems, software or hardware. Encrypting the \\texttt{/boot} partition together with UEFI and Secure Boot is not easy. Beyond the slides, a few commands to inspect it:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "LUKS keeps several \\emph{key slots},\\index{LUKS!key slot} each holding the same master key encrypted under a different passphrase, key file or TPM binding, so a passphrase can be changed or revoked without re-encrypting the disk (\\cref{fig:luks-key-slots})."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/09_secure_files.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    un/.style={data=orange, font=\\footnotesize, minimum width=24mm},\n"
+"    ks/.style={field, font=\\footnotesize, minimum width=32mm, minimum height=8.5mm, inner xsep=4pt}]\n"
+"    \\node[un] (p) at (0,1.1)   {passphrase};\n"
+"    \\node[un] (f) at (0,0)     {key file};\n"
+"    \\node[un] (t) at (0,-1.1)  {TPM binding};\n"
+"    \\node[ks] (s1) at (4.0,1.1)  {key slot:\\\\encrypted master key};\n"
+"    \\node[ks] (s2) at (4.0,0)    {key slot:\\\\encrypted master key};\n"
+"    \\node[ks] (s3) at (4.0,-1.1) {key slot:\\\\encrypted master key};\n"
+"    \\foreach \\a/\\b in {p/s1, f/s2, t/s3} \\draw[flow] (\\a) -- (\\b);\n"
+"    \\node[data=orange, font=\\footnotesize] (mk) at (7.9,0) {master key};\n"
+"    \\coordinate (tr) at ($(s2.east)+(0.9,0)$);\n"
+"    \\foreach \\b in {s1, s3} \\draw[wire] (\\b.east) -- (tr);\n"
+"    \\draw[wire] (s2.east) -- (tr);\n"
+"    \\draw[flow] (tr) -- (mk.west);\n"
+"    \\node[data, font=\\footnotesize, minimum height=10mm] (d) at (11.8,0) {partition\\\\(encrypted data)};\n"
+"    \\draw[flow] (mk) -- node[lbl, above] {dm-crypt} (d);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(s1)(s3), inner sep=5pt, label={[heading]above:LUKS header}] {};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "LUKS key slots. Each slot holds the same master key, encrypted under a different passphrase, key file or TPM binding; any one of them recovers the master key, which dm-crypt uses for the data. A passphrase can therefore be changed or revoked without re-encrypting the data."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Full disk encryption"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "(slide 61)\\index{full disk encryption} is illustrated by a 2025 article on TPM-backed disk encryption in the installer of Ubuntu~25.10. The trade-off is the one of \\cref{sec:linux-users}: a key released by the TPM\\acro{TPM}{Trusted Platform Module} lets a server or laptop boot unattended, but then a stolen machine also boots, and the protection rests on the login and on the integrity of the boot chain measured by the TPM."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "OPSEC: shell history and process arguments are visible; never put secrets on the command line, and keep secret files private."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "RAM disks (tmpfs, \\texttt{/dev/shm}) avoid writing sensitive data to disk; check whether \\texttt{/tmp} is one (\\texttt{findmnt /tmp}), and mind the swap."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "\\texttt{shred} and \\texttt{sfill} overwrite files and free space, but not on SSDs, copy-on-write file systems or snapshots; encryption avoids the problem."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "Single files: \\texttt{gpg -{}-symmetric}, \\texttt{openssl enc} (no integrity), \\texttt{age}. Directories: eCryptfs (deprecated), fscrypt. Partitions and disks: dm-crypt with LUKS, unlocked by passphrase, key file or TPM."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "(Slide 54.) Read \\texttt{man shred}. On which systems is \\texttt{shred} useless, and what would you do instead on a laptop with an SSD and an ext4 file system?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "\\texttt{shred} relies on overwriting the file's blocks in place. It is useless, or at least gives no guarantee, on journalling file systems that journal data, on copy-on-write file systems (Btrfs, ZFS), with snapshots and backups, on RAID, network and compressed file systems, and on SSDs and flash memory, whose controllers remap writes to fresh cells. On a laptop with an SSD the answer is encryption from the start (full disk encryption with LUKS, or at least an encrypted home), so that the deleted data was never in clear; to dispose of the drive, the drive's own sanitize command (\\texttt{nvme-sanitize}) or cryptographic erasure, destroying the encryption keys."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "An administrator runs a nightly backup script with \\texttt{mysqldump -u backup -pS3cret shop > dump.sql}. What do the OPSEC caveats of slide 52 say about it, and how would you fix it?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/09_secure_files.tex
+msgid "The password is a runtime parameter: while the command runs, every user can read it with \\texttt{ps} or in \\texttt{/proc/}\\emph{pid}\\texttt{/cmdline}, at least until the program blanks it; it also sits in clear in the script, and in the shell history if the command was ever typed by hand. The dump itself is written in clear with the default umask, probably readable by everybody. A fix: put the credentials in an option file readable only by the backup user (\\texttt{\\textasciitilde/.my.cnf}, mode \\texttt{600}), which the client reads without the password appearing on the command line; create the dump with \\texttt{umask 077}; and encrypt it, with GnuPG or age to a public key, before it leaves the machine."
+msgstr ""

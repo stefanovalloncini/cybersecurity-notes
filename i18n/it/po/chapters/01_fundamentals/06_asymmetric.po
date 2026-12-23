@@ -1,0 +1,1265 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: definition
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+#: chapters/01_fundamentals/07_python_lab.tex
+#: chapters/01_fundamentals/08_key_distribution.tex
+#: chapters/01_fundamentals/09_digital_signatures.tex
+#: chapters/01_fundamentals/13_user_authentication.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+msgid "\\leavevmode"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "One-way trapdoor function"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "160"
+msgstr ""
+
+#.  Source: Romandini, 05_AsymmetricEncryption; lecture of 14 Nov 2026 (afternoon)
+#. type: section{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Asymmetric Encryption"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Public-key cryptography"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Symmetric encryption needs a shared secret key, and that key has to be exchanged beforehand. Public-key (asymmetric) cryptography\\index{asymmetric cryptography} removes this need: each party owns a \\emph{key pair},\\index{key pair|idxmain} a \\term{public key} that can be given to anyone and a \\term{private key} that never leaves its owner. The two keys are mathematically linked, but going from the public key to the private one must be infeasible."
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "A function that is easy to compute but infeasible to invert, \\emph{unless} some extra secret information (the \\emph{trapdoor}) is known.\\index{one-way trapdoor function|idxmain} With the trapdoor, inverting becomes easy."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Every public-key cryptosystem starts from such a function: anyone can compute it in the forward direction using the public key, and only the owner of the trapdoor (the private key) can invert it. RSA (Rivest, Shamir, Adleman, 1978 \\cite{rsa1978})\\acro{RSA}{Rivest--Shamir--Adleman}\\index{Rivest, Ronald}\\index{Shamir, Adi}\\index{Adleman, Leonard} was one of the first practical public-key systems and is still widely used. Its trapdoor comes from number theory: multiplying two large primes is easy, recovering them from the product is not, and whoever knows the primes holds the trapdoor."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Two uses of a key pair."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Whatever is done with one key of the pair can only be undone with the other one (\\cref{fig:pk-uses})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Confidentiality}. Alice encrypts with \\emph{Bob's public key}. Only Bob's private key can decrypt, so only Bob can read the message. Alice knows the message too, since she wrote it, but nobody else does."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Authenticity (digital signature)}.\\index{digital signature|idxmain} Alice transforms the message with \\emph{her own private key}. Anyone can undo it with Alice's public key, so nothing is secret, but a successful check proves that the message was produced by whoever holds Alice's private key. Here we speak of \\textbf{signing} and \\textbf{verifying} instead of encrypting and decrypting."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Why MACs are not signatures"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Could symmetric keys give the same guarantee? They cannot. With an HMAC\\index{HMAC} (\\cref{sec:base-mechanisms}) the receiver knows that the tag was computed by someone holding the shared key, but \\emph{both} Alice and Bob hold it: Bob cannot prove to a third party that Alice wrote the message, since he could have computed the tag himself. A digital signature can only be produced by the single holder of the private key, so it also gives \\textbf{non-repudiation}.\\index{non-repudiation} This is why digital signatures (e.g.\\ those used to sign documents) are always built on asymmetric cryptography."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/06_asymmetric.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    fn/.style={op, minimum width=15mm, minimum height=8mm},\n"
+"    key/.style={data=#1, font=\\footnotesize, minimum height=5.5mm},\n"
+"    key/.default=orange]\n"
+"    \\foreach \\y/\\title/\\ea/\\da/\\mid/\\out/\\ka/\\kb/\\ta/\\tb/\\who in {\n"
+"        0/{(a) Confidentiality}/{$\\Enc$}/{$\\Dec$}/{ciphertext $c$}/{$m$}/{Bob's public key}/{Bob's private key}/muted/orange/{Bob},\n"
+"        -3.1/{(b) Signature}/{$\\Sign$}/{$\\Vrfy$}/{$m$ and signature $s$}/{valid or not}/{Alice's private key}/{Alice's public key}/orange/muted/{anyone, e.g.\\ Bob}} {\n"
+"        \\begin{scope}[yshift=\\y cm]\n"
+"            \\node[data] (m) at (0,0) {$m$};\n"
+"            \\node[fn] (e) at (2.3,0) {\\ea};\n"
+"            \\node[fn] (d) at (8.3,0) {\\da};\n"
+"            \\node[data] (o) at (11.1,0) {\\out};\n"
+"            \\node[key=\\ta] (ke) at (2.3,1.15) {\\ka};\n"
+"            \\node[key=\\tb] (kd) at (8.3,1.15) {\\kb};\n"
+"            \\draw[flow] (m) -- (e);\n"
+"            \\draw[flow] (e) -- node[lbl, above] {\\mid} (d);\n"
+"            \\draw[flow] (d) -- (o);\n"
+"            \\draw[flow] (ke) -- (e);\n"
+"            \\draw[flow] (kd) -- (d);\n"
+"            \\node[note, below=1pt of e] {Alice};\n"
+"            \\node[note, below=1pt of d] {\\who};\n"
+"            \\node[heading, anchor=east] at (-1.0,0) {\\title};\n"
+"        \\end{scope}\n"
+"    }"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The two uses of a key pair. A public key (grey) can be used by anyone, a private key (orange) only by its owner. Encrypting with the receiver's public key gives confidentiality; signing with the sender's private key gives authenticity."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Signing is not literally \\enquote{encrypting with the private key}"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For RSA the sign operation happens to be the same modular exponentiation as decryption, which is why signing is often described as \\enquote{encrypting with the private key}. That is a useful intuition but not a general definition: real schemes sign a \\emph{hash} of the message with dedicated padding (e.g.\\ RSA-PSS), and schemes such as ECDSA have no encryption counterpart at all. Think of $\\Sign$/$\\Vrfy$ as their own pair of operations."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The whole construction rests on the assumption that the private key stays private: whoever steals it can decrypt everything sent to its owner and sign in their name."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Number-theory toolkit"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The derivations are not required. You need to understand the ideas and be able to follow a small example."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Notation"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$\\Z = \\{\\dots,-2,-1,0,1,2,\\dots\\}$: the integers."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$\\Z_n = \\{0,1,\\dots,n-1\\}$: the integers modulo $n$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$\\gcd(m,n)$: the greatest common divisor\\index{greatest common divisor|idxmain} of $m$ and $n$. If $\\gcd(m,n)=1$, $m$ and $n$ are \\term{coprime} (relatively prime): they share no factor other than 1."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$\\Z_n^* = \\{a \\in \\Z_n : \\gcd(a,n)=1\\}$: the elements of $\\Z_n$ that are coprime with $n$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$\\varphi(n) = |\\Z_n^*|$: \\term{Euler's totient function}, the number of integers in $\\{1,\\dots,n\\}$ coprime with $n$."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Useful facts."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "If $\\gcd(m,n)=1$, then $\\varphi(mn) = \\varphi(m)\\,\\varphi(n)$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "If $p$ is prime, every number from 1 to $p-1$ is coprime with it: $\\varphi(p) = p-1$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Hence, for two distinct primes $p, q$: $\\varphi(pq) = (p-1)(q-1)$."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$\\varphi(15)$"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "By counting: the integers from 1 to 14 coprime with 15 are $\\{1, 2, 4, 7, 8, 11, 13, 14\\}$ (the multiples of 3 and 5 are missing), so $\\varphi(15)=8$. With the formula: $15 = 3 \\times 5$, so $\\varphi(15) = (3-1)(5-1) = 2 \\times 4 = 8$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The formula is the key point: \\emph{if you know the factors} $p$ and $q$, $\\varphi(n)$ is immediate; otherwise you would have to count, which is hopeless for a number with hundreds of digits."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Modular inverse"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$d$ is the \\term[modular inverse]{multiplicative inverse} of $e$ modulo $m$, written $d = e^{-1} \\bmod m$, if $e \\cdot d \\equiv 1 \\pmod m$. It exists if and only if $\\gcd(e,m)=1$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The inverse is computed efficiently with the \\term{extended Euclidean algorithm}: Euclid's algorithm computes $\\gcd(e,m)$ by repeated division; the extended version also expresses the gcd as a linear combination $x\\,e + y\\,m = \\gcd(e,m)$. When the gcd is 1, reducing this mod $m$ gives $x\\,e \\equiv 1$, so $x \\bmod m$ is the inverse."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Inverse of 17 modulo 3120"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Euclid's divisions: \\[ 3120 = 183 \\cdot 17 + 9, \\qquad 17 = 1 \\cdot 9 + 8, \\qquad 9 = 1 \\cdot 8 + 1.  \\] Working backwards: \\[ 1 = 9 - 8 = 9 - (17 - 9) = 2 \\cdot 9 - 17 = 2\\,(3120 - 183 \\cdot 17) - 17 = 2 \\cdot 3120 - 367 \\cdot 17.  \\] So $-367 \\cdot 17 \\equiv 1 \\pmod{3120}$ and $d = -367 + 3120 = 2753$. Check: $17 \\cdot 2753 = 46{,}801 = 15 \\cdot 3120 + 1$."
+msgstr ""
+
+#. type: theorem[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Euler"
+msgstr ""
+
+#. type: theorem
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "If $\\gcd(a,n)=1$, then $a^{\\varphi(n)} \\equiv 1 \\pmod n$.\\index{Euler's theorem|idxmain} For $n=p$ prime this is \\term{Fermat's little theorem}: $a^{p-1} \\equiv 1 \\pmod p$ for every $a$ not a multiple of $p$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For example, $\\varphi(15) = 8$ and $\\gcd(2,15) = 1$: indeed $2^8 = 256 = 17 \\cdot 15 + 1$. The hypothesis matters: $3^8 = 6561 \\equiv 6 \\pmod{15}$, because 3 is not coprime with 15."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA needs three operations: key generation, encryption and decryption (written $C(m)$ and $D(c)$ on the slides, $\\Enc(m)$ and $\\Dec(c)$ here, as in the rest of the notes)."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA key generation"
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Choose two large random primes $p$ and $q$ (of similar size).\\index{RSA!key generation|idxmain}"
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Compute the \\term[RSA!modulus]{modulus} $n = p \\cdot q$."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Compute $\\varphi(n) = (p-1)(q-1)$."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Choose $e$ with $1 < e < \\varphi(n)$ and $\\gcd(e, \\varphi(n)) = 1$."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Compute $d = e^{-1} \\bmod \\varphi(n)$, i.e.\\ $e \\cdot d \\equiv 1 \\pmod{\\varphi(n)}$, with the extended Euclidean algorithm."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Public key: $(e, n)$. Private key: $(d, n)$."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA encryption and decryption"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For a message $m$ encoded as an integer with $0 \\le m < n$:\\index{RSA!encryption and decryption|idxmain} \\[ c = \\Enc(m) = m^{e} \\bmod n, \\qquad m = \\Dec(c) = c^{d} \\bmod n.  \\]"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Note that the keys are not independent: $e$ and $d$ are built from the same $p$, $q$ so that they cancel each other out in the exponent."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The public exponent in practice"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Beyond the slides: real keys do not pick $e$ at random.\\index{RSA!public exponent} Almost all use $e = 65537 = 2^{16} + 1$, a prime whose binary form has only two 1 bits, so that encrypting (or verifying a signature) costs 17 modular multiplications; $p$ and $q$ are then drawn until $\\gcd(e, \\varphi(n)) = 1$. A small $e$ is harmless when padding is used (\\cref{sec:rsa-practice}): the secret is $d$, which comes out about as long as $n$."
+msgstr ""
+
+#. type: theorem[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Correctness of RSA"
+msgstr ""
+
+#. type: theorem
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For every $m \\in \\Z_n$, $(m^e)^d \\equiv m \\pmod n$.\\index{RSA!correctness}"
+msgstr ""
+
+#. type: proof[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Proof sketch"
+msgstr ""
+
+#. type: proof
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Since $ed \\equiv 1 \\pmod{\\varphi(n)}$, we can write $ed = 1 + k\\,\\varphi(n)$ for some integer $k$. If $\\gcd(m,n)=1$, by Euler's theorem \\[ (m^e)^d = m^{ed} = m \\cdot \\left(m^{\\varphi(n)}\\right)^{k} \\equiv m \\cdot 1^k = m \\pmod n.  \\] The case $\\gcd(m,n) \\neq 1$ (i.e.\\ $m$ is a multiple of $p$ or $q$) is handled by applying Fermat's little theorem separately modulo $p$ and modulo $q$ and combining the results with the Chinese remainder theorem.\\index{Chinese remainder theorem}"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\enquote{$e \\cdot d = 1$}"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The idea is often summarised as \\enquote{$e$ times $d$ equals 1, so the exponent becomes 1 and you get $m$ back}. The precise statement is $e \\cdot d \\equiv 1 \\pmod{\\varphi(n)}$, \\emph{not} modulo $n$ and not literally 1: the inverse is taken modulo $\\varphi(n)$ because exponents behave modulo $\\varphi(n)$ (Euler's theorem)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Why the message must be smaller than $n$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Decryption returns $m \\bmod n$. If $m < n$, then $m \\bmod n = m$ and we get the original message. If $m \\ge n$ we get a different number. For example, with $n=19$, $m=17$ gives back $17 \\bmod 19 = 17$, but $m=20$ gives back $20 \\bmod 19 = 1$. Longer data must be handled differently (see \\cref{sec:rsa-practice})."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA with small numbers"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Primes: $p = 61$, $q = 53$.\\index{RSA!worked example}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Modulus: $n = 61 \\cdot 53 = 3233$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Totient: $\\varphi(n) = 60 \\cdot 52 = 3120$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Public exponent: $e = 17$. It is valid because $3120 = 2^4 \\cdot 3 \\cdot 5 \\cdot 13$ and 17 is prime and not among its factors, so $\\gcd(17, 3120) = 1$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Private exponent: $d = 17^{-1} \\bmod 3120 = 2753$ (computed above)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Public key $(17, 3233)$, private key $(2753, 3233)$."
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Encryption} of $m = 1284$: $c = 1284^{17} \\bmod 3233$. Exponentiation is done by \\emph{square-and-multiply},\\index{square-and-multiply|idxmain} reducing mod $n$ at every step so numbers stay small. Since $17 = 16 + 1$: \\[ 1284^2 \\equiv 3059,\\quad 1284^4 \\equiv 1179,\\quad 1284^8 \\equiv 3084,\\quad 1284^{16} \\equiv 2803 \\pmod{3233}, \\] \\[ c = 1284^{16} \\cdot 1284 \\equiv 2803 \\cdot 1284 \\equiv 723 \\pmod{3233}.  \\] \\textbf{Decryption}: $723^{2753} \\bmod 3233 = 1284 = m$. The same method needs 11 squarings and 4 multiplications ($2753 = 101011000001_2$), not 2752 multiplications."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "What is public and what is secret."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Every value that appears in RSA falls on one side or the other (\\cref{tab:rsa-params}).\\index{RSA!public and secret values}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "What is public and what is secret in RSA."
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\toprule Value"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Status"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Why \\\\ \\midrule $n$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "public"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "part of the public key (and of the private key) \\\\ $e$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "the public exponent \\\\ $c$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "the ciphertext travels over the channel \\\\ $m$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "secret"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "the plaintext, what the attacker is after \\\\ $d$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "the private exponent \\\\ $p$, $q$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "they give $\\varphi(n)$, hence $d$ \\\\ $\\varphi(n)$"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "with $e$ it gives $d$; with $n$ it gives $p$ and $q$ \\\\ \\bottomrule"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Why $\\varphi(n)$ must stay secret"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Is $\\varphi(n)$ part of the public key? It is not: only $n$ and $e$ are public. $\\varphi(n)$ is used only during key generation, to compute $d = e^{-1} \\bmod \\varphi(n)$. Computing it from $n$ alone is as hard as factoring $n$. In fact knowing $\\varphi(n)$ \\emph{is} knowing the factors, because \\[ \\varphi(n) = (p-1)(q-1) = n - (p+q) + 1 \\quad\\Longrightarrow\\quad p + q = n - \\varphi(n) + 1, \\] and $p$, $q$ are then the two roots of $x^2 - (p+q)\\,x + n = 0$. So $p$, $q$, $\\varphi(n)$ and $d$ must all be kept secret (or simply discarded after key generation, except $d$)."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Generating large primes"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA needs primes with hundreds of digits, far too large for any table, so they are generated at random:\\index{RSA!prime generation}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Primes are not rare: a random $k$-digit number is prime with probability about $1/(2.3\\,k)$, since $\\ln 10^k \\approx 2.3\\,k$. A random 100-digit number is prime with probability about $1/230$, and restricting to odd numbers halves the search. For the 1024-bit primes of a 2048-bit key (308 digits) the probability is about $1/710$, so on average some 355 odd candidates are tested."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Method: pick a random odd number, test whether it is prime, repeat until one passes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The only expensive part is the \\term{primality test}."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Naive}: try dividing by every integer up to $\\sqrt{n}$. Fine for small numbers, hopeless for a 300-digit number."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Deterministic fast} (AKS, 2002):\\index{AKS primality test} polynomial time, but in practice slower than probabilistic tests."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Probabilistic}: the answer is either \\enquote{composite} (certain) or \\enquote{probably prime}. Real systems use these."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Fermat primality test"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Fermat's little theorem says that if $n$ is prime, then $a^{n-1} \\bmod n = 1$ for every $a$ not a multiple of $n$.\\index{Fermat primality test|idxmain} Pick a random $a$ and compute $x = a^{n-1} \\bmod n$:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$x \\neq 1$: $n$ is \\emph{certainly} composite ($a$ is a \\emph{witness});"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$x = 1$: $n$ is \\emph{probably} prime."
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Repeating with $k$ independent values of $a$ makes the error probability shrink as $k$ grows."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The test is one-sided: a single failing $a$ is a proof of compositeness, while any number of passing values is only evidence of primality. Testing \\emph{every} $a$ would give certainty but takes far too long, and a negligible error probability is enough. In practice the improved \\term[Miller--Rabin test]{Miller--Rabin} test is used, whose error probability after $k$ rounds is at most $4^{-k}$."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Why Miller--Rabin and not plain Fermat"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Some composite numbers, the \\emph{Carmichael numbers},\\index{Carmichael number|idxmain} pass the Fermat test for every $a$ coprime with them. The smallest is $561 = 3 \\cdot 11 \\cdot 17$: $2^{560} \\bmod 561 = 1$. Miller--Rabin also checks the intermediate values: writing $560 = 2^4 \\cdot 35$, the sequence $2^{35}, 2^{70}, 2^{140}, 2^{280} \\bmod 561$ is $263, 166, 67, 1$. A square root of 1 other than $\\pm 1$ (here 67) cannot exist modulo a prime, so 561 is exposed as composite."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Security of RSA"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "How can an attacker recover $m$ from $c$, $e$, $n$?\\index{RSA!security|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Brute force}: try every possible private key. As for any cryptosystem, the defence is a large enough key space. With $d$ of about 2048 bits this is completely out of reach, so it is not the real threat."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Inverting directly}: computing an \\enquote{$e$-th root modulo $n$} without the trapdoor is believed infeasible."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Mathematical attack: factor $n$}. If an attacker finds $p$ and $q$, they compute $\\varphi(n)$ and then $d = e^{-1} \\bmod \\varphi(n)$ exactly as the owner did. This is the cheapest known route, so the security of RSA rests on the cost of factoring."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Breaking the toy key"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For the key of \\cref{ex:rsa-small}, factoring $n = 3233$ takes a laptop a fraction of a second: $3233 = 61 \\cdot 53$. From there, $\\varphi(n) = 3120$ and $d = 17^{-1} \\bmod 3120 = 2753$. Real moduli are 2048 bits or more."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Symmetric vs asymmetric: how they break"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "This is the most important point.\\index{key length} A good symmetric cipher has no structure linking anything public to the key: the only generic attack is to brute force or guess the key, so 128 bits are plenty. In public-key cryptography the private key is \\emph{mathematically connected} to the public key, so there are attacks much better than brute force (factoring for RSA). That is why asymmetric keys are an order of magnitude longer (2048--3072 bits for RSA vs 128--256 bits for AES), and why a better factoring algorithm, or a quantum computer, would break every RSA key at once."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The factoring problem."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Nobody has proved that factoring is hard: there are no theorems or lower bounds, only empirical evidence that the best known algorithm (the general number field sieve)\\index{number field sieve|idxmain} takes super-polynomial time.\\index{factoring problem|idxmain} There is therefore no guarantee that what is secure today will still be secure tomorrow. Progress is tracked with the \\emph{RSA challenge numbers}.\\index{RSA challenge number|idxmain} The slides give the record as RSA-250 (250 decimal digits, 829 bits, 2020), but it moved twice in September 2026:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\term{RSA-260} (260 digits, 862 bits), factored on 3 September 2026 \\cite{lu2026rsa260}. An engineer at Cognition had the Devin coding agent move the expensive steps of CADO-NFS,\\index{CADO-NFS} an open-source implementation of the number field sieve, to GPUs (above all the lattice sieving); the run took about 13.5 GPU-years."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\term{RSA-896} (270 digits, 896 bits), factored on 19 September 2026 \\cite{weis2026rsa896}, with a similar GPU port of CADO-NFS written with Claude, running for ten days on up to 2048 GPUs (about 30 GPU-years)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Both used the classical algorithm on ordinary (if very large) hardware: no quantum computer and no new mathematics, only much better engineering, produced quickly with AI agents. By the usual cost estimate of the number field sieve, a 1024-bit modulus is only about 30 times harder than RSA-896, within reach of a well-funded attacker, while a 2048-bit one is about $10^{10}$ times harder and still far beyond reach. The jump is a reminder that \\enquote{secure today} is an empirical statement, and one more reason to prefer 3072-bit keys for long-term use and to plan the move to post-quantum algorithms."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Precisions on RSA challenges and key sizes"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "It is tempting to read the number in \\enquote{RSA-260} as the size of the modulus in bits. It depends on the challenge: the numbers of the original series (RSA-100, \\dots, RSA-250, RSA-260, \\dots) are named after their \\emph{decimal digits} (RSA-260 has 862 bits), those of the 2001 series (RSA-576, RSA-640, RSA-704, RSA-768, RSA-896, RSA-1024, RSA-1536, RSA-2048) after their bits."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA-260 and RSA-896 were recently factored using AI agents; this is more recent than the slides (see above). Note what the agents did: they wrote faster software for a known algorithm, they did not discover a new way to factor."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "It is sometimes said that \\enquote{right now we use RSA-1024 and will move to 2048}. In practice 1024-bit RSA has been deprecated for over a decade; 2048 bits is the current \\emph{minimum} (as in the slides), with 3072 bits recommended for long-term security."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "When randomness fails: shared primes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "In 2012 researchers collected the public keys of millions of TLS and SSH servers on the Internet \\cite{heninger2012}.\\index{RSA!shared primes} The RSA private keys of about 0.5\\% of the TLS hosts could be computed, because different keys \\emph{shared a prime factor}: many embedded devices generated $p$ right after boot, before their random number generator had collected enough entropy. If $n_1 = p\\,q_1$ and $n_2 = p\\,q_2$, then \\[ \\gcd(n_1, n_2) = p, \\] which Euclid's algorithm computes instantly even for 2048-bit numbers, and then $q_1 = n_1/p$, $q_2 = n_2/p$. Two key owners do not need to know each other: the attacker computes the gcd of every pair of collected moduli (a \\emph{batch gcd} algorithm\\index{batch gcd} does it for millions of keys in a few hours). The algorithm was fine; the random number generator was not (see \\cref{sec:base-mechanisms})."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA in practice"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Key size}:\\index{RSA!key length} at least 2048 bits, with $p$ and $q$ random primes of similar size."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Padding}:\\index{RSA!padding} textbook RSA\\index{textbook RSA} is \\emph{deterministic}, so the same message always gives the same ciphertext, and an attacker can confirm a guess by encrypting it with the public key. Real systems add \\emph{random padding} before encrypting (OAEP\\acro{OAEP}{Optimal Asymmetric Encryption Padding} for encryption, PSS\\acro{PSS}{Probabilistic Signature Scheme} for signatures)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\term[hybrid encryption]{Hybrid encryption}: RSA is much slower than symmetric ciphers and only handles $m < n$. It is therefore not used to encrypt bulk data but to \\emph{exchange a symmetric key} (\\cref{fig:hybrid}): Alice picks a random AES key, encrypts it with Bob's public key, and both then use AES for the actual traffic. This solves the key-distribution problem of symmetric cryptography: two parties who have never met can agree on a key."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Signatures}:\\index{digital signature} likewise, one signs a \\emph{hash} of the message (\\cref{sec:base-mechanisms}) instead of the message itself, so its length does not matter."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/06_asymmetric.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    fn/.style={op, font=\\footnotesize, minimum width=16mm, minimum height=9mm},\n"
+"    key/.style={data=#1, font=\\footnotesize, minimum height=5.5mm},\n"
+"    key/.default=orange]\n"
+"    % Alice\n"
+"    \\node[key] (k) at (0,0) {random key $k$};\n"
+"    \\node[data] (m) at (0,-2.1) {message $m$};\n"
+"    \\node[fn] (rsa) at (3.0,0) {RSA\\\\encrypt};\n"
+"    \\node[fn] (aes) at (3.0,-2.1) {AES\\\\encrypt};\n"
+"    \\node[key=muted] (pu) at (3.0,1.3) {Bob's public key};\n"
+"    % what travels\n"
+"    \\node[data] (ck) at (6.55,0) {encrypted $k$};\n"
+"    \\node[data] (cm) at (6.55,-2.1) {encrypted $m$};\n"
+"    \\node[panel, fit=(ck)(cm)] (ch) {};\n"
+"    \\node[note, above=1pt of ch] {sent to Bob};\n"
+"    % Bob\n"
+"    \\node[fn] (rsad) at (10.1,0) {RSA\\\\decrypt};\n"
+"    \\node[fn] (aesd) at (10.1,-2.1) {AES\\\\decrypt};\n"
+"    \\node[key] (pr) at (10.1,1.3) {Bob's private key};\n"
+"    \\node[key] (k2) at (12.9,0) {$k$};\n"
+"    \\node[data] (m2) at (12.9,-2.1) {$m$};\n"
+"    \\draw[flow] (k) -- (rsa);\n"
+"    \\draw[flow] (rsa) -- (ck);\n"
+"    \\draw[flow] (ck) -- (rsad);\n"
+"    \\draw[flow] (rsad) -- (k2);\n"
+"    \\draw[flow] (m) -- (aes);\n"
+"    \\draw[flow] (aes) -- (cm);\n"
+"    \\draw[flow] (cm) -- (aesd);\n"
+"    \\draw[flow] (aesd) -- (m2);\n"
+"    \\draw[flow] (pu) -- (rsa);\n"
+"    \\draw[flow] (pr) -- (rsad);\n"
+"    \\draw[flow] (k.south) -- ++(0,-0.7) -| (aes.north);\n"
+"    \\draw[flow] (k2.south) -- ++(0,-0.7) -| (aesd.north);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(k)(m)(aes)(pu), label={[heading]above:Alice}] {};\n"
+"        \\node[zone, fit=(k2)(m2)(aesd)(pr), label={[heading]above:Bob}] {};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Hybrid encryption. The slow public-key operation is applied only to the short random key $k$; the message, of any length, is encrypted with the fast symmetric cipher under $k$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The start of a secure web connection is often given as the example of hybrid encryption. That was RSA's role up to TLS~1.2;\\index{TLS} TLS~1.3 agrees on the key with Diffie--Hellman and uses RSA only to sign (\\cref{sec:key-distribution}). E-mail encryption still works as in the figure (\\cref{sec:pgp})."
+msgstr ""
+
+#. type: warning[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Never use textbook RSA"
+msgstr ""
+
+#. type: warning
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The bare formula $c = m^e \\bmod n$ must not be applied to real data.\\index{textbook RSA|idxmain} Besides being deterministic, it is \\emph{malleable}\\index{malleability|idxmain} (beyond the slides): $\\Enc(m_1)\\cdot\\Enc(m_2) = (m_1 m_2)^e = \\Enc(m_1 m_2) \\bmod n$, so an attacker can multiply the ciphertext of an unknown $m$ by $2^e \\bmod n$ and obtain a valid ciphertext of $2m$. A short message with a small exponent is not even hidden: if $m^e < n$ no reduction takes place, and $m$ is the ordinary $e$-th root of $c$. Padding removes these problems, so use a library that applies it."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "In short, asymmetric cryptography is used for what symmetric cryptography cannot do on its own: \\textbf{exchanging keys} at the start of a communication and \\textbf{digital signatures}."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Elliptic curve cryptography"
+msgstr ""
+
+#.  Covered briefly in class (intuition only); details from the slides.
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "ECC\\acro{ECC}{Elliptic Curve Cryptography} follows the same recipe as RSA, a one-way trapdoor function, but on a different mathematical object."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA: multiplying two primes is easy; factoring the product is hard."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "ECC: the points of an elliptic curve\\index{elliptic curve|idxmain} (a curve of equation $y^2 = x^3 + ax + b$) can be \\enquote{added}, and the sum is again a point of the curve. Adding a point to itself $k$ times is easy; finding $k$ from the result is hard."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Point addition."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "In general, the line through two points $A$ and $B$ of the curve meets it in one more point; reflecting that point over the $x$ axis gives $A + B$ (\\cref{fig:ecc-add}, left).\\index{elliptic curve!point addition|idxmain} Adding a point to itself uses the tangent line instead (right). This operation has nothing to do with adding coordinates, but it behaves like an addition: the order of the points does not matter, and it can be undone, since subtracting a point is adding its mirror image."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Beyond the slides. The exception is the line through a point $P$ and its mirror image $-P$: it is vertical and meets the curve nowhere else. Their sum is defined to be an extra point $\\mathcal{O}$, the \\term{point at infinity}, which plays the role of zero: $P + (-P) = \\mathcal{O}$ and $P + \\mathcal{O} = P$."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/06_asymmetric.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    pt/.style={dot, minimum size=3.6pt},\n"
+"    res/.style={dot, minimum size=4.8pt, fill=themeorange!90!black},\n"
+"    curve/.style={draw=themeblue, line width=0.9pt},\n"
+"    axis/.style={->, line width=0.4pt, draw=themegray!70},\n"
+"    tick/.style={line width=0.4pt, draw=themegray!70},\n"
+"    ticklbl/.style={font=\\scriptsize, text=themegray, inner sep=2pt},\n"
+"    chord/.style={wire, dashed},\n"
+"    mirror/.style={line width=0.7pt, draw=themeorange!90!black, densely dotted}]\n"
+"    % The curve y^2 = x^3 - x + 1 is drawn from its real root r = -1.3247 with x = r + t^2,\n"
+"    % y = t sqrt(x^2 + r x + r^2 - 1), so that the vertical tangent at x = r comes out smooth.\n"
+"    % Left: the chord through A and B. The two axes have different scales.\n"
+"    \\begin{scope}[x=1.3cm, y=0.5cm]\n"
+"        \\draw[axis] (-1.9,0) -- (3.75,0) node[lbl, right] {$x$};\n"
+"        \\draw[axis] (0,-6.1) -- (0,6.3) node[lbl, above] {$y$};\n"
+"        \\foreach \\x in {-1,1,2,3} \\draw[tick] (\\x,0.2) -- (\\x,-0.2);\n"
+"        \\foreach \\y in {-5,...,-1,1,2,...,5} \\draw[tick] (0.07,\\y) -- (-0.07,\\y);\n"
+"        \\draw[curve, smooth, samples=161, domain=-2.14:2.14, variable=\\t]\n"
+"            plot ({-1.3247+\\t*\\t}, {\\t*sqrt((-1.3247+\\t*\\t)^2 - 1.3247*(-1.3247+\\t*\\t) + 0.7549)});\n"
+"        \\draw[chord] (-0.5,2) -- (3.3,-5.6);\n"
+"        \\draw[mirror] (3,-5) -- (3,5);\n"
+"        \\node[pt] at (0,1) {};\n"
+"        \\node[pt] at (1,-1) {};\n"
+"        \\node[pt] at (3,-5) {};\n"
+"        \\node[res] at (3,5) {};\n"
+"        \\node[lbl, above right] at (0.05,1.1) {$A = (0,1)$};\n"
+"        \\node[lbl, anchor=west] at (1.12,-0.62) {$B = (1,-1)$};\n"
+"        \\node[lbl, below left] at (3,-5) {$R = (3,-5)$};\n"
+"        \\node[lbl, above left] at (3,5) {$A + B = (3,5)$};\n"
+"        \\node[lbl, text=themeblue, anchor=west] at (-1.9,5.9) {$y^2 = x^3 - x + 1$};\n"
+"        \\node[heading] at (0.95,-7.3) {Two different points: the chord};\n"
+"    \\end{scope}\n"
+"    % Right: the tangent at P.\n"
+"    \\begin{scope}[xshift=9.5cm, x=1.3cm, y=1.3cm]\n"
+"        \\draw[axis] (-1.9,0) -- (2.3,0) node[lbl, right] {$x$};\n"
+"        \\draw[axis] (0,-2.35) -- (0,2.42) node[lbl, above] {$y$};\n"
+"        \\foreach \\x in {-1,1,2} \\draw[tick] (\\x,0.07) -- (\\x,-0.07);\n"
+"        \\foreach \\y in {-2,-1,1,2} \\draw[tick] (0.07,\\y) -- (-0.07,\\y);\n"
+"        \\draw[curve, smooth, samples=161, domain=-1.76:1.76, variable=\\t]\n"
+"            plot ({-1.3247+\\t*\\t}, {\\t*sqrt((-1.3247+\\t*\\t)^2 - 1.3247*(-1.3247+\\t*\\t) + 0.7549)});\n"
+"        \\draw[chord] (-1.7,-1.7) -- (2.0,2.0);\n"
+"        \\draw[mirror] (-1,-1) -- (-1,1);\n"
+"        \\node[pt] at (1,1) {};\n"
+"        \\node[pt] at (-1,-1) {};\n"
+"        \\node[res] at (-1,1) {};\n"
+"        \\node[lbl, below right] at (1.02,0.98) {$P = (1,1)$};\n"
+"        \\node[lbl, anchor=east] at (-1.2,-0.9) {$R = (-1,-1)$};\n"
+"        \\node[lbl, above left] at (-1.02,1.05) {$2P = (-1,1)$};\n"
+"        \\node[heading] at (0.2,-2.81) {A point with itself: the tangent};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Point addition on $y^2 = x^3 - x + 1$. Left: the line through $A = (0,1)$ and $B = (1,-1)$ meets the curve again at $R = (3,-5)$, and the reflection of $R$ is $A + B = (3,5)$. Right: the tangent at $P = (1,1)$ meets the curve again at $R = (-1,-1)$, so $2P = (-1,1)$. The scales of the two panels differ."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "ECC key pair"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The curve and a fixed point $G$ (the \\term[ECC!generator]{generator}) are public, standard parameters.\\index{ECC!key pair|idxmain} Choose a large random integer $k$ and compute \\[ Q = k \\cdot G = \\underbrace{G + G + \\dots + G}_{k \\text{ times}}.  \\] The \\textbf{private key} is the number $k$; the \\textbf{public key} is the point $Q$."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Multiples of a point"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "On the curve of \\cref{fig:ecc-add} take $G = (1,1)$. The figure gives $2G = (-1,1)$, and continuing with chords and tangents $3G = 2G + G = (0,-1)$, $4G = (3,-5)$, $5G = (5,11)$, $6G = (1/4, 7/8)$: the multiples jump around the curve with no visible pattern. The left panel fits in, because $A$ and $B$ are the mirror images of $3G$ and $G$, and their sum $(3,5)$ is the mirror image of $4G$."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Computing $Q$ from $k$ is fast: \\emph{double-and-add},\\index{double-and-add|idxmain} the analogue of square-and-multiply, needs about 256 doublings and at most as many additions for a 256-bit $k$. Going back, i.e.\\ finding $k$ from $G$ and $Q$, is the \\term{elliptic curve discrete logarithm problem}, believed infeasible for well-chosen curves. Put simply, you cannot just \\enquote{divide $Q$ by $G$}: on curve points there is addition (and hence subtraction), but no division."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Real curves are not drawn over the real numbers"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Beyond the slides: the picture shows the geometric rule, but cryptographic curves are defined over a finite field.\\index{finite field} The coordinates are integers modulo a large prime, and the slopes are computed with modular inverses instead of divisions. The \\enquote{curve} is then a finite set of scattered points (about $2^{256}$ of them for the curve P-256), so $k$ cannot be found by following the curve or by trying every multiple."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Advantages over RSA."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Much shorter keys for the same security (\\cref{tab:key-sizes}):\\index{ECC!key length}\\index{key length} 256-bit ECC $\\approx$ 3072-bit RSA."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Smaller keys and signatures: less bandwidth and storage."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Faster key generation and less computation: good for phones, smart cards, IoT."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA keys must keep growing as computers and algorithms improve; ECC scales better."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For well-chosen curves no shortcut better than generic attacks is known, while factoring has algorithms much faster than brute force."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Drawbacks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "More complex mathematics: harder to understand and to implement correctly."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Security depends on the curve: use only standard curves (e.g.\\ P-256,\\index{P-256} Curve25519).\\index{Curve25519}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "ECDSA\\index{ECDSA} signatures need a fresh, unpredictable random number (a \\emph{nonce})\\index{nonce} for every signature. If it is repeated or predictable, the private key can be computed from two signatures: this is how Sony's PlayStation 3 signing key was recovered in 2010, because Sony used the same number every time."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "A quantum computer breaks ECC just as it breaks RSA: switching to ECC is no protection."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA is simpler and still everywhere; ECC is the default only in newer systems."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Key sizes in bits that give comparable security against classical attacks (NIST SP 800-57 Part 1). The first column is the security level: the length of a symmetric key that is equally hard to break. ECC sizes are minimums; the standard curve of the last row is P-521."
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\toprule Symmetric key"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA modulus"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "ECC key"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "In practice \\\\ \\midrule 80"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "1024"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "legacy, no longer allowed \\\\ 112"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "2048"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "224"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "today's minimum (RSA-2048) \\\\ 128"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "3072"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "256"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "AES-128; recommended (RSA-3072, P-256) \\\\ 192"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "7680"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "384"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "AES-192; P-384 \\\\ 256"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "15360"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "512"
+msgstr ""
+
+#. type: tabular
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "AES-256; P-521 \\\\ \\bottomrule"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Bitcoin uses elliptic curves"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Bitcoin is sometimes described as RSA-based.\\index{Bitcoin} It is not: Bitcoin keys and signatures use elliptic curves (ECDSA, and Schnorr signatures since 2021, on the curve secp256k1).\\index{secp256k1} The underlying point stands, since a large quantum computer would break those too."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "The quantum threat and post-quantum cryptography"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "On classical computers a 2048-bit RSA modulus cannot be factored: the record is 896 bits (the slides, written earlier, say 829 bits)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Shor's algorithm}\\index{Shor's algorithm} (1994) \\cite{shor1997}: a large enough quantum computer\\index{quantum computer} factors integers and computes discrete logarithms efficiently, which breaks \\emph{both} RSA and ECC (and Diffie--Hellman)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Such a computer does not exist yet. Beyond the slides: the estimates of how large it must be keep shrinking. Factoring a 2048-bit modulus was estimated at 20 million noisy physical qubits in 2019 and at under one million in 2025 (both by Gidney, the first with Ekerå), and preprints of 2026 claim under 100{,}000 with better error-correcting codes."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Encrypted traffic can be recorded today and decrypted once the computer exists: \\textbf{harvest now, decrypt later}.\\index{harvest now, decrypt later} Data that must stay secret for many years is already at risk."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Quantum vs symmetric cryptography"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Quantum computers do not break symmetric ciphers in the same way. The best generic attack (Grover's algorithm)\\index{Grover's algorithm} only halves the effective key length, so AES-256 keeps about 128 bits of security. Doubling the key length is enough, which is why AES-256 is recommended for long-term confidentiality. For RSA and ECC no key length is enough."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Post-quantum cryptography (PQC)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "PQC\\acro{PQC}{Post-Quantum Cryptography} means new public-key algorithms based on problems that quantum computers are not known to solve (mostly lattices and hash functions); they run on ordinary computers."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "In August 2024 NIST published the first PQC standards \\cite{fips203}: \\term{ML-KEM} (FIPS 203, key encapsulation, formerly CRYSTALS-Kyber),\\index{CRYSTALS-Kyber|see{ML-KEM}} \\term{ML-DSA} (FIPS 204, signatures, formerly CRYSTALS-Dilithium)\\index{CRYSTALS-Dilithium|see{ML-DSA}} and \\term{SLH-DSA} (FIPS 205, hash-based signatures, formerly SPHINCS+).\\index{SPHINCS+|see{SLH-DSA}}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "NIST will \\emph{deprecate} RSA, Diffie--Hellman and elliptic-curve schemes after 2030 (still usable, at the data owner's risk) and \\emph{disallow} them after 2035 \\cite{nistir8547}. The slides give the same dates as a plan; the schedule became final in October 2026."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Transition}: use classical and post-quantum algorithms together (\\emph{hybrid} schemes),\\index{PQC!hybrid scheme} so that the result stays secure as long as either is unbroken. Browsers already do this for the key exchange of TLS (\\cref{sec:key-distribution})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "\\textbf{Start now}: know which cryptography your systems use (inventory), and design them so that algorithms can be swapped (\\term{crypto-agility})."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Post-quantum: standards and migration"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "It is easy to assume that no post-quantum standard has been published yet. That is out of date: the NIST standards above have been final since August 2024 (and are on the slides). The hard part is not inventing a quantum-safe algorithm but \\emph{migrating}: the web's certificates, document signatures and cryptocurrencies all rely on RSA or ECC, and data already published (e.g.\\ on a blockchain) cannot be re-protected after the fact. A large quantum computer may well still be decades away, and RSA might be weakened sooner by better (possibly AI-assisted) factoring algorithms."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "What to know for the exam"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "You need not memorise every step of the mathematics or the details of the algorithms. What you must know: public and private keys are mathematically connected (unlike a symmetric key); what is public and what is secret in RSA; why the security of RSA reduces to factoring; why asymmetric keys are longer; what asymmetric cryptography is used for (key exchange and signatures); and why RSA and ECC are not quantum-safe."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Public-key cryptography is built on a one-way trapdoor function. Each party has a public key (shared) and a private key (secret), mathematically linked."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Encrypt with the receiver's public key: confidentiality. Sign with your own private key: authenticity and non-repudiation, which a MAC cannot give."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "RSA: $n = pq$, $\\varphi(n) = (p-1)(q-1)$, $\\gcd(e,\\varphi(n))=1$, $d = e^{-1} \\bmod \\varphi(n)$; public $(e,n)$, private $(d,n)$; $c = m^e \\bmod n$, $m = c^d \\bmod n$, with $m < n$."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Security of RSA rests on factoring $n$: knowing $p$, $q$ (or $\\varphi(n)$) gives $d$. Factoring has no proven lower bound; the record is 896 bits (RSA-896, 2026, with AI-written GPU code for the classical number field sieve)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Large primes are found by random search with probabilistic tests (Fermat, Miller--Rabin with error $\\le 4^{-k}$). Bad randomness leads to shared primes, broken by a gcd."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "In practice: at least 2048 bits, random padding (OAEP/PSS), hybrid encryption (RSA exchanges an AES key), sign the hash."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "ECC: private key $k$, public key $Q = kG$; same security with much shorter keys (256-bit ECC $\\approx$ 3072-bit RSA), but ECDSA nonces must never repeat."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Shor's algorithm breaks RSA and ECC; harvest now, decrypt later. NIST deprecates both after 2030 and disallows them after 2035: move to the post-quantum standards (ML-KEM, ML-DSA) with hybrid schemes and crypto-agility."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Generate an RSA key pair with $p = 5$, $q = 11$ and $e = 3$. Then encrypt $m = 8$ and decrypt the result. Why would $e = 4$ not be a valid choice?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$n = 55$, $\\varphi(n) = 4 \\cdot 10 = 40$. $\\gcd(3, 40) = 1$, so $e = 3$ is valid. Inverse: $40 = 13 \\cdot 3 + 1$, so $1 = 40 - 13 \\cdot 3$ and $d \\equiv -13 \\equiv 27 \\pmod{40}$ (check: $3 \\cdot 27 = 81 = 2 \\cdot 40 + 1$). Public key $(3, 55)$, private key $(27, 55)$.  Encryption: $c = 8^3 \\bmod 55 = 512 \\bmod 55 = 17$. Decryption: $17^{27} \\bmod 55$ by square-and-multiply, with $27 = 16 + 8 + 2 + 1$: $17^2 \\equiv 14$, $17^4 \\equiv 31$, $17^8 \\equiv 26$, $17^{16} \\equiv 16$, so $17^{27} \\equiv 16 \\cdot 26 \\cdot 14 \\cdot 17 \\equiv 8 \\pmod{55}$, the original message.  $e = 4$ is invalid because $\\gcd(4, 40) = 4 \\neq 1$: $4$ has no inverse modulo 40, so no $d$ exists."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Two devices publish the RSA moduli $n_1 = 10403$ and $n_2 = 10807$. Show how an attacker factors both without any brute force."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Compute $\\gcd(n_1, n_2)$ with Euclid's algorithm: $10807 - 10403 = 404$; $10403 = 25 \\cdot 404 + 303$; $404 = 1 \\cdot 303 + 101$; $303 = 3 \\cdot 101$. So $\\gcd = 101$, a shared prime. Then $n_1 = 101 \\cdot 103$ and $n_2 = 101 \\cdot 107$. From the factors the attacker computes both $\\varphi(n_i)$ and both private exponents. The cause is a weak random number generator producing the same $p$ on both devices."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "An attacker learns that an RSA key with $n = 3233$ has $\\varphi(n) = 3120$. Show that this is enough to factor $n$."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$p + q = n - \\varphi(n) + 1 = 3233 - 3120 + 1 = 114$, and $pq = 3233$. So $p$, $q$ are the roots of $x^2 - 114x + 3233 = 0$: the discriminant is $114^2 - 4 \\cdot 3233 = 12996 - 12932 = 64$, giving $x = (114 \\pm 8)/2$, i.e.\\ $p = 61$, $q = 53$. Knowing $\\varphi(n)$ is therefore as good as knowing the factorisation; that is why it must stay secret."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Apply the Fermat test with base $a = 2$ to $n = 15$. What can you conclude? What would you conclude for $n = 561$, where $2^{560} \\bmod 561 = 1$?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "$2^{14} = 16384 = 1092 \\cdot 15 + 4$, so $2^{14} \\bmod 15 = 4 \\neq 1$: 15 is \\emph{certainly} composite (2 is a witness). For 561 the test returns 1, so the only conclusion is \\enquote{probably prime}, which is wrong: $561 = 3 \\cdot 11 \\cdot 17$ is a Carmichael number. The test only gives certainty in the \\enquote{composite} direction, which is why Miller--Rabin, with several random bases, is used in practice."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Alice wants to send Bob a long document so that (i) only Bob can read it and (ii) Bob can prove that Alice wrote it. Which keys does she use, and why doesn't she just RSA-encrypt the whole document?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "(ii) She hashes the document and signs the hash with \\emph{her private key}; Bob verifies with Alice's public key. (i) She generates a random symmetric key $k$, encrypts the document (and signature) with AES under $k$, and encrypts $k$ with \\emph{Bob's public key}; only Bob's private key recovers $k$. RSA is not applied to the whole document because it is slow and only works on messages smaller than the modulus $n$: asymmetric cryptography is used for key exchange and signatures, symmetric cryptography for bulk data."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Why are RSA keys around 2048--3072 bits long while AES keys are 128--256 bits? Would replacing RSA with 256-bit ECC protect against a future quantum computer?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "For a good symmetric cipher the best generic attack is brute force over the key, so 128 bits already mean $2^{128}$ trials. An RSA private key is mathematically tied to the public modulus, and factoring $n$ is much faster than brute force, so the modulus must be far longer to reach the same security (3072-bit RSA $\\approx$ 128-bit symmetric $\\approx$ 256-bit ECC). No: Shor's algorithm breaks both factoring (RSA) and the elliptic-curve discrete logarithm (ECC). The protection is post-quantum algorithms such as ML-KEM and ML-DSA, ideally in hybrid mode during the transition."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "Explain the expression \\enquote{harvest now, decrypt later} and give an example of data for which it is a real concern today."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/06_asymmetric.tex
+msgid "An attacker records encrypted traffic today, when it cannot be decrypted, and stores it until a quantum computer able to break the key exchange (RSA or ECC) becomes available. The confidentiality of data that must stay secret for a long time is therefore already at risk, e.g.\\ medical records, state secrets, long-term business plans, or personal data protected by law. The countermeasure is to start using post-quantum (or hybrid) key exchange now."
+msgstr ""

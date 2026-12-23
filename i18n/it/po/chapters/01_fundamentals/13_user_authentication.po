@@ -1,0 +1,1140 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: definition
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/02_vulnerabilities_defence.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/04_base_mechanisms.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/06_asymmetric.tex
+#: chapters/01_fundamentals/07_python_lab.tex
+#: chapters/01_fundamentals/08_key_distribution.tex
+#: chapters/01_fundamentals/09_digital_signatures.tex
+#: chapters/01_fundamentals/13_user_authentication.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+msgid "\\leavevmode"
+msgstr ""
+
+#.  Source: Romandini, 11_Identification slides; online lecture of 20 Nov 2026 (last 30 minutes,
+#.          up to multi-factor authentication); lecture of 21 Nov 2026, morning, in person
+#.          (replay exercise, passwordless with a live demo, OAuth/OpenID Connect, self-sovereign identity);
+#.          afternoon of 21 Nov (John the Ripper exercise, kept at a conceptual level here).
+#. type: section{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "User Authentication and Digital Identity"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "In most security contexts user authentication is the fundamental building block and the first line of defence: access control, accounting, and auditing all rely on knowing \\emph{who} is acting. Authentication has two steps:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term{identification}: presenting an identifier to the system (a username, an e-mail address). Identifiers must be assigned carefully, because authenticated identities are the basis of the other security services;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{verification}: presenting or generating authentication information that corroborates the binding between the entity and the identifier (a password, a signature made with a private key)."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Authentication factors"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Something the individual \\textbf{knows}: password, PIN.\\index{authentication factor|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Something the individual \\textbf{has}: cryptographic keys, smart cards, physical or electronic keys."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Something the individual \\textbf{is}: static biometrics (fingerprint, retina, face)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Something the individual \\textbf{does}: dynamic biometrics (voice pattern, handwriting, typing rhythm)."
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{Multi-factor authentication} (MFA)\\acro{MFA}{Multi-Factor Authentication} combines factors of \\emph{different} kinds, so that stealing one is not enough."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Beyond the slides: a biometric is matched approximately, never exactly, so the system has a threshold and two error rates: the \\emph{false acceptance rate} (FAR, an impostor is accepted)\\acro{FAR}{False Acceptance Rate} and the \\emph{false rejection rate} (FRR, the real user is refused)\\acro{FRR}{False Rejection Rate}. A stricter threshold lowers the FAR and raises the FRR; the setting where the two are equal (the \\emph{equal error rate})\\index{equal error rate|idxmain} is used to compare systems. A copied fingerprint cannot be replaced like a password, which is why a biometric is best used locally, to unlock a key on the user's own device, as FIDO2 does below.\\index{biometrics|idxmain}"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Mutual authentication and protocol attacks"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[mutual authentication]{Mutual authentication} lets two parties convince each other of their identities and, usually, exchange session keys. Two issues are central:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{confidentiality}: identification and session-key information must travel encrypted, which requires secret or public keys to exist beforehand (\\cref{sec:key-distribution});"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{timeliness}: replayed messages could let an opponent compromise a session key or impersonate a party."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Replay attacks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Simple replay}: the opponent copies a message and replays it later.\\index{replay attack|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Repetition that can be logged}: a timestamped message is replayed within its validity window."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Repetition that cannot be detected}: the original message was suppressed, so only the replay arrives."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Backward replay without modification}: the message is replayed back to its \\emph{sender}, which is possible with symmetric encryption when the sender cannot tell from the content its own messages from those it receives."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Two countermeasures:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[timestamp]{Timestamps}: $A$ accepts a message as fresh only if it carries a timestamp close enough to $A$'s current time. Requires synchronised clocks, and an attacker who can tamper with clocks can exploit the tolerance window."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[challenge/response]{Challenge/response}: $A$, expecting a fresh message from $B$, first sends a \\textbf{nonce} (challenge) and accepts only a response that contains it. No clocks needed, but an extra round trip, and unsuitable for connectionless one-shot messages."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The KDC protocol (\\cref{fig:kdc}) uses nonces; the public-key authority (\\cref{fig:pk-authority}) uses timestamps in the authority's replies and nonces between the two parties; Kerberos (\\cref{sec:kerberos}) relies on timestamps."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Defending against each replay."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A good exercise is to look for a defence against each kind of replay. The running examples are a message \\enquote{open the door} and a message \\enquote{send me 100 euros}: encrypted and signed, so the attacker cannot read them, only copy them."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Simple replay.} Make every message unique, with a nonce, a counter, or a timestamp, and let $B$ remember what it has already accepted. $B$ cannot simply refuse to see the same command twice, since \\enquote{open the door} is legitimately sent many times a day: it is the nonce that makes each copy distinct. A timestamp with a short validity window (say 30 seconds) also bounds how long $B$ must remember."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Repetition within the window.} $B$ keeps a log (e.g.\\ the hashes) of the messages received during the validity window and rejects duplicates. Entries can be dropped once they expire, because by then the timestamp rejects the message anyway."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Suppress, then replay.} This one \\emph{cannot be prevented}. To $B$ the replayed message is the only copy, and to $A$ it looks like a network failure. The Internet is asynchronous, so messages are lost or delayed even without an attacker, and $A$ cannot even be sure that $B$ received a message, since an acknowledgement can be lost too. The only mitigation is a short validity window. Network latency is usually 50--100\\,ms, so even one second is generous, and a ten-second delay to \\enquote{open the door} costs the user little. A window that grows when the network is slow (like TCP's congestion window) is reasonable, but not by much, or the attacker can make the network look slow to get a longer window."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Backward replay.} Under a symmetric session key, messages have no direction: $A$ and $B$ encrypt with the same key. The attacker reflects $A$'s \\enquote{send me 100 euros} back to $A$, who takes it for a request from $B$ and pays. The fix is to give messages a direction. Either put the sender's and receiver's identifiers inside the encrypted message (\\enquote{from $A$ to $B$}), so that $A$ discards a message addressed to $B$, or use per-direction counters, or a transformation of the nonce as in the KDC protocol. Signing every message would work too, but public-key operations are far too slow for every packet: they are used only to set up the session key. Beyond the slides: TLS derives separate keys for the two directions (client-to-server and server-to-client), so a reflected record simply fails to decrypt."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Other attacks on authentication protocols."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[impersonation]{Impersonation}: one entity pretends to be another."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[interleaving attack]{Interleaving}: the adversary combines information from previous or parallel runs of the protocol, possibly started by the adversary itself."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[reflection attack]{Reflection}: an interleaving attack that sends information from an ongoing run back to its originator (e.g.\\ answering $A$'s challenge by opening a parallel session in which $A$ is asked the same challenge; \\cref{fig:reflection})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[forced-delay attack]{Forced delay}: the adversary intercepts a message (typically with a sequence number) and relays it later. It is not a replay, since the message is delivered only once."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[chosen-text attack]{Chosen-text attack}: against challenge/response, the adversary chooses challenges strategically to extract information about the claimant's long-term key."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Authentication protocols are either \\emph{passive} (the same password every time) or \\emph{active}: one-time passwords, challenge/response, zero-knowledge proofs.\\index{zero-knowledge proof} With a password you only prove that you \\emph{know} something; with an active protocol you must also \\emph{do} something: encrypt a challenge, compute the answer to an equation (zero knowledge), or fetch a code from your phone and type it in."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/13_user_authentication.tex
+#, no-wrap
+msgid ""
+"[act/.style={data=#1, font=\\footnotesize}, act/.default=plain]\n"
+"    \\node[party] (A) at (0,0) {$A$};\n"
+"    \\node[party=red] (X) at (8.4,0) {$X$, posing as $B$};\n"
+"    % the second run is nested in the first\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\fill[band] (-2.2,-0.55) rectangle (12.6,-5.35);\n"
+"        \\fill[band, themegray!18] (-1.9,-1.75) rectangle (12.3,-3.55);\n"
+"        \\node[note, anchor=east] at (12.5,-1.15) {first run, opened by $A$};\n"
+"        \\node[note, anchor=east] at (12.2,-2.65) {second run,\\\\opened by $X$};\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {A, X} \\draw[lifeline] (\\n.south) -- (\\n |- 0,-5.35);\n"
+"    \\draw[msg] (0,-1.3) -- node[lbl, above] {(1) challenge $N$} (8.4,-1.3);\n"
+"    \\draw[flow bad] (8.4,-2.4) -- node[lbl, above] {(2) challenge $N$} (0,-2.4);\n"
+"    \\draw[msg] (0,-3.2) -- node[lbl, above] {(3) $\\Enc_K(N)$} (8.4,-3.2);\n"
+"    \\draw[flow bad] (8.4,-4.2) -- node[lbl, above] {(4) $\\Enc_K(N)$} (0,-4.2);\n"
+"    \\node[act=red] at (0,-4.85) {accepts $X$ as $B$};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A reflection attack on a challenge/response protocol with a key $K$ shared by $A$ and $B$. $X$ does not know $K$: it sends $A$'s own challenge back in a second run, and $A$ computes the answer that the first run is waiting for."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Passwords"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Passwords are by far the most common method.\\index{password|idxmain} According to the slides, an average person has about 25 online accounts but only 54\\% use different passwords across them: many choose convenience over security. For developers, transmitting and storing passwords securely is a burdensome overhead."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Choosing a password."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Current guidance (NIST SP 800-63B-4 \\cite{nist80063b4})\\index{NIST SP 800-63B} has moved away from the old complexity rules:\\index{password policy|idxmain}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "no personal information, no sequences of adjacent keys, no simple manipulations (letters replaced by digits, which attackers anticipate);"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{length matters more than character types}: prefer long passphrases.\\index{passphrase} NIST requires at least 15 characters when a password is the only factor (8 when it is one factor of MFA), forbids composition rules, and asks services to accept at least 64 characters;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "change a password \\textbf{only when it may be compromised}: forced periodic rotation is no longer recommended,\\index{password rotation} since it pushes users towards predictable variations;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "check new passwords against lists of known leaked passwords, and use a \\term{password manager}, so that every account can have a different random password."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A warning about complexity rules: asked for an uppercase letter, a digit and a symbol, most people put the capital first, a digit at the end and a question or exclamation mark after it. Attackers know these patterns too."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Length against character types"
+msgstr ""
+
+#. type: example
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Beyond the slides. A random password of 8 characters drawn from the 94 printable ASCII symbols is one of $94^8 \\approx 6 \\cdot 10^{15}$ (52 bits). A random string of 15 lowercase letters is one of $26^{15} \\approx 1.7 \\cdot 10^{21}$ (70 bits): about 275{,}000 times more, without a single digit or symbol. At $10^{10}$ guesses per second, which one high-end graphics card reaches against a fast hash such as SHA-256, the first space is searched completely in a week, the second in about 5{,}000 years. The numbers hold only for \\emph{random} choices: a password chosen by a person, such as \\texttt{Summer2026!}, is found by a dictionary with rules long before brute force gets there."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Passwords are shared secrets."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The service (the \\emph{relying party}, RP)\\acro{RP}{Relying Party} must know or be able to check the secret, so a password can be stolen from either side:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{guessing}: users choose predictable passwords, so attackers try common ones against many accounts (\\emph{password spraying})\\index{password spraying|idxmain} or many guesses against one;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term{credential stuffing}: passwords leaked by one service are tried on others, which works because of password reuse. Leaked credentials are traded in bulk, and services such as Have I Been Pwned\\index{Have I Been Pwned} let users check whether their accounts appear in known breaches;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{database theft}: an attacker who steals the RP's user table can attack the stored password hashes offline, at leisure;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{phishing}: the user types the password into a fake site (\\cref{sec:security-basics});"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{weak recovery}: reset questions (\\enquote{your mother's name?}) can often be answered from social media, and reset links go to mailboxes that may already be compromised."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Under the GDPR, companies that do not properly protect user data can be fined heavily."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The attacks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{Brute force} cannot be prevented in principle, since anyone can keep generating guesses. Against \\emph{online} guessing, the simple defence is to limit attempts: after three wrong passwords the account is locked for a minute, then ten minutes, and so on. That does not help once the hashes have been stolen and are attacked offline."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{Credential stuffing}: attackers rarely break into Google or Amazon. They breach a small site with weak security, and immediately try the same e-mail and password on Facebook, on the bank, and elsewhere. Have I Been Pwned lists the known breaches an address appears in. Appearing in a breach means the address is known, not necessarily that the password leaked."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[dictionary attack]{Dictionary attacks}: words and their usual transformations (\\texttt{3} for \\texttt{e}, \\texttt{4} for \\texttt{a}) are predictable, and computing hashes is cheap. Ready-made wordlists exist; Kali Linux\\index{Kali Linux} ships \\texttt{rockyou.txt},\\idxcmd{rockyou.txt} millions of real passwords from a 2009 breach. A stolen table of plain hashes is cracked by hashing the list and looking up the results."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Cracking stolen hashes."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The slides add three points to the discussion above."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Dictionary or brute force.} A dictionary attack has a small search space but succeeds only if the wordlist contains the password; brute force covers everything but may never end. Both can take days or months, depend on the hardware, and run well in parallel."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Precomputation} trades memory for time: hash the whole wordlist once and store the results (32 hexadecimal characters per word with MD5); every hash stolen later is then a lookup."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Recognising the algorithm.} Before attacking, one must know which hash was used. Length, encoding and delimiters give it away (32 hexadecimal characters suggest MD5, a string starting with \\texttt{\\$2b\\$} is bcrypt); the tool \\texttt{hashid}\\idxcmd{hashid} automates the guess, and hashing a known password confirms it."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The precomputation loop of the slides, corrected:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The slide pipes \\mintinline{bash}{echo $WORD} into \\texttt{md5sum}.\\idxcmd{md5sum} Since \\texttt{echo} appends a newline, that would hash the word plus a newline and match no real password hash."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Storing passwords."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A service must never store passwords in clear, nor encrypted with a key it holds: it stores a \\emph{hash}, and at login hashes the submitted password and compares (\\cref{fig:auth-password-storage}).\\index{password storage|idxmain} Since hashes are one-way (\\cref{sec:base-mechanisms}), a stolen table does not directly reveal passwords, but an attacker can still hash candidate passwords and compare. Two defences make that expensive:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "a random \\textbf{salt}\\index{salt} per password (typically 16 random bytes), stored in clear next to the hash: identical passwords get different hashes, and tables of hashes precomputed once cannot be reused across users or services;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "a deliberately \\textbf{slow} (and ideally memory-hard) password-hashing function:\\index{password hashing function|idxmain} bcrypt,\\index{bcrypt} scrypt,\\index{scrypt} Argon2,\\index{Argon2} or PBKDF2\\index{PBKDF2} with many iterations (\\cref{sec:crypto-lab}). OWASP's current minimums are Argon2id with 19~MiB of memory and 2 iterations, bcrypt with cost 10, or PBKDF2-HMAC-SHA256 with 600{,}000 iterations."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Beyond the slides: NIST also recommends a \\emph{pepper},\\index{pepper|idxmain} a secret key used for one more keyed hash of the result and kept outside the database (in an HSM or a secrets vault), so that the stolen table alone cannot be attacked at all."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/13_user_authentication.tex
+#, no-wrap
+msgid ""
+"[rec/.style={field=#1, font=\\footnotesize, minimum width=16mm, minimum height=6mm}, rec/.default=plain]\n"
+"    % registration\n"
+"    \\node[heading] at (2.8,0.85) {Registration};\n"
+"    \\node[data=orange] (pw)   at (1.2,0) {password $p$};\n"
+"    \\node[data=muted]  (salt) at (4.4,0) {random salt $s$};\n"
+"    \\node[op]          (H)    at (2.8,-1.3) {slow hash $H$};\n"
+"    \\node[rec=muted]   (ru)   at (1.2,-3.7) {alice};\n"
+"    \\node[rec]         (rh)   at (2.8,-3.7) {$h$};\n"
+"    \\node[rec=muted]   (rs)   at (4.4,-3.7) {$s$};\n"
+"    \\node[dot] (d) at (4.4,-1.3) {};\n"
+"    \\draw[flow] (pw.south) |- (H.west);\n"
+"    \\draw[flow] (salt.south) -- (rs.north);\n"
+"    \\draw[flow] (d) -- (H.east);\n"
+"    \\draw[flow] (H) -- node[lbl, left] {$h = H(s, p)$} (rh);\n"
+"    \\node[note] at (2.8,-4.3) {the stored row: user, hash, salt};\n"
+"    % login\n"
+"    \\node[heading] at (10.4,0.85) {Login};\n"
+"    \\node[data=orange] (pw2) at (8.8,0) {typed password $p'$};\n"
+"    \\node[op]          (H2)  at (10.4,-1.3) {slow hash $H$};\n"
+"    \\node[op=green]    (cmp) at (10.4,-2.55) {equal?};\n"
+"    \\node[rec=muted]   (ru2) at (8.8,-3.7) {alice};\n"
+"    \\node[rec]         (rh2) at (10.4,-3.7) {$h$};\n"
+"    \\node[rec=muted]   (rs2) at (12.0,-3.7) {$s$};\n"
+"    \\draw[flow] (pw2.south) |- (H2.west);\n"
+"    \\draw[flow] (rs2.north) |- (H2.east);\n"
+"    \\draw[flow] (H2) -- node[lbl, left] {$H(s, p')$} (cmp);\n"
+"    \\draw[flow] (rh2) -- (cmp);\n"
+"    \\draw[flow] (cmp.west) -- ++(-0.55,0) node[lbl, left] {yes: log in};\n"
+"    \\node[note] at (10.4,-4.3) {the same row, read back};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Salted password storage. The password itself is never stored: the table keeps the salt, in clear, and the slow hash of salt and password. At login the service repeats the computation with the stored salt and compares the result with the stored hash."
+msgstr ""
+
+#. type: warning[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A fast hash is not password storage"
+msgstr ""
+
+#. type: warning
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Salted SHA-256 is still a fast hash: one graphics card tests about $10^{10}$ candidates per second against it, and only a few thousand against bcrypt or Argon2. And no scheme saves a password that is in the attacker's wordlist: storage protects strong passwords, not weak ones."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "What the salt does, and what it does not"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The salt is sometimes said to \\enquote{not block a brute force or dictionary attack, it just makes it slower}. More precisely, the salt is public and does not slow down a single guess.\\index{salt} What it removes is \\emph{precomputation and sharing}: a table of hashes computed in advance is useless, and every user's password must be attacked separately. Slowing down each guess is the job of the slow password-hashing function. With a fast hash, a single targeted user's salted password falls almost as fast as an unsalted one: the attacker just hashes the wordlist again with that user's salt."
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Storing passwords in clear is often said to violate the GDPR. The GDPR does not mention hashing; it requires security \\enquote{appropriate to the risk} (Article 32), and regulators treat plaintext passwords as a breach of it. In September 2024 the Irish Data Protection Commission fined Meta 91 million euros for keeping hundreds of millions of users' passwords in plaintext on internal systems."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The John the Ripper exercise."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The lab slides include an exercise with John the Ripper,\\index{John the Ripper|idxmain} an open-source password cracker. The task is a set of unsalted MD5 hashes of passwords, each built from an English word with a simple transformation. The points to take away:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A cracker never \\enquote{reverses} a hash. It hashes candidate passwords and compares the results with the stolen ones, offline, where no lockout applies."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "It has three modes: \\emph{single} (variations of the user's own data, such as the name), \\emph{wordlist} (a dictionary of common passwords, from the small list shipped with the tool to the millions of entries of \\texttt{rockyou.txt}), and \\emph{incremental} (plain brute force, very slow)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Rules}, written in the configuration file, turn every dictionary word into its predictable variants: capitalised, all uppercase, reversed, duplicated, with digits or symbols appended. These are exactly the patterns that complexity requirements produce. Note that the full \\enquote{jumbo} version of the tool is needed (preinstalled on Kali, or from its GitHub repository); the one in a distribution's package manager may lack the features the exercise uses."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The whole set is hard to crack. The solution in the slides reports that a large wordlist with simple rules finds about half; the rest resist. A dictionary attack only finds passwords that follow a predictable pattern. Random passwords, together with salts and slow hashes, are what make offline cracking impractical."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The exercises will not be in the exam."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Multi-factor authentication"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "MFA blocks the large majority of attacks that use a stolen password, but factors differ in strength:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{SMS codes} are weak: with \\emph{SIM swapping}\\index{SIM swapping|idxmain} an attacker convinces the mobile operator to move the victim's number to a new SIM, and receives the codes;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{authenticator apps} (one-time codes or push approvals) are better than SMS, but plain push approvals can be abused by \\emph{MFA fatigue}:\\index{MFA fatigue|idxmain} repeated requests until the tired user accepts one, as in the Uber breach of 2022. Showing a number that the user must type in the app (number matching) counters it;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "one-time codes can still be relayed by a \\emph{phishing proxy},\\index{phishing proxy|idxmain} a fake site that forwards the password and the code to the real one in real time and steals the resulting session;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "for high-value accounts, use \\term[MFA!phishing-resistant]{phishing-resistant MFA}: FIDO2 security keys or passkeys, where the credential is bound to the real site."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "How one-time codes work."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Beyond the slides. At enrolment the service and the app share a random secret $K$ (the QR code).\\index{one-time password|idxmain} HOTP (RFC 4226)\\acro{HOTP}{HMAC-Based One-Time Password} computes HMAC-SHA1 of a counter $C$ under $K$ and reduces the result to six decimal digits. TOTP (RFC 6238),\\acro{TOTP}{Time-Based One-Time Password} which authenticator apps use, takes $C = \\lfloor t/30 \\rfloor$ with $t$ the Unix time in seconds, so the code changes every 30 seconds; the server accepts the current step and usually a neighbouring one, for clock drift. An old code is useless, which defeats replay. But $K$ is again a shared secret stored by the server, and nothing ties a code to the site where it is typed: this is why a phishing proxy can relay it."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Passwordless authentication: FIDO2 and passkeys"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The root problem of passwords is that they are \\emph{shared secrets}. Passwordless methods eliminate them: the user enters a public identifier (or nothing) and proves their identity with a registered device or token, which holds a \\textbf{private key} that never leaves it. The RP stores only the public key, which is useless to a thief."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Benefits and drawbacks."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Greater security, better user experience, lower IT costs (fewer password resets), better visibility of credential usage; on the other side, implementation costs, the need for training and expertise, the authenticator as a single point of failure (hence recovery options), and scalability. Microsoft Entra ID (formerly Azure AD) is an example of a commercial deployment."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Standards."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The \\term{FIDO Alliance}, founded in 2012, published two protocols in 2014: FIDO UAF (passwordless) and FIDO U2F (second factor). In 2019 the W3C adopted \\textbf{Web Authentication} (WebAuthn),\\acro{WebAuthn}{Web Authentication} the core of \\term{FIDO2}, as a web standard. The components are:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "the \\term{authenticator}: \\emph{roaming} (a USB or NFC security key) or \\emph{platform} (built into the phone or laptop, unlocked with a PIN or biometric); it talks to the client through the CTAP\\acro{CTAP}{Client to Authenticator Protocol} protocol;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "the \\textbf{client} (browser and operating system), which exposes the WebAuthn API to the site's JavaScript and, crucially, tells the authenticator the real \\emph{origin} of the page;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "the \\textbf{relying party} (the server), which stores public keys and verifies signatures, optionally checking the authenticator's attestation against the FIDO Metadata Service."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Registration."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The RP sends a random \\textbf{challenge} (against replay), its identifier \\texttt{rpID} (its domain, e.g.\\ \\texttt{example.com}), a random user handle, the acceptable public-key algorithms, the desired authenticator type, whether the credential should be discoverable (stored on the authenticator) and whether user verification (PIN or biometric) is required, a timeout, and whether it wants \\emph{attestation}.\\index{attestation|idxmain} The client checks that the page's origin matches \\texttt{rpID}, the authenticator verifies the user's presence, generates a \\textbf{new key pair for this RP}, stores the private key with \\texttt{rpID} and a credential ID, and returns the public key, signed with its \\emph{attestation} key: a key embedded by the manufacturer that lets the RP check which model of authenticator it is (identified by its AAGUID) and how secure it is. The RP verifies origin, challenge, and attestation, and stores user ID, credential ID, and public key."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Authentication."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The RP sends a fresh challenge; the client adds the origin; the authenticator checks that the credential belongs to that \\texttt{rpID}, asks for user presence or verification, and signs the challenge and the origin data with the credential's private key; the RP verifies origin, challenge, credential ID, and the signature with the stored public key. \\Cref{fig:auth-fido2} shows both exchanges."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/13_user_authentication.tex
+#, no-wrap
+msgid ""
+"[act/.style={data=#1, font=\\footnotesize}, act/.default=plain]\n"
+"    \\node[party] (U) at (0,0)    {Authenticator};\n"
+"    \\node[party] (C) at (5.4,0)  {Client (browser)};\n"
+"    \\node[party] (R) at (11.4,0) {Relying party};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\top/\\bot/\\what in {-0.55/-4.55/{registration:\\\\once per site}, -4.8/-8.8/{authentication:\\\\every login}} {\n"
+"            \\fill[band] (-2.3,\\top) rectangle (14.4,\\bot);\n"
+"            \\node[note, anchor=east] at (14.3,{(\\top+\\bot)/2}) {\\what};\n"
+"        }\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {U, C, R} \\draw[lifeline] (\\n.south) -- (\\n |- 0,-8.8);\n"
+"    % registration\n"
+"    \\draw[msg] (11.4,-1.15) -- node[msg lbl] {challenge, \\texttt{rpID}, user handle, options} (5.4,-1.15);\n"
+"    \\draw[msg] (5.4,-1.8) -- node[msg lbl] {if the origin matches \\texttt{rpID}} (0,-1.8);\n"
+"    \\node[act=orange] at (0,-2.5) {user presence;\\\\new key pair for \\texttt{rpID}};\n"
+"    \\draw[msg] (0,-3.35) -- node[msg lbl, pos=0.55] {public key and credential ID, signed with the attestation key} (11.4,-3.35);\n"
+"    \\node[act=green] at (11.4,-3.98) {verifies; stores user ID,\\\\credential ID, public key};\n"
+"    % authentication\n"
+"    \\draw[msg] (11.4,-5.4) -- node[msg lbl] {fresh challenge} (5.4,-5.4);\n"
+"    \\draw[msg] (5.4,-6.05) -- node[msg lbl] {challenge and origin} (0,-6.05);\n"
+"    \\node[act=orange] at (0,-6.75) {credential for \\texttt{rpID}?\\\\user presence or verification};\n"
+"    \\draw[msg] (0,-7.6) -- node[msg lbl, pos=0.58] {signature on challenge and origin data, with the private key} (11.4,-7.6);\n"
+"    \\node[act=green] at (11.4,-8.23) {verifies with the\\\\stored public key};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "FIDO2 registration and authentication. The private key is created inside the authenticator and never leaves it; the relying party stores only the public key. Since the client reports the real origin, a credential is used only for the site it was created for."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Binding the credential to a person."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Registration ties a credential to an account, but someone must decide which person that account is: trust on first use, an invitation, identity proofing (checking a document), or binding to an existing credential. Users should register several authenticators, so that losing one does not lock them out."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Three uses."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "FIDO2 can be a second factor after username and password; \\emph{passwordless}, with just the username; or \\emph{usernameless}, with a discoverable credential that also tells the RP who the user is."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Passkey"
+msgstr ""
+
+#. type: definition
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A FIDO2 credential (a key pair), usually synchronised across the user's devices by the platform (Apple, Google, Microsoft, password managers).\\index{passkey|idxmain} Signing in on another device works by scanning a QR code, with a Bluetooth check that the phone is physically nearby."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The trade-off: synced passkeys are as safe as the account that synchronises them; hardware security keys, whose private keys cannot be exported, remain the strongest option."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Further points."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{A breach of the RP} yields a meaningless user ID and a public key per user, from which the private key cannot be computed."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{The challenge} must be fresh for every login: a large, unpredictable random value. If it repeats, an attacker who recorded an earlier response simply replays it."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Nobody certifies these public keys}, one might object. True, and not needed: the RP is not checking who you are in real life (Google does not check the name you type at sign-up), only that you are the same user who registered this key. Authenticating the \\emph{server} is a separate step that happens before, with TLS and its certificate (\\cref{sec:pki})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Attestation.} Each authenticator model (Apple's Face ID, a laptop's fingerprint reader, a security key) has its own embedded key and a certificate from its manufacturer. An RP that asks for attestation learns which kind of authenticator signed. If a model turns out to be vulnerable, the RP can refuse it, or its certificate can be revoked."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Usernameless login}: you just press \\enquote{log in}. The response says which credential signed, and the RP looks up the matching public key, so no e-mail or username is needed."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\emph{Losing the device.} Sites that create passkeys usually also give you \\textbf{recovery codes}, to be kept somewhere safe and used to regain the account."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A passkey in practice."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "On a WebAuthn test site, registering an account makes Chrome's password manager offer to create a passkey, after a fingerprint scan. Logging in again takes only the fingerprint, with no password. The key pair is created by the operating system, on the browser's request, and stored in Chrome's passkey manager, which synchronises it across the user's devices. The fingerprint reader only unlocks that store; it does not hold the key."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Is passwordless a second factor?"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "It is tempting to say that passwordless is not two-factor authentication by itself, since everything rests on the private key. More precisely, the private key is something you \\emph{have}, and the authenticator normally unlocks it only after a local PIN or biometric check (user verification), which is something you know or are. With user verification a passkey therefore combines two factors in one step, and NIST accepts passkeys at its multi-factor level (AAL2; the highest level, AAL3, requires a key that cannot be exported, so a synchronised passkey does not qualify). Without user verification, i.e.\\ with only a touch of the security key, it is a single factor."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Why FIDO2 resists phishing."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A user can be fooled by \\texttt{examp1e.com}; the browser cannot.\\index{FIDO2!phishing resistance|idxmain} The authenticator only uses a credential for the \\texttt{rpID} it was created for, and the signed data include the origin reported by the browser. A fake site gets no signature at all, or a signature bound to the wrong origin that the real RP rejects. The toy model below (Ed25519 standing in for the authenticator's key; real WebAuthn signs more data) shows the mechanism:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "It prints \\texttt{True} (normal sign-in), \\texttt{None} (the look-alike domain has no credential, so there is nothing to steal), and \\texttt{False} (a recorded response does not answer a new challenge). In summary: no password is created; there is a different key pair for every site; social engineering fails without the authenticator; every credential is scoped to one RP; and the public keys stored by the RP are worthless to an attacker who steals them."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Models of digital identity"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Centralised identity."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Each service keeps its own accounts. A central authority holds the identities (data breaches, single point of failure); usernames and passwords bring all the problems above; one identity per service is poor usability; and every provider must safeguard user data and is liable for it (GDPR)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Federated identity."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Users reuse one identity across many services. The application does not keep credentials: it relies on an \\textbf{identity provider} (IdP)\\acro{IdP}{Identity Provider} that already holds the user's electronic identity, on the basis of trust relationships between the parties."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[OAuth]{OAuth 2.0} (RFC 6749) is an \\emph{authorisation} framework: it lets a service access data managed by another application on the user's behalf, receiving only the access it needs (e.g.\\ a printing service reading your photos without your password)."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{OpenID Connect} (OIDC)\\acro{OIDC}{OpenID Connect} is a thin \\emph{identity} layer on top of OAuth 2.0: it adds login and profile information about the user. An OIDC authorisation server is the IdP, and one login across many applications is \\textbf{single sign-on} (SSO).\\acro{SSO}{Single Sign-On}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "In practice: \\textbf{SPID},\\acro{SPID}{Sistema Pubblico di Identità Digitale} the Italian public digital identity, is a federation of accredited identity providers trusted by public and private service providers; \\emph{social login} (\\enquote{Sign in with Google}) is the same idea with commercial IdPs. Beyond the slides: SPID, and the login with the electronic identity card (CIE),\\acro{CIE}{Carta d'Identità Elettronica} were built on SAML~2.0,\\index{SAML} an older XML-based federation protocol with the same roles; OIDC was added later."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Limits: dependency on the IdP (if it is compromised or down, access fails); limited privacy (the IdP can see every service the user logs into, and personal data are centralised and shared); reduced user control over where data go."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "OAuth 2.0 step by step."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The following example (not in the slide PDF) comes from a well-known introductory talk on OAuth. \\emph{Terrible Pun of the Day} is a site that wants to e-mail today's pun to all your contacts. Instead of giving it your Gmail password, you let it use Gmail on your behalf. The roles:"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "the \\term[OAuth!resource owner]{resource owner} is you, who owns the contacts;"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "the \\textbf{client} is Terrible Pun of the Day, the application that wants access (not the user, a common confusion);"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "the \\term[OAuth!authorisation server]{authorisation server} is Google's login and consent service, and the \\term[OAuth!resource server]{resource server} is the Gmail API that the client wants to call."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Beforehand, the client must have registered with Google (on Google's developer pages). It received a \\term[OAuth!client ID]{client ID} (public) and a \\term[OAuth!client secret]{client secret} (shared with Google only) and declared a \\term[OAuth!redirect URI]{redirect URI}. Without that prior agreement there is no OAuth. Then (\\cref{fig:auth-oauth}):"
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The client sends your browser to the authorisation server with its client ID, the redirect URI, the response type (\\texttt{code}) and the \\term[OAuth!scope]{scope}, i.e.\\ the permissions it wants (e.g.\\ read contacts, send e-mail)."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "You are now on Google's page, not the client's (check the address bar). You log in to Google, if not already logged in, and a consent screen lists the requested scope; you allow or deny. The client sees none of this."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Google redirects the browser to the redirect URI, with a short-lived \\term[OAuth!authorisation code]{authorisation code} in the URL."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The client sends the code, its client ID and its client secret \\emph{directly} to the authorisation server."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The authorisation server answers with an \\term[OAuth!access token]{access token}, valid for a limited time and only for the granted scope."
+msgstr ""
+
+#. type: enumerate
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The client calls the Gmail API with the access token. It never learns your password, and it can do only what you allowed."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Why the authorisation code?"
+msgstr ""
+
+#. type: remark
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Why does step 3 hand out a code instead of the access token itself, since the client already proves who it is with its secret? One answer is that the code ties the token to \\emph{this} user's consent and \\emph{this} scope, so the server need not guess which grant the client is talking about. The main reason is another one, though. Step 3 travels through the browser, in a URL (the \\emph{front channel}),\\index{OAuth!front channel|idxmain} where it can leak through history, logs or a malicious extension. So what travels there is a code that is short-lived, usable once, and worthless without the client secret. The access token is delivered in step 5 over a direct connection between the servers (the \\emph{back channel}),\\index{OAuth!back channel|idxmain} and never passes through the browser. Beyond the slides: apps that cannot keep a secret (mobile apps, single-page web apps) use \\emph{PKCE} (RFC 7636)\\acro{PKCE}{Proof Key for Code Exchange} instead: the client sends a hash of a random value in step 1 and reveals the value in step 4. Current best practice (RFC 9700) asks every client to use it. The request of step 1 also carries a random \\texttt{state} value, which the client checks when the browser comes back, so that an attacker cannot make it accept a redirect it never started."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/13_user_authentication.tex
+#, no-wrap
+msgid ""
+"[bn/.style={note, fill=themegray!7}]\n"
+"    \\node[party] (B) at (0,0)    {You (browser)};\n"
+"    \\node[party] (C) at (4.1,0)  {Client};\n"
+"    \\node[party] (A) at (9.2,0)  {Authorisation server};\n"
+"    \\node[party] (R) at (13.1,0) {Resource server};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\top/\\bot in {-0.55/-4.1, -4.4/-6.05, -6.35/-8.05}\n"
+"            \\fill[band] (-1.35,\\top) rectangle (14.6,\\bot);\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {B, C, A, R} \\draw[lifeline] (\\n.south) -- ++(0,-7.8);\n"
+"    \\node[bn, anchor=east] at (12.9,-2.3) {front channel:\\\\through the browser};\n"
+"    \\node[bn, anchor=east] at (12.9,-5.2) {back channel:\\\\server to server};\n"
+"    \\node[bn, anchor=west] at (-1.2,-7.3) {the client uses the token};\n"
+"    \\draw[msg] (4.1,-1.15) -- node[msg lbl] {(1) redirect} (0,-1.15);\n"
+"    \\draw[msg] (0,-1.8) -- node[msg lbl] {client ID, redirect URI, scope, response type \\texttt{code}} (9.2,-1.8);\n"
+"    \\draw[msg, <->] (0,-2.45) -- node[msg lbl] {(2) login and consent} (9.2,-2.45);\n"
+"    \\draw[msg] (9.2,-3.1) -- node[msg lbl] {(3) redirect to the redirect URI} (0,-3.1);\n"
+"    \\draw[msg] (0,-3.8) -- node[msg lbl] {authorisation code} (4.1,-3.8);\n"
+"    \\draw[msg] (4.1,-4.95) -- node[msg lbl] {(4) code, client ID, client secret} (9.2,-4.95);\n"
+"    \\draw[msg] (9.2,-5.75) -- node[msg lbl] {(5) access token} (4.1,-5.75);\n"
+"    \\draw[msg] (4.1,-6.95) -- node[msg lbl, pos=0.62] {(6) API request with the access token} (13.1,-6.95);\n"
+"    \\draw[flow weak] (13.1,-7.75) -- node[msg lbl, pos=0.38] {your contacts} (4.1,-7.75);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The OAuth 2.0 authorisation-code flow. In the example the client is Terrible Pun of the Day, the authorisation server is Google's login and consent page, and the resource server is the Gmail API. Only the short-lived code passes through the browser; the access token travels directly between the two servers, and your password is seen by Google alone."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "OpenID Connect: the ID token."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "OAuth alone authorises; it does not tell the client who you are. With OIDC the client adds \\texttt{openid} to the scope, and step 5 also returns an \\term[OIDC!ID token]{ID token}: a JSON Web Token (header, claims, signature)\\acro{JWT}{JSON Web Token} \\emph{signed by the IdP}. It says, in effect, \\enquote{this is user 123 of Google}, with the IdP's stable identifier for you, the issuer, the audience (the client ID), and an expiry. The client uses that identifier to create or find your account. Names will not do, since there are many Mario Rossi; the IdP's identifier is unique, and the IdP vouches for it with its signature. If the scope is only \\texttt{openid}, the access token is not needed at all. The access token is meant for the resource server; the client must not treat it as proof of identity, which is the ID token's job. Every later login goes through the IdP again, unless a session is still cached. And signing in with Apple on a site where you registered with Google gives you a second, separate account, unless the site links them."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The drawbacks."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Whoever steals your Google account gets into every service linked to it. That is worse than reusing one password everywhere, but MFA on the IdP account largely blocks it."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "If the IdP is down, you cannot log in to sites that are themselves working."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Tracking: the IdP learns every site you log in to."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A compromised IdP exposes every user's accounts. That is why IdPs are large companies, and why SPID providers are accredited and audited."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[vendor lock-in]{Vendor lock-in}: your identity is the IdP's identifier, so moving away is hard. If the IdP closes your account, for whatever reason, you are locked out of everything that depends on it, unless you added another way to log in."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Self-sovereign identity (SSI)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The latest stage: individuals hold their own identity data and decide when, if, and how to disclose them.\\acro{SSI}{Self-Sovereign Identity}"
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A \\textbf{decentralised identifier} (DID, a W3C standard)\\acro{DID}{Decentralised Identifier} identifies a subject (a person, an organisation, a device). It resolves to a \\term[DID!document]{DID document} with public keys, service endpoints, and authentication parameters. The subject proves control of the DID with the matching private key; the verifier fetches the DID document from a \\textbf{verifiable data registry} (VDR),\\acro{VDR}{Verifiable Data Registry} often, but not necessarily, a blockchain."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A \\textbf{verifiable credential} (VC)\\acro{VC}{Verifiable Credential} is a set of claims (e.g.\\ \\enquote{born on \\dots}, \\enquote{holds a degree in \\dots}) signed by an \\emph{issuer}, kept by the \\emph{holder} in a wallet on their device, and shown to a \\emph{verifier}, who checks the issuer's signature without contacting the issuer (\\cref{fig:auth-ssi})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\term[selective disclosure]{Selective disclosure}: the holder reveals only what the transaction needs; to buy alcohol, \\enquote{over 18}, not name, address, and date of birth."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "VCs vs X.509 (\\cref{sec:pki}): a certificate is a fixed format that binds data to a public key; a VC can carry any claim, as long as the verifier can interpret it."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/01_fundamentals/13_user_authentication.tex
+#, no-wrap
+msgid ""
+"[role/.style={party=#1, minimum width=26mm}, role/.default=blue]\n"
+"    \\node[role] (I) at (0,0)    {Issuer};\n"
+"    \\node[role] (H) at (6.3,0)  {Holder (wallet)};\n"
+"    \\node[role] (V) at (12.6,0) {Verifier};\n"
+"    \\node[block=muted, minimum width=40mm] (G) at (6.3,-2.3) {verifiable data registry};\n"
+"    \\draw[flow] (I) -- node[lbl, above] {signed credential} node[note, below] {e.g.\\ \\enquote{over 18}} (H);\n"
+"    \\draw[flow] (H) -- node[lbl, above] {presentation} node[note, below] {only the claims needed} (V);\n"
+"    \\draw[flow weak] (I.south) |- node[lbl, pos=0.25, right=1mm] {publishes its DID document\\\\and revocation list} (G.west);\n"
+"    \\draw[flow] (G.east) -| node[lbl, pos=0.75, left=1mm] {issuer's DID document,\\\\with its public key} (V.south);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The roles of self-sovereign identity. The issuer signs a credential and the holder keeps it; the holder presents it to a verifier, who checks the signature with the public key in the issuer's DID document, read from the registry. The credential itself is not stored in the registry."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "More on SSI."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The \\term[DID!controller]{DID controller} is whoever controls the DID's keys. It is usually the subject itself, but not always: a car can have a DID, and its owner is the controller."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A DID is a random string, so it is pseudonymous. An organisation can still choose to be recognisable, by publishing its DID on its website or naming itself in the DID document."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The registry holds DIDs and DID documents; the \\emph{credentials} are not stored there but kept by the holder, in a wallet."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A credential is only worth as much as its issuer's authority over the claim. A self-signed claim means nothing, and nor does a degree certificate signed by your mother. A degree must be signed by the university, and \\enquote{over 18} or a driving licence by the government or the licensing office. A VC is a JSON document, often a JWT (header, claims, signature); the holder shows it in a \\emph{verifiable presentation},\\index{verifiable presentation|idxmain} and the verifier checks the signature with the issuer's public key from its DID document. Once issued, the issuer cannot stop the holder from presenting it to anyone."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "\\textbf{Selective disclosure} can be done with separate single-claim credentials (one that only says \\enquote{over 18}), or with cryptography that derives a proof from a richer credential, up to zero-knowledge proofs. A credential that is no longer valid (a licence withdrawn, an address changed) is \\textbf{revoked} through a list published on the registry, as with certificates. Beyond the slides: the W3C standard uses a compressed bitstring, one bit per credential, so that checking a credential does not reveal which one is being checked."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "In Italy the wallet already exists inside the IO app. A driving licence stored there carries a QR code that a police officer scans to verify it, i.e.\\ a signed credential. Such wallets may eventually replace SPID. The same model is being explored for \\emph{AI agents}:\\index{AI agent} a credential signed by you can authorise an agent to buy or access a service on your behalf."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Europe: eIDAS 2.0."
+msgstr ""
+
+#. type: Plain text
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Regulation (EU) 2024/1183, in force since May 2024, creates the European Digital Identity Framework.\\index{eIDAS} Every member state must offer citizens a free \\term{EU Digital Identity Wallet} by the end of 2026 (its use is optional). The wallet stores identity data and attested attributes with selective disclosure, i.e.\\ the SSI model; public services must accept it, and acceptance by large private services (banks, telecoms, big platforms) follows. It also lets users create qualified electronic signatures (\\cref{sec:signatures})."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Authentication = identification + verification, with factors you know, have, are, or do; MFA combines different kinds."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Mutual authentication needs confidentiality and timeliness. Replays are countered with timestamps (synchronised clocks) or challenge/response (nonces); other attacks: impersonation, interleaving, reflection, forced delay, chosen text."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Passwords are shared secrets: guessed, reused, phished, stolen from databases. Guidance: long passphrases, no forced rotation, blocklists, password managers. Store them with a per-user salt (against precomputation) and a slow password-hashing function (against guessing); a fast hash such as SHA-256 is not enough."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "MFA stops most password attacks; SMS is weak (SIM swap), push approvals suffer fatigue, one-time codes (TOTP: HMAC of a shared secret and the time) can be relayed. Phishing-resistant MFA binds the credential to the site."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "FIDO2/WebAuthn: one key pair per site in an authenticator; registration (with attestation) and authentication by signing a challenge with the origin. Passkeys are synchronised FIDO2 credentials."
+msgstr ""
+
+#. type: itemize
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Identity models: centralised, federated (OAuth 2.0 for authorisation, with the code through the browser and the token on the back channel; OIDC adds a signed ID token for identity; SSO, SPID), self-sovereign (DIDs, verifiable credentials, selective disclosure), now in the EU Digital Identity Wallet."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Classify each as knows, has, is, or does: (a) a PIN; (b) a FIDO2 security key; (c) a face scan; (d) typing rhythm; (e) a code from an authenticator app. Is \\enquote{password + security question} multi-factor authentication?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "(a) Knows. (b) Has. (c) Is. (d) Does. (e) Has: the code proves possession of the device holding the app's secret. \\enquote{Password + security question} is not MFA: both are things the user knows, and both can be stolen in the same way (phishing, or research on social media)."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Compare timestamps and challenge/response as defences against replay: what does each need, and when would you prefer one or the other?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Timestamps need synchronised clocks and a tolerance window, within which a replay is still possible unless the receiver also logs recent messages; they need no extra message, so they suit one-way or store-and-forward communication. Challenge/response needs no clocks and guarantees freshness, but needs an extra round trip and state at the challenger (the outstanding nonce), so it suits interactive protocols such as a login."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A company forces employees to change their 8-character password every 90 days and requires a digit and a symbol. What does current NIST guidance say about each rule, and what would you recommend instead?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "Periodic forced rotation is no longer recommended: users respond with predictable variations (\\texttt{Summer2026!} becomes \\texttt{Autumn2026!}); passwords should change only when there is evidence of compromise. Composition rules are discouraged: they add little entropy and encourage predictable patterns. Instead: a longer minimum length (15 characters if the password is the only factor, 8 with MFA), checks against lists of leaked and common passwords, support for password managers (allow pasting), and MFA, preferably phishing-resistant."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "An attacker sets up a perfect copy of a bank's login page on a look-alike domain and relays everything to the real bank in real time. Which of these protects the user: (a) a strong unique password; (b) SMS codes; (c) authenticator-app codes; (d) a FIDO2 security key? Explain."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "(a), (b), (c) do not: the user types the password and the current code into the fake page, and the proxy immediately uses them on the real site, obtaining a valid session. (d) does: the browser reports the look-alike origin to the authenticator, which has no credential for that domain (or signs data bound to it, which the bank rejects), so there is nothing the proxy can relay. The protection does not depend on the user noticing the fake domain."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "An attacker steals a relying party's database. What does it gain if the database stores (a) unsalted SHA-256 hashes of passwords, (b) salted Argon2 hashes, (c) FIDO2 public keys?"
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "(a) A lot: SHA-256 is fast and unsalted, so common and weak passwords are recovered quickly, identical passwords are visible, and work done once applies to every user and every other unsalted database; recovered passwords can then be tried on other services. (b) Much less: each guess is slow and must be repeated for each salt, so only weak passwords fall, slowly. (c) Nothing useful for logging in: a public key does not let anyone produce signatures, and each key is valid only for that site."
+msgstr ""
+
+#. type: exercise
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "A wine shop must check that a customer is of age. Compare showing an identity card, logging in with SPID, and presenting a verifiable credential from the EU Digital Identity Wallet, in terms of what the shop learns and who else learns about the purchase."
+msgstr ""
+
+#. type: solution
+#: chapters/01_fundamentals/13_user_authentication.tex
+msgid "The identity card shows everything printed on it (name, date of birth, address, document number), and the shop may copy it. With SPID the identity provider authenticates the user and passes attributes to the shop; the provider learns that the user logged in to the shop, and the shop receives the attributes it requested. With a verifiable credential and selective disclosure the wallet presents only the claim \\enquote{over 18}, signed by the issuer; the shop verifies the signature offline and learns nothing else, and the issuer is not contacted, so it does not learn about the purchase."
+msgstr ""

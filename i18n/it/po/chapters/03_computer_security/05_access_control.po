@@ -1,0 +1,568 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabular
+#: chapters/01_fundamentals/01_security_basics.tex
+#: chapters/01_fundamentals/03_crypto_intro.tex
+#: chapters/01_fundamentals/05_symmetric.tex
+#: chapters/01_fundamentals/12_pgp.tex chapters/01_fundamentals/14_kerberos.tex
+#: chapters/01_fundamentals/15_blockchain.tex
+#: chapters/02_network/01_networking_fundamentals.tex
+#: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
+#: chapters/02_network/12_firewalls_vpn.tex
+#: chapters/02_network/13_transport.tex
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\toprule"
+msgstr ""
+
+#.  Source: D'Angelo, "Computer Security and Administration: potpourri lesson" slides (133 slides,
+#.          file DAngelo-potpourri-lesson.pdf), "Access control models" part, slides 4-21; lecture of
+#.          19 Dec 2026, morning, in person with remote students. The recording starts at 9:24 in the
+#.          middle of slide 5, so the opening of the lesson (slides 1-4) was not recorded. Slide 5,
+#.          access control principles (0:00-0:06); slides 6-10, policies and the three models
+#.          (0:06-0:26); slide 11, basic elements (0:26-0:29); slides 12-15, DAC, with a chmod demo
+#.          and the "what's wrong?" discussion (0:29-0:47); slides 16-19, MAC (0:47-1:10); slides
+#.          20-21, RBAC (1:10-1:18). All slides of this part were covered in class. The exercises
+#.          and their solutions are mine.
+#. type: section{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Access Control Models"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The rest of this chapter covers a \\enquote{potpourri} of topics: access control, user management in Linux, advanced permission management, remote access, secure operations with files, the main utility commands, and process and memory management. It starts from theory, the access control models, because they set the frame for everything else: we need to decide which resources belong to whom, and who may use the resources of others. The point that comes back again and again is \\term{containment}. If everybody can access everything, the compromise of a single entity of the system compromises everything; good access control limits what an attacker gains from each compromised entity, and so stops the compromise from spreading. The sections that follow use the same scheme throughout: first the idea, then how it is implemented, in theory or in a real system."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Access control principles"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Slide 5 shows the general scheme of access control (\\cref{fig:access-control-scheme}):"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "a \\textbf{user} first goes through \\textbf{authentication}, by means of credentials, biometrics or any other method (\\cref{sec:user-auth});"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "an \\term{access control function} then maps the users to the \\textbf{system resources}, deciding whether each request is allowed; in a modern operating system it is part of the kernel (or, in a micro-kernel, a dedicated service);"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "the mapping is kept in an \\term[authorisation database]{authorization database}, managed by a \\term{security administrator}, who adds users and resources, sets their mapping, and revokes rights;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term{auditing} watches over the whole process."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/05_access_control.tex
+#, no-wrap
+msgid ""
+"[st/.style={block=#1, minimum width=20mm, minimum height=9mm, inner xsep=8pt}, st/.default=blue]\n"
+"    \\node[st=muted]  (U)   at (-0.7,0)    {User};\n"
+"    \\node[st]        (Au)  at (4.1,0)   {Authentication};\n"
+"    \\node[st=strong] (ACF) at (8.3,0)   {Access control\\\\function};\n"
+"    \\node[st=muted]  (R)   at (12.3,0)  {System\\\\resources};\n"
+"    \\node[data, minimum width=20mm, minimum height=9mm, inner xsep=8pt] (DB) at (8.3,-2.0) {Authorization\\\\database};\n"
+"    \\node[st]        (SA)  at (4.1,-2.0) {Security\\\\administrator};\n"
+"    \\node[st]        (Aud) at (6.2,1.9) {Auditing};\n"
+"    \\draw[flow] (U) -- node[lbl, above] {credentials} (Au);\n"
+"    \\draw[flow] (Au) -- node[lbl, above] {request} (ACF);\n"
+"    \\draw[flow] (ACF) -- node[lbl, above] {allowed} (R);\n"
+"    \\draw[flow] (DB) -- node[lbl, right] {mapping} (ACF);\n"
+"    \\draw[flow] (SA) -- node[lbl, above] {manages} (DB);\n"
+"    \\draw[flow weak] (Au.north) |- (Aud.west);\n"
+"    \\draw[flow weak] (ACF.north) |- (Aud.east);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The general scheme of access control, after slide 5. The access control function decides on each request of an authenticated user by looking up the mapping kept in the authorization database, managed by the security administrator; auditing watches over both steps."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Two remarks. The \\enquote{database} is a logical concept: in many cloud services it is an actual database, but on a Linux laptop there is no database at all, and the authorization information is scattered across the file system itself, in a few configuration files and in the metadata of every file (\\cref{sec:linux-users}). And auditing must be \\emph{external} to the system it audits: an attacker who compromises the system and can also tamper with its audit trail leaves no trace, so in practice the auditing function is only external if an attacker cannot reach it."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Note also that almost every system is multi-user under the hood, even when a single person uses it. A smartphone has one user, but its operating system runs every application separately from the others, for security reasons, which closely resembles having one user per application."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Access control policies"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "An \\term{access control policy} dictates what types of access are permitted, under what circumstances, and by whom. A policy is a philosophy for organising the system, and the choice has big consequences on security and on usability: some policies are easy to use but weak at containing a compromise, others contain it very well but are hard to manage and reduce usability. Every policy is a trade-off. Types of access matter: reading is a different thing from writing, since whoever can write your data can, for example, encrypt it and ask you for a ransom. The slides list three categories:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{discretionary access control} (DAC)\\acro{DAC}{Discretionary Access Control}, based on the identity of the requestor and on access rules stating what each requestor may do;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{mandatory access control} (MAC)\\acro[MAC (access control)]{MAC}{Mandatory Access Control}, based on comparing security labels with security clearances;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{role-based access control} (RBAC)\\acro{RBAC}{Role-Based Access Control}, based on the roles that users have in the system and on the accesses allowed to each role."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The literature has hundreds of other policies, designed for specific settings. One of them is \\textbf{attribute-based access control} (ABAC)\\acro{ABAC}{Attribute-Based Access Control}, very popular in the field of blockchains. The three are not exclusive (slide 10): the systems we use every day sit at their intersection, with a DAC baseline plus elements of MAC and of RBAC."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Basic elements."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "All models are described in terms of:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term[object (access control)]{objects}: the resources to which access is controlled. In the old Unix abstraction \\enquote{everything is a file}, but an object can be any resource: a file, an area of memory, a network service;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term[subject (access control)]{subjects}: the entities capable of accessing objects. It is tempting to imagine a person behind every subject, but this is wrong: many subjects have nobody behind them. They are configured in the system, for example to automate an operation. An old and very good Unix practice is to run each daemon as a different user (the mail server with one user, the web server with another), which separates them from each other;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term[access right]{access rights}: the ways in which a subject may access an object, typically read, write, execute and delete, although a system can define a much richer set."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Discretionary access control"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "In \\term{DAC} an entity may enable another entity to access some resources. The scheme is often described by an \\term{access matrix}: one dimension lists the subjects, the other the objects, and each cell holds the access rights of that subject on that object (\\cref{tab:access-matrix}). An empty cell means no rights. Compare this with what happens when an ordinary user tries to read \\texttt{/etc/shadow},\\idxcmd[etc/shadow]{/etc/shadow} the file that holds the password hashes: the kernel checks the identity of the user against the rights of the file, and refuses (\\cref{sec:linux-users})."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The access matrix of slide 14. Rows are subjects, columns are objects."
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{File 1}"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{File 2}"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{File 3}"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\textbf{File 4} \\\\ \\midrule User A"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Own, Read, Write"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\\\ User B"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Read"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Write"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Read \\\\ User C"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Read, Write"
+msgstr ""
+
+#. type: tabular
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Own, Read, Write \\\\ \\bottomrule"
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/05_access_control.tex
+msgid "An empty cell is not quite \\enquote{nothing}"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/05_access_control.tex
+msgid "A natural question is whether, without read permission, one can still see that a file exists. It depends on the implementation: on a typical Linux machine an ordinary user can still list \\texttt{/etc/shadow}, and see its size, its date and its owners. Beyond the slides, in Unix this is not a property of the file at all. The name of a file is an entry of its directory, and listing names is governed by the read permission of the \\emph{directory}, while reading the metadata (\\texttt{ls -l}, \\texttt{stat}) needs its execute permission. Since \\texttt{/etc} is readable by everybody, anybody can learn that \\texttt{/etc/shadow} exists and who owns it, but not its content."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Why \\enquote{discretionary}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Being the \\term[owner (of an object)]{owner} of an object is itself a right (\\enquote{Own} in the matrix): the owner can change the other rights of the object, at their own \\emph{discretion}. A simple experiment with a new file makes the point. Its owner removes every permission, including their own, and can no longer read it; but, being the owner, they can restore the permissions and read the file again. Then they make it readable and writable by everybody, and in \\texttt{/tmp}, a directory open to all users, it becomes readable and writable by every user of the system. Nothing in the system prevents this, nor absurd configurations such as a file that everybody except its owner can read, or that others may write but not read. The administrator only creates the users and an initial set of defaults; every new file is owned by whoever creates it, and from then on its protection is in the hands of its owner."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "When does write permission without read permission make sense? Rarely: a log to which a process appends without reading what is already there. But the file system alone cannot guarantee that the process only appends and does not overwrite the old content, so it is better to implement this with a service built for it. Beyond the slides: Linux also offers an \\emph{append-only} file attribute (\\texttt{chattr +a}\\idxcmd{chattr}, settable only by root), which lets anyone with write permission add data but not modify or truncate what is there."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "What's wrong with DAC (slide 15)."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Many things, but the biggest problem is granularity. Every application a user runs runs as that user, and therefore with all the user's rights. Any program can read the browser's authentication cookies, the SSH private keys in \\texttt{\\textasciitilde/.ssh}, a cryptocurrency wallet, a password database. Every time we run a program we are trusting it, whether it comes from the distribution or from the Internet, and every web page we open runs code downloaded from the Internet, kept apart from the system only by the browser's sandbox. If that code escapes the sandbox, it has everything the user has, which is already a treasure trove of data; with a second, kernel vulnerability it becomes root. New Linux kernel vulnerabilities appear constantly: a recent one reportedly let any local user become root on any kernel of the last three years."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Mobile operating systems do better: each application runs in its own space, so a game downloaded from a store cannot read the data, cookies included, of a banking application. (Secure enclaves exist, but they protect only a few, very specific secrets.) On desktop and server operating systems we still use DAC, and any application can read the data of every other application of the same user. Two ways to work around this:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "using \\textbf{different users} for different activities on the same computer: one for risky activities such as banking, one for teaching, one for research;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "running a risky application, such as the e-mail client, \\textbf{inside a virtual machine}\\index{virtual machine}. A malicious e-mail that exploits the client then reaches only the virtual machine: to steal the browser cookies an attacker must also break the virtual machine's kernel and the hypervisor. It is possible, but much more costly than exploiting a single bug in the mail client, a program whose changelog typically lists many security fixes."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Mandatory access control"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term[MAC (access control)]{MAC} replaces the owner's discretion with a system-wide policy: do not trust people, trust a policy. Its features (slide 17):"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "a \\term{labelling} mechanism: every subject and every object of the system must carry a label. If the labelling is wrong, MAC is weak or useless;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "it prevents any illegal flow of information by enforcing \\term{multilevel security}. DAC is flat (users and objects, no levels), whereas MAC orders the labels in a hierarchy of security levels, such as \\textsc{top secret}, \\textsc{secret}, \\textsc{confidential} and \\textsc{unclassified};"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "it is \\enquote{military-level} security, because it comes from the military, and it requires a strict classification of subjects and objects into security levels;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "its drawback is rigidity: in this pure form it is applicable to very few environments."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "In the figure of the slide, information \\enquote{can flow} upwards and not downwards: a subject with \\textsc{secret} clearance can read \\textsc{secret}, \\textsc{confidential} and \\textsc{unclassified} data, and only a \\textsc{top secret} subject can read everything (\\cref{fig:mac-dominance}a). This is exactly the leak that DAC allows in the experiment above, when the owner makes a file public: in MAC it is structurally impossible. The number of levels depends on how expressive the policy must be, from a handful to hundreds."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Clearance, compartment, dominance"
+msgstr ""
+
+#. type: definition
+#: chapters/03_computer_security/05_access_control.tex
+msgid "A \\term{clearance} indicates that a person is trusted to access information up to a certain level of sensitivity. A \\term{compartment} is a project with which classified information may be associated; each piece of information may belong to one or more compartments. For a subject $s$ and an object $o$, $s$ \\term[dominance]{dominates} $o$, written $o \\le s$, if and only if \\[ \\mathrm{rank}(o) \\le \\mathrm{rank}(s) \\quad\\text{and}\\quad \\mathrm{compartments}(o) \\subseteq \\mathrm{compartments}(s).  \\] A subject can read an object if the subject dominates the object."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "In practice the subject is a process, not a person: a process inherits the clearance of the user who runs it. The levels give a \\emph{vertical} separation; compartments add a \\emph{horizontal} one. A classic example is an intelligence agency: an analyst with \\textsc{secret} clearance who works on Europe should not read \\textsc{secret} information about Singapore, and with levels alone nothing would stop them. With one compartment per region, both conditions must hold. On a computer, compartments separate the parts of a system: a high clearance for the networking components should not grant the same over storage."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/05_access_control.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    lv/.style={lbl, anchor=west, font=\\footnotesize\\scshape},\n"
+"    ob/.style={data, font=\\footnotesize, minimum width=13mm, minimum height=5mm},\n"
+"    el/.style={tone=#1, ellipse, line width=0.5pt, inner sep=0pt},\n"
+"    it/.style={lbl, inner sep=1pt},\n"
+"    ttl/.style={lbl, anchor=west}]\n"
+"    % (a) levels: arrows go from the object read to the subject, the way information flows\n"
+"    \\node[ttl] at (-0.1,0.75) {(a)\\enspace levels};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\y in {0,-1.5} \\fill[themegray!7] (-0.1,\\y+0.36) rectangle (6.9,\\y-0.36);\n"
+"    \\end{scope}\n"
+"    \\foreach \\y/\\n in {0/top secret, -0.75/secret, -1.5/confidential, -2.25/unclassified}\n"
+"        \\node[lv] at (-0.05,\\y) {\\n};\n"
+"    \\foreach \\y/\\n in {0/ts, -0.75/s, -1.5/c, -2.25/u} \\node[ob] (o\\n) at (6.1,\\y) {object};\n"
+"    \\node[block, font=\\footnotesize, minimum height=5mm, inner ysep=1pt] (sub) at (3.3,-0.75) {subject};\n"
+"    \\draw[flow] (os) -- (sub);\n"
+"    \\draw[flow] (oc.west) -- ([xshift=-1mm]sub.south east);\n"
+"    \\draw[flow] (ou.west) -- (sub.south);\n"
+"    \\draw[flow, draw=themered] (ots.west) -- (sub.north east)\n"
+"        node[pos=0.45, text=themered, font=\\small\\bfseries, inner sep=0pt] {$\\times$};\n"
+"    \\node[note, anchor=west] at (-0.05,-2.95) {information flows only upwards};\n"
+"    % (b) compartments, at the same level\n"
+"    \\node[ttl] at (8.0,0.75) {(b)\\enspace compartments};\n"
+"    \\node[el=blue, minimum width=46mm, minimum height=13mm] (s1) at (10.9,-0.35) {};\n"
+"    \\node[el=plain, minimum width=17mm, minimum height=7mm] (o1) at (9.85,-0.35) {};\n"
+"    \\node[it] at (9.85,-0.35) {Singapore};\n"
+"    \\node[it] at (11.55,-0.35) {Norway};\n"
+"    \\node[it] at (12.6,-0.35) {Italy};\n"
+"    \\node[lbl, text=themegreen!70!black, anchor=west] at (13.25,-0.35) {read};\n"
+"    \\node[el=plain, minimum width=46mm, minimum height=13mm] (o2) at (10.9,-2.05) {};\n"
+"    \\node[el=blue, minimum width=11mm, minimum height=7mm] (s2) at (12.0,-2.05) {};\n"
+"    \\node[it] at (9.85,-2.05) {1};\n"
+"    \\node[it] at (12.0,-2.05) {2};\n"
+"    \\node[lbl, text=themered, anchor=west] at (13.25,-2.05) {denied};\n"
+"    \\node[note, anchor=west] at (8.2,-2.95) {blue: the subject's compartments; white: the object's};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Mandatory access control. (a) A subject with \\textsc{secret} clearance reads objects at its own level and below; reading a \\textsc{top secret} object would move information downwards, and is refused. (b) The compartments of the object must also be a subset of those of the subject: an object labelled Singapore can be read by a subject cleared for Singapore, Norway and Italy, while an object in $\\{1,2\\}$ cannot be read by a subject in $\\{2\\}$, although the two sets overlap."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Precision on the compartment check"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/05_access_control.tex
+msgid "It is tempting to describe the check on compartments as an \\emph{intersection}: access would be denied only if the compartments of the subject and of the object had nothing in common, so a \\textsc{secret} subject in compartment 2 could read a \\textsc{secret} object in compartments 1 and 2. The rule of slide 19 is stricter, and it is the standard one: the compartments of the object must be a \\emph{subset} of those of the subject (\\cref{fig:mac-dominance}b). An object in compartments $\\{1,2\\}$ may contain information about project 1, and the subject is not cleared for project 1, so $\\{1,2\\} \\not\\subseteq \\{2\\}$ and access is denied. The other example of the figure agrees with the rule: a subject cleared for Singapore, Norway and Italy can read an object labelled Singapore only."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Reading up and writing down"
+msgstr ""
+
+#. type: remark
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Beyond the slides. The rule \\enquote{read only what you dominate} (no read up) is the \\emph{simple security property} of the Bell--LaPadula model.\\index{Bell--LaPadula model|idxmain}\\index{Bell--LaPadula model!simple security property} On its own it does not stop a leak: a \\textsc{top secret} process could copy what it reads into an \\textsc{unclassified} file. The model therefore adds the \\emph{$\\star$-property} (no write down):\\index{Bell--LaPadula model!star property} a subject may write only into objects that dominate it. Together the two rules make information flow only upwards, as in the figure of slide 17."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "MAC in real systems."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Fedora and the other Red Hat-based distributions implement a form of MAC with \\term{SELinux}, and Android is based on SELinux too; Ubuntu and Debian use \\term{AppArmor}, which has some elements of MAC but is further from the traditional model (both are described in \\cref{sec:confinement}). Android shows where MAC fits well: the device has a single human user, but every application can be put in its own compartment. On a general-purpose Linux distribution every application must be properly labelled, and the kernel is still shared. Moreover, total separation would destroy interoperability: no shared clipboard, no sharing a picture with a messaging app, no inter-process communication or sockets on a server. So there must be bridges between compartments, and the level of separation has to be decided carefully, after a proper labelling. Every application installed, or distributed through a store, must come with the metadata needed by the policy. Otherwise everything ends up in one big compartment, a jail so big that it is no longer a jail: it is DAC again."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The problems of MAC."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The first problem that comes to mind is the labelling itself. More generally, there are three:"
+msgstr ""
+
+#. type: enumerate
+#: chapters/03_computer_security/05_access_control.tex
+msgid "configuration and maintenance are a mess, and very time-consuming;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/03_computer_security/05_access_control.tex
+msgid "the \\textbf{security administrator} assigns the clearances and labels of every subject and object, which is hard to get right with fine-grained, multi-level, multi-dimensional policies, and makes the administrator all-powerful. A famous example is Edward Snowden, a system administrator in an environment based on MAC, with many checks on information leaving the organisation;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/03_computer_security/05_access_control.tex
+msgid "the protection is \\textbf{logical}: it is enforced by the operating system, and whoever can bypass the operating system, for example by reading the raw content of the disk, bypasses MAC too."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Role-based access control"
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "In \\term{RBAC} access rights are assigned to \\term[role]{roles} rather than to individual users, and users are assigned to roles according to what they do in the organisation (slide 21). Where DAC has a single matrix of subjects and objects with the permissions in the cells, RBAC splits it into two relations: users to roles, and roles to resources (\\cref{fig:rbac-roles}). Rights do not belong to Alice as a person but to Alice as a teacher, and every teacher of the university has the same rights on the resources of teaching. An analysis of an organisation identifies its typical roles; each user has at least one role, very likely more."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "An example explains why this helps. Alice teaches, does research, does paperwork, handles personal matters, and plays games, often on the same computer. With DAC, a single identity does all of it: the user that enters marks into the university's database is the same one that plays games, a clear lack of separation. Using a different user for each activity is a way to approximate roles in DAC, but it is not how DAC is normally used. RBAC does this systematically: while teaching, Alice \\enquote{wears the teaching cap} and can access only the teaching resources; after switching to research, Alice should no longer be able to reach the marks database. A compromise during a lesson is then limited to the teaching resources."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/03_computer_security/05_access_control.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    us/.style={block=muted, font=\\footnotesize, minimum width=31mm, minimum height=6.5mm},\n"
+"    ro/.style={block=strong, font=\\footnotesize, minimum width=22mm, minimum height=6.5mm},\n"
+"    rs/.style={data, font=\\footnotesize, minimum width=30mm, minimum height=6.5mm}]\n"
+"    \\node[heading] at (0,1.05) {Users};\n"
+"    \\node[heading] at (5.1,1.05) {Roles};\n"
+"    \\node[heading] at (9.7,1.05) {Resources};\n"
+"    \\node[us] (OT) at (0,0.3)   {other teachers};\n"
+"    \\node[us] (G)  at (0,-0.6)  {Alice};\n"
+"    \\node[ro] (T)  at (5.1,0.3) {teacher};\n"
+"    \\node[ro] (Rr) at (5.1,-1.5) {researcher};\n"
+"    \\node[rs] (TR) at (9.7,0.3) {teaching resources,\\\\marks database};\n"
+"    \\node[rs] (RR) at (9.7,-1.5) {research resources};\n"
+"    \\draw[flow] (OT) -- (T);\n"
+"    \\draw[flow] (G.east) -- node[lbl, above, sloped] {active} (T.south west);\n"
+"    \\draw[flow weak] (G.east) -- node[lbl, below, sloped] {not active} (Rr.north west);\n"
+"    \\draw[flow] (T) -- (TR);\n"
+"    \\draw[flow] (Rr) -- (RR);\n"
+"    \\node[note] at (2.55,-2.3) {users to roles};\n"
+"    \\node[note] at (7.4,-2.3) {roles to resources};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Role-based access control in the example. Rights belong to roles, not to users, and every teacher gets the same rights on the resources of teaching. While Alice has only the teacher role active, the research resources are out of reach, and as a researcher Alice would not reach the marks database."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Dynamic roles and constraints."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Roles are activated \\textbf{dynamically}, only for the time they are needed. Rules on roles can enforce an organisation's policies:"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term[role!mutually exclusive]{mutually exclusive} roles: reading e-mail mixes teaching and research, and wearing too many caps at once collapses back into DAC, with no separation, so a rule can forbid combining certain roles;"
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "\\term[role!prerequisite]{prerequisites}: for example, only a user who already holds a specific role may escalate to administrator."
+msgstr ""
+
+#. type: Plain text
+#: chapters/03_computer_security/05_access_control.tex
+msgid "In DAC nothing is dynamic except the rights on a resource and the creation or deletion of users. Roles also fit processes: an e-mail client could run in a role that allows contacting the mail server and printing, but not reading the whole home directory or, depending on the policy, connecting to other websites (for the remote content of rich e-mails, which is better disabled anyway)."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Access control maps authenticated users to system resources through an access control function and an authorization database, managed by a security administrator and audited from outside. Its main goal is to contain a compromise."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "A policy says what types of access are permitted, when, and to whom. DAC decides on the identity of the requestor, MAC compares labels with clearances, RBAC assigns rights to roles. Real systems mix them, on a DAC baseline."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "DAC (access matrix): the owner decides. It is the most usable model, but every program of a user has all the user's rights."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "MAC: every subject and object is labelled; a subject reads an object only if it dominates it (higher or equal level and a superset of the compartments). Strict, but costly to configure, dependent on an all-powerful administrator, and enforced only logically."
+msgstr ""
+
+#. type: itemize
+#: chapters/03_computer_security/05_access_control.tex
+msgid "RBAC: rights belong to roles, users activate roles dynamically, and constraints such as mutually exclusive roles keep the separation."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/05_access_control.tex
+msgid "(Slide 15.) What is wrong with discretionary access control as used on desktop operating systems? Give an example of the data at risk, and two ways to reduce the risk with the tools of a standard system."
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Every program runs with the identity of the user who starts it, so it has all the user's rights: a compromised browser, mail client or game can read the browser's cookies, the SSH private keys, a wallet, a password database. The owner of each file also decides its protection, so a single careless \\texttt{chmod} can make data public. Two mitigations: use different users for activities with different risks (banking, work, games), and run exposed applications, such as a mail client, inside a virtual machine, so that an attacker must also break out of it. Mandatory controls such as AppArmor and SELinux (\\cref{sec:confinement}) add per-program restrictions on top of DAC."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/05_access_control.tex
+msgid "A MAC system has the levels \\textsc{unclassified} $<$ \\textsc{confidential} $<$ \\textsc{secret} $<$ \\textsc{top secret} and the compartments $1$, $2$, $3$. A process runs with clearance (\\textsc{secret}, $\\{1,2\\}$). Which of these objects can it read: (a)~(\\textsc{confidential}, $\\{1\\}$); (b)~(\\textsc{secret}, $\\{1,2,3\\}$); (c)~(\\textsc{top secret}, $\\{2\\}$); (d)~(\\textsc{unclassified}, $\\emptyset$); (e)~(\\textsc{secret}, $\\{2\\}$)?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The process reads an object if the object's level is not higher than \\textsc{secret} and its compartments are a subset of $\\{1,2\\}$. (a)~yes; (b)~no, compartment 3 is missing from the clearance; (c)~no, the level is higher; (d)~yes, the empty set is a subset of every set; (e)~yes. Note that (b) shares compartments 1 and 2 with the process: a non-empty intersection is not enough."
+msgstr ""
+
+#. type: exercise
+#: chapters/03_computer_security/05_access_control.tex
+msgid "Why is the security administrator a weak point of MAC, and why can MAC not protect data from someone with physical access to an unencrypted disk?"
+msgstr ""
+
+#. type: solution
+#: chapters/03_computer_security/05_access_control.tex
+msgid "The administrator assigns every clearance and every label, so they can grant themselves anything, and labelling mistakes go unnoticed; the classic case is an administrator leaking data from a MAC environment. MAC is enforced by the operating system when a process asks for an object: whoever reads the disk without going through that operating system, for example by mounting it on another machine, never meets the check. Only encryption protects data at rest (\\cref{sec:linux-users})."
+msgstr ""

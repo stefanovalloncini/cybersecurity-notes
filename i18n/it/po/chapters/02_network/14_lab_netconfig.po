@@ -1,0 +1,591 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#.  Source: Cerroni, lab decks Cerroni-03-NetConfig (48 slides) and Cerroni-04-NetConfig-HandsOn
+#.          (37 slides) with its command list; lab of 12 Dec 2026, morning, in person with remote
+#.          students. Deck 03 (about 0:03-1:13): host and router configuration, slides 2-3 (0:03-0:14),
+#.          graphical tools 4-6 (0:14-0:16), ip addr, ifconfig, ip route, resolv.conf, 7-9
+#.          (0:16-0:33), changing the configuration 10-19 (0:33-0:48, with a question on metrics),
+#.          ARP cache 20 (0:48-0:53), IP forwarding in Linux 21-30 (0:53-1:07), configuration files
+#.          31-34 (1:07-1:09), DHCP 35-48 shown quickly and not practised (1:09-1:13). Deck 04, after
+#.          the break 1:20-1:36: tools 2-9 (1:37-1:47; the VLAN slide 7 left for the afternoon), steps
+#.          1-9 (1:47-3:16), then the ARP spoofing part, slides 32-37, until 3:40 and in the
+#.          afternoon recording up to about 0:24. The attack steps (10-12) are summarised only; the
+#.          commands of steps 1-9 and 13 are those of the command list.
+#. type: section{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Lab: Linux Network Configuration"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "This section starts the practical part of the module. Its aim is to understand the basics of network administration (how to configure interfaces so that computers connect with each other) and to see how the basic protocols used for it can be exploited: the broadcast nature of ARP, and later the weak points of VLAN isolation. Part of the final exam is a practical exercise on these tools (\\cref{sec:net-practical}). Everything runs in a virtualised environment on one Linux machine, the Kali virtual machine of the course, because a lab with real devices would need time and facilities, while the Linux kernel is powerful enough to build entire networks inside a single machine."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Configuring hosts and routers"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "What a host needs."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "To configure a host with a single interface we need (deck 03, slide 2):"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "an \\textbf{IP address} identifying the interface, different from every other one in the network;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "a \\textbf{netmask}, defining the size of the IP network, and so telling local addresses (direct delivery) from remote ones (indirect delivery through a router, \\cref{sec:net-forwarding});"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "the address of the router used to reach external destinations, the \\textbf{default gateway}: the default way out of the network;"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "the addresses of one or (for reliability) more \\textbf{DNS servers}, to translate the names that applications use into addresses (\\cref{sec:net-addressing})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "With the first two alone a host can already talk to everybody on its own network. A host with several interfaces (a laptop with Wi-Fi, Ethernet, a SIM card, Bluetooth; a server with separate management and data interfaces) needs an address and netmask \\emph{per interface}, since an address identifies an interface, not a host; but the default gateway must be \\textbf{unique}, on the network where the way out is. Other routers on the same network may be used for specific destinations, through specific entries of the routing table, but they are not called default gateway. For a router the default gateway and the DNS servers are not strictly mandatory."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Graphical tools exist (the configuration windows of Windows, macOS and Linux's Network Manager), but the lab uses the command line, because there is not always a graphical interface, because remote devices are configured through a command line, and because that is what an attacker uses on a machine he has accessed."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Reading the configuration."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\texttt{ip addr}\\idxcmd{ip addr} lists the interfaces with their MAC address and their current configuration:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\texttt{lo} is the \\textbf{loopback} interface, logical and always active, with address \\texttt{127.0.0.1/8} (and \\texttt{::1} in IPv6): even with no physical interface, applications on the machine can talk to each other over TCP/IP, for instance a browser with a local web server, and many internal services do so;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "for each Ethernet interface, the line \\texttt{inet} gives the IPv4 address with the prefix length and the broadcast address, \\texttt{link/ether} the MAC address;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "an IPv6 address starting with \\texttt{fe80::} is generated automatically for local communication only: \\texttt{scope link}, as opposed to \\texttt{scope global}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The older \\texttt{ifconfig}\\idxcmd{ifconfig} shows the same information (the netmask in dotted-decimal form) for the active interfaces only (\\texttt{ifconfig -a} for all). Why is the MTU of the loopback interface 65536, against 1500 on Ethernet? On Ethernet large packets occupy the transmitter longer and make queues longer, while on the loopback data are just moved in memory, so the largest size is used, since an IP packet cannot be larger than 64\\,KB."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\texttt{ip route} (or the older \\texttt{route -n}\\idxcmd{route -n}) shows the routing table. The default gateway appears as \\texttt{default via} \\emph{address} \\texttt{dev} \\emph{interface}, or, in \\texttt{route -n}, as destination \\texttt{0.0.0.0} with mask \\texttt{0.0.0.0}: ANDing any address with an all-zero mask gives zero, so that line matches every destination, and by longest prefix match it is used only when nothing more specific matches, whatever the order in which the lines are printed. The other lines, with no \\texttt{via}, are the networks of the interfaces, reached by direct delivery. The DNS servers are in \\texttt{/etc/resolv.conf}\\idxcmd[etc/resolv.conf]{/etc/resolv.conf}; on recent systems it names a loopback address, a local service that intercepts the applications' DNS requests and forwards them according to a more complex configuration (for instance a company DNS reached through a VPN for some names)."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Metrics."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The entries for direct delivery normally carry no metric, since there is only one way to do it. Metrics matter for gateways. For instance, a laptop on Wi-Fi may have a default route with metric 600; plugging in an Ethernet cable adds a second default gateway, against the rule above, but with a smaller metric, so Ethernet is preferred; phones similarly prefer Wi-Fi to the mobile network. Two default gateways with \\emph{different} metrics are a correct configuration; with the \\emph{same} metric the configuration is wrong, because which one is used is unpredictable."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Changing the configuration."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The same commands change the configuration, with administrative privileges (\\texttt{sudo}, or a root shell):"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Changes are immediate but \\textbf{temporary}: they are lost at reboot or when the network service restarts and rereads the permanent configuration (which the graphical tools write when \\enquote{apply} is clicked). When an address changes, the system updates the routing table by itself, adding the entry for the new network, which must be reachable by direct delivery, and removing the old one; without this the network would be unreachable. \\texttt{ip addr add} \\emph{adds} an address: an interface can have several, useful when it is attached to a LAN carrying two IP networks (\\emph{secondary addresses}; with \\texttt{ifconfig}, \\emph{aliases} such as \\texttt{eth0:1}), and each one adds its own direct-delivery entry. To replace an address, remove the old one and add the new one, in either order; \\texttt{ifconfig} replaces it directly, which is one of the differences between the old command and the newer \\texttt{iproute2}\\idxcmd{iproute2} suite, which also shows interfaces that are down."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The ARP cache."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\texttt{ip neigh} (or \\texttt{arp -n}) shows the ARP cache: the MAC address learned for each IP address on the local networks, with the interface (\\cref{subsec:net-arp}). It is a cache because the correspondence cannot be permanent: on a Wi-Fi network an address given to a laptop goes to another one when it leaves. Entries are \\texttt{REACHABLE} when recently confirmed, \\texttt{STALE} when the exchange happened a while ago (kept, since memory is plentiful, but to be confirmed at next use), \\texttt{FAILED} or \\texttt{INCOMPLETE} when a request got no reply because nobody uses that address. The cache is filled by ARP, not by hand; but to watch ARP at work one can delete an entry, so that the next packet triggers a new request, or generate requests directly:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Without \\texttt{-b}, \\texttt{arping}\\idxcmd{arping} sends unicast requests once it knows the MAC address."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Linux as a router."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "A Linux machine with several interfaces is a \\term{multi-homed host}: connected to several networks, but it does not move packets from one interface to another, for security reasons. To make it a router we must enable \\term{IP forwarding} in the kernel and configure the routing table properly. Slides 23--27 (after G.\\ Herrin, \\emph{Linux IP Networking}) follow a packet through the kernel (\\cref{fig:net-linux-path}). Generated by a local application, it goes through the socket (TCP or UDP) to the network layer, where the routing lookup picks the output interface. Arriving from an interface, it is first checked at layer 2 (is the destination MAC mine, or broadcast? if not, it is dropped, unless a capture tool such as Wireshark has put the interface in promiscuous mode), then at layer 3 (is the destination IP one of my addresses? then it goes up to the application through its port). If the destination address is not one of ours, the packet must be forwarded through another interface, which happens only if forwarding is enabled, after a routing lookup; otherwise it is dropped. Forwarding used to be disabled by default; on a machine running containers or virtual machines it is usually enabled, since the host acts as their router."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/14_lab_netconfig.tex
+#, no-wrap
+msgid ""
+"[st/.style={block=#1, minimum width=4.1cm, minimum height=8mm}, yn/.style={lbl, font=\\scriptsize}]\n"
+"    \\node[st=l1] (in) at (0,0) {input interface};\n"
+"    \\node[st=l2] (l2) at (0,1.5) {layer 2: destination MAC\\\\mine, or broadcast?};\n"
+"    \\node[st=l3] (l3) at (0,3.0) {layer 3: destination IP\\\\one of mine?};\n"
+"    \\node[st=l4] (tin) at (0,4.5) {TCP / UDP socket};\n"
+"    \\node[st=l7] (app) at (5.6,5.8) {local application};\n"
+"    \\node[st=l3] (fw) at (5.6,3.0) {forwarding enabled?\\\\\\texttt{ip\\_forward} = 1};\n"
+"    \\node[st=muted, minimum width=1.8cm] (drop) at (5.6,1.5) {dropped};\n"
+"    \\node[st=l4] (tout) at (11.2,4.5) {TCP / UDP socket};\n"
+"    \\node[st=l3] (rt) at (11.2,3.0) {routing lookup:\\\\output interface};\n"
+"    \\node[st=l1] (out) at (11.2,0) {output interface};\n"
+"    \\draw[flow] (in) -- (l2);\n"
+"    \\draw[flow] (l2) -- node[yn, right] {yes} (l3);\n"
+"    \\draw[flow] (l2) -- node[yn, above] {no} node[note, below] {unless in\\\\promiscuous mode} (drop);\n"
+"    \\draw[flow] (l3) -- node[yn, right] {yes} (tin);\n"
+"    \\draw[flow] (l3) -- node[yn, above] {no} (fw);\n"
+"    \\draw[flow] (fw) -- node[yn, right] {no} (drop);\n"
+"    \\draw[flow] (fw) -- node[yn, above] {yes} (rt);\n"
+"    \\draw[flow] (tin) |- (app);\n"
+"    \\draw[flow] (app) -| (tout);\n"
+"    \\draw[flow] (tout) -- (rt);\n"
+"    \\draw[flow] (rt) -- (out);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The path of a packet through the Linux kernel, after slides 23--27. A packet addressed to the host climbs to its application through its port; one addressed elsewhere is forwarded only if IP forwarding is enabled, after a routing lookup, and is dropped otherwise. Packets generated by local applications go through the same routing lookup."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "This too is immediate but not permanent (a configuration file makes it permanent at boot).\\idxcmd{sysctl} The routing table is changed with \\texttt{ip route}:"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The gateway after \\texttt{via} must always be \\textbf{directly reachable}, an address to which an ARP request can be sent: in indirect delivery the frame goes to the MAC address of the router's interface on \\emph{our} network, never to the final destination's, which is meaningful only on the remote LAN. A common mistake is to write the router's address on another network, which gives an error."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Permanent configuration and DHCP."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Boot-time parameters are in configuration files read by initialisation scripts: on Red Hat, CentOS and Fedora one file per interface, such as \\texttt{ifcfg-eth0} in the directory \\texttt{/etc/sysconfig/network-scripts} (with \\texttt{IPADDR}, \\texttt{PREFIX}, \\texttt{GATEWAY}, \\texttt{DNS1}, \\dots), managed with \\texttt{systemctl restart network}; on Debian and Ubuntu a single \\texttt{/etc/network/interfaces} with a stanza per interface (\\texttt{address}, \\texttt{netmask}, \\texttt{gateway}, \\texttt{dns-nameservers}). Newer distributions and cloud images may differ. Most users never see an address and get everything from DHCP (\\cref{sec:net-icmp-dhcp-nat}): DISCOVER broadcast, OFFER from one or more servers (several, for reliability), REQUEST broadcast so that the servers not chosen can release their offer, ACK; the lease expires unless renewed, since a client leaving a Wi-Fi area has no time to send a RELEASE. The deck shows how to run a Linux DHCP server (\\texttt{/etc/dhcp/dhcpd.conf}, with address ranges, lease times, the options for netmask, broadcast, router and DNS, and fixed addresses by MAC address, useful in a lab) and the client \\texttt{dhclient -v eth1}\\idxcmd{dhclient} (\\texttt{-r} to release); this part was shown for reference and not practised."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Virtual networks: namespaces, veth pairs, Open vSwitch"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The tools of the hands-on (deck 04):"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\term{Open vSwitch} (OVS)\\index{OVS|see{Open vSwitch}}: a production-quality, multilayer, open-source software switch, widely used to connect virtual machines and containers, with VLANs, quality of service, port mirroring, NetFlow monitoring and OpenFlow control for software-defined networking; more powerful than the Linux bridge built into the kernel. It needs its management service running, since its configuration lives in a database (\\texttt{ovsdb}) and is restored at boot. One of its features, convenient where it was designed for, is also a weakness exploited in the VLAN lab (\\cref{sec:net-lab-vlan});"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\term[network namespace]{network namespaces} emulate hosts and routers: the kernel partitions its networking stack, and a namespace sees only its own interfaces, routing table, ARP cache and so on. It is one of the building blocks of containers (with namespaces for processes and other resources), and container platforms set them up automatically; here they are built by hand to see how it works;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\term[veth pair]{veth pairs} are virtual Ethernet cables: two interfaces such that whatever enters one comes out of the other. One end is moved into a namespace and becomes its interface; the other stays in the main namespace and becomes a switch port."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Every OVS switch also has an internal port with its own name, through which the host is connected to it (down by default, and not used in the lab).\\idxcmd{ovs-appctl} A namespace starts with the loopback interface only.\\idxcmd{ip netns}"
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/14_lab_netconfig.tex
+#, no-wrap
+msgid ""
+"[ip/.style={lbl, font=\\scriptsize\\ttfamily}, if/.style={note, font=\\scriptsize\\ttfamily}]\n"
+"    \\node[switch] (s3) at (-6.6,0) {s3};\n"
+"    \\node[router] (r) at (-3.4,0) {r13};\n"
+"    \\node[switch] (s1) at (0,0) {s1};\n"
+"    \\node[switch] (s2) at (4.4,0) {s2};\n"
+"    \\node[host] (n31) at (-6.6,1.7) {ns31};\n"
+"    \\node[host] (n11) at (-0.9,1.7) {ns11};\n"
+"    \\node[host] (n12) at (0.9,1.7) {ns12};\n"
+"    \\node[host] (n21) at (4.4,1.7) {ns21};\n"
+"    \\node[host=orange, minimum width=22mm] (k) at (0,-2.5) {Kali host};\n"
+"    \\node[netcloud] (inet) at (5.4,-2.5) {Internet};\n"
+"    \\draw[link] (n31) -- (s3); \\draw[link] (n11) -- (s1); \\draw[link] (n12) -- (s1); \\draw[link] (n21) -- (s2);\n"
+"    \\draw[link] (s3) -- node[if, above, pos=0.75] {veth3} (r);\n"
+"    \\draw[link] (r) -- node[if, above, pos=0.25] {veth1} (s1);\n"
+"    \\draw[link] (s1) -- node[if, below] {v-s1s2 / v-s2s1} (s2);\n"
+"    \\draw[link] (r) -- node[if, left, pos=0.3] {veth-ext: .13} node[if, left, pos=0.8] {v-r13-ext: .254} (k);\n"
+"    \\draw[link] (k) -- node[if, right, pos=0.3] {veth0} node[if, right, pos=0.8] {v-kali} (s2);\n"
+"    \\draw[link] (k) -- node[if, below] {eth0} (inet);\n"
+"    \\node[ip, above=0pt of n31] {10.10.10.31};\n"
+"    \\node[ip, above=0pt of n11] {10.0.0.11};\n"
+"    \\node[ip, above=0pt of n12] {10.0.0.12};\n"
+"    \\node[ip, above=0pt of n21] {10.0.0.21};\n"
+"    \\node[ip, above=1pt of r] {.254 on both LANs};\n"
+"    \\node[ip, below=0pt of k] {veth0: 10.0.0.200};\n"
+"    \\node[note, font=\\scriptsize\\ttfamily] at (-3.0,-1.35) {192.168.100.0/24};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone=green, fit=(s1)(s2)(n11)(n21), inner sep=12pt, label={[heading]above:10.0.0.0/24, one broadcast domain}] {};\n"
+"        \\node[zone=blue, fit=(s3)(n31), inner sep=12pt, label={[heading]above:10.10.10.0/24}] {};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The virtual network of the lab (deck 04, slides 3 and 27), built inside the Kali virtual machine. s1 and s2 are joined into one broadcast domain; r13 routes between it and 10.10.10.0/24, and reaches the Internet through the Kali host on 192.168.100.0/24. The Kali host plays two roles: the router towards the Internet and, through veth0, a host on the LAN."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Building the lab network, step by step"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The target is \\cref{fig:net-lab-topology}: four hosts and a router as namespaces, three switches. The names follow a convention chosen to remember what is connected where: \\texttt{ns11} and \\texttt{ns12} are the first and second host on switch 1, \\texttt{ns21} the host on switch 2, \\texttt{ns31} the one on switch 3, \\texttt{r13} the router between switches 1 and 3; the namespace end of a veth pair is \\texttt{veth}\\emph{xx}, the switch end \\texttt{v-}\\emph{name}. The commands can be pasted one at a time from the command list into a root shell of the Kali machine (password \\texttt{kali}), checking the result after each step against the output printed on the slides; for the exercises and the exam, scripts are allowed, as long as one can explain what they do."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Step 1: switches."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Install and start OVS (the first time only), then create three switches.\\idxcmd{ovs-vsctl}"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Steps 2--3: hosts and cables."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Create the five namespaces, then a veth pair for each host, moved into its namespace and activated. A new veth pair is down, and moving an interface into a namespace brings it down again, so it is activated after the move; both ends must be up."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "After creation, \\texttt{ip addr} prints each end of the pair as \\texttt{veth11@v-ns11} and vice versa; once \\texttt{veth11} is in the namespace it disappears from the main one, and inside the namespace its peer appears only as \\texttt{@if7}, an interface index, since the name belongs to another namespace. A state \\texttt{LOWERLAYERDOWN} means that the interface is up but its other end is not. The pair could perhaps be created directly inside the namespace, but one end must be in the main namespace anyway, to be plugged into the switch."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Steps 4--5: plug in, join the switches."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The ends left in the main namespace become switch ports, the equivalent of plugging the cable into the switch (\\cref{fig:net-lab-veth}); a further pair, with both ends in the main namespace, joins s1 and s2."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/14_lab_netconfig.tex
+#, no-wrap
+msgid ""
+"[ifc/.style={data, font=\\scriptsize\\ttfamily, minimum width=1.3cm, minimum height=5mm}]\n"
+"    % namespaces: a name and the namespace end of each veth pair\n"
+"    \\foreach \\x/\\n/\\i in {0/ns31/veth31, 5.55/ns11/veth11, 7.4/ns12/veth12, 12.95/ns21/veth21} {\n"
+"        \\node[heading] (n\\n) at (\\x,2.55) {\\n};\n"
+"        \\node[ifc] (i\\n) at (\\x,1.9) {\\i};\n"
+"        \\begin{scope}[on background layer]\n"
+"            \\node[zone=blue, fit=(n\\n)(i\\n), inner sep=4pt] {};\n"
+"        \\end{scope}\n"
+"    }\n"
+"    \\node[heading] (nr13) at (2.775,2.55) {r13};\n"
+"    \\node[ifc] (ir3) at (1.85,1.9) {veth3};\n"
+"    \\node[ifc] (ir1) at (3.7,1.9) {veth1};\n"
+"    % the main namespace: switches and their ports\n"
+"    \\node[switch, minimum width=3.5cm] (s3) at (0.925,-0.3) {s3};\n"
+"    \\node[switch, minimum width=6.85cm] (s1) at (6.475,-0.3) {s1};\n"
+"    \\node[switch, minimum width=3.3cm] (s2) at (12.025,-0.3) {s2};\n"
+"    \\foreach \\x/\\p in {0/v-ns31, 1.85/v-r13-3, 3.7/v-r13-1, 5.55/v-ns11, 7.4/v-ns12, 9.25/v-s1s2, 11.1/v-s2s1, 12.95/v-ns21}\n"
+"        \\node[ifc, anchor=south] (p\\p) at (\\x,0) {\\p};\n"
+"    % the veth pairs\n"
+"    \\foreach \\a/\\b in {ins31/pv-ns31, ir3/pv-r13-3, ir1/pv-r13-1, ins11/pv-ns11, ins12/pv-ns12, ins21/pv-ns21}\n"
+"        \\draw[link] (\\a) -- (\\b);\n"
+"    \\draw[link] (pv-s1s2.north) -- ++(0,0.4) -| (pv-s2s1.north);\n"
+"    \\node[note, anchor=south] at (10.175,0.9) {both ends in the\\\\main namespace};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone=blue, fit=(nr13)(ir3)(ir1), inner sep=4pt] {};\n"
+"        \\node[zone, fit=(s3)(s2)(pv-ns31), inner sep=5pt, label={[heading]below:main namespace of the Kali machine, with the OVS switches}] {};\n"
+"    \\end{scope}\n"
+"    \\node[note, anchor=east, align=right] at (-1.1,1.9) {namespace\\\\ends};\n"
+"    \\node[note, anchor=east, align=right] at (-1.1,0.25) {switch\\\\ports};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Steps 2--5: each veth pair is a cable with one end inside a namespace (\\texttt{veth}\\emph{xx}, its interface) and the other in the main namespace, plugged into an OVS switch as a port (\\texttt{v-}\\emph{name}). The pair that joins s1 and s2 has both ends in the main namespace."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Steps 6--7: the external interface and the Kali host."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The router gets a third cable towards the outside, whose other end stays in the main namespace: the Kali virtual machine will act as the router towards the Internet. Another pair connects the Kali host itself to s2: \\texttt{veth0} stays in the main namespace and is its interface on the LAN. Note the double role. The same machine is the router that brings r13's traffic to the Internet during normal operation, and a host on the LAN, used later in the role of an attacker who has gained access to the local network (or hijacked a machine on it). A separate namespace could have emulated the second role, but for simplicity the main namespace plays both."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Step 8: addresses, routes, forwarding, NAT."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Up to here the topology is a layer-2 one. For addressing one must look at the \\emph{logical} topology seen at the IP layer: s1 and s2 together are a single broadcast domain, one network (\\texttt{10.0.0.0/24}), s3 another (\\texttt{10.10.10.0/24}), and r13 has a third network towards the Kali machine (\\texttt{192.168.100.0/24}). A good rule: always draw the logical topology before assigning addresses."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Notes on these commands:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The router has an address on each of its networks but a single default gateway, the address at the other end of its external cable, \\texttt{192.168.100.254}, which is assigned to the Kali machine's end of that cable: the Kali machine is the router seen by r13. A silent command line means no error."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The Kali machine already has a default gateway, given by the hypervisor (with VirtualBox, \\texttt{10.0.2.2} on its \\texttt{eth0}), which it needs to reach the Internet. To reach the networks behind r13 it needs a more specific route. A second default route would not do: both would match every destination, since the output interface is a result of the lookup, not a criterion for it, so only metrics could choose between them, for every destination alike. Why \\texttt{10.0.0.0/8} rather than just \\texttt{10.10.10.0/24}? From the point of view of a host that has just joined the LAN, knowing only its own network and the router (learned from DHCP, from an existing configuration, or from the traffic it observes), a general rule says that all the private \\texttt{10.x} networks are behind that router, without knowing them in advance."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\textbf{NAT}: the networks behind r13 are private, so r13 hides them: whatever comes from \\texttt{10.0.0.0/8} and leaves through the external interface (and only then, not between the two internal networks) is \\texttt{MASQUERADE}d, i.e.\\ takes the address of the output interface as source (\\cref{sec:net-icmp-dhcp-nat}). The Kali machine does the same for \\texttt{192.168.100.0/24} leaving through \\texttt{eth0}. The administrator could equally have written one rule per internal network. \\texttt{iptables} is covered with firewalls (\\cref{sec:net-firewalls-vpn})."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Forwarding is a property of each namespace: inside r13 \\texttt{sysctl net.ipv4.ip\\_forward} gives 0 until enabled, and so does the Kali machine. (A physical host running VirtualBox may also show 0, yet its virtual machines reach the Internet: presumably VirtualBox's own kernel module does the forwarding.)"
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Step 9: verification."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Ping and traceroute between namespaces, from the Kali host, and towards the Internet; then look at the ARP caches."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "What can be observed:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "After the first ping, ns11's ARP cache holds ns12's MAC address, and so does ns12's (the request carried ns11's), while ns21's is still empty. A Wireshark capture on \\texttt{v-ns21} during a ping from ns11 shows the broadcast request (\\enquote{who has 10.0.0.21? tell 10.0.0.11}, with sender MAC and IP, target IP, and an unknown target MAC), the reply, the echo request and reply, and later unicast ARP requests that refresh the cache. An entry goes from \\texttt{REACHABLE} to \\texttt{STALE} after about a minute of silence, and back to \\texttt{REACHABLE} at the next exchange."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The ping to ns31 arrives with TTL 63 instead of 64: one router on the path; traceroute shows r13, then the destination. After it, ns11's ARP cache has no entry for ns31, only for the router: MAC addresses have a local scope, and indirect delivery needs only the gateway's. Likewise ns31, pinged by three hosts of the other network, knows only r13's MAC address."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Pinging the Kali machine's \\texttt{eth0} address from ns11: no line of ns11's table matches, so the packet goes to r13, which has no match either and uses its default, the Kali machine. Captures on \\texttt{veth11} and on r13's internal interface show the original addresses; on r13's external interface the source has become \\texttt{192.168.100.13}: the NAT at work."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Pinging \\texttt{8.8.8.8} works, with round-trip times that show it is really outside. On networks that block outgoing ping, such as the University Wi-Fi for students (a firewall policy), traceroute may still show the path. From behind a Wi-Fi network, traceroute can cross five private networks before reaching a public address, i.e.\\ five nested NATs: r13, the Kali virtual machine, VirtualBox, the router of the Wi-Fi network, and the next router after it (even the network between those two is private). IPv4 addresses are scarce, and thanks to NAT one can nest as many as needed, presenting a single address outside."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The NAT table is internal to Netfilter, the stateful packet filter of the kernel that also performs NAT; the \\texttt{conntrack} tool (to be installed) lists the tracked connections. Inside r13 the entry of the ping shows the original flow (\\texttt{10.0.0.11} to \\texttt{8.8.8.8}) and the reply expected after translation, addressed to r13's external address; on the Kali machine the same flow appears with r13's address as source, masqueraded again. Entries expire after a while."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "ARP poisoning on the lab network"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The second part of deck 04 (slides 32--37) reproduces on this network the man-in-the-middle attack based on ARP poisoning described in \\cref{sec:net-attacks}, with the Kali host as the attacker on the LAN, ns11 as the victim and r13 as the router; the attack steps are not reproduced in these notes. The main points:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "ARP is not authenticated (how could one authenticate somebody whose MAC address is not yet known?), and a host updates its cache even on a reply it never asked for: that is how a router announces a changed MAC address. This is why local networks must be protected: anybody who gets onto one can do something nasty."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Intercepting traffic is the starting point of many other attacks: even with encryption, the attacker learns what the victim is doing (which bank, which outdated software), material for social engineering, fake sites or targeted exploits."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The interception is not completely transparent to somebody who knows how things work: the victim's and the router's caches show the attacker's MAC address for each other's IP; a ping through the intermediate host arrives with a TTL one lower; traceroute shows an extra hop; and the intermediate host, receiving packets that it must forward back out of the same interface, sends ICMP Redirect messages, the kernel's standard signal of a useless hop (most modern systems ignore redirects, since they could themselves be abused to divert traffic). Through a host with its own Internet connection the traffic to the Internet can also be diverted, and then the TTL tells nothing."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Step 13: monitoring with arpwatch."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The ARP cache cannot be trusted, since it is what gets poisoned: a monitor must keep its own trusted list of IP--MAC pairs and report changes.\\idxcmd{arpwatch} The best place to run it is the router, which all the traffic is expected to cross."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The database is written when arpwatch stops; to repeat the experiment, empty it (\\texttt{echo \"\" > /var/lib/arpwatch/arp.dat}). During normal traffic arpwatch records the router's and the victim's pairs; when the poisoning starts it reports that an address has changed MAC (\\enquote{changed ethernet address}, with the old and the new one), and again when the correct one comes back. In a real network such alerts go to a monitoring platform, where somebody checks whether the change was planned: a new network card or a reassigned address is legitimate, a misconfigured host is a mistake, anything else may be an attack. Some further points:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "arpwatch only monitors; it does not block. Blocking could be automated, by an intrusion prevention system or an agent that knows no change is planned: a firewall rule on the router would block legitimate traffic too, but the switch knows the port behind each MAC address and could shut that port down until a human checks. Care is needed, since a legitimate change would then be blocked too."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "A host that copies both the IP and the MAC address of another one is not detected by arpwatch, since nothing changes; but it can only replace that host, not sit in the middle. Detecting it needs more advanced intrusion detection, looking at its behaviour (open ports, traffic profile)."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Changing one's MAC address takes only root access, and is also done legitimately: modern systems use a random MAC address on public Wi-Fi networks, because the first three bytes identify the vendor of the device."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Malware on a PC that uses the PC's own IP and MAC addresses is not detected either; only if it sends frames with a different MAC address, for instance through an internal bridge, does the change show."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "A host needs address and netmask per interface, one default gateway, DNS servers. \\texttt{ip addr}, \\texttt{ip route}, \\texttt{ip neigh}, \\texttt{ip link} read and change them; changes are immediate and temporary."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Default route = \\texttt{0.0.0.0/0}, the last resort of longest prefix match; two defaults only with different metrics. The gateway must be directly reachable."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Linux routes only with \\texttt{net.ipv4.ip\\_forward=1}, per namespace."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Lab network: OVS switches, namespaces as hosts and routers, veth pairs as cables (move, then bring up both ends). Plan addresses on the logical topology."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\texttt{MASQUERADE} in \\texttt{POSTROUTING} on the external interface hides private networks; \\texttt{conntrack} shows the translations."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "ARP poisoning leaves traces (caches, TTL, traceroute, redirects); arpwatch on the router reports changed IP--MAC pairs."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "In the lab network, ns11 pings ns31 and then \\texttt{8.8.8.8}. Which entries does ns11's ARP cache contain afterwards, and which source address does the echo request carry on r13's \\texttt{veth-ext} and on the Kali machine's \\texttt{eth0}?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Only r13's address \\texttt{10.0.0.254} with the MAC address of its \\texttt{veth1}: both destinations are on other networks, so ns11 delivers to the gateway. On \\texttt{veth-ext} the source is \\texttt{192.168.100.13} (r13's masquerade); on \\texttt{eth0} it is the Kali machine's own address on that interface (its masquerade); beyond, the hypervisor and the other routers translate it again."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "A student configures ns31 with \\texttt{ip route add default via 10.0.0.254}. What happens, and why? What is the correct command?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "The command fails (\\enquote{Nexthop has invalid gateway} or \\enquote{Network is unreachable}): \\texttt{10.0.0.254} is not on any network of ns31's interfaces, so it cannot be reached by direct delivery and no ARP request can be sent for it. The gateway must be r13's address on ns31's own network: \\texttt{ip netns exec ns31 ip route add default via 10.10.10.254}."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "Why does the Kali host need \\texttt{ip route add 10.0.0.0/8 via 10.0.0.254}, although it is already on \\texttt{10.0.0.0/24}? Why not add a second default route via r13 instead?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "\\texttt{10.0.0.0/24} is reached directly, but \\texttt{10.10.10.0/24} is not: without a specific route the Kali machine would send those packets to its own default gateway, the hypervisor, and they would never reach r13. A second default route would match every destination exactly like the first one, since the lookup uses only the destination address; with equal metrics the choice would be unpredictable, with different metrics one of the two would always win for every destination, Internet included. A more specific route, preferred by longest prefix match, sends only the \\texttt{10.x} traffic to r13."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "ns12 is moved to network \\texttt{10.20.20.0/24}, but its port stays on s1 with no VLAN configuration, and r13 gets the address \\texttt{10.20.20.254} as a secondary address on \\texttt{veth1}. Can ns11 and ns12 still talk? Is this a good way to separate them?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/14_lab_netconfig.tex
+msgid "They can, through r13: ns11 sends to its gateway, r13 forwards out of the same interface to ns12 (and may send ICMP Redirects, since the two are on the same link). They are on two IP networks but still in the same broadcast domain: each can receive the other's broadcasts, reach it at layer 2 by just adding an address of the other network, or poison its ARP cache. Real separation needs separate broadcast domains, i.e.\\ VLANs, as in the next lab (\\cref{sec:net-lab-vlan})."
+msgstr ""

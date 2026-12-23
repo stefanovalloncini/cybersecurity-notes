@@ -1,0 +1,965 @@
+# Italian translations for Cybersecurity Notes package
+# Copyright (C) 2026 Stefano Valloncini
+# This file is distributed under the same license as the Cybersecurity Notes package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cybersecurity Notes 1.0\n"
+"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"PO-Revision-Date: 2026-12-23 16:17+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\toprule Layer"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/02_layering.tex
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Example"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/02_layering.tex
+#: chapters/02_network/03_addressing_dns.tex
+msgid "HTTP"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/02_layering.tex
+#: chapters/02_network/03_addressing_dns.tex
+#: chapters/02_network/13_transport.tex
+msgid "TCP"
+msgstr ""
+
+#.  Source: Callegati/Cerroni, Unit1 slides (Introduction to modern networking), slides 9-31;
+#.          lecture of 28 Nov 2026, afternoon (second hour, after the first break), including a
+#.          Wireshark capture of a DNS query followed by an HTTP request, shown live.
+#. type: section{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Addressing, Flows and DNS"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The first problem of any communication is to say \\emph{where} the information must go. If the sender cannot say where, it is game over: the only alternative is to send everything to everyone, as television does, which is a very primitive form of addressing. For one-to-one communication, entities need names."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Many addressing schemes coexist, for different users: symbolic names, easy to remember, for humans; numerical addresses of well-defined size and format for switching nodes; certified identities for security systems; logical identifiers of peers for applications."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Identifiers and locators, global and local"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Identifier and locator"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/03_addressing_dns.tex
+msgid "An \\term{identifier} uniquely identifies a network resource: it says \\emph{who}. A \\term{locator} identifies the network location of the resource: it says \\emph{where}. On the Internet the slides contrast the Uniform Resource Identifier (URI),\\acro{URI}{Uniform Resource Identifier} an identifier, with the Uniform Resource Locator (URL),\\acro{URL}{Uniform Resource Locator} a locator. (Strictly, RFC 3986 makes URLs a subset of URIs, those that also say where the resource is; pure identifiers are URNs.)"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "It is exactly as in real life: the Italian tax code (\\emph{codice fiscale}) says who you are, your home address says where you live. Which one a service needs depends on its purpose:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term{mobility}: the terminal moves from one network section to another, so its locator changes; to reach a person wherever they are, an identifier is needed;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term{multi-homing}: a terminal connected to several networks at once has several locators, but is logically one identifier. A phone with Wi-Fi and mobile data both active is, for the network, in two places at once."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Some services map identifiers to locators automatically. In voice over IP, a location service answers \\enquote{I want to talk with Alice} with \\enquote{she is now on the University of Bologna Wi-Fi}; mobile phones rely on the same kind of function to receive calls wherever they are."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Global and local address"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A \\term[global address]{global} address is valid throughout the network, so it must be unique, assigned by an addressing authority that guarantees there are no duplicates. A \\term[local address]{local} address is valid only within a subset of the network (inside one terminal, or in one network domain), so it can be reused, and its authority can be local, without a global view."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\enquote{Viale Garibaldi 3} probably exists in every Italian city: it is a local address, meaningful only if you know which city you are in. Adding the city and postcode makes it global."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Addresses at each layer"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Applications are local to the terminal, so some components of an address are local (the port number, the file-system path), while the host must be identified over the whole Internet, so part of the address must be global (the IP address). A URL is a \\term{multi-layer address} that matches the network layers:"
+msgstr ""
+
+#. type: center
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{http://deisnet.deis.unibo.it:8080/prova/prova.html}"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{http}: the application protocol;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{deisnet.deis.unibo.it}: the symbolic name of the server, to be translated into its network (IP) address, a global locator;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{8080}: the port number, the transport address of the application inside that computer, a local address;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{/prova/prova.html}: the local path of the resource in the web site's file system, an identifier of the document."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The whole URL is a locator; inside it, global and local addresses, locators and identifiers sit side by side."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Transport: the port number."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A local address of 16 bits (0 to 65535).\\index{port number|idxmain} Each transport protocol has its own port space: TCP port 80 and UDP port 80 are different (RTP and RTCP, for real-time media, use UDP ports). Written as a plain decimal number."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Network: the IP address."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A fixed-size global address:\\index{IP address|idxmain} 32 bits in IPv4 (about $4.3 \\times 10^9$ addresses), written in \\emph{dotted decimal} notation,\\index{dotted decimal notation} one decimal number per byte: \\[ \\texttt{10001001 11001100 11010100 00000001} \\;=\\; \\texttt{137.204.212.1}, \\] and 128 bits in IPv6 (about $3.4 \\times 10^{38}$ addresses), written as eight groups of four hexadecimal digits, e.g.\\ \\texttt{2001:0db8:0000:0000:0000:0000:1428:57ab} (\\cref{sec:net-ipv6}). The module mostly uses IPv4, the most widespread."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "An IP address belongs to an interface"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/03_addressing_dns.tex
+msgid "IP addresses are given to \\term[network interface]{network interfaces}, not to hosts: the IP address is not a host identifier but a host \\emph{locator} on a particular network. A host with two or more interfaces (multi-homed) has two or more IP addresses, and a router interconnecting $N$ networks has $N$ interfaces and $N$ IP addresses, one per interface."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Link: the MAC address."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "LAN technologies address the network cards with a \\term{MAC address}\\acro[MAC (link layer)]{MAC}{Media Access Control} of 48 bits (6 bytes), written in hexadecimal, e.g.\\ \\texttt{00-60-b0-78-e8-fd}; its structure is described in \\cref{sec:net-lan}. The MAC address is technology dependent (it may be absent, depending on the link technology) and bound to manufacturing; the IP address is logical, an abstraction over physical addressing and the basis of a general forwarding strategy. Why we need both is explained in \\cref{subsec:net-arp}."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Why so many addresses? Because each level tells the network something different (\\cref{tab:net-addresses}): that \\emph{this} computer wants to reach \\emph{that} one (network layer), that \\emph{this} application wants to talk with \\emph{that} application (transport layer), and what must happen on \\emph{this} particular link (link layer). All of them are just bits; the decimal and hexadecimal notations exist only for humans (for the hexadecimal of MAC addresses there is no reason other than historical convention)."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The three numerical addresses that a packet carries, each as a source and destination pair."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+#: chapters/02_network/07_forwarding.tex
+msgid "Address"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Size"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "What it tells the network \\\\ \\midrule Transport"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Port"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "16 bits"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{8080}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Which application inside the host (local) \\\\ Network"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "IP address"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "32 or 128 bits"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{137.204.212.1}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Which interface in the whole Internet (global) \\\\ Link"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/03_addressing_dns.tex chapters/02_network/04_lan.tex
+msgid "MAC address"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "48 bits"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{00-60-b0-78-e8-fd}"
+msgstr ""
+
+#. type: tabularx
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Which network card on this link \\\\ \\bottomrule"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "These addresses can also be classified. Well-known port numbers are \\emph{identifiers}, because saying 80 means saying web, and \\emph{local}, meaningful inside one computer. IP addresses are global locators, which makes them trickier."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Flows"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Flow"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Packets belong to the same \\term[flow]{traffic flow} if they share four addresses: source IP, destination IP, source transport port, destination transport port, plus the transport protocol (the \\term{5-tuple}). An (IP address, port) pair is an \\term{endpoint}. If at least one of the numbers differs, the flow is a different one. The slides treat the two directions of a connection together, with the endpoints swapped; flow-monitoring tools such as NetFlow count each direction as a separate flow."
+msgstr ""
+
+#. type: example[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Three flows to one server"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Hosts \\texttt{137.204.59.10} and \\texttt{137.204.59.11} talk with server \\texttt{137.204.59.85}, which runs a mail server (port 25) and a web server (port 80):"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\toprule Client endpoint"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Server endpoint \\\\ \\midrule \\texttt{137.204.59.10:3300}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{137.204.59.85:25} \\\\ \\texttt{137.204.59.10:3301}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{137.204.59.85:80} \\\\ \\texttt{137.204.59.11:3301}"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{137.204.59.85:80} \\\\ \\bottomrule"
+msgstr ""
+
+#. type: example
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The first two flows come from the same host but from different applications (different source ports). The last two go from the same port number to the same server application, but from different hosts. All three are distinguishable."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Two conclusions follow. First, the final goal of addressing is to keep flows distinguishable: a network that does so works, one that does not is broken. Hence the simplest way to tamper with the network's behaviour is to \\emph{tamper with these numbers}, making one flow look like another (spoofing, discussed in \\cref{sec:net-attacks}). Second, a flow is the logical equivalent of a circuit: the circuit kept information together physically, the flow does it by writing the same numbers in every packet. Modern fast-forwarding techniques such as MPLS are built on flows, since that is the only way to mimic circuit behaviour on the Internet. (Beyond the slides: an MPLS label identifies a class of packets to be forwarded in the same way, usually much coarser than one 5-tuple.)"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The client-server paradigm"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "In the telephone network two assumptions hold: the phone rings, and the person who hears it knows that a call is coming. Humans are always \\enquote{listening}. In computing this is not true: a program stored on disk receives nothing; it can receive a message only while it runs as a \\emph{process}. The caller can simply start its program when it needs it (you open the browser to read a web page), but the callee cannot know in advance that someone will call. So a program that wants to be called must be \\emph{activated in advance} and wait."
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Server and client"
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A \\term{server} is an application that is available to be contacted by others to fulfil a task. It usually runs in the background and sends nothing until a client contacts it. A \\term{client} is an application that calls a server to fulfil a task; it is activated when needed."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Server does not mean big"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/03_addressing_dns.tex
+msgid "In networking terms, the only difference is who waits and who calls. A temperature sensor with 64\\,KB of RAM in the middle of nowhere, which answers with the temperature whenever asked, is a \\emph{server}; the big data-centre computer that queries it every second is the \\emph{client}. What does follow from the role is the engineering: a server must run all the time, so it must be written with great care about memory management and I/O and is closely integrated with the operating system, while a client can be written with less care."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "To create a flow towards a server, a client needs four numbers. Its own address and port it knows (it picks a free port); it must find the server's \\textbf{IP address} and \\textbf{port}. The user provides only the name of the server and the type of application, so:"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "the port depends statically on the application (or must be told to the user);"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "the IP address is obtained from a \\term{directory service} that translates names into addresses."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "It is the same with the phone: as children we knew 20 or 30 numbers by heart, today nobody remembers numbers, not even their own, because the contacts app translates names into numbers."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Port numbers"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Port numbers for servers are fixed by a public, essentially static \\enquote{phone book}, maintained by the \\textbf{IANA} (Internet Assigned Numbers Authority),\\acro{IANA}{Internet Assigned Numbers Authority} which manages the numbering spaces of the Internet. The ranges are defined in RFC 6335 (\\cref{fig:net-port-ranges}):"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term[well-known port]{system ports} (well-known ports), 0--1023, assigned by IANA via IETF review or IESG approval;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term[registered port]{user ports} (registered ports), 1024--49151, assigned by IANA via expert review;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term[ephemeral port]{dynamic and/or private ports}, 49152--65535, never assigned: the \\emph{ephemeral} ports chosen by clients."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Port ranges: two precisions"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The registered range is often given loosely as \\enquote{up to roughly 50,000} and the private range as \\enquote{from 50,000}; the exact boundaries are 49151 and 49152. In the old capture below the client used port 1057, which today falls in the registered range and should not be used, whereas at the time only 0--1023 was off limits. Beyond the slides: operating systems do not all follow the RFC for ephemeral ports. Windows (since Vista) uses 49152--65535, while Linux by default uses 32768--60999 (\\texttt{net.ipv4.ip\\_local\\_port\\_range})."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\Cref{tab:net-ports} lists some of the well-known ports. A web server \\emph{can} run on port 6023, but nobody will ever try to contact it there unless told in advance; to be found, a server uses the standard port. The static list is not a problem, because services change slowly: when encrypted web arrived, port 80 was not reassigned, port 443 was simply added."
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Some well-known ports."
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\toprule Port"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Transport"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Protocol"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Service \\\\ \\midrule 20, 21"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "FTP (data, control)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "File transfer \\\\ 22"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "SSH"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Encrypted remote terminal \\\\ 23"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Telnet"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Remote terminal (cleartext) \\\\ 25"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "SMTP"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "E-mail transfer \\\\ 53"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "UDP/TCP"
+msgstr ""
+
+#. type: definition[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "DNS"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Name resolution \\\\ 80"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Web \\\\ 110"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "POP3"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "E-mail retrieval \\\\ 137, 138"
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+#: chapters/02_network/13_transport.tex
+msgid "UDP"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "NetBIOS name and datagram services"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Legacy Windows networking \\\\ 139"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "NetBIOS session service"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Legacy Windows networking \\\\ 443"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "TCP/UDP"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "HTTPS (UDP: HTTP/3)"
+msgstr ""
+
+#. type: tabular
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Secure web \\\\ \\bottomrule"
+msgstr ""
+
+#. type: warning[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A non-standard port hides nothing"
+msgstr ""
+
+#. type: warning
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Beyond the slides. On an unusual port a server is out of the way of ordinary clients, not of attackers. A port scan\\index{port scan} tries all 65536 ports of a host in a few minutes at most, and Internet-wide scanners probe the whole IPv4 address space all the time. Moving a service to an unusual port (SSH away from 22, say) reduces the noise in the logs; it does not protect the service."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/03_addressing_dns.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    rg/.style={field=#1, minimum height=8mm, anchor=west},\n"
+"    row/.style={lbl, anchor=east, align=right}]\n"
+"    % x = port / 65536 * 13 cm: 1024 -> 0.203, 32768 -> 6.5, 49152 -> 9.75, 61000 -> 12.1\n"
+"    \\node[row] at (-0.2,0) {IANA ranges\\\\(RFC 6335)};\n"
+"    \\node[rg=strong, minimum width=0.203cm, minimum height=11mm] (sys) at (0,0) {};\n"
+"    \\node[rg=blue, minimum width=9.547cm, minimum height=11mm] at (0.203,0) {user (registered) ports\\\\1024--49151};\n"
+"    \\node[rg=muted, minimum width=3.25cm, minimum height=11mm] at (9.75,0) {dynamic and/or\\\\private ports\\\\49152--65535};\n"
+"    \\draw[wire] (sys.north) |- ++(0.35,0.35) node[lbl, anchor=west] {system (well-known) ports, 0--1023};\n"
+"    \\node[row] at (-0.2,-1.3) {Linux default};\n"
+"    \\node[rg=violet, minimum width=5.6cm] at (6.5,-1.3) {32768--60999};\n"
+"    \\node[row] at (-0.2,-2.3) {Windows\\\\(since Vista)};\n"
+"    \\node[rg=violet, minimum width=3.25cm] at (9.75,-2.3) {49152--65535};\n"
+"    \\foreach \\x in {6.5,9.75} \\draw[lifeline] (\\x,-0.55) -- (\\x,-0.9);\n"
+"    \\draw[lifeline] (9.75,-1.7) -- (9.75,-1.9);\n"
+"    \\node[note, anchor=north] at (6.5,-2.8) {port numbers on a linear scale, 0 to 65535};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The three port ranges of RFC 6335 and the ephemeral ports actually chosen by two operating systems. Windows follows the RFC; the Linux default starts inside the registered range."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The Domain Name System"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "For host names a static list is impossible. The port number is a local address, reused in every computer; the IP address is a locator and therefore intrinsically \\emph{global}. Either one poor soul keeps track of all the names and numbers on Earth, or the job is split: each organisation manages its own names. The result is a \\textbf{distributed} database."
+msgstr ""
+
+#. type: definition
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The \\textbf{Domain Name System}\\acro{DNS}{Domain Name System} is a hierarchical, distributed directory service. The name space is divided into non-overlapping zones called \\term[domain]{domains}; each domain has a primary name server (and some back-ups) that knows the names and numbers of the hosts in that domain, a small subset of the whole Internet."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Names form a tree under the root (\\cref{fig:net-dns-tree}): top-level domains\\index{top-level domain|idxmain} (\\texttt{edu}, \\texttt{com}, \\texttt{net}, \\texttt{it}, \\texttt{uk}, \\dots), then second-level domains (\\texttt{unibo} under \\texttt{it}), then departments or sites, down to single computers. A host's name lists the labels from the leaf to the root, separated by dots: \\texttt{deis174.deis.unibo.it} is host \\texttt{deis174} in domain \\texttt{deis} (the former Department of Electronics, since split into two departments) of \\texttt{unibo} under \\texttt{it}."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/03_addressing_dns.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    dom/.style={block=#1, font=\\footnotesize\\ttfamily, minimum width=9mm, minimum height=5.5mm, inner xsep=4pt}, dom/.default=blue,\n"
+"    hst/.style={data=#1, font=\\footnotesize\\ttfamily, minimum width=9mm, minimum height=5.5mm, inner xsep=4pt}, hst/.default=plain,\n"
+"    hot/.style={wire, draw=themeorange!85!black, line width=1pt}]\n"
+"    \\node[block=strong, font=\\footnotesize, minimum height=5.5mm] (root) at (6.2,0) {root};\n"
+"    % top-level domains\n"
+"    \\node[dom=orange] (edu) at (1.2,-1.1) {edu};\n"
+"    \\node[dom] (com) at (3.9,-1.1) {com};\n"
+"    \\node[dom] (net) at (5.7,-1.1) {net};\n"
+"    \\node[dom=orange] (it) at (8.6,-1.1) {it};\n"
+"    \\node[dom] (uk) at (11.7,-1.1) {uk};\n"
+"    % second level\n"
+"    \\node[dom=orange] (ucla) at (1.2,-2.2) {ucla};\n"
+"    \\node[dom] (virgilio) at (6.9,-2.2) {virgilio};\n"
+"    \\node[dom=orange] (unibo) at (10.8,-2.2) {unibo};\n"
+"    % below\n"
+"    \\node[hst] (w1) at (0.3,-3.3) {www};\n"
+"    \\node[dom=orange] (cs) at (2.8,-3.3) {cs};\n"
+"    \\node[hst=orange] (w2) at (2.8,-4.4) {www};\n"
+"    \\node[dom=orange] (deis) at (7.9,-3.3) {deis};\n"
+"    \\node[dom] (dm) at (11.3,-3.3) {dm};\n"
+"    \\node[hst] (deisnet) at (6.9,-4.4) {deisnet};\n"
+"    \\node[hst=orange] (d174) at (8.9,-4.4) {deis174};\n"
+"    % branches\n"
+"    \\foreach \\a/\\b in {root/com, root/net, root/uk, ucla/w1, it/virgilio, unibo/dm, deis/deisnet} \\draw[wire] (\\a) -- (\\b);\n"
+"    \\foreach \\a/\\b in {root/edu, edu/ucla, ucla/cs, cs/w2, root/it, it/unibo, unibo/deis, deis/d174} \\draw[hot] (\\a) -- (\\b);\n"
+"    % zones\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, inner sep=4pt, fit=(ucla) (w1)] {};\n"
+"        \\node[zone, inner sep=4pt, fit=(cs) (w2)] {};\n"
+"        \\node[zone, inner sep=4pt, fit=(unibo) (dm)] {};\n"
+"        \\node[zone, inner sep=4pt, fit=(deis) (deisnet) (d174)] {};\n"
+"    \\end{scope}\n"
+"    % full names and levels\n"
+"    \\node[lbl, below=5pt of w2] {\\texttt{www.cs.ucla.edu}};\n"
+"    \\node[lbl, below=5pt of d174] {\\texttt{deis174.deis.unibo.it}};\n"
+"    \\node[note, anchor=east] at (-0.55,-1.1) {top-level domains};\n"
+"    \\node[note, anchor=east] at (-0.55,-2.2) {second-level domains};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The DNS name space of the slides. Rounded boxes are domains, square boxes hosts. A full name is read from the leaf up to the root, as on the two highlighted paths. Each shaded area is managed by one organisation with its own name servers: the tree is cut where a subdomain (\\texttt{cs}, \\texttt{deis}) is handed over to someone else."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Beyond the slides, on the vocabulary: a \\emph{domain} is a whole subtree of names (everything that ends in \\texttt{unibo.it}), while a \\term{zone} is the part of a domain that one organisation manages itself, after \\emph{delegating} some subdomains to others (\\texttt{unibo.it} without \\texttt{deis.unibo.it}, if the department runs its own servers). The name servers that hold the data of a zone are \\term[authoritative name server]{authoritative} for it."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Resolution."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The software that converts names into addresses is the \\term[DNS!resolver]{name resolver}, part of the operating system. It must know the IP address of the local name server (configured by hand or automatically, by DHCP, \\cref{sec:net-icmp-dhcp-nat}), and may also hold static mappings in the \\term{hosts file} (\\texttt{/etc/hosts} on Linux). When an application needs an address, it calls the resolver, which asks the local name server. That server may not know \\texttt{www.cs.ucla.edu}, but it must know how to reach the top of the hierarchy. Two strategies (\\cref{fig:net-dns}):"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term[recursive resolution]{recursive}: each server asks the next one down on the client's behalf (\\texttt{.edu}, then \\texttt{.ucla.edu}, then \\texttt{.cs.ucla.edu}) and the answer travels back along the chain;"
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\term[iterative resolution]{iterative}: a server that does not know the answer replies with a referral (\\enquote{I don't know, ask \\texttt{ucla.edu}}), and the local server asks the next one itself, until it reaches the authoritative server of the target's domain."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The difference is a matter of performance and load: with recursion the load concentrates on the upper servers, with iteration it is shared. Domains may use either; the result is the same."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/03_addressing_dns.tex
+#, no-wrap
+msgid ""
+"[\n"
+"    ns/.style={host=#1, minimum width=2.2cm, minimum height=9mm}, ns/.default=blue,\n"
+"    ask/.style={flow}, ans/.style={flow weak}]\n"
+"    % ---------------- recursive ----------------\n"
+"    \\begin{scope}\n"
+"        \\node[heading] at (2.5,3.0) {Recursive};\n"
+"        \\node[ns=strong] (l) at (0,0) {local name server\\\\\\texttt{deis.unibo.it}};\n"
+"        \\node[host=plain, minimum width=1.7cm] (h) at (-0.4,-2.2) {\\texttt{deis174}};\n"
+"        \\node[ns] (e) at (5,2.2) {name server\\\\\\texttt{edu}};\n"
+"        \\node[ns] (u) at (5,0) {name server\\\\\\texttt{ucla.edu}};\n"
+"        \\node[ns] (c) at (5,-2.2) {name server\\\\\\texttt{cs.ucla.edu}};\n"
+"        \\draw[ask] ([xshift=-4mm]h.north) -- node[stepno] {1} ([xshift=-8mm]l.south);\n"
+"        \\draw[ans] ([xshift=0mm]l.south) -- node[stepno] {8} ([xshift=4mm]h.north);\n"
+"        \\draw[ask] ([xshift=3mm]l.north) -- node[stepno] {2} ([yshift=2.5mm]e.west);\n"
+"        \\draw[ans] ([yshift=-2.5mm]e.west) -- node[stepno] {7} ([xshift=11mm]l.north);\n"
+"        \\draw[ask] ([xshift=-4mm]e.south) -- node[stepno] {3} ([xshift=-4mm]u.north);\n"
+"        \\draw[ans] ([xshift=4mm]u.north) -- node[stepno] {6} ([xshift=4mm]e.south);\n"
+"        \\draw[ask] ([xshift=-4mm]u.south) -- node[stepno] {4} ([xshift=-4mm]c.north);\n"
+"        \\draw[ans] ([xshift=4mm]c.north) -- node[stepno] {5} ([xshift=4mm]u.south);\n"
+"        \\node[note, below=1pt of c] {5: \\texttt{131.179.128.22}};\n"
+"    \\end{scope}\n"
+"    % ---------------- iterative ----------------\n"
+"    \\begin{scope}[xshift=8.4cm]\n"
+"        \\node[heading] at (2.5,3.0) {Iterative};\n"
+"        \\node[ns=strong] (l) at (0,0) {local name server\\\\\\texttt{deis.unibo.it}};\n"
+"        \\node[host=plain, minimum width=1.7cm] (h) at (-0.4,-2.2) {\\texttt{deis174}};\n"
+"        \\node[ns] (e) at (5,2.2) {name server\\\\\\texttt{edu}};\n"
+"        \\node[ns] (u) at (5,0) {name server\\\\\\texttt{ucla.edu}};\n"
+"        \\node[ns] (c) at (5,-2.2) {name server\\\\\\texttt{cs.ucla.edu}};\n"
+"        \\draw[ask] ([xshift=-4mm]h.north) -- node[stepno] {1} ([xshift=-8mm]l.south);\n"
+"        \\draw[ans] ([xshift=0mm]l.south) -- node[stepno] {8} ([xshift=4mm]h.north);\n"
+"        \\draw[ask] ([xshift=3mm]l.north) -- node[stepno, pos=0.4] {2} ([yshift=2.5mm]e.west);\n"
+"        \\draw[ans] ([yshift=-2.5mm]e.west) -- node[stepno, pos=0.3] {3} ([xshift=11mm]l.north);\n"
+"        \\draw[ask] ([yshift=2.5mm]l.east) -- node[stepno, pos=0.7] {4} ([yshift=2.5mm]u.west);\n"
+"        \\draw[ans] ([yshift=-2.5mm]u.west) -- node[stepno, pos=0.25] {5} ([yshift=-2.5mm]l.east);\n"
+"        \\draw[ask] ([xshift=11mm]l.south) -- node[stepno, pos=0.6] {6} ([yshift=2.5mm]c.west);\n"
+"        \\draw[ans] ([yshift=-2.5mm]c.west) -- node[stepno, pos=0.3] {7} ([xshift=4mm]l.south);\n"
+"        \\node[note, below=1pt of e] {3: ask \\texttt{ucla.edu}};\n"
+"        \\node[note, below=1pt of u] {5: ask \\texttt{cs.ucla.edu}};\n"
+"        \\node[note, below=1pt of c] {7: \\texttt{131.179.128.22}};\n"
+"    \\end{scope}"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Resolving \\texttt{www.cs.ucla.edu} from host \\texttt{deis174.deis.unibo.it}, after the slides. Solid arrows are queries, dashed arrows answers, in the order of the numbers. Recursive: each server passes the query on and waits, and the address travels back along the chain. Iterative: the servers of \\texttt{edu} and \\texttt{ucla.edu} answer at once with a referral to the next server down (the notes under the servers give the content of each answer), and the local name server does all the asking."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "How resolution works today"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Beyond the slides. In today's Internet the two strategies are combined in a fixed way. The host's stub resolver sends a \\emph{recursive} query to its local (recursive) resolver, which then resolves the name \\emph{iteratively}: it starts from a root server and follows the referrals through the top-level domain down to the authoritative server. There are 13 root server names,\\index{root server|idxmain} \\texttt{a.root-servers.net} to \\texttt{m.root-servers.net}, each answered by many machines around the world; their addresses are preconfigured in every resolver. Root and top-level-domain servers do not perform recursion for others: they would be overloaded, and a server that fetches answers on behalf of anyone is an easier target for abuse."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "What a DNS answer contains"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Beyond the slides. An answer is a list of \\emph{resource records},\\index{resource record|idxmain} each with a name, a type, a time-to-live (TTL)\\acro{TTL}{Time to Live} and a value. The types that come up in these notes: \\texttt{A}, the IPv4 address of a name, and \\texttt{AAAA}, its IPv6 address; \\texttt{CNAME}, an alias for another name; \\texttt{NS}, the name servers of a zone (a referral is a set of NS records, with the addresses of those servers); \\texttt{MX}, the mail servers of a domain; \\texttt{TXT}, free text. A query and its answer are normally one UDP packet each, to and from port 53; TCP port 53 is used when an answer is too large and to copy whole zones between servers."
+msgstr ""
+
+#. type: paragraph{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Caching."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Resolving every name every time would be slow, so answers are kept in a cache\\index{DNS!caching|idxmain} for a while (beyond the slides: each record for its TTL, set by the administrator of its zone; referrals are cached too, so a busy resolver rarely has to start again from the top). A second request for the same name shortly afterwards is answered locally without any traffic. This is a recurring pattern: clients are typically \\emph{stateless}, they know nothing when they start, so they must retrieve information at every level (names via DNS, MAC addresses via ARP, \\cref{subsec:net-arp}), and caching that information in local tables is common sense."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Security: DNS as a threat and as an opportunity"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "DNS is one of the weak points of the whole architecture. Its messages travel \\emph{in clear}, and they must: client and server have no relationship yet, so the only way to tell each other something is to tell it openly. If a request is intercepted and the reply comes from someone else, the client may believe that the server is somewhere it is not: the first step to send the victim where they are not supposed to go, and a very easy one to take. (Beyond the slides: this is \\emph{DNS spoofing},\\index{DNS spoofing|idxmain} or \\emph{cache poisoning}\\index{cache poisoning|idxmain} when the forged answer lands in a resolver's cache and is served to all its clients; luring victims to a fake site this way is sometimes called \\emph{pharming}.\\index{pharming} The attacks on DNS are taken up again in \\cref{sec:net-attacks}.) There is a trend towards secure DNS, but most DNS traffic is still open."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "But DNS is also an \\emph{opportunity}. Since every communication starts with a name resolution, DNS is almost always allowed through, even when everything else is blocked. On a pay-per-use Wi-Fi network (at an airport, say), DNS usually works before you pay, because you need it to reach the payment page. With a few tricks, you can hide additional data inside DNS queries addressed to a DNS server you control, which extracts the data and uses them to communicate: for example, a mail service reached not through the mail protocols but through DNS, letting you send e-mail without paying. The point is that if you know the \\emph{logic} of a protocol, not even its packet format, you can see that something is always open and use it for what it was not meant to do."
+msgstr ""
+
+#. type: remark[#1]
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Tunnelling, not hijacking"
+msgstr ""
+
+#. type: remark
+#: chapters/02_network/03_addressing_dns.tex
+msgid "It is tempting to call this trick \\enquote{DNS hijacking}, but its usual name is \\term{DNS tunnelling}. DNS hijacking means redirecting someone's name resolution (by changing the resolver they use or the answers they get),\\index{DNS hijacking|idxmain} which is the threat described first. Beyond the slides: a tunnel works because recursive resolvers forward queries for a domain to that domain's authoritative server. The user registers a domain, runs its authoritative server, and encodes data in the query names (\\texttt{<encoded-data>.t.example.com}); replies carry data back, e.g.\\ in TXT records. The same channel is used by malware for command and control and data exfiltration, so defenders watch for unusual DNS volumes, very long or random-looking names, and unusual record types. Two protections against tampering also go beyond the slides: \\term{DNSSEC}\\acro{DNSSEC}{DNS Security Extensions} signs DNS records, giving authenticity and integrity but no confidentiality; DNS over TLS\\index{DNS over TLS} and DNS over HTTPS\\index{DNS over HTTPS} encrypt the path between the client and its resolver."
+msgstr ""
+
+#. type: subsection{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A real capture"
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "An old Wireshark\\idxcmd{Wireshark} capture (made years ago, when traffic was still \\enquote{clean} enough for teaching) shows a client loading a web page (\\cref{fig:net-capture}):"
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The first packet goes from the client \\texttt{192.168.10.199}, source port 1057, to \\texttt{137.204.59.1}, port 53: a DNS \\emph{query}. The client is the source of the first packet, as expected, but the destination is not yet the web server: it is the DNS server that somebody configured by hand on the client."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The reply comes from \\texttt{137.204.59.1:53} to \\texttt{192.168.10.199:1057}. It repeats the question, and the answer says that the requested name is an \\term[CNAME record]{alias} (a CNAME) for another name, which corresponds to \\texttt{137.204.57.85}. Aliases let an administrator move the web server elsewhere without changing the published name."
+msgstr ""
+
+#. type: enumerate
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Then the client opens a connection from port 1058 to \\texttt{137.204.57.85:80}, the web server. From here on, all packets carry the same pair of addresses, in one direction or the other."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The new source port may look like a deliberate choice, as if the client could have used 1057 again but preferred to change. In fact nobody chose: the operating system took the next free ephemeral port, and 1057 would not even have clashed, since the DNS query was UDP and the connection is TCP, two separate port spaces."
+msgstr ""
+
+#. type: Plain text
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Wireshark shows the layering directly: for each packet the bits, then the layer-2 addresses, the layer-3 addresses and signalling, the layer-4 signalling, and finally the data. Repeating the experiment a few seconds later, the two DNS packets would no longer appear, because the answer would be cached: the client asks its resolver, which answers locally. This dynamic, resolve then connect, is the same in every client-server exchange."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/03_addressing_dns.tex
+#, no-wrap
+msgid ""
+"[ad/.style={lbl, font=\\footnotesize\\ttfamily, inner sep=1pt}]\n"
+"    \\node[party] (c) at (0,0)  {Client};\n"
+"    \\node[party] (d) at (6,0)  {DNS server};\n"
+"    \\node[party] (w) at (12,0) {Web server};\n"
+"    \\node[ad, below=1pt of c] (ca) {192.168.10.199};\n"
+"    \\node[ad, below=1pt of d] (da) {137.204.59.1};\n"
+"    \\node[ad, below=1pt of w] (wa) {137.204.57.85};\n"
+"    \\foreach \\n in {ca, da, wa} \\draw[lifeline] (\\n.south) -- (\\n |- 0,-5.0);\n"
+"    \\draw[msg] (0,-1.3) -- node[lbl, above] {(1) DNS query, UDP} node[note, below] {port 1057 $\\to$ port 53} (6,-1.3);\n"
+"    \\draw[msg] (6,-2.5) -- node[lbl, above] {(2) answer: an alias (CNAME)} node[note, below] {for another name,\\\\with address {\\upshape\\ttfamily 137.204.57.85}} (0,-2.5);\n"
+"    \\draw[msg] (0,-3.85) -- node[lbl, above, pos=0.75] {(3) TCP connection} node[note, below, pos=0.75] {port 1058 $\\to$ port 80} (12,-3.85);\n"
+"    \\draw[msg, <->] (0,-4.75) -- node[lbl on, pos=0.75] {all later packets} (12,-4.75);\n"
+"    \\draw[brace mirror] (-1.2,-1.05) -- node[note, left=4pt] {resolve} (-1.2,-3.15);\n"
+"    \\draw[brace mirror] (-1.2,-3.55) -- node[note, left=4pt] {connect} (-1.2,-4.95);"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The captured exchange: the client first asks the DNS server configured on it for the web server's address, then opens a TCP connection to port 80 of that address. Loaded again a few seconds later, the page would need only the connection: the answer of the DNS server is in the cache."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Identifier = who, locator = where; mobility changes the locator, multi-homing gives several. Global addresses need a global authority; local ones can be reused."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A URL is a multi-layer locator: protocol, host name ($\\to$ IP address, global), port (local), path."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Port: 16 bits, per transport protocol. IPv4: 32 bits, dotted decimal; IPv6: 128 bits. IP addresses belong to interfaces. MAC: 48 bits, hexadecimal."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "A flow is identified by source and destination IP and port (plus protocol). Tampering with these numbers makes one flow pass for another."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Server = waits to be called (must be running in advance); client = calls. Size is irrelevant."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Server ports are static (IANA: well-known 0--1023, registered 1024--49151, dynamic 49152--65535); server addresses come from the DNS."
+msgstr ""
+
+#. type: itemize
+#: chapters/02_network/03_addressing_dns.tex
+msgid "DNS: hierarchical, distributed, each zone with its own authoritative name servers; recursive or iterative resolution; caching. Cleartext and always allowed: a target for spoofing and a channel for tunnelling."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/03_addressing_dns.tex
+msgid "For the URL \\texttt{https://www.example.org:8443/docs/index.html}, say which parts are global and which local, which are identifiers and which locators, and which layer each part addresses."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/03_addressing_dns.tex
+msgid "\\texttt{https}: the application protocol. \\texttt{www.example.org}: a global name, translated by the DNS into a global IP address (network layer locator). \\texttt{8443}: the port, a local transport-layer address (it identifies the application inside that host). \\texttt{/docs/index.html}: a local path, identifying the document within the server's file system. The URL as a whole is a locator."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The following packets are observed (protocol TCP for all). How many flows are there if the two directions of a connection count as one flow, as in the slides? And for a monitoring tool that counts each direction separately?\\\\ (a) \\texttt{10.0.0.5:51000} $\\to$ \\texttt{93.184.216.34:443}; (b) \\texttt{10.0.0.5:51001} $\\to$ \\texttt{93.184.216.34:443}; (c) \\texttt{93.184.216.34:443} $\\to$ \\texttt{10.0.0.5:51000}; (d) \\texttt{10.0.0.6:51000} $\\to$ \\texttt{93.184.216.34:443}."
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Three flows, i.e.\\ three connections: (a) and (c) are the two directions of the same connection (same endpoints, swapped), (b) differs from (a) in the source port, (d) in the source IP address. A tool that counts each direction separately sees four unidirectional flows, one per packet listed."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Why does a server need a well-known port while a client can use any free port? What happens if a web server listens on port 6023?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The client starts the communication, so it must know the server's port in advance; the static IANA assignment is the \\enquote{phone book} for this. The server learns the client's port from the first packet it receives, so the client can pick any free (ephemeral) port. A web server on port 6023 works, but nobody will contact it unless told the port explicitly (e.g.\\ in the URL)."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Host \\texttt{deis174.deis.unibo.it} resolves \\texttt{www.cs.ucla.edu} through its local name server, which works iteratively as in \\cref{fig:net-dns} and starts with an empty cache. (a) How many messages are exchanged, and which of them are referrals? (b) Right afterwards, another host of the department asks the same server for \\texttt{ftp.cs.ucla.edu}. Which messages are needed now?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/03_addressing_dns.tex
+msgid "(a) Eight: the host's query and the final answer to it (1 and 8), and three query and answer pairs between the local server and the servers of \\texttt{edu}, \\texttt{ucla.edu} and \\texttt{cs.ucla.edu}. The answers of \\texttt{edu} and \\texttt{ucla.edu} (3 and 5) are referrals; the answer of \\texttt{cs.ucla.edu} (7) carries the address. (b) Four. The local server has cached the referrals, so it already knows the name server of \\texttt{cs.ucla.edu} and asks it directly: the host's query, one query to \\texttt{cs.ucla.edu}, and the two answers. Had the second host asked for \\texttt{www.cs.ucla.edu} again, the cached address would have been enough: two messages."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Explain why DNS traffic is usually let through by captive portals and restrictive firewalls, and how this can be abused. What could a defender monitor?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/03_addressing_dns.tex
+msgid "Every communication starts with a name resolution (the portal's own payment page must be resolved), so DNS is allowed even before authentication. An attacker who controls the authoritative server of some domain can encode data in the names queried under that domain and receive answers carrying data back: a DNS tunnel, used to get free access or by malware to exfiltrate data and receive commands. Defenders can force clients to use controlled resolvers and watch for anomalies: high query rates to one domain, long or high-entropy names, unusual record types such as TXT."
+msgstr ""
+
+#. type: exercise
+#: chapters/02_network/03_addressing_dns.tex
+msgid "In the Wireshark capture, why do the first two packets not involve the web server, and why would they disappear if the page were loaded again a few seconds later?"
+msgstr ""
+
+#. type: solution
+#: chapters/02_network/03_addressing_dns.tex
+msgid "The client knows only the server's name, so it must first ask its configured DNS server (port 53) for the address; only then can it open the connection to port 80 of the web server. The answer is cached by the resolver, so a second request shortly afterwards is answered locally and no DNS packet is sent."
+msgstr ""
