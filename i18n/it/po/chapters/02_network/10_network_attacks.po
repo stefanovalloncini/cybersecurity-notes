@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"POT-Creation-Date: 2026-12-23 20:30+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -416,7 +416,7 @@ msgstr ""
 
 #. type: Plain text
 #: chapters/02_network/10_network_attacks.tex
-msgid "Slide 15 separates protections that act in different places:"
+msgid "Slide 15 separates protections that act in different places (\\cref{fig:net-dns-protections}):"
 msgstr ""
 
 #. type: itemize
@@ -447,6 +447,32 @@ msgstr ""
 #. type: remark
 #: chapters/02_network/10_network_attacks.tex
 msgid "That description merges two rows of the slide. DNSSEC (RFC 4033--4035, 2005; the root zone has been signed since 2010)\\index{DNSSEC} is a standard rather than a proposal, and it does not certify servers: the owner of a zone signs its records, and a validating resolver checks the signatures through a chain of keys starting from the root, so forged or altered data are detected whichever server delivered them. It provides no confidentiality. Authenticating the resolver with a certificate, as HTTPS does for web servers, is what DNS over TLS (RFC 7858)\\index{DNS over TLS} and DNS over HTTPS (RFC 8484)\\index{DNS over HTTPS} do; they protect the client--resolver leg, but cannot detect a resolver that is itself poisoned or malicious. HTTPS is the last line: even when a lookup is falsified, a client that validates certificates refuses a server that cannot prove it owns the name. The warning about deployment is fair, though: many zones are still unsigned, and many resolvers do not validate."
+msgstr ""
+
+#. type: tikzpicture
+#: chapters/02_network/10_network_attacks.tex
+#, no-wrap
+msgid ""
+"[pr/.style={block=green, font=\\footnotesize, minimum width=30mm}]\n"
+"    \\node[host, minimum height=9mm, minimum width=18mm] (c) at (0,0) {Client};\n"
+"    \\node[block] (r) at (6.2,0) {Recursive resolver\\\\[-2pt]{\\scriptsize checks the signatures}};\n"
+"    \\node[block] (a) at (12.4,0) {Authoritative servers\\\\[-2pt]{\\scriptsize records signed by the owner}};\n"
+"    \\node[host, minimum height=9mm, minimum width=24mm] (w) at (6.2,-1.6) {Web server};\n"
+"    \\draw[flow, <->] (c) -- (r);\n"
+"    \\draw[flow, <->] (r) -- (a);\n"
+"    \\draw[flow, <->] (c.south) |- (w.west);\n"
+"    % each protection on the part of the path it covers\n"
+"    \\draw[brace] ([yshift=17pt]c.east) -- node[pr, above=6pt] (p1) {DNS over TLS or HTTPS} ([yshift=17pt]r.west);\n"
+"    \\draw[brace] ([yshift=17pt]r.east) -- node[pr, above=6pt] (p2) {DNSSEC} ([yshift=17pt]a.west);\n"
+"    \\node[pr] (p3) at (2.6,-1.6) {HTTPS};\n"
+"    \\node[note, above=0pt of p1] {the channel to the resolver};\n"
+"    \\node[note, above=0pt of p2] {origin and integrity of the data};\n"
+"    \\node[note, below=0pt of w] {proves that it owns the name};"
+msgstr ""
+
+#. type: caption{#2}
+#: chapters/02_network/10_network_attacks.tex
+msgid "Where each protection acts. DNSSEC follows the data from the owner of the zone to the resolver that validates them, whichever server delivers them; DNS over TLS or HTTPS covers only the leg between client and resolver; HTTPS checks the server that the client reaches in the end, whatever the lookup answered."
 msgstr ""
 
 #. type: subsection{#2}
@@ -496,10 +522,10 @@ msgid ""
 "[pk/.style={field=#1, minimum width=21mm, minimum height=5.2mm}, pk/.default=plain]\n"
 "    \\node[host=red] (a) at (0,0) {Attacker};\n"
 "    \\foreach \\y/\\n in {1.25/1, 0/2, -1.25/3} \\node[host] (r\\n) at (6.4,\\y) {Open resolver};\n"
-"    \\node[host] (v) at (12.8,0) {Victim V};\n"
-"    \\foreach \\n in {1,2,3} {\n"
+"    \\node[host, minimum height=15mm] (v) at (12.8,0) {Victim V};\n"
+"    \\foreach \\n/\\s in {1/4.5, 2/0, 3/-4.5} {\n"
 "        \\draw[flow bad] (a.east) -- (r\\n.west);\n"
-"        \\draw[flow, line width=1.8pt, -{Stealth[length=8pt, width=7pt]}] (r\\n.east) -- (v.west);\n"
+"        \\draw[flow, line width=1.8pt, -{Stealth[length=8pt, width=7pt]}] (r\\n.east) -- ([yshift=\\s mm]v.west);\n"
 "    }\n"
 "    \\node[lbl] at (2.9,1.55) {queries of 60 bytes};\n"
 "    \\node[lbl] at (9.9,1.55) {responses of 3000 bytes};\n"
