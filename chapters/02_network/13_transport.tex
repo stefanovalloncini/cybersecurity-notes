@@ -445,7 +445,33 @@ Written from the slides (35--53, not covered in class). SSL was created by Netsc
 
 Two entities may open a \textbf{session}, which may include several \textbf{connections}, and may open several sessions. The architecture (slide 38) has a \term[TLS!record layer]{record layer} below and, on top of it, the handshake protocol, the alert protocol and the application data protocol. The \term[TLS!handshake protocol]{handshake protocol} is the most complex part: it lets server and client authenticate each other and negotiate the encryption and MAC algorithms and the keys, before any application data are sent. Client and server start with HELLO messages and agree on the ciphers and on a primary key, from which the actual keys are derived. A session number can be negotiated, so that an interrupted session is restored without renegotiating its parameters; caching sessions limits the number of full handshakes, and so the processing load and the messages on the network. TLS 1.0 (RFC 2246) has the same record format as SSL 3.0 and differs in the version number, the MAC, the pseudorandom function, the alert codes, the cipher suites, the client certificate types, the certificate-verify and finished messages, the cryptographic computations and the padding.
 
-\paragraph{An HTTPS handshake.} Slides 44--49 follow a capture of a browser connecting to the University's web server on port 443. After the TCP handshake, the \term[TLS!Client Hello]{Client Hello} carries the protocol version, a random number and the options for encryption (15 cipher suites); the session ID lets secrets be tracked at the session level and reused on a parallel TCP connection. The \term[TLS!Server Hello]{Server Hello} carries the version, another random number and the server's choice among the cipher suites. Then one handshake message, split over three TCP segments, carries the certificates (server authentication), the key exchange (to secure the channel) and the end of the handshake. The certificates are three, a \textbf{chain of trust}\index{certificate chain}: each one authenticates the subject below it, so the \texttt{unibo.it} certificate is signed by \enquote{thawte SSL}, which is signed by \enquote{thawte Primary}, a root certification authority that the browser trusts (\cref{sec:pki}). Each certificate holds the CA that signed it, the validity period, the identity of the subject and its public key.
+\paragraph{An HTTPS handshake.} Slides 44--49 follow a capture of a browser connecting to the University's web server on port 443 (\cref{fig:net-tls-handshake}). After the TCP handshake, the \term[TLS!Client Hello]{Client Hello} carries the protocol version, a random number and the options for encryption (15 cipher suites); the session ID lets secrets be tracked at the session level and reused on a parallel TCP connection. The \term[TLS!Server Hello]{Server Hello} carries the version, another random number and the server's choice among the cipher suites. Then one handshake message, split over three TCP segments, carries the certificates (server authentication), the key exchange (to secure the channel) and the end of the handshake. The certificates are three, a \textbf{chain of trust}\index{certificate chain}: each one authenticates the subject below it, so the \texttt{unibo.it} certificate is signed by \enquote{thawte SSL}, which is signed by \enquote{thawte Primary}, a root certification authority that the browser trusts (\cref{sec:pki}). Each certificate holds the CA that signed it, the validity period, the identity of the subject and its public key.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[cert/.style={data=#1, font=\footnotesize, minimum width=30mm}, cert/.default=plain]
+    \node[party] (c) at (0,0) {Browser};
+    \node[party] (s) at (8.6,0) {Web server};
+    \foreach \n in {c, s} \draw[lifeline] (\n.south) -- ++(0,-4.7);
+    \draw[msg, flow weak, <->] (0,-1.05) -- node[lbl, above] {TCP handshake, to port 443} (8.6,-1.05);
+    \draw[msg] (0,-2.0) -- node[lbl, above] {(1) Client Hello} (8.6,-2.0);
+    \node[note, below] at (4.3,-2.0) {version, random number, session ID, 15 cipher suites};
+    \draw[msg] (8.6,-3.2) -- node[lbl, above] {(2) Server Hello} (0,-3.2);
+    \node[note, below] at (4.3,-3.2) {version, random number, the cipher suite chosen};
+    \draw[msg] (8.6,-4.4) -- node[lbl, above] {(3) certificates, key exchange, end of the handshake} (0,-4.4);
+    \node[note, below] at (4.3,-4.4) {one message in three TCP segments};
+    % the chain carried by message 3
+    \node[cert=green] (k1) at (12.9,-1.6) {\texttt{thawte Primary}};
+    \node[cert] (k2) at (12.9,-3.0) {\texttt{thawte SSL}};
+    \node[cert] (k3) at (12.9,-4.4) {\texttt{unibo.it}};
+    \draw[flow] (k1) -- node[lbl, right] {signs} (k2);
+    \draw[flow] (k2) -- node[lbl, right] {signs} (k3);
+    \node[heading] at (12.9,-0.85) {The certificates of (3)};
+    \node[note, below=1pt of k1.south west, anchor=north east, xshift=-1pt, yshift=12pt] {trusted by\\the browser};
+\end{tikzpicture}
+\caption{The captured HTTPS connection up to the end of the server's messages. The hellos agree on the cipher suite; message 3 authenticates the server, with a chain of certificates that ends at a root the browser trusts, and carries what is needed to secure the channel.}
+\label{fig:net-tls-handshake}
+\end{figure}
 
 Slides 50--53, not detailed here, list the risks for HTTPS when an attacker is already on the path between client and server, and the defences: HTTP Strict Transport Security (HSTS, RFC 6797)\acro{HSTS}{HTTP Strict Transport Security}, by which a site tells browsers to use only HTTPS with it, and public key pinning\index{public key pinning} (since abandoned by browsers). Beyond the slides: TLS 1.3 (RFC 8446, 2018) encrypts the handshake after the Server Hello and drops the old key exchanges and ciphers.
 

@@ -252,17 +252,17 @@ Beyond the slides. The classic way to obtain the 64-bit interface identifier is 
 \centering
 \begin{tikzpicture}
     \node[party] (h) at (0,0)    {New host};
-    \node[party=muted] (o) at (8.8,0)  {Other nodes};
-    \node[party] (r) at (13.4,0) {Router};
+    \node[party=muted] (o) at (9.6,0)  {Other nodes};
+    \node[party] (r) at (14.0,0) {Router};
     \foreach \n in {h, o, r} \draw[lifeline] (\n.south) -- ++(0,-6.3);
-    \draw[msg] (0,-1.2) -- node[lbl, above] {(a) NS for DAD, target \texttt{fe80::21a:2bff:fe3c:4d5e}} (8.8,-1.2);
-    \node[note, below] at (4.4,-1.2) {from {\upshape\ttfamily ::} to the solicited-node group {\upshape\ttfamily ff02::1:ff3c:4d5e}\\nobody answers: the link-local address is unique};
-    \draw[msg] (0,-3.1) -- node[lbl, above] {(b) Router Solicitation, to \texttt{ff02::2} (all routers)} (13.4,-3.1);
-    \draw[msg] (13.4,-4.1) -- node[lbl, above] {(c) Router Advertisement, to \texttt{ff02::1} (all nodes): prefix \texttt{2001:db8:1::/64}} (0,-4.1);
-    \node[dot] at (8.8,-4.1) {};
-    \node[note, below] at (6.7,-4.1) {default route {\upshape\ttfamily ::/0} via the source of the advertisement};
-    \draw[msg] (0,-5.45) -- node[lbl, above] {(d) NS for DAD, target \texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e}} (8.8,-5.45);
-    \node[note, below] at (4.4,-5.45) {nobody answers: the global address is assigned};
+    \draw[msg] (0,-1.2) -- node[lbl, above] {(a) NS for DAD, target \texttt{fe80::21a:2bff:fe3c:4d5e}} (9.6,-1.2);
+    \node[note, below] at (4.8,-1.2) {from {\upshape\ttfamily ::} to the solicited-node group {\upshape\ttfamily ff02::1:ff3c:4d5e}\\nobody answers: the link-local address is unique};
+    \draw[msg] (0,-3.1) -- node[msg lbl=white] {(b) Router Solicitation, to \texttt{ff02::2} (all routers)} (14.0,-3.1);
+    \draw[msg] (14.0,-4.1) -- node[msg lbl=white] {(c) Router Advertisement, to \texttt{ff02::1} (all nodes): prefix \texttt{2001:db8:1::/64}} (0,-4.1);
+    \node[dot] at (9.6,-4.1) {};
+    \node[note, below=1.5pt, fill=white] at (7.0,-4.1) {default route {\upshape\ttfamily ::/0} via the source of the advertisement};
+    \draw[msg] (0,-5.45) -- node[lbl, above] {(d) NS for DAD, target \texttt{2001:db8:1:0:21a:2bff:fe3c:4d5e}} (9.6,-5.45);
+    \node[note, below] at (4.8,-5.45) {nobody answers: the global address is assigned};
 \end{tikzpicture}
 \caption{Start-up of an IPv6 host with SLAAC (steps 1 to 3 of the text). The host checks its link-local address (a), asks for the routers (b), learns the prefix and the default router from the advertisement (c), and checks the global address it has built from the prefix (d). No server is involved.}
 \label{fig:net-ipv6-slaac}
