@@ -22,22 +22,22 @@ msgstr ""
 #. type: section{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certificates and Public Key Infrastructure"
-msgstr ""
+msgstr "Certificati e infrastruttura a chiave pubblica"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Whoever encrypts a message must be sure that the public key really belongs to the destination, and whoever verifies a signature must be sure that the public key really belongs to the signer. Distributing public keys naively is open to the man-in-the-middle attacks of \\cref{sec:key-distribution}: a forged key in the right place lets the attacker read everything and sign anything. This section follows the slides from the public-key authority to certificates and the infrastructure that manages them."
-msgstr ""
+msgstr "Chi cifra un messaggio deve essere sicuro che la chiave pubblica sia davvero del destinatario, e chi verifica una firma deve essere sicuro che la chiave pubblica sia davvero del firmatario. Distribuire le chiavi pubbliche in modo ingenuo espone agli attacchi man-in-the-middle descritti nella \\cref{sec:key-distribution}: una chiave falsa nel posto giusto permette all'attaccante di leggere tutto e di firmare qualsiasi cosa. Questa sezione segue le slide, dall'autorità per le chiavi pubbliche fino ai certificati e all'infrastruttura che li gestisce."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The public-key authority"
-msgstr ""
+msgstr "L'autorità per le chiavi pubbliche"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The first improvement over announcements and directories (\\cref{tab:pk-distribution}) is an online \\term[public key!authority]{public-key authority}. Every participant knows the authority's public key $PU_{\\mathrm{auth}}$, and the authority answers each request with a reply signed with its private key $PR_{\\mathrm{auth}}$ (\\cref{fig:pk-authority})."
-msgstr ""
+msgstr "Il primo miglioramento rispetto ad annunci e directory (\\cref{tab:pk-distribution}) è un'\\term[chiave pubblica!autorità]{autorità per le chiavi pubbliche} (public-key authority) online. Ogni partecipante conosce la chiave pubblica dell'autorità, $PU_{\\mathrm{auth}}$, e l'autorità risponde a ogni richiesta con un messaggio firmato con la propria chiave privata $PR_{\\mathrm{auth}}$ (\\cref{fig:pk-authority})."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/11_certificates.tex
@@ -62,341 +62,359 @@ msgid ""
 "    \\draw[msg] (12.4,-6.35) -- node[lbl, above, pos=0.25] {(6) $\\Enc_{PU_a}(N_1 \\concat N_2)$} (0,-6.35);\n"
 "    \\draw[msg] (0,-7.3) -- node[lbl, above, pos=0.25] {(7) $\\Enc_{PU_b}(N_2)$} (12.4,-7.3);"
 msgstr ""
+"    \\node[party] (A) at (0,0) {$A$ (chi inizia)};\n"
+"    \\node[party=green] (P) at (6.2,0) {Autorità};\n"
+"    \\node[party] (B) at (12.4,0) {$B$ (chi risponde)};\n"
+"    % one shaded band per request to the authority\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\fill[band] (-1.4,-0.55) rectangle (13.8,-2.4);\n"
+"        \\fill[band] (-1.4,-3.65) rectangle (13.8,-5.5);\n"
+"        \\node[note] at (9.3,-1.5) {$A$ ottiene $PU_b$};\n"
+"        \\node[note] at (3.1,-4.6) {$B$ ottiene $PU_a$};\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {A, P, B} \\draw[lifeline] (\\n.south) -- ++(0,-7.4);\n"
+"    \\draw[msg] (0,-1.1) -- node[lbl, above] {(1) $\\mathit{Request} \\concat T_1$} (6.2,-1.1);\n"
+"    \\draw[msg] (6.2,-2.1) -- node[lbl, above] {(2) $\\Enc_{PR_{\\mathrm{auth}}}(PU_b \\concat \\mathit{Request} \\concat T_1)$} (0,-2.1);\n"
+"    \\draw[msg] (0,-3.25) -- node[lbl, above, pos=0.25] {(3) $\\Enc_{PU_b}(ID_A \\concat N_1)$} (12.4,-3.25);\n"
+"    \\draw[msg] (12.4,-4.2) -- node[lbl, above] {(4) $\\mathit{Request} \\concat T_2$} (6.2,-4.2);\n"
+"    \\draw[msg] (6.2,-5.2) -- node[lbl, above] {(5) $\\Enc_{PR_{\\mathrm{auth}}}(PU_a \\concat \\mathit{Request} \\concat T_2)$} (12.4,-5.2);\n"
+"    \\draw[msg] (12.4,-6.35) -- node[lbl, above, pos=0.25] {(6) $\\Enc_{PU_a}(N_1 \\concat N_2)$} (0,-6.35);\n"
+"    \\draw[msg] (0,-7.3) -- node[lbl, above, pos=0.25] {(7) $\\Enc_{PU_b}(N_2)$} (12.4,-7.3);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Public-key distribution through an online authority. The two shaded exchanges fetch the keys; messages 3, 6 and 7 are the challenge and response between $A$ and $B$. $\\Enc_{PR_{\\mathrm{auth}}}$ is the slides' notation for the authority's signature (\\enquote{encryption with the private key}); $T_1$, $T_2$ are timestamps, $N_1$, $N_2$ nonces."
-msgstr ""
+msgstr "Distribuzione delle chiavi pubbliche attraverso un'autorità online. I due scambi evidenziati servono a ottenere le chiavi; i messaggi 3, 6 e 7 sono il challenge/response tra $A$ e $B$. $\\Enc_{PR_{\\mathrm{auth}}}$ è la notazione delle slide per la firma dell'autorità (\\enquote{cifratura con la chiave privata}); $T_1$ e $T_2$ sono timestamp, $N_1$ e $N_2$ nonce."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "$A$ asks the authority for $B$'s public key, with a timestamp $T_1$."
-msgstr ""
+msgstr "$A$ chiede all'autorità la chiave pubblica di $B$, con un timestamp $T_1$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The authority replies with $PU_b$, the original request, and $T_1$, signed with $PR_{\\mathrm{auth}}$. $A$ verifies the signature with $PU_{\\mathrm{auth}}$, so the reply cannot be forged; the request shows that it was not altered; $T_1$ shows that it is not an old reply carrying a key $B$ has since replaced."
-msgstr ""
+msgstr "L'autorità risponde con $PU_b$, la richiesta originale e $T_1$, il tutto firmato con $PR_{\\mathrm{auth}}$. $A$ verifica la firma con $PU_{\\mathrm{auth}}$, quindi la risposta non può essere falsificata; la richiesta riportata mostra che non è stata alterata; $T_1$ mostra che non si tratta di una vecchia risposta con una chiave che nel frattempo $B$ ha sostituito."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "$A$ sends $B$ its identity and a nonce $N_1$, encrypted with $PU_b$."
-msgstr ""
+msgstr "$A$ invia a $B$ la propria identità e un nonce $N_1$, cifrati con $PU_b$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "[4--5.] $B$ obtains $PU_a$ from the authority in the same way."
-msgstr ""
+msgstr "[4--5.] $B$ ottiene $PU_a$ dall'autorità nello stesso modo."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "[6.] $B$ returns $N_1$, which only $B$ could have decrypted, plus its own nonce $N_2$, encrypted with $PU_a$."
-msgstr ""
+msgstr "[6.] $B$ restituisce $N_1$, che solo $B$ poteva decifrare, insieme al proprio nonce $N_2$, cifrati con $PU_a$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "[7.] $A$ returns $N_2$, proving it could decrypt message 6: both sides are now authenticated."
-msgstr ""
+msgstr "[7.] $A$ restituisce $N_2$, dimostrando di essere in grado di decifrare il messaggio 6: ora entrambe le parti sono autenticate."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "It works, but the authority must be online and contacted for every new correspondent: it is a bottleneck and a single point of failure,\\index{single point of failure} and it holds the directory, a valuable target. Certificates remove the need to contact the authority each time."
-msgstr ""
+msgstr "Funziona, ma l'autorità deve essere online e va contattata per ogni nuovo corrispondente: è un collo di bottiglia e un single point of failure,\\index{single point of failure} e custodisce la directory, un bersaglio prezioso. Con i certificati non c'è più bisogno di contattare ogni volta l'autorità."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Digital certificates"
-msgstr ""
+msgstr "Certificati digitali"
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Digital certificate"
-msgstr ""
+msgstr "Certificato digitale"
 
 #. type: definition
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A \\term[certificate]{digital certificate} is a binding between a public key and identity information about its owner (the \\emph{subject}), signed by a trusted issuer, the \\textbf{certification authority} (CA).\\acro{CA}{Certification Authority} It is the form in which public keys are shared, and it works much like a physical identity document."
-msgstr ""
+msgstr "Un \\term[certificato]{certificato digitale} (digital certificate) è un legame tra una chiave pubblica e le informazioni sull'identità del suo proprietario (il \\emph{soggetto}, subject), firmato da un emittente (issuer) fidato, la \\textbf{certification authority} (CA).\\acro{CA}{Certification Authority} È la forma in cui si condividono le chiavi pubbliche e funziona in modo molto simile a un documento d'identità fisico."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A certificate has three properties:"
-msgstr ""
+msgstr "Un certificato ha tre proprietà:"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "any participant can \\emph{read} it to learn the name and public key of its owner;"
-msgstr ""
+msgstr "qualsiasi partecipante può \\emph{leggerlo} per conoscere il nome e la chiave pubblica del suo proprietario;"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "any participant can \\emph{validate} it, i.e.\\ check that it comes from the CA, is not counterfeit, and has not expired;"
-msgstr ""
+msgstr "qualsiasi partecipante può \\emph{validarlo}, cioè controllare che provenga dalla CA, che non sia contraffatto e che non sia scaduto;"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "only the CA can \\emph{create or update} it."
-msgstr ""
+msgstr "solo la CA può \\emph{crearlo o aggiornarlo}."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "In the slides' notation, $A$'s certificate is $C_A = \\Enc_{PR_{\\mathrm{auth}}}(T \\concat ID_A \\concat PU_a)$: identity, key, and a time, signed by the CA. The signature is the hash-then-sign of \\cref{fig:sign-process} with the CA as signer: whoever has $PU_{\\mathrm{auth}}$ recomputes the hash of the certificate's content and checks it against the signature. $A$ and $B$ obtain their certificates once, and from then on simply exchange them ($A$ sends $C_A$, $B$ sends $C_B$) and verify them offline with $PU_{\\mathrm{auth}}$. An intruder can no longer impersonate someone by substituting a public key: a substituted key would need a certificate signed by the CA."
-msgstr ""
+msgstr "Nella notazione delle slide il certificato di $A$ è $C_A = \\Enc_{PR_{\\mathrm{auth}}}(T \\concat ID_A \\concat PU_a)$: identità, chiave e un riferimento temporale, firmati dalla CA. La firma è l'hash-then-sign della \\cref{fig:sign-process} con la CA nel ruolo di firmatario: chi possiede $PU_{\\mathrm{auth}}$ ricalcola l'hash del contenuto del certificato e controlla che corrisponda alla firma. $A$ e $B$ ottengono i propri certificati una volta sola; da quel momento se li scambiano e basta ($A$ invia $C_A$, $B$ invia $C_B$) e li verificano offline con $PU_{\\mathrm{auth}}$. Un intruso non può più spacciarsi per qualcun altro sostituendo una chiave pubblica: per la chiave sostituita servirebbe un certificato firmato dalla CA."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "X.509"
-msgstr ""
+msgstr "X.509"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The standard format is \\term{X.509}, an ITU-T standard of 1988 whose use on the Internet is specified by RFC 5280. Identities are \\emph{distinguished names} (DN),\\acro{DN}{Distinguished Name} sequences of attributes such as"
-msgstr ""
+msgstr "Il formato standard è \\term{X.509}, definito dall'ITU-T nel 1988; il suo uso su Internet è specificato dalla RFC 5280. Le identità sono \\emph{distinguished name} (DN),\\acro{DN}{Distinguished Name} cioè sequenze di attributi come"
 
 #. type: center
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\small\\texttt{CN=Kenneth Lay, O=Enron, OU=Management, L=Houston, ST=Texas, C=US}"
-msgstr ""
+msgstr "\\small\\texttt{CN=Kenneth Lay, O=Enron, OU=Management, L=Houston, ST=Texas, C=US}"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "(common name, organisation, organisational unit, locality, state, country). The slides group the fields as subject, issuer, validity, administrative information and extensions; \\cref{tab:x509} lists them in the order in which they appear in a certificate, with the slides' group in the last column.\\index{X.509!certificate fields|idxmain}"
-msgstr ""
+msgstr "(common name, organizzazione, unità organizzativa, località, stato, Paese). Le slide raggruppano i campi in soggetto, emittente, validità, informazioni amministrative ed estensioni; la \\cref{tab:x509} li elenca nell'ordine in cui compaiono in un certificato, con il gruppo delle slide nell'ultima colonna.\\index{X.509!campi del certificato|idxmain}"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Fields of an X.509 version 3 certificate, in the order printed by \\texttt{openssl x509 -text}."
-msgstr ""
+msgstr "Campi di un certificato X.509 versione 3, nell'ordine in cui li stampa \\texttt{openssl x509 -text}."
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\toprule Field"
-msgstr ""
+msgstr "\\toprule Campo"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Content"
-msgstr ""
+msgstr "Contenuto"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Group \\\\ \\midrule Version"
-msgstr ""
+msgstr "Gruppo \\\\ \\midrule Versione"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "3 for all current certificates"
-msgstr ""
+msgstr "3 per tutti i certificati attuali"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Administrative \\\\ Serial number"
-msgstr ""
+msgstr "Amministrative \\\\ Numero di serie"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Unique for each certificate of an issuer; it is what revocation lists contain"
-msgstr ""
+msgstr "Unico per ogni certificato di uno stesso emittente; è ciò che contengono le liste di revoca"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Administrative \\\\ Signature algorithm"
-msgstr ""
+msgstr "Amministrative \\\\ Algoritmo di firma"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "How the issuer signed, e.g.\\ \\texttt{ecdsa-with-SHA256}"
-msgstr ""
+msgstr "Come ha firmato l'emittente, per esempio \\texttt{ecdsa-with-SHA256}"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Issuer \\\\ Issuer"
-msgstr ""
+msgstr "Emittente \\\\ Emittente"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "DN of the CA that signed"
-msgstr ""
+msgstr "DN della CA che ha firmato"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Issuer \\\\ Validity"
-msgstr ""
+msgstr "Emittente \\\\ Validità"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Not before, not after"
-msgstr ""
+msgstr "Inizio e fine (not before, not after)"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Validity \\\\ Subject"
-msgstr ""
+msgstr "Validità \\\\ Soggetto"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "DN of the owner of the key"
-msgstr ""
+msgstr "DN del proprietario della chiave"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Subject \\\\ Subject public key"
-msgstr ""
+msgstr "Soggetto \\\\ Chiave pubblica del soggetto"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Algorithm and public key"
-msgstr ""
+msgstr "Algoritmo e chiave pubblica"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Subject \\\\ Extensions"
-msgstr ""
+msgstr "Soggetto \\\\ Estensioni"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "SAN, basic constraints, key usage, \\dots"
-msgstr ""
+msgstr "SAN, basic constraints, key usage, \\dots"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Extensions \\\\ Signature value"
-msgstr ""
+msgstr "Estensioni \\\\ Valore della firma"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The issuer's signature over all the fields above"
-msgstr ""
+msgstr "La firma dell'emittente su tutti i campi precedenti"
 
 #. type: tabularx
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Issuer \\\\ \\bottomrule"
-msgstr ""
+msgstr "Emittente \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Beyond the slides, the versions: version 1 (1988) had only the basic fields; version 2 (1993) added two unique-identifier fields that are practically never used; version 3 (1996) added the extensions, where most of the information that matters now lives."
-msgstr ""
+msgstr "Oltre le slide, le versioni: la versione 1 (1988) aveva solo i campi di base; la versione 2 (1993) aggiunse due campi con identificatori univoci, che in pratica non si usano mai; la versione 3 (1996) aggiunse le estensioni, dove oggi si trova la maggior parte delle informazioni che contano."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Extensions that matter"
-msgstr ""
+msgstr "Le estensioni che contano"
 
 #. type: remark
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Beyond the slides. The \\emph{Subject Alternative Name} (SAN)\\acro{SAN}{Subject Alternative Name} lists the names the certificate is valid for (e.g.\\ \\texttt{www.example.com} and \\texttt{example.com}); browsers check the SAN and ignore the CN.\\index{X.509!extensions|idxmain} \\emph{Basic constraints}\\index{basic constraints} say whether the subject is itself a CA (\\texttt{CA:TRUE}) and may sign other certificates; a leaf certificate has \\texttt{CA:FALSE}, otherwise any website owner could issue certificates for other domains. \\emph{Key usage}\\index{key usage} and \\emph{extended key usage} restrict what the key may do (sign certificates, authenticate a TLS server, sign code, \\dots)."
-msgstr ""
+msgstr "Oltre le slide. Il \\emph{Subject Alternative Name} (SAN)\\acro{SAN}{Subject Alternative Name} elenca i nomi per cui il certificato è valido (per esempio \\texttt{www.example.com} e \\texttt{example.com}); i browser controllano il SAN e ignorano il CN.\\index{X.509!estensioni|idxmain} I \\emph{basic constraints}\\index{basic constraints} dicono se il soggetto è a sua volta una CA (\\texttt{CA:TRUE}) e può firmare altri certificati; un certificato foglia (leaf) ha \\texttt{CA:FALSE}, altrimenti chiunque possieda un sito web potrebbe emettere certificati per altri domini. \\emph{Key usage}\\index{key usage} ed \\emph{extended key usage} limitano ciò che si può fare con la chiave (firmare certificati, autenticare un server TLS, firmare codice, \\dots)."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certification authorities and PKI"
-msgstr ""
+msgstr "Certification authority e PKI"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A CA is responsible for the \\emph{certification}, \\emph{validation}, and \\emph{revocation} of certificates. CAs can be commercial, governmental, or free, e.g.\\ Let's Encrypt\\index{Let's Encrypt} (run by ISRG, free and automated), DigiCert (which absorbed VeriSign, Symantec, GeoTrust, and Thawte), Sectigo (formerly Comodo CA), GoDaddy, the Italian Actalis, the Taiwanese government's GRCA."
-msgstr ""
+msgstr "Una CA è responsabile della \\emph{certificazione}, della \\emph{validazione} e della \\emph{revoca} dei certificati. Le CA possono essere commerciali, governative o gratuite, per esempio Let's Encrypt\\index{Let's Encrypt} (gestita da ISRG, gratuita e automatizzata), DigiCert (che ha assorbito VeriSign, Symantec, GeoTrust e Thawte), Sectigo (già Comodo CA), GoDaddy, l'italiana Actalis, la GRCA del governo di Taiwan."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Public key infrastructure"
-msgstr ""
+msgstr "Infrastruttura a chiave pubblica"
 
 #. type: definition
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The collection of hardware, software, people, policies, and protocols needed to create, manage, store, distribute, and revoke digital certificates.\\acro{PKI}{Public Key Infrastructure}"
-msgstr ""
+msgstr "L'insieme di hardware, software, persone, policy e protocolli necessari per creare, gestire, conservare, distribuire e revocare i certificati digitali (public key infrastructure, PKI).\\acro{PKI}{Public Key Infrastructure}"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certification."
-msgstr ""
+msgstr "Certificazione."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The subject generates a key pair (private, public)."
-msgstr ""
+msgstr "Il soggetto genera una coppia di chiavi (privata, pubblica)."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "It asks a CA to certify the pair $(\\mathit{subject\\_ID}, \\mathit{public\\_key})$."
-msgstr ""
+msgstr "Chiede a una CA di certificare la coppia $(\\mathit{subject\\_ID}, \\mathit{public\\_key})$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The CA verifies that the identifier really belongs to the subject."
-msgstr ""
+msgstr "La CA verifica che l'identificatore appartenga davvero al soggetto."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The CA signs $(\\mathit{subject\\_ID}, \\mathit{public\\_key})$ with its private key."
-msgstr ""
+msgstr "La CA firma $(\\mathit{subject\\_ID}, \\mathit{public\\_key})$ con la propria chiave privata."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The CA attaches the signature, creating the certificate."
-msgstr ""
+msgstr "La CA allega la firma, e così crea il certificato."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The CA returns the certificate to the subject, and to anyone else who needs it."
-msgstr ""
+msgstr "La CA consegna il certificato al soggetto, e a chiunque altro ne abbia bisogno."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The private key never leaves the subject: the request (a \\emph{certificate signing request}\\index{certificate signing request|idxmain}) contains only the public key and is signed with the private key, which proves possession."
-msgstr ""
+msgstr "La chiave privata non lascia mai il soggetto: la richiesta (una \\emph{certificate signing request}\\index{certificate signing request|idxmain}) contiene solo la chiave pubblica ed è firmata con la chiave privata, il che dimostra che il soggetto la possiede."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "From the user's point of view: I generate my key pair myself, go to the CA (possibly in person, since they must check my identity card), and hand over the public key, out of band. The CA signs a certificate saying that this key belongs to me and publishes it in a public repository. From then on, to prove who I am, I just send my certificate; I never need to contact the CA again. With the public-key authority, by contrast, the authority had to vouch for me in every new conversation."
-msgstr ""
+msgstr "Dal punto di vista dell'utente: genero da me la mia coppia di chiavi, vado dalla CA (magari di persona, perché deve controllare la mia carta d'identità) e consegno la chiave pubblica, fuori banda. La CA firma un certificato in cui si dice che questa chiave è mia e lo pubblica in un archivio pubblico. Da quel momento, per dimostrare chi sono, mi basta inviare il mio certificato; non devo più contattare la CA. Con l'autorità per le chiavi pubbliche, invece, l'autorità doveva garantire per me in ogni nuova conversazione."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "How the CAs' own keys become known."
-msgstr ""
+msgstr "Come si vengono a conoscere le chiavi delle CA."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Verifying a certificate needs the CA's public key, so that key must reach users by some other channel. Public keys of well-known entities were once printed in newspapers, and governments publish theirs on their websites. Today they are mostly pre-installed: Mozilla ships its list of trusted root certificates inside Firefox, Google inside Chrome (since 2022), Microsoft and Apple inside their operating systems. Hardware makers add their own: the Windows certificate store of a Dell laptop, for example, contains certificates from Dell, and one the user accepted to join the university Wi-Fi."
-msgstr ""
+msgstr "Per verificare un certificato serve la chiave pubblica della CA, che deve quindi arrivare agli utenti per qualche altra via. Un tempo le chiavi pubbliche di enti noti si stampavano sui giornali, e i governi pubblicano le proprie sui loro siti web. Oggi sono per lo più preinstallate: Mozilla distribuisce il suo elenco di certificati radice fidati dentro Firefox, Google dentro Chrome (dal 2022), Microsoft e Apple dentro i loro sistemi operativi. I produttori di hardware aggiungono i propri: l'archivio dei certificati di Windows su un portatile Dell, per esempio, contiene certificati di Dell, e uno che l'utente ha accettato per collegarsi al Wi-Fi dell'università."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Identification"
-msgstr ""
+msgstr "L'identificazione"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "is the critical step, since the certificate is worth exactly as much as the check behind it."
-msgstr ""
+msgstr "è il passaggio critico, perché il certificato vale esattamente quanto il controllo che ci sta dietro."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{Out-of-band}: with traditional means (mail, fax, telephone, a face-to-face meeting with an identity document)."
-msgstr ""
+msgstr "\\textbf{Fuori banda}: con mezzi tradizionali (posta, fax, telefono, un incontro di persona con un documento d'identità)."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{In-band}: through the infrastructure itself, possible only for some kinds of identity, e.g.\\ an e-mail address (the CA sends a code to it) or a domain name."
-msgstr ""
+msgstr "\\textbf{In banda} (in-band): attraverso l'infrastruttura stessa; è possibile solo per alcuni tipi di identità, per esempio un indirizzo e-mail (a cui la CA invia un codice) o un nome di dominio."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Beyond the slides: most web certificates are \\emph{domain validated} (DV)\\acro{DV}{Domain Validation} in band. With the ACME\\acro{ACME}{Automatic Certificate Management Environment} protocol used by Let's Encrypt, the CA asks the applicant to publish a random token on the website or in the domain's DNS; only whoever controls the domain can do it. \\emph{Organisation validated} (OV)\\acro{OV}{Organisation Validation} and \\emph{extended validation} (EV)\\acro{EV}{Extended Validation} certificates also check the organisation out of band."
-msgstr ""
+msgstr "Oltre le slide: la maggior parte dei certificati del web è \\emph{domain validated} (DV),\\acro{DV}{Domain Validation} con un controllo in banda. Con il protocollo ACME,\\acro{ACME}{Automatic Certificate Management Environment} usato da Let's Encrypt, la CA chiede al richiedente di pubblicare un token casuale sul sito web o nel DNS del dominio; può farlo solo chi controlla il dominio. Per i certificati \\emph{organisation validated} (OV)\\acro{OV}{Organisation Validation} ed \\emph{extended validation} (EV)\\acro{EV}{Extended Validation} si controlla anche l'organizzazione, fuori banda."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Chains of trust"
-msgstr ""
+msgstr "Catene di fiducia"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certification is based on trust: users trust the CA to issue only certificates that correctly bind subjects to their keys. One CA for the whole world would be impractical, so most PKIs let one CA certify another: the first tells its users that they can trust what the second says in its certificates. This produces \\term[certificate chain]{certificate chains} of arbitrary length, in which each certificate is validated with the public key contained in the next one up, until a \\term[root certificate]{root} certificate is reached (\\cref{fig:cert-chain})."
-msgstr ""
+msgstr "La certificazione si basa sulla fiducia: gli utenti si fidano che la CA emetta solo certificati che legano correttamente i soggetti alle loro chiavi. Una sola CA per tutto il mondo sarebbe impraticabile, quindi la maggior parte delle PKI permette a una CA di certificarne un'altra: la prima dice ai propri utenti che possono fidarsi di ciò che la seconda dichiara nei suoi certificati. Nascono così \\term[catena di certificati]{catene di certificati} (certificate chain) di lunghezza arbitraria, in cui ogni certificato si valida con la chiave pubblica contenuta in quello subito sopra, fino ad arrivare a un certificato \\term[certificato radice]{radice} (root, \\cref{fig:cert-chain})."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/11_certificates.tex
@@ -428,191 +446,216 @@ msgid ""
 "    \\draw[flow] (0.6,-2.75) -- ++(0.9,0) node[lbl, right] {signature verified with this public key};\n"
 "    \\draw[flow weak] (7.8,-2.75) -- ++(0.9,0) node[lbl, right] {issuer name equals this subject name};"
 msgstr ""
+"[\n"
+"    row/.style={data=#1, text width=41mm, align=left, font=\\footnotesize, text height=1.7ex, text depth=0.6ex, inner xsep=4pt, outer sep=0pt},\n"
+"    row/.default=plain]\n"
+"    \\foreach \\name/\\x/\\title/\\subj/\\key/\\iss/\\sig/\\tone in {\n"
+"        l/0/{Foglia (entità finale)}/{example.com}/{PU_{\\mathrm{site}}}/{CA intermedia}/{PR_{\\mathrm{int}}}/plain,\n"
+"        i/5.5/{Intermedio}/{CA intermedia}/{PU_{\\mathrm{int}}}/{CA radice}/{PR_{\\mathrm{root}}}/plain,\n"
+"        r/11.0/{Radice (autofirmata)}/{CA radice}/{PU_{\\mathrm{root}}}/{CA radice}/{PR_{\\mathrm{root}}}/green} {\n"
+"        \\node[row=\\tone] (\\name s) at (\\x,0) {Soggetto: \\subj};\n"
+"        \\node[row=\\tone, below=-0.5pt of \\name s] (\\name k) {Chiave pubblica: $\\key$};\n"
+"        \\node[row=\\tone, below=-0.5pt of \\name k] (\\name i) {Emittente: \\iss};\n"
+"        \\node[row=\\tone, below=-0.5pt of \\name i] (\\name g) {Firmato con: $\\sig$};\n"
+"        \\node[heading, above=1pt of \\name s] (\\name t) {\\title};\n"
+"    }\n"
+"    % each certificate is checked against the next one up\n"
+"    \\foreach \\a/\\b in {l/i, i/r} {\n"
+"        \\draw[flow weak] (\\a i.east) -- ++(0.35,0) |- (\\b s.west);\n"
+"        \\draw[flow] (\\a g.east) -- ++(0.7,0) |- (\\b k.west);\n"
+"    }\n"
+"    \\draw[flow] (rg.east) -- ++(0.4,0) |- (rk.east);\n"
+"    \\draw[brace] ($(ls.north west)+(0,0.62)$) -- ($(is.north east)+(0,0.62)$)\n"
+"        node[midway, above=4pt, note] {inviati dal server};\n"
+"    \\node[note] at ($(rs.north)+(0,0.92)$) {già nel trust store di chi verifica};\n"
+"    % legend\n"
+"    \\draw[flow] (0.6,-2.75) -- ++(0.9,0) node[lbl, right] {firma verificata con questa chiave};\n"
+"    \\draw[flow weak] (7.8,-2.75) -- ++(0.9,0) node[lbl, right] {emittente uguale a questo soggetto};"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A certificate chain: leaf (end user), intermediate, root. Each signature is verified with the public key in the next certificate, whose subject must be the issuer named in the one below. The chain ends at a root that the verifier already holds; the root's own signature only matches its own key."
-msgstr ""
+msgstr "Una catena di certificati: foglia (utente finale), intermedio, radice. Ogni firma si verifica con la chiave pubblica del certificato successivo, il cui soggetto deve essere l'emittente indicato in quello sottostante. La catena finisce con una radice che chi verifica possiede già; la firma della radice non fa che corrispondere alla sua stessa chiave."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The CAs form a rooted tree, and the trust placed in a root cannot be established by cryptography: a root certificate is \\emph{self-signed},\\index{self-signed certificate|idxmain} so its signature proves nothing about who owns it. It is trusted because it is pre-installed in the operating system or browser \\emph{trust store},\\index{trust store|idxmain} and it gets there through reputation, experience, audits of operational competence, and other non-technical means. Anyone acting as a CA must be trusted to be both secure and correct. Root keys are usually kept offline, in hardware security modules, and day-to-day certificates are issued by intermediates, which can be revoked and replaced without touching the root."
-msgstr ""
+msgstr "Le CA formano un albero con una radice, e la fiducia riposta in una radice non si può stabilire con la crittografia: un certificato radice è \\emph{autofirmato} (self-signed),\\index{certificato autofirmato|idxmain} quindi la sua firma non dimostra nulla su chi ne sia il proprietario. È fidato perché è preinstallato nel \\emph{trust store}\\index{trust store|idxmain} del sistema operativo o del browser, e ci arriva grazie a reputazione, esperienza, verifiche della competenza operativa e altri mezzi non tecnici. Di chiunque faccia da CA bisogna fidarsi sia per la sicurezza sia per la correttezza. Le chiavi radice si tengono di solito offline, in moduli hardware di sicurezza (hardware security module), e i certificati di tutti i giorni sono emessi dalle CA intermedie, che si possono revocare e sostituire senza toccare la radice."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "There is also a practical reason for the hierarchy: if identification means going to the CA in person, a handful of root CAs (governments, major tech companies) cannot do it for the whole world, so you identify yourself at an intermediate CA near you. Who signs the root's certificate? The root signs its own. That is acceptable because roots are global entities with other ways to deliver their keys: Microsoft or Apple put them inside the operating system of every computer they sell."
-msgstr ""
+msgstr "La gerarchia ha anche una ragione pratica: se identificarsi significa andare di persona dalla CA, una manciata di CA radice (governi, grandi aziende tecnologiche) non può farlo per tutto il mondo, quindi ci si identifica presso una CA intermedia vicina. Chi firma il certificato della radice? La radice firma il proprio. È accettabile perché le radici sono entità globali che hanno altri modi per consegnare le proprie chiavi: Microsoft o Apple le mettono dentro il sistema operativo di ogni computer che vendono."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Cross-signing"
-msgstr ""
+msgstr "Cross-signing"
 
 #. type: remark
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Beyond the slides. Could roots sign each other instead?\\index{cross-signing|idxmain} They do, in a limited way: a new root often gets a second certificate, signed by an older root that is already in many trust stores, so that old devices that do not know the new root can still build a chain. This does not create a cycle, because each client stops at the first root it already trusts. Two well-known certificates carry such a cross-signature (checked with \\texttt{openssl s\\_client}\\idxcmd{openssl} on 21 November 2026): \\texttt{unibo.it} is issued by \\emph{GEANT TLS RSA 1}, under \\emph{HARICA TLS RSA Root CA 2021}, which the server also sends signed by the older \\emph{Hellenic Academic and Research Institutions RootCA 2015}. \\texttt{www.google.com} is issued by \\emph{WE2} of Google Trust Services, under \\emph{GTS Root R4}, cross-signed by \\emph{GlobalSign Root CA}."
-msgstr ""
+msgstr "Oltre le slide. Le radici potrebbero invece firmarsi a vicenda?\\index{cross-signing|idxmain} Lo fanno, in misura limitata: una nuova radice riceve spesso un secondo certificato, firmato da una radice più vecchia già presente in molti trust store, così che i vecchi dispositivi che non conoscono la nuova radice riescano comunque a costruire una catena. Questo non crea un ciclo, perché ogni client si ferma alla prima radice di cui si fida già. Due certificati ben noti hanno una firma incrociata di questo tipo (controllati con \\texttt{openssl s\\_client}\\idxcmd{openssl} il 21 novembre 2026): \\texttt{unibo.it} è emesso da \\emph{GEANT TLS RSA 1}, sotto \\emph{HARICA TLS RSA Root CA 2021}, che il server invia anche firmata dalla più vecchia \\emph{Hellenic Academic and Research Institutions RootCA 2015}. \\texttt{www.google.com} è emesso da \\emph{WE2} di Google Trust Services, sotto \\emph{GTS Root R4}, con la firma incrociata di \\emph{GlobalSign Root CA}."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Self-signed certificates"
-msgstr ""
+msgstr "Certificati autofirmati"
 
 #. type: remark
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Can one sign a certificate oneself with OpenSSL? Yes:"
-msgstr ""
+msgstr "Si può firmare da sé un certificato con OpenSSL? Sì:"
 
 #. type: remark
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The certificate says \\enquote{this key belongs to Mario, and Mario vouches for it}: on the Internet that proves nothing, since you do not know who Mario is in the first place. It is fine in a private system or for testing, where you install the certificate yourself as trusted, which is exactly what \\texttt{-CAfile} does."
-msgstr ""
+msgstr "Il certificato dice \\enquote{questa chiave è di Mario, e lo garantisce Mario}: su Internet non dimostra nulla, perché chi sia Mario non lo si sa in partenza. Va bene in un sistema privato o per fare prove, dove si installa di persona il certificato come fidato, che è esattamente ciò che fa \\texttt{-CAfile}."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Validation"
-msgstr ""
+msgstr "Validazione"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Before using a certificate,\\index{certificate validation|idxmain} the verifier checks that it"
-msgstr ""
+msgstr "Prima di usare un certificato,\\index{validazione del certificato|idxmain} chi verifica controlla che"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "is \\textbf{current}: the present time is between \\enquote{not before} and \\enquote{not after};"
-msgstr ""
+msgstr "sia \\textbf{in corso di validità}: l'ora attuale è compresa tra \\enquote{not before} e \\enquote{not after};"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "has been signed by a trusted root CA, or there is a \\textbf{chain} leading to one;"
-msgstr ""
+msgstr "sia stato firmato da una CA radice fidata, oppure esista una \\textbf{catena} che porta a una di esse;"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "has \\textbf{not been tampered with} (every signature in the chain verifies);"
-msgstr ""
+msgstr "\\textbf{non sia stato manomesso} (tutte le firme della catena risultano valide);"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "has \\textbf{not been revoked}."
-msgstr ""
+msgstr "\\textbf{non sia stato revocato}."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "(Beyond the slides, it also checks that the certificate is meant for this use: the name in the SAN matches the site, and the key usage allows it.) The first three checks can be done locally and offline, as the VerificaC19 app did for the Italian Green Pass, a scheme that ended in 2023: the app only needed the public keys of the issuing authorities. Checking revocation is harder."
-msgstr ""
+msgstr "(Oltre le slide, controlla anche che il certificato sia destinato a quest'uso: il nome nel SAN corrisponde al sito e il key usage lo permette.) I primi tre controlli si possono fare in locale e offline, come faceva l'app VerificaC19 per il Green Pass italiano, un sistema dismesso nel 2023: all'app servivano solo le chiavi pubbliche delle autorità che lo emettevano. Controllare la revoca è più difficile."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Walking the chain."
-msgstr ""
+msgstr "Risalire la catena."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The verifier does not always have to reach the root. It climbs the chain one certificate at a time and stops at the first one it already trusts, i.e.\\ one in its trust store: a trusted intermediate is enough. If it reaches the top without finding any, the site cannot be trusted, and the browser shows its warning page (you may proceed at your own risk, and the connection is no longer marked as secure). The browser does all of this automatically. It may also cache intermediate certificates of sites visited often, and you can install a site's certificate yourself, so that it is trusted directly."
-msgstr ""
+msgstr "Chi verifica non deve sempre arrivare fino alla radice. Risale la catena un certificato alla volta e si ferma al primo di cui si fida già, cioè al primo presente nel suo trust store: basta un intermedio fidato. Se arriva in cima senza trovarne nessuno, non ci si può fidare del sito e il browser mostra la sua pagina di avviso (si può proseguire a proprio rischio, e la connessione non è più indicata come sicura). Il browser fa tutto questo in automatico. Può anche tenere in cache i certificati intermedi dei siti visitati spesso, e l'utente può installare di persona il certificato di un sito, che così diventa fidato direttamente."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "What the verifier does, step by step."
-msgstr ""
+msgstr "Che cosa fa chi verifica, passo per passo."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Beyond the slides, the procedure of RFC 5280 has two phases."
-msgstr ""
+msgstr "Oltre le slide, la procedura della RFC 5280 ha due fasi."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\emph{Building the path}, from the leaf upwards. The server sends its leaf and the intermediates. For each certificate the verifier looks for one whose subject is that certificate's issuer, among those received, those it has cached, and those it can download from the URL in the \\emph{Authority Information Access} extension, until it reaches a certificate of its trust store (a \\emph{trust anchor}\\index{trust anchor|idxmain})."
-msgstr ""
+msgstr "\\emph{Costruire il percorso}, dalla foglia verso l'alto. Il server invia la propria foglia e gli intermedi. Per ogni certificato chi verifica ne cerca uno il cui soggetto sia l'emittente di quel certificato, tra quelli ricevuti, quelli che ha in cache e quelli che può scaricare dall'URL nell'estensione \\emph{Authority Information Access}, finché non arriva a un certificato del proprio trust store (un \\emph{trust anchor}\\index{trust anchor|idxmain})."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\emph{Validating the path}, from the anchor downwards. For every certificate: the signature verifies with the public key of the one above, the current time is within the validity period, and it has not been revoked. Every certificate except the leaf must also be a CA (basic constraints \\texttt{CA:TRUE}, key usage \\enquote{certificate signing})."
-msgstr ""
+msgstr "\\emph{Validare il percorso}, dal trust anchor verso il basso. Per ogni certificato: la firma risulta valida con la chiave pubblica di quello superiore, l'ora attuale rientra nel periodo di validità e il certificato non è stato revocato. Ogni certificato tranne la foglia deve inoltre essere di una CA (basic constraints \\texttt{CA:TRUE}, key usage \\enquote{certificate signing})."
 
 #. type: enumerate
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\emph{Checking the leaf against its use}: the host name is in the SAN, and the extended key usage allows TLS server authentication."
-msgstr ""
+msgstr "\\emph{Controllare la foglia rispetto al suo uso}: il nome dell'host è nel SAN e l'extended key usage permette l'autenticazione di un server TLS."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Trust anchors are normally roots. An intermediate that has been explicitly marked as trusted can also serve as an anchor, which is the case described above; OpenSSL accepts it only with the option \\texttt{-partial\\_chain}."
-msgstr ""
+msgstr "I trust anchor sono normalmente radici. Anche un intermedio contrassegnato esplicitamente come fidato può fare da trust anchor, ed è il caso descritto sopra; OpenSSL lo accetta solo con l'opzione \\texttt{-partial\\_chain}."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "What TLS authenticates."
-msgstr ""
+msgstr "Che cosa autentica TLS."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "In TLS (\\cref{sec:key-distribution}) the certificate proves that the \\emph{server} is who it claims to be, e.g.\\ that \\texttt{unibo.it} really belongs to the University of Bologna, so that the session key agreed with it is not shared with a man in the middle.\\index{TLS!server authentication|idxmain} Users normally have no certificate: they prove who they are afterwards, by logging in (\\cref{sec:user-auth})."
-msgstr ""
+msgstr "In TLS (\\cref{sec:key-distribution}) il certificato dimostra che il \\emph{server} è chi dice di essere, per esempio che \\texttt{unibo.it} appartiene davvero all'Università di Bologna, così che la chiave di sessione concordata con il server non sia condivisa con un man in the middle.\\index{TLS!autenticazione del server|idxmain} Gli utenti normalmente non hanno un certificato: dimostrano chi sono in un secondo momento, facendo il login (\\cref{sec:user-auth})."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Inspecting a chain."
-msgstr ""
+msgstr "Ispezionare una catena."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "An exercise of the lab slides. On a real site:"
-msgstr ""
+msgstr "Un esercizio delle slide di laboratorio. Su un sito reale:"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The first command prints the chain sent by the server, leaf first (usually leaf and one or two intermediates; the root is normally omitted, since the client must already have it). Saving each block to a file, the second shows issuer, validity, key type and size, SANs, the revocation URLs (under \\emph{Authority Information Access} and \\emph{CRL Distribution Points}), and the Certificate Transparency timestamps. The third validates the chain and prints \\texttt{leaf.pem: OK}. On a small chain built for testing, leaving out \\texttt{-untrusted inter.pem} gives \\texttt{error 20 \\dots{} unable to get local issuer certificate}: without the intermediate there is no path to the root. That is also what happens to clients when a misconfigured server sends only its leaf certificate."
-msgstr ""
+msgstr "Il primo comando stampa la catena inviata dal server, a partire dalla foglia (di solito la foglia e uno o due intermedi; la radice normalmente si omette, perché il client deve già averla). Dopo aver salvato ogni blocco in un file, il secondo mostra emittente, validità, tipo e dimensione della chiave, SAN, gli URL per la revoca (sotto \\emph{Authority Information Access} e \\emph{CRL Distribution Points}) e i timestamp di Certificate Transparency. Il terzo valida la catena e stampa \\texttt{leaf.pem: OK}. Su una piccola catena costruita per fare prove, omettere \\texttt{-untrusted inter.pem} dà \\texttt{error 20 \\dots{} unable to get local issuer certificate}: senza l'intermedio non c'è un percorso fino alla radice. È anche ciò che succede ai client quando un server mal configurato invia solo il proprio certificato foglia."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Revocation"
-msgstr ""
+msgstr "Revoca"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "What if a private key is (or may be) compromised? Stop using it, notify the CA as soon as possible, and register a new key. The certificate must then be \\term[certificate revocation]{revoked}: the binding between key and subject is broken, either because the private key has been compromised or because the subject's identifying information has changed (name, URL, e-mail address). Since certificates have been handed out, they cannot be physically recalled; revocation can only add them to a list of revoked certificates that verifiers must consult. Expiration dates limit the damage of keys that are never revoked."
-msgstr ""
+msgstr "Che cosa fare se una chiave privata è (o potrebbe essere) compromessa? Smettere di usarla, avvisare la CA il prima possibile e registrare una nuova chiave. Il certificato va poi \\term[revoca dei certificati]{revocato}: il legame tra chiave e soggetto è rotto, o perché la chiave privata è stata compromessa o perché sono cambiate le informazioni che identificano il soggetto (nome, URL, indirizzo e-mail). Poiché i certificati sono già stati distribuiti, non si possono ritirare fisicamente; la revoca può solo aggiungerli a una lista di certificati revocati che chi verifica deve consultare. Le date di scadenza limitano i danni delle chiavi che non vengono mai revocate."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The check can be done (\\cref{fig:revocation})"
-msgstr ""
+msgstr "Il controllo si può fare (\\cref{fig:revocation})"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{online}, by querying the CA's current information (OCSP), or"
-msgstr ""
+msgstr "\\textbf{online}, interrogando la CA sulle informazioni attuali (OCSP), oppure"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{offline}, against a local copy of the revocation list, which may be out of date: a certificate revoked since the copy was made is still accepted."
-msgstr ""
+msgstr "\\textbf{offline}, su una copia locale della lista di revoca, che può non essere aggiornata: un certificato revocato dopo che la copia è stata fatta viene ancora accettato."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certificate revocation lists (CRL)."
-msgstr ""
+msgstr "Liste di revoca dei certificati (CRL)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The CA periodically builds, signs, and distributes a list of the serial numbers of revoked certificates (X.509 defines its format), and verifiers check the latest one.\\acro{CRL}{Certificate Revocation List} Two problems: \\emph{time granularity} (how often to publish: a certificate revoked just after a publication stays accepted until the next one) and \\emph{size} (lists grow with every revocation). Remedies: split the CRL into groups (partitioned CRLs), or publish a complete \\emph{base CRL} and then only the differences (\\emph{delta CRLs}).\\index{CRL!delta|idxmain}"
-msgstr ""
+msgstr "La CA compila, firma e distribuisce periodicamente una lista dei numeri di serie dei certificati revocati (X.509 ne definisce il formato), e chi verifica controlla la più recente.\\acro{CRL}{Certificate Revocation List} Due problemi: la \\emph{granularità temporale} (ogni quanto pubblicarla: un certificato revocato subito dopo una pubblicazione resta accettato fino alla successiva) e la \\emph{dimensione} (le liste crescono a ogni revoca). Rimedi: dividere la CRL in gruppi (CRL partizionate), oppure pubblicare una \\emph{CRL di base} completa e poi solo le differenze (\\emph{delta CRL}).\\index{CRL!delta|idxmain}"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Online Certificate Status Protocol (OCSP)."
-msgstr ""
+msgstr "Online Certificate Status Protocol (OCSP)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "RFC 6960 (which obsoletes RFC 2560): the client asks a responder about one certificate and gets a signed answer: \\emph{good}, \\emph{revoked} (with time and reason), or \\emph{unknown}.\\acro{OCSP}{Online Certificate Status Protocol} The answer is signed by the CA or by a responder the CA has delegated; that responder's own certificate is not itself checked through OCSP, which would loop forever. OCSP is fresher than a CRL, but every check is a network request that slows down the connection and tells the responder which sites the user is visiting. With \\emph{OCSP stapling}\\index{OCSP!stapling|idxmain} (beyond the slides) the server itself fetches a recent signed answer and attaches it to the TLS handshake."
-msgstr ""
+msgstr "RFC 6960 (che rende obsoleta la RFC 2560): il client chiede a un responder informazioni su un singolo certificato e ottiene una risposta firmata: \\emph{good}, \\emph{revoked} (con data e motivo) o \\emph{unknown}.\\acro{OCSP}{Online Certificate Status Protocol} La risposta è firmata dalla CA o da un responder delegato dalla CA; il certificato di quel responder non viene a sua volta controllato con OCSP, altrimenti si andrebbe avanti all'infinito. OCSP è più aggiornato di una CRL, ma ogni controllo è una richiesta di rete che rallenta la connessione e rivela al responder quali siti sta visitando l'utente. Con l'\\emph{OCSP stapling}\\index{OCSP!stapling|idxmain} (oltre le slide) è il server stesso a procurarsi una risposta firmata recente e ad allegarla all'handshake di TLS."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/11_certificates.tex
@@ -637,178 +680,196 @@ msgid ""
 "    \\draw[flow, <->] (c1) -- node[lbl, left=10pt] {status of this\\\\certificate} (b1);\n"
 "    \\draw[flow, <->] (c2) -- node[lbl, left=10pt] {signed answer} (s2);"
 msgstr ""
+"[who/.style={host=#1, minimum width=15mm}, who/.default=blue]\n"
+"    % three panels with the same layout: the CA on top, the browser and the server below\n"
+"    \\foreach \\i/\\title/\\ca/\\sent/\\remark in {\n"
+"        0/{(a) CRL}/CA/{certificato}/{la copia può non\\\\essere aggiornata},\n"
+"        1/{(b) OCSP}/{OCSP responder}/{certificato}/{il responder scopre\\\\quali siti visita l'utente},\n"
+"        2/{(c) OCSP stapling}/{OCSP responder}/{certificato\\\\e risposta}/{il browser non\\\\chiede a nessuno}} {\n"
+"        \\begin{scope}[shift={(\\i*5.4,0)}]\n"
+"            \\node[heading] at (0,0.8) {\\title};\n"
+"            \\node[who=green] (c\\i) at (0,0) {\\ca};\n"
+"            \\node[who] (b\\i) at (-1.7,-2.8) {browser};\n"
+"            \\node[who] (s\\i) at (1.7,-2.8) {server};\n"
+"            \\draw[flow] (s\\i) -- node[lbl, above=4pt] {\\sent} (b\\i);\n"
+"            \\node[note, anchor=north] at (0,-3.25) {\\remark};\n"
+"        \\end{scope}\n"
+"    }\n"
+"    \\draw[flow] (c0) -- node[lbl, left=10pt] {lista firmata\\\\periodica} (b0);\n"
+"    \\draw[flow, <->] (c1) -- node[lbl, left=10pt] {stato di questo\\\\certificato} (b1);\n"
+"    \\draw[flow, <->] (c2) -- node[lbl, left=10pt] {risposta firmata} (s2);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Three ways to learn that a certificate has been revoked. With a CRL the browser checks its own copy of the list; with OCSP it asks about each certificate it meets; with stapling the server asks and delivers the signed answer together with the certificate."
-msgstr ""
+msgstr "Tre modi per venire a sapere che un certificato è stato revocato. Con una CRL il browser controlla la propria copia della lista; con OCSP chiede informazioni su ogni certificato che incontra; con lo stapling è il server a chiederle e a consegnare la risposta firmata insieme al certificato."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Revocation in practice."
-msgstr ""
+msgstr "La revoca in pratica."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Revocation is weak: when a check fails or times out, browsers usually accept the certificate anyway (\\emph{soft fail}),\\index{soft fail|idxmain} since otherwise any network glitch would break websites, and an attacker able to intercept traffic can also block the check. Chrome has not made online checks by default since 2012. The state of practice, beyond the slides:"
-msgstr ""
+msgstr "La revoca è debole: quando un controllo fallisce o non riceve risposta in tempo, i browser di solito accettano comunque il certificato (\\emph{soft fail}),\\index{soft fail|idxmain} perché altrimenti qualsiasi intoppo della rete renderebbe inutilizzabili i siti web, e un attaccante in grado di intercettare il traffico può anche bloccare il controllo. Dal 2012 Chrome non fa più controlli online per impostazione predefinita. La situazione attuale, oltre le slide:"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{OCSP is being retired.} Since 2024 the rules for public CAs (the CA/Browser Forum baseline requirements) make CRLs mandatory and OCSP optional, mainly because of the privacy leak. Let's Encrypt removed the OCSP address from its certificates in May 2025 and switched its responders off in August 2025; stapling goes with it."
-msgstr ""
+msgstr "\\textbf{OCSP è in via di dismissione.} Dal 2024 le regole per le CA pubbliche (i baseline requirements del CA/Browser Forum) rendono obbligatorie le CRL e facoltativo OCSP, soprattutto per via del danno alla privacy. Let's Encrypt ha tolto l'indirizzo OCSP dai propri certificati nel maggio 2025 e ha spento i propri responder nell'agosto 2025; con OCSP se ne va anche lo stapling."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{Push lists}: browsers download compact, frequently updated lists built from the CAs' CRLs. Chrome's CRLSets\\index{CRLSets} and Firefox's OneCRL\\index{OneCRL} hold a selection (OneCRL is how Firefox blocked the eMudhra intermediates below); Firefox's CRLite,\\index{CRLite} on by default since 2025, encodes \\emph{all} revoked certificates in a compact filter."
-msgstr ""
+msgstr "\\textbf{Liste push}: i browser scaricano liste compatte e aggiornate di frequente, costruite a partire dalle CRL delle CA. I CRLSets\\index{CRLSets} di Chrome e OneCRL\\index{OneCRL} di Firefox ne contengono una selezione (è con OneCRL che Firefox ha bloccato gli intermedi di eMudhra di cui si parla più avanti); CRLite\\index{CRLite} di Firefox, attivo per impostazione predefinita dal 2025, codifica \\emph{tutti} i certificati revocati in un filtro compatto."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "\\textbf{Short lifetimes}: a certificate that expires soon needs no revocation. The maximum validity of public TLS certificates is being cut step by step, from 398 days to 200 (since 15 March 2026), 100 (March 2027) and 47 days (March 2029), which in practice requires automated renewal.\\index{certificate lifetime|idxmain} The certificate of \\texttt{unibo.it} issued in August 2026 is valid for 199 days. Let's Encrypt, which always issued 90-day certificates, moves to 45 days by 2028 and also offers certificates valid for six days."
-msgstr ""
+msgstr "\\textbf{Durate brevi}: un certificato che scade presto non ha bisogno di revoca. La validità massima dei certificati TLS pubblici viene ridotta per gradi, da 398 giorni a 200 (dal 15 marzo 2026), 100 (marzo 2027) e 47 giorni (marzo 2029), il che in pratica richiede il rinnovo automatico.\\index{durata del certificato|idxmain} Il certificato di \\texttt{unibo.it} emesso nell'agosto 2026 vale 199 giorni. Let's Encrypt, che ha sempre emesso certificati di 90 giorni, passa a 45 giorni entro il 2028 e offre anche certificati validi per sei giorni."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "OCSP versus revocation lists"
-msgstr ""
+msgstr "OCSP e liste di revoca"
 
 #. type: remark
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "OCSP is sometimes described as servers that periodically ask every CA for newly revoked certificates and hand out a base list plus deltas. That describes CRL distribution and the browser-pushed lists above. OCSP proper is a query about \\emph{one} certificate, answered by a signed response."
-msgstr ""
+msgstr "OCSP viene a volte descritto come un insieme di server che chiedono periodicamente a ogni CA i certificati revocati di recente e distribuiscono una lista di base più i delta. Questa è la descrizione della distribuzione delle CRL e delle liste push dei browser viste sopra. OCSP in senso proprio è una domanda su \\emph{un solo} certificato, a cui si risponde con un messaggio firmato."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certificate Transparency"
-msgstr ""
+msgstr "Certificate Transparency"
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certificate Transparency (CT)\\acro{CT}{Certificate Transparency} makes every issued certificate public. CAs submit certificates to public, \\term[append-only log]{append-only logs} (built on Merkle trees, \\cref{fig:merkle-tree}, so that nothing can be removed or changed without detection), and receive a \\emph{signed certificate timestamp} (SCT)\\acro{SCT}{Signed Certificate Timestamp} to embed in the certificate; Chrome, Safari, and Firefox reject certificates without SCTs (RFC 6962). Domain owners can then \\textbf{monitor} the logs and detect any certificate issued for their names without their knowledge. CT does not prevent misissuance, but it makes it visible, and quickly."
-msgstr ""
+msgstr "Certificate Transparency (CT)\\acro{CT}{Certificate Transparency} rende pubblico ogni certificato emesso. Le CA inviano i certificati a \\term{log append-only} pubblici (costruiti su alberi di Merkle, \\cref{fig:merkle-tree}, così che nulla si possa togliere o cambiare senza che ce ne si accorga) e ricevono un \\emph{signed certificate timestamp} (SCT)\\acro{SCT}{Signed Certificate Timestamp} da incorporare nel certificato; Chrome, Safari e Firefox rifiutano i certificati senza SCT (RFC 6962). Chi possiede un dominio può quindi \\textbf{monitorare} i log e scoprire qualsiasi certificato emesso per i propri nomi a sua insaputa. CT non impedisce le emissioni irregolari, ma le rende visibili, e in fretta."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Case study: eMudhra, October 2026"
-msgstr ""
+msgstr "Caso di studio: eMudhra, ottobre 2026"
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Eight intermediate CA certificates of eMudhra,\\index{eMudhra|idxmain} an Indian CA (six for TLS, two for code signing), had P-384 private keys that were tiny numbers: 4, 56, 66, 115, 155, 156, 230, 237. Anyone could try the 256 smallest values and recover them \\cite{mozilla2026emudhra}."
-msgstr ""
+msgstr "Otto certificati di CA intermedie di eMudhra,\\index{eMudhra|idxmain} una CA indiana (sei per TLS, due per la firma del codice), avevano chiavi private P-384 che erano numeri minuscoli: 4, 56, 66, 115, 155, 156, 230, 237. Chiunque poteva provare i 256 valori più piccoli e ricavarle \\cite{mozilla2026emudhra}."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Whoever holds an intermediate CA key can issue certificates that browsers accept for \\emph{any} domain: a valid certificate for \\texttt{google.com} or for any bank."
-msgstr ""
+msgstr "Chi possiede la chiave di una CA intermedia può emettere certificati che i browser accettano per \\emph{qualsiasi} dominio: un certificato valido per \\texttt{google.com} o per una banca qualsiasi."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Cause, according to eMudhra: a changed step in the key ceremony and a flawed script produced a second, weak set of keys in 2025, which was then used by mistake."
-msgstr ""
+msgstr "Causa, secondo eMudhra: un passaggio modificato nella cerimonia delle chiavi (key ceremony) e uno script difettoso produssero nel 2025 una seconda serie di chiavi, deboli, che fu poi usata per errore."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Response: browsers and operating systems blocked the keys between 17 and 20 October 2026 (Chrome and Mozilla within hours of the report, then Apple and Microsoft); all eight intermediates were revoked, Mozilla removed the issuing root, and eMudhra is winding down its public TLS business. Note that revoking an intermediate invalidates every certificate below it in the tree: its customers have to obtain new certificates under another CA."
-msgstr ""
+msgstr "Risposta: browser e sistemi operativi hanno bloccato le chiavi tra il 17 e il 20 ottobre 2026 (Chrome e Mozilla entro poche ore dalla segnalazione, poi Apple e Microsoft); tutti gli otto intermedi sono stati revocati, Mozilla ha rimosso la radice che li aveva emessi, ed eMudhra sta chiudendo la propria attività nel TLS pubblico. Si noti che revocare un intermedio invalida tutti i certificati che gli stanno sotto nell'albero: i suoi clienti devono procurarsi nuovi certificati da un'altra CA."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "CT made the abuse visible: 107{,}107 certificates signed with six of the keys were logged on 20--21 October, 106{,}050 of them proofs of concept for \\texttt{google.com}."
-msgstr ""
+msgstr "CT ha reso visibile l'abuso: 107{.}107 certificati firmati con sei delle chiavi sono stati registrati nei log il 20--21 ottobre, e 106{.}050 di questi erano proof of concept per \\texttt{google.com}."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Precedents: \\term{DigiNotar} (2011), a Dutch CA that was hacked and issued fraudulent certificates (including one for \\texttt{*.google.com} used to spy on users in Iran), was removed from all trust stores and went bankrupt; \\term{Symantec} (2017--2018) was distrusted by browsers after repeated misissuance and sold its CA business to DigiCert."
-msgstr ""
+msgstr "Precedenti: \\term{DigiNotar} (2011), una CA olandese che fu violata ed emise certificati fraudolenti (tra cui uno per \\texttt{*.google.com} usato per spiare utenti in Iran), fu rimossa da tutti i trust store e fallì; \\term{Symantec} (2017--2018) perse la fiducia dei browser dopo ripetute emissioni irregolari e vendette a DigiCert la propria attività di CA."
 
 #. type: Plain text
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "The lesson goes back to \\cref{sec:base-mechanisms}: the signature algorithm was fine, the key generation was not, and the whole web PKI is only as strong as the weakest of the hundreds of CAs that browsers trust."
-msgstr ""
+msgstr "La lezione è ancora quella della \\cref{sec:base-mechanisms}: l'algoritmo di firma andava bene, la generazione delle chiavi no, e l'intera PKI del web è robusta solo quanto la più debole delle centinaia di CA di cui i browser si fidano."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Public keys must be authentic. An online public-key authority signs each answer (with timestamps and nonces), but is a bottleneck; certificates are signed once and verified offline."
-msgstr ""
+msgstr "Le chiavi pubbliche devono essere autentiche. Un'autorità online per le chiavi pubbliche firma ogni risposta (con timestamp e nonce), ma è un collo di bottiglia; i certificati si firmano una volta sola e si verificano offline."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A certificate binds an identity to a public key and is signed by a CA. X.509 fields: subject (DN, key), issuer (DN, signature), validity, version and serial number, extensions (SAN, basic constraints, key usage); extensions exist since version 3."
-msgstr ""
+msgstr "Un certificato lega un'identità a una chiave pubblica ed è firmato da una CA. Campi X.509: soggetto (DN, chiave), emittente (DN, firma), validità, versione e numero di serie, estensioni (SAN, basic constraints, key usage); le estensioni esistono dalla versione 3."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "PKI: hardware, software, people, policies, and protocols to create, manage, distribute, and revoke certificates. Identification can be out of band or in band (e-mail, domain validation with ACME)."
-msgstr ""
+msgstr "PKI: hardware, software, persone, policy e protocolli per creare, gestire, distribuire e revocare i certificati. L'identificazione può avvenire fuori banda o in banda (e-mail, validazione del dominio con ACME)."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Chains: leaf, intermediate, root; roots are self-signed and trusted because they are in the trust store, on non-technical grounds."
-msgstr ""
+msgstr "Catene: foglia, intermedio, radice; le radici sono autofirmate e sono fidate perché si trovano nel trust store, per ragioni non tecniche."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Validation: current, chain to a trusted root, signatures intact, not revoked (and the right name and usage). The path is built from the leaf up to a trust anchor, then checked certificate by certificate; every certificate above the leaf must be a CA."
-msgstr ""
+msgstr "Validazione: in corso di validità, catena fino a una radice fidata, firme intatte, non revocato (e nome e uso giusti). Il percorso si costruisce dalla foglia fino a un trust anchor, poi si controlla un certificato alla volta; ogni certificato sopra la foglia deve essere di una CA."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Revocation: CRLs (granularity, size; base and delta CRLs) or OCSP (fresh but slow and privacy-leaking; stapling). In practice soft fail, so OCSP is being retired in favour of browser-pushed lists built from CRLs and of shorter lifetimes (47 days by 2029)."
-msgstr ""
+msgstr "Revoca: CRL (granularità, dimensione; CRL di base e delta) oppure OCSP (aggiornato, ma lento e dannoso per la privacy; stapling). In pratica c'è il soft fail, quindi OCSP viene abbandonato a favore di liste push dei browser, costruite dalle CRL, e di durate più brevi (47 giorni entro il 2029)."
 
 #. type: itemize
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Certificate Transparency: public append-only logs that let domain owners detect misissuance. eMudhra (2026), DigiNotar (2011), Symantec (2017--2018)."
-msgstr ""
+msgstr "Certificate Transparency: log pubblici append-only che permettono a chi possiede un dominio di scoprire le emissioni irregolari. eMudhra (2026), DigiNotar (2011), Symantec (2017--2018)."
 
 #. type: exercise
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "In the public-key authority protocol (\\cref{fig:pk-authority}), what attack would be possible if the authority's reply (message 2) did not contain $T_1$? And without $N_1$ in messages 3 and 6?"
-msgstr ""
+msgstr "Nel protocollo con l'autorità per le chiavi pubbliche (\\cref{fig:pk-authority}), quale attacco sarebbe possibile se la risposta dell'autorità (messaggio 2) non contenesse $T_1$? E senza $N_1$ nei messaggi 3 e 6?"
 
 #. type: solution
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Without $T_1$ an attacker could replay an old signed reply containing a key that $B$ has since replaced, perhaps because the old private key was compromised: $A$ would encrypt for a key the attacker controls. The signature would still verify, since the old reply is genuine. Without $N_1$, $A$ would have no proof that the party answering in message 6 is the holder of $PR_b$, who alone could decrypt message 3; an old message 6 could be replayed."
-msgstr ""
+msgstr "Senza $T_1$ un attaccante potrebbe ripresentare (replay) una vecchia risposta firmata, contenente una chiave che nel frattempo $B$ ha sostituito, magari perché la vecchia chiave privata era stata compromessa: $A$ cifrerebbe per una chiave controllata dall'attaccante. La firma risulterebbe comunque valida, perché la vecchia risposta è autentica. Senza $N_1$, $A$ non avrebbe alcuna prova che chi risponde nel messaggio 6 possieda $PR_b$, l'unica chiave con cui si poteva decifrare il messaggio 3; si potrebbe ripresentare un vecchio messaggio 6."
 
 #. type: exercise
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "List the checks a browser performs on the certificate chain presented by \\texttt{https://www.example.com}, and say which ones can be done offline."
-msgstr ""
+msgstr "Elencare i controlli che un browser esegue sulla catena di certificati presentata da \\texttt{https://www.example.com} e dire quali si possono fare offline."
 
 #. type: solution
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "It first builds a path from the leaf to a root of its trust store, matching each issuer name with the subject of the next certificate. Then, for each certificate in the path: the current time is within its validity period; its signature verifies with the public key of the next certificate up; intermediates have \\texttt{CA:TRUE}; and no certificate is revoked. Finally the leaf's SAN must contain \\texttt{www.example.com} and its extended key usage must allow TLS server authentication. All but revocation can be checked offline; revocation requires a fresh CRL or OCSP answer, or a list pushed in advance by the browser vendor."
-msgstr ""
+msgstr "Prima costruisce un percorso dalla foglia a una radice del proprio trust store, facendo corrispondere il nome di ogni emittente al soggetto del certificato successivo. Poi, per ogni certificato del percorso: l'ora attuale rientra nel suo periodo di validità; la sua firma risulta valida con la chiave pubblica del certificato superiore; gli intermedi hanno \\texttt{CA:TRUE}; e nessun certificato è revocato. Infine il SAN della foglia deve contenere \\texttt{www.example.com} e il suo extended key usage deve permettere l'autenticazione di un server TLS. Tutto tranne la revoca si può controllare offline; per la revoca servono una CRL o una risposta OCSP recenti, oppure una lista inviata in anticipo dal produttore del browser."
 
 #. type: exercise
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A CA publishes its CRL every day at midnight. A server's private key is stolen at 9:00, and the certificate is revoked at 10:00. Until when can the attacker impersonate the server to clients that check the CRL? To clients that soft-fail on OCSP? What changes with 47-day certificates?"
-msgstr ""
+msgstr "Una CA pubblica la propria CRL ogni giorno a mezzanotte. La chiave privata di un server viene rubata alle 9:00, e il certificato viene revocato alle 10:00. Fino a quando l'attaccante può spacciarsi per il server con i client che controllano la CRL? E con i client che fanno soft fail su OCSP? Che cosa cambia con i certificati di 47 giorni?"
 
 #. type: solution
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "CRL clients accept the certificate until the next publication at midnight, i.e.\\ for 14 hours after revocation (longer if they cache the CRL). Soft-fail OCSP clients can be fooled for as long as the attacker can block their OCSP requests, potentially until the certificate expires. A 47-day maximum lifetime bounds this worst case to at most 47 days instead of more than a year; it does not help in the first hours, which is why browsers also push revocation lists."
-msgstr ""
+msgstr "I client che usano la CRL accettano il certificato fino alla pubblicazione successiva, a mezzanotte, cioè per 14 ore dopo la revoca (di più se tengono la CRL in cache). I client OCSP con soft fail si possono ingannare finché l'attaccante riesce a bloccare le loro richieste OCSP, potenzialmente fino alla scadenza del certificato. Una durata massima di 47 giorni limita questo caso peggiore ad al più 47 giorni invece di più di un anno; non aiuta nelle prime ore, ed è per questo che i browser distribuiscono anche liste di revoca."
 
 #. type: exercise
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Why is the compromise of an intermediate CA's key, as in the eMudhra case, as dangerous for website users as the compromise of a root key? How did Certificate Transparency help?"
-msgstr ""
+msgstr "Perché la compromissione della chiave di una CA intermedia, come nel caso eMudhra, è pericolosa per gli utenti dei siti web quanto la compromissione di una chiave radice? In che modo è stata utile Certificate Transparency?"
 
 #. type: solution
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Browsers accept any certificate whose chain leads to a trusted root, and the intermediate's certificate is signed by such a root, so whoever holds the intermediate's private key can issue certificates for any domain (unless name constraints restrict it), and every browser trusting the root accepts them. The attacker can then impersonate any site to users whose traffic it can intercept. CT does not prevent issuance, but every certificate trusted by browsers must be logged publicly, so the forged certificates (107{,}107 of them in this case) became visible within hours to the browser vendors and to the owners of the domains, who could react and block the keys."
-msgstr ""
+msgstr "I browser accettano qualsiasi certificato la cui catena porti a una radice fidata, e il certificato della CA intermedia è firmato da una di queste radici, quindi chi possiede la chiave privata dell'intermedia può emettere certificati per qualsiasi dominio (a meno che dei name constraints non la limitino), e tutti i browser che si fidano della radice li accettano. L'attaccante può allora spacciarsi per qualsiasi sito con gli utenti di cui può intercettare il traffico. CT non impedisce l'emissione, ma ogni certificato di cui i browser si fidano deve essere registrato pubblicamente, quindi i certificati falsi (107{.}107 in questo caso) sono diventati visibili nel giro di ore ai produttori dei browser e ai proprietari dei domini, che hanno potuto reagire e bloccare le chiavi."
 
 #. type: exercise
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "A root certificate is self-signed. Why is its signature worthless as a proof of identity, and what does the trust in it rest on?"
-msgstr ""
+msgstr "Un certificato radice è autofirmato. Perché la sua firma non vale nulla come prova di identità, e su che cosa si basa la fiducia in quel certificato?"
 
 #. type: solution
 #: chapters/01_fundamentals/11_certificates.tex
 msgid "Anyone can generate a key pair and sign a certificate saying \\enquote{I am Root CA X} with it: the signature only proves that the certificate's own key signed it. The trust rests on the root being pre-installed in the trust store by the operating system or browser vendor, after audits and checks on the CA's operations; in the end, on the reputation and track record of the CA and on the vendors' root programs. This is why misbehaving CAs (DigiNotar, Symantec, eMudhra) are removed from trust stores."
-msgstr ""
+msgstr "Chiunque può generare una coppia di chiavi e usarla per firmare un certificato che dice \\enquote{io sono la CA radice X}: la firma dimostra solo che a firmarlo è stata la chiave del certificato stesso. La fiducia si basa sul fatto che la radice sia stata preinstallata nel trust store dal produttore del sistema operativo o del browser, dopo verifiche e controlli sull'operato della CA; in definitiva, sulla reputazione e sui precedenti della CA e sui programmi dei produttori per le radici. È per questo che le CA che si comportano male (DigiNotar, Symantec, eMudhra) vengono rimosse dai trust store."
