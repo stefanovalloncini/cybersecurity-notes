@@ -1,6 +1,11 @@
 #!/bin/sh
 set -u
 
+# TeX breaks the long lines of a log at any byte, even inside an accented letter, and in a UTF-8
+# locale awk stops at the first broken one: read the logs as bytes.
+LC_ALL=C
+export LC_ALL
+
 # --translation: for a translated edition. Bad boxes are listed but are not problems (the
 # translations run longer than English and are hyphenated by other rules), and the index is
 # sorted by upmendex.
