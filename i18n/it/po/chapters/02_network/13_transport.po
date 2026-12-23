@@ -1325,7 +1325,7 @@ msgstr ""
 "    \\draw[dec] (2.340,3.660) -- (1.170,1.830);\n"
 "    \\draw[inc] (1.170,1.830) -- (2.670,3.330);\n"
 "    \\node[dot] at (0.480,3.120) {};\n"
-"    \\node[lbl, anchor=north] at (0.480,3.120) {inizio};\n"
+"    \\node[lbl, anchor=north] at (0.480,3.120) {via};\n"
 "    \\node[circle, fill=themeorange, inner sep=0pt, minimum size=4pt] at (3.0,3.0) {};\n"
 "    % legend in the empty corner\n"
 "    \\draw[inc] (4.4,3.4) -- (5.0,3.4) node[lbl, anchor=west] {incremento additivo: entrambe $+\\,c$};\n"
@@ -1344,7 +1344,7 @@ msgstr "Quale TCP"
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "Beyond the slides. Restarting from $W = 1$ at every loss is the behaviour of the old TCP Tahoe. Since TCP Reno, a loss detected by three duplicate ACKs triggers fast retransmit and \\emph{fast recovery}, which halves the window instead of collapsing it; only a timeout restarts slow start. Today's default in Linux, CUBIC, grows the window along a cubic curve rather than linearly, and the initial window is 10 segments (RFC 6928); slides 26--27 are in Italian in the deck."
-msgstr "Oltre le slide. Ripartire da $W = 1$ a ogni perdita è il comportamento del vecchio TCP Tahoe. A partire da TCP Reno, una perdita rilevata da tre ACK duplicati fa scattare il fast retransmit e il \\emph{fast recovery}, che dimezza la finestra invece di farla crollare; solo un timeout fa ricominciare lo slow start. L'algoritmo predefinito di oggi in Linux, CUBIC, fa crescere la finestra lungo una curva cubica e non linearmente, e la finestra iniziale è di 10 segmenti (RFC 6928); nel blocco di slide le 26--27 sono in italiano."
+msgstr "Oltre le slide. Ripartire da $W = 1$ a ogni perdita è il comportamento del vecchio TCP Tahoe, che ritrasmetteva già un segmento dopo tre ACK duplicati (fast retransmit). A partire da TCP Reno, una perdita di questo tipo fa scattare anche il \\emph{fast recovery}, che dimezza la finestra invece di farla crollare; solo un timeout fa ricominciare lo slow start. L'algoritmo predefinito di oggi in Linux, CUBIC, fa crescere la finestra lungo una curva cubica e non linearmente, e la finestra iniziale è di 10 segmenti (RFC 6928); nel blocco di slide le 26--27 sono in italiano."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
@@ -1483,7 +1483,7 @@ msgstr "Three-way handshake SYN, SYN+ACK, ACK con ISN casuali; il TCB viene libe
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "Congestion control: $W = \\min(\\mathrm{AW}, \\mathrm{CW})$; window at least $B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; slow start doubles per RTT up to ssthr, congestion avoidance adds one per RTT; on loss halve ssthr and restart. AIMD converges to fairness."
-msgstr "Controllo della congestione: $W = \\min(\\mathrm{AW}, \\mathrm{CW})$; finestra di almeno $B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; lo slow start raddoppia a ogni RTT fino a ssthr, la congestion avoidance aggiunge uno per RTT; in caso di perdita si dimezza ssthr e si ricomincia. AIMD converge all'equità."
+msgstr "Controllo della congestione: $W = \\min(\\mathrm{AW}, \\mathrm{CW})$; finestra di almeno $B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; lo slow start raddoppia a ogni RTT fino a ssthr, la congestion avoidance aggiunge uno per RTT; in caso di perdita ssthr diventa metà della finestra e lo slow start ricomincia. AIMD converge all'equità."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex

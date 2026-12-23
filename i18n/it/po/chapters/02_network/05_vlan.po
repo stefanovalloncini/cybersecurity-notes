@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"POT-Creation-Date: 2026-12-23 20:55+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -121,8 +121,8 @@ msgstr "Un loop di due link tra due switch. Ogni switch invia in flooding sull'a
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
-msgid "Can a frame, having no time to live, go round for ever? As discussed in the lab, frames stay local, exchanged between the two interfaces of one stretch of the path; in a mesh of switches the spanning tree is built precisely to avoid loops, and rather than circling for ever, a broadcast would be multiplied for ever, since every switch replicates it."
-msgstr "Un frame, che non ha un time to live, può girare per sempre? Come si è discusso in laboratorio, i frame restano locali, scambiati tra le due interfacce di un singolo tratto del percorso; in una maglia di switch lo spanning tree si costruisce proprio per evitare i loop, e un broadcast, più che girare per sempre, si moltiplicherebbe per sempre, perché ogni switch lo replica."
+msgid "Can a frame, having no time to live, go round for ever? As discussed in the lab, frames stay local, exchanged between the two interfaces of one stretch of the path; in a mesh of switches the spanning tree is built precisely to avoid loops, and a broadcast that circles for ever is also multiplied, since every switch replicates it."
+msgstr "Un frame, che non ha un time to live, può girare per sempre? Come si è discusso in laboratorio, i frame restano locali, scambiati tra le due interfacce di un singolo tratto del percorso; in una maglia di switch lo spanning tree si costruisce proprio per evitare i loop, e un broadcast che gira per sempre si moltiplica anche, perché ogni switch lo replica."
 
 #. type: definition[#1]
 #: chapters/02_network/05_vlan.tex
@@ -533,7 +533,7 @@ msgstr "VLAN hopping"
 
 #. type: warning
 #: chapters/02_network/05_vlan.tex
-msgid "From the slides: a misconfigured native VLAN enables \\term{VLAN hopping} by \\emph{double tagging}.\\index{double tagging|idxmain} Beyond the slides, the mechanism (\\cref{fig:net-double-tagging}): an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \\emph{switch spoofing},\\index{switch spoofing|idxmain} has the attacker's port negotiate itself into a trunk (Cisco's DTP);\\acro{DTP}{Dynamic Trunking Protocol} against it, disable trunk negotiation on access ports."
+msgid "From the slides: a misconfigured native VLAN enables \\term{VLAN hopping} by \\emph{double tagging}.\\index{double tagging|idxmain} Beyond the slides, the mechanism (\\cref{fig:net-double-tagging}): an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN cross the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \\emph{switch spoofing},\\index{switch spoofing|idxmain} has the attacker's port negotiate itself into a trunk (Cisco's DTP);\\acro{DTP}{Dynamic Trunking Protocol} against it, disable trunk negotiation on access ports."
 msgstr "Dalle slide: una VLAN nativa configurata male rende possibile il \\term{VLAN hopping} tramite \\emph{double tagging}.\\index{double tagging|idxmain} Oltre le slide, il meccanismo (\\cref{fig:net-double-tagging}): un attaccante su una porta di accesso della VLAN nativa invia un frame con due tag, quello esterno con l'ID della VLAN nativa e quello interno con l'ID della VLAN della vittima. Il primo switch toglie il tag esterno (i frame della VLAN nativa escono sul trunk senza tag) e inoltra il frame sul trunk; lo switch successivo vede solo il tag interno e consegna il frame nella VLAN della vittima. Funziona in una sola direzione, perché le risposte non tornano indietro, ma per alcuni attacchi basta. Difese: non mettere mai host nella VLAN nativa (usare come nativa una VLAN inutilizzata), oppure usare il tag anche per la VLAN nativa. In una seconda tecnica di VLAN hopping, lo \\emph{switch spoofing},\\index{switch spoofing|idxmain} l'attaccante fa in modo che la propria porta negozi il passaggio a trunk (con il DTP di Cisco);\\acro{DTP}{Dynamic Trunking Protocol} per impedirlo, disabilitare la negoziazione del trunk sulle porte di accesso."
 
 #. type: tikzpicture

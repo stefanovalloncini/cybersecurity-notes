@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 20:30+0100\n"
+"POT-Creation-Date: 2026-12-23 20:55+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -737,7 +737,7 @@ msgstr "ARP si fida di tutti"
 
 #. type: remark
 #: chapters/02_network/07_forwarding.tex
-msgid "ARP travels in clear and in broadcast: everybody sees your requests, so everybody learns that you exist. And somebody can answer with the wrong MAC address, so that your packets reach a host that is not the real destination, because what delivery really delivers is not the IP address but the MAC address. If the attacker convinces you that host 3's MAC address is the one owned by host 2, your packets addressed to host 3 end up at host 2, which can sniff the traffic. This is \\term{ARP poisoning} or \\textbf{ARP spoofing}\\index{ARP spoofing|see{ARP poisoning}}, a very typical attack, put into practice on the lab network of \\cref{sec:net-lab-config}."
+msgid "ARP travels in clear and in broadcast: everybody sees your requests, so everybody learns that you exist. And somebody can answer with the wrong MAC address, so that your packets reach a host that is not the real destination, because delivery follows the MAC address, not the IP address. If the attacker convinces you that host 3's MAC address is the one owned by host 2, your packets addressed to host 3 end up at host 2, which can sniff the traffic. This is \\term{ARP poisoning} or \\textbf{ARP spoofing}\\index{ARP spoofing|see{ARP poisoning}}, a very typical attack, put into practice on the lab network of \\cref{sec:net-lab-config}."
 msgstr "ARP viaggia in chiaro e in broadcast: tutti vedono le richieste di un host, quindi tutti vengono a sapere che esiste. Qualcuno, poi, può rispondere con l'indirizzo MAC sbagliato, e così i pacchetti raggiungono un host che non è la vera destinazione, perché a decidere davvero la consegna non è l'indirizzo IP ma l'indirizzo MAC. Se l'attaccante convince la vittima che l'indirizzo MAC dell'host 3 è quello che appartiene all'host 2, i pacchetti della vittima indirizzati all'host 3 finiscono all'host 2, che può intercettare il traffico. Questo è l'\\term{ARP poisoning} o \\textbf{ARP spoofing}\\index{ARP spoofing|see{ARP poisoning}}, un attacco molto tipico, messo in pratica sulla rete di laboratorio della \\cref{sec:net-lab-config}."
 
 #. type: remark
@@ -1021,8 +1021,8 @@ msgstr "R2 conosce le stesse cinque reti di R1 (la /30 e le quattro a sinistra) 
 
 #. type: itemize
 #: chapters/02_network/07_forwarding.tex
-msgid "\\emph{Outwards}: the host sends a packet for an Internet address to its gateway (ARP for \\texttt{.254}); R1 finds only its default route, so it runs ARP for \\texttt{192.168.10.1} and passes the packet to R2; R2 uses its own default towards the Internet."
-msgstr "\\emph{Verso l'esterno}: l'host invia un pacchetto per un indirizzo di Internet al proprio gateway (ARP per \\texttt{.254}); R1 trova solo la propria rotta di default, quindi esegue ARP per \\texttt{192.168.10.1} e passa il pacchetto a R2; R2 usa la propria rotta di default verso Internet."
+msgid "\\emph{Outwards}: the host sends a packet for an Internet address to its gateway (ARP for \\texttt{.254}); R1 finds only its default route, so it passes the packet to R2, \\texttt{192.168.10.1}, on \\texttt{ppp0} (a point-to-point link needs no ARP); R2 uses its own default towards the Internet."
+msgstr "\\emph{Verso l'esterno}: l'host invia un pacchetto per un indirizzo di Internet al proprio gateway (ARP per \\texttt{.254}); R1 trova solo la propria rotta di default, quindi passa il pacchetto a R2, \\texttt{192.168.10.1}, su \\texttt{ppp0} (un link punto-punto non ha bisogno di ARP); R2 usa la propria rotta di default verso Internet."
 
 #. type: itemize
 #: chapters/02_network/07_forwarding.tex
@@ -1373,8 +1373,8 @@ msgstr ""
 
 #. type: caption{#2}
 #: chapters/02_network/07_forwarding.tex
-msgid "The 256 addresses of \\texttt{196.200.96.0/24} under the two plans, to scale (the numbers are the first address of each block). Option 1 spends a quarter of the pool on three router interfaces and leaves nothing; Option 2 keeps 84 addresses in four free blocks."
-msgstr "I 256 indirizzi di \\texttt{196.200.96.0/24} nei due piani, in scala (i numeri sono il primo indirizzo di ogni blocco). L'opzione 1 spende un quarto del pool per tre interfacce di router e non lascia nulla; l'opzione 2 conserva 84 indirizzi in quattro blocchi liberi."
+msgid "The 256 addresses of \\texttt{196.200.96.0/24} under the two plans, to scale (the numbers are the first address of each block, and 255 the last address of all). Option 1 spends a quarter of the pool on three router interfaces and leaves nothing; Option 2 keeps 84 addresses in four free blocks."
+msgstr "I 256 indirizzi di \\texttt{196.200.96.0/24} nei due piani, in scala (i numeri sono il primo indirizzo di ogni blocco, e 255 l'ultimo di tutti). L'opzione 1 spende un quarto del pool per tre interfacce di router e non lascia nulla; l'opzione 2 conserva 84 indirizzi in quattro blocchi liberi."
 
 #. type: Plain text
 #: chapters/02_network/07_forwarding.tex
@@ -1393,8 +1393,8 @@ msgstr "L'opzione 2 adatta ogni rete alla sua dimensione reale, con divisioni su
 
 #. type: Plain text
 #: chapters/02_network/07_forwarding.tex
-msgid "The advantage shows when the company changes. As it stands, the network needs no further addresses. But if one day a site grows beyond 62 hosts, its network cannot be enlarged, since a network is fixed at the size it was given; a spare block, however, can be connected to that site's router, which becomes the gateway of two networks. With Option 1 there is no room left: the company would have to renumber (always possible, but every interface must be reconfigured) or acquire more addresses, at a cost. The lessons:"
-msgstr "Il vantaggio si vede quando l'azienda cambia. Così com'è, la rete non ha bisogno di altri indirizzi. Ma se un giorno una sede supera i 62 host, la sua rete non si può ingrandire, perché una rete resta della dimensione che le è stata data; si può però collegare un blocco di riserva al router di quella sede, che diventa il gateway di due reti. Con l'opzione 1 non resta spazio: l'azienda dovrebbe rinumerare (sempre possibile, ma bisogna riconfigurare ogni interfaccia) o acquisire altri indirizzi, a pagamento. Le lezioni da trarne:"
+msgid "The advantage shows when the company changes. As it stands, the network needs no further addresses. But if one day a site grows beyond 62 hosts, its network cannot be enlarged, since the addresses next to it are taken; a spare block, however, can be connected to that site's router, which becomes the gateway of two networks. With Option 1 there is no room left: the company would have to renumber (always possible, but every interface must be reconfigured) or acquire more addresses, at a cost. The lessons:"
+msgstr "Il vantaggio si vede quando l'azienda cambia. Così com'è, la rete non ha bisogno di altri indirizzi. Ma se un giorno una sede supera i 62 host, la sua rete non si può ingrandire, perché gli indirizzi accanto ai suoi sono occupati; si può però collegare un blocco di riserva al router di quella sede, che diventa il gateway di due reti. Con l'opzione 1 non resta spazio: l'azienda dovrebbe rinumerare (sempre possibile, ma bisogna riconfigurare ogni interfaccia) o acquisire altri indirizzi, a pagamento. Le lezioni da trarne:"
 
 #. type: itemize
 #: chapters/02_network/07_forwarding.tex
