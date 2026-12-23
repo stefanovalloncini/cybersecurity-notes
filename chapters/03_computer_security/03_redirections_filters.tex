@@ -225,7 +225,7 @@ The second example searches the \emph{content} of the files, not their names. Be
 \end{itemize}
 
 \begin{remark}[\texttt{tar} options in the slides]
-Two of the \texttt{tar} examples in the slides do not do what they say. In a group of options, \texttt{f} takes the next word as the archive name, so it must come \emph{last}: \texttt{tar -cfv users.tar /home/} creates an archive called \texttt{v}, containing \texttt{users.tar} (if it exists) and \texttt{/home/}. In the same way, \texttt{tar -cfz users.tgz /home/} creates an uncompressed archive called \texttt{z}. The correct forms are \texttt{tar -cvf users.tar /home/} and \texttt{tar -czf users.tgz /home/}. The pipeline \texttt{tar -cf - /home/ | gzip -c users.tgz} is also wrong: \texttt{gzip} would try to compress a file called \texttt{users.tgz}. It should be \texttt{tar -cf - /home/ | gzip -c > users.tgz}, where \texttt{-} means standard output.
+Two of the \texttt{tar} examples in the slides do not do what they say. In a group of options, \texttt{f} takes the rest of the group as the archive name, or the next word if nothing follows it, so it must come \emph{last}: \texttt{tar -cfv users.tar /home/} creates an archive called \texttt{v}, containing \texttt{users.tar} (if it exists) and \texttt{/home/}. In the same way, \texttt{tar -cfz users.tgz /home/} creates an uncompressed archive called \texttt{z}. The correct forms are \texttt{tar -cvf users.tar /home/} and \texttt{tar -czf users.tgz /home/}. The pipeline \texttt{tar -cf - /home/ | gzip -c users.tgz} is also wrong: \texttt{gzip} would try to compress a file called \texttt{users.tgz}. It should be \texttt{tar -cf - /home/ | gzip -c > users.tgz}, where \texttt{-} means standard output.
 \end{remark}
 
 \begin{example}[Counting failed logins]
