@@ -28,14 +28,14 @@ msgstr ""
 #: chapters/02_network/13_transport.tex
 #: chapters/03_computer_security/05_access_control.tex
 msgid "\\toprule"
-msgstr ""
+msgstr "\\toprule"
 
 #. type: table
 #: chapters/01_fundamentals/05_symmetric.tex
 #: chapters/01_fundamentals/14_kerberos.tex
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\small"
-msgstr ""
+msgstr "\\small"
 
 #.  Source: Romandini, 13_Introduction_Blockchain slides; lecture of 21 Nov 2026, last part of the
 #.          afternoon (about 1 h 45 min, up to smart contracts). DAOs, NFTs, oracles, use cases,
@@ -43,172 +43,172 @@ msgstr ""
 #. type: section{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Introduction to Blockchain"
-msgstr ""
+msgstr "Introduzione alla blockchain"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A blockchain combines almost every tool of this chapter: hash functions and Merkle trees (\\cref{sec:base-mechanisms}), digital signatures (\\cref{sec:signatures}), elliptic-curve keys (\\cref{sec:asymmetric}), and a way of reaching agreement among parties that do not trust each other. Three dates mark its history:"
-msgstr ""
+msgstr "Una blockchain combina quasi tutti gli strumenti di questo capitolo: funzioni hash e alberi di Merkle (\\cref{sec:base-mechanisms}), firme digitali (\\cref{sec:signatures}), chiavi su curve ellittiche (\\cref{sec:asymmetric}) e un modo per raggiungere un accordo tra parti che non si fidano l'una dell'altra. Tre date ne segnano la storia:"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "1991 (1992 on one slide): Haber and Stornetta,\\index{Haber, Stuart}\\index{Stornetta, W. Scott} \\emph{How to Time-Stamp a Digital Document} \\cite{haber1991}, link documents in a hash chain\\index{hash chain} so that no one can backdate one;"
-msgstr ""
+msgstr "1991 (1992 in una slide): Haber e Stornetta,\\index{Haber, Stuart}\\index{Stornetta, W. Scott} \\emph{How to Time-Stamp a Digital Document} \\cite{haber1991}, collegano dei documenti in una catena di hash\\index{catena di hash} in modo che nessuno possa retrodatarne uno;"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "2008: Satoshi Nakamoto,\\index{Nakamoto, Satoshi} \\emph{Bitcoin: A Peer-to-Peer Electronic Cash System} \\cite{nakamoto2008};"
-msgstr ""
+msgstr "2008: Satoshi Nakamoto,\\index{Nakamoto, Satoshi} \\emph{Bitcoin: A Peer-to-Peer Electronic Cash System} \\cite{nakamoto2008};"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "2014: Vitalik Buterin,\\index{Buterin, Vitalik} the Ethereum white paper (smart contracts)."
-msgstr ""
+msgstr "2014: Vitalik Buterin,\\index{Buterin, Vitalik} il white paper di Ethereum (smart contract)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The technology went through a classic hype cycle: inflated expectations, disillusionment, and a slower climb towards the uses where it actually fits."
-msgstr ""
+msgstr "La tecnologia ha attraversato un classico hype cycle: aspettative gonfiate, disillusione e una risalita più lenta verso gli usi a cui è davvero adatta."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Why the blockchain? The trust problem"
-msgstr ""
+msgstr "Perché la blockchain? Il problema della fiducia"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The modern economic system relies on \\term[trusted third party]{trusted third parties} to guarantee the authenticity of documents and the validity of transactions between parties that do not trust each other."
-msgstr ""
+msgstr "Il sistema economico moderno si affida a \\term[terza parte fidata]{terze parti fidate} (trusted third party) per garantire l'autenticità dei documenti e la validità delle transazioni tra parti che non si fidano l'una dell'altra."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Credit cards}: buyer and seller each open an account with a bank or broker, which confirms for every transaction that the buyer has the funds. Problems: commissions charged by every intermediary; timings that depend on banks' and offices' opening hours; data ownership (users do not really own their data or account, which are governed by the institutions' policies); errors, human or technical, outside the user's control."
-msgstr ""
+msgstr "\\textbf{Carte di credito}: chi compra e chi vende aprono ciascuno un conto presso una banca o un broker, che per ogni transazione conferma che chi compra ha i fondi. Problemi: commissioni richieste da ogni intermediario; tempi che dipendono dagli orari di apertura di banche e uffici; proprietà dei dati (gli utenti non possiedono davvero i propri dati né il proprio conto, che sono soggetti alle policy degli istituti); errori, umani o tecnici, su cui l'utente non ha controllo."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Cash}: full anonymity and no third party in the transaction. But someone must \\emph{mint} the money, and be the authority on its validity, and it only works offline, hand to hand."
-msgstr ""
+msgstr "\\textbf{Contanti}: anonimato completo e nessuna terza parte nella transazione. Qualcuno però deve \\emph{coniare} il denaro ed essere l'autorità sulla sua validità, e il sistema funziona solo offline, di mano in mano."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Digital cash} attempts started in 1983 with David Chaum's blind signatures,\\index{Chaum, David}\\index{blind signature} but all of them, one way or another, needed a trusted third party to validate transactions and to create new coins."
-msgstr ""
+msgstr "\\textbf{Contante digitale}: i tentativi cominciarono nel 1983 con le firme cieche di David Chaum,\\index{Chaum, David}\\index{firma cieca} ma tutti, in un modo o nell'altro, avevano bisogno di una terza parte fidata per validare le transazioni e per creare nuove monete."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The difficulty is that digital money is just bits, and bits can be copied (\\cref{sec:signatures}): the same coin could be spent twice. A central ledger prevents this \\emph{double spending}\\index{double spending|idxmain} by recording who owns what. Bitcoin's idea is to eliminate the intermediary: keep the ledger, but make it replicated and maintained by everybody.\\index{Bitcoin|idxmain}"
-msgstr ""
+msgstr "La difficoltà è che il denaro digitale è fatto solo di bit, e i bit si possono copiare (\\cref{sec:signatures}): la stessa moneta si potrebbe spendere due volte. Un registro (ledger) centrale impedisce questa \\emph{doppia spesa}\\index{doppia spesa|idxmain} (double spending) annotando chi possiede che cosa. L'idea di Bitcoin è eliminare l'intermediario: tenere il registro, ma renderlo replicato e mantenuto da tutti.\\index{Bitcoin|idxmain}"
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Background"
-msgstr ""
+msgstr "Nozioni di base"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Cryptography."
-msgstr ""
+msgstr "Crittografia."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Confidentiality comes from encryption, integrity from hash functions, authenticity from digital signatures. In a PKI (\\cref{sec:pki}) a public key identifies an entity through an X.509 certificate issued by a CA; in a public blockchain there are no CAs, and a public key \\emph{is} the (pseudonymous) identity. Hash functions are used everywhere, thanks to determinism and the avalanche effect: SHA3-256 of \\texttt{blockchain} begins with \\texttt{45740502\\dots}, of \\texttt{Blockchain} with \\texttt{94074fd5\\dots}."
-msgstr ""
+msgstr "La riservatezza viene dalla cifratura, l'integrità dalle funzioni hash, l'autenticità dalle firme digitali. In una PKI (\\cref{sec:pki}) una chiave pubblica identifica un'entità attraverso un certificato X.509 emesso da una CA; in una blockchain pubblica non ci sono CA, e una chiave pubblica \\emph{è} l'identità (pseudonima). Le funzioni hash si usano ovunque, grazie al determinismo e all'effetto valanga: lo SHA3-256 di \\texttt{blockchain} comincia con \\texttt{45740502\\dots}, quello di \\texttt{Blockchain} con \\texttt{94074fd5\\dots}."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Distributed systems."
-msgstr ""
+msgstr "Sistemi distribuiti."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Systems can be classified by two criteria:"
-msgstr ""
+msgstr "I sistemi si possono classificare secondo due criteri:"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\emph{computation}: \\textbf{centralised} (all operations on a single node) or \\textbf{distributed} (spread across nodes);"
-msgstr ""
+msgstr "\\emph{calcolo}: \\textbf{centralizzato} (tutte le operazioni su un solo nodo) o \\textbf{distribuito} (ripartito tra più nodi);"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\emph{governance}: \\textbf{centralised} (one node decides for all) or \\textbf{decentralised} (every node takes part in decisions)."
-msgstr ""
+msgstr "\\emph{governance}: \\textbf{centralizzata} (un nodo decide per tutti) o \\textbf{decentralizzata} (ogni nodo partecipa alle decisioni)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A \\textbf{peer-to-peer} (P2P)\\acro{P2P}{Peer-to-Peer} network is one in which the participants' computers act both as clients and as servers, sharing resources directly without central coordination. The communication model can be \\term[synchronous model]{synchronous} (shared clock, an upper bound on message delivery time) or \\term[asynchronous model]{asynchronous} (the weakest assumptions: no bound on delays). Nodes can fail in a \\term[benign fault]{benign} way (crash, omission: they stop doing what they should) or a \\term[Byzantine fault]{Byzantine} way (they do arbitrary things, including lying, as an attacker would)."
-msgstr ""
+msgstr "In una rete \\textbf{peer-to-peer} (P2P)\\acro{P2P}{Peer-to-Peer} i computer dei partecipanti fanno sia da client sia da server e condividono le risorse direttamente, senza un coordinamento centrale. Il modello di comunicazione può essere \\term[modello sincrono]{sincrono} (orologio condiviso, un limite superiore al tempo di consegna dei messaggi) o \\term[modello asincrono]{asincrono} (le ipotesi più deboli: nessun limite ai ritardi). I nodi possono guastarsi in modo \\term[guasto benigno]{benigno} (crash, omissione: smettono di fare ciò che dovrebbero) o \\term[guasto bizantino]{bizantino} (fanno cose arbitrarie, compreso mentire, come farebbe un attaccante)."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Consensus"
-msgstr ""
+msgstr "Consenso"
 
 #. type: definition
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Distributed processes must agree on a single value (e.g.\\ the next state of the system).\\index{consensus|idxmain} Among the required properties:"
-msgstr ""
+msgstr "I processi di un sistema distribuito devono accordarsi su un unico valore (per esempio il prossimo stato del sistema).\\index{consenso|idxmain} Tra le proprietà richieste:"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Agreement}: if a correct process decides a value, all correct processes eventually decide the same value;"
-msgstr ""
+msgstr "\\textbf{Accordo} (agreement): se un processo corretto decide un valore, prima o poi tutti i processi corretti decidono lo stesso valore;"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Termination}: every correct process eventually decides some value."
-msgstr ""
+msgstr "\\textbf{Terminazione} (termination): ogni processo corretto prima o poi decide un valore."
 
 #. type: definition
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The slide's list ends with dots. The usual third property is \\emph{validity}: the value decided was proposed by one of the processes (otherwise \\enquote{always decide 0} would be a solution)."
-msgstr ""
+msgstr "L'elenco della slide finisce con i puntini di sospensione. La terza proprietà che si richiede di solito è la \\emph{validità} (validity): il valore deciso è stato proposto da uno dei processi (altrimenti \\enquote{decidere sempre 0} sarebbe una soluzione)."
 
 #. type: theorem[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Fischer, Lynch, Paterson, 1985 \\cite{fischer1985}"
-msgstr ""
+msgstr "Fischer, Lynch, Paterson, 1985 \\cite{fischer1985}"
 
 #. type: theorem
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "No deterministic protocol solves consensus in an asynchronous system in which even one process may fail by crashing.\\index{FLP theorem|idxmain}"
-msgstr ""
+msgstr "Nessun protocollo deterministico risolve il consenso in un sistema asincrono in cui anche un solo processo può guastarsi con un crash.\\index{teorema FLP|idxmain}"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "It is often said that blockchains solve consensus. As we will see, they do not: they relax one of the properties."
-msgstr ""
+msgstr "Si dice spesso che le blockchain risolvono il consenso. Come vedremo non è così: allentano una delle proprietà."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The two generals"
-msgstr ""
+msgstr "I due generali"
 
 #. type: example
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Two Roman generals are camped on opposite sides of a valley, with the enemy army in the middle.\\index{two generals problem|idxmain} If they attack together they win; if only one attacks, it loses. They can only communicate by messenger, across the valley, and a messenger may get lost. (Nobody here lies: this is a benign fault, not a Byzantine one.) General $A$ sends \\enquote{attack tomorrow at 6}. Should $A$ attack? Not without knowing that $B$ got the message. So $B$ sends back an acknowledgement. Should $B$ attack? Not without knowing that the acknowledgement arrived, so $A$ acknowledges the acknowledgement, and so on forever. Whatever the number of messages, the last messenger might have been lost, and the sender of the last message cannot be sure that the other side knows. TCP's three-way handshake faces the same problem and simply stops after three messages: if something goes wrong, the connection is retried. That is acceptable for a web page, not for a life-or-death attack."
-msgstr ""
+msgstr "Due generali romani sono accampati sui lati opposti di una valle, con l'esercito nemico in mezzo.\\index{problema dei due generali|idxmain} Se attaccano insieme vincono; se attacca uno solo, perde. Possono comunicare soltanto con dei messaggeri che attraversano la valle, e un messaggero può perdersi. (Qui nessuno mente: è un guasto benigno, non bizantino.) Il generale $A$ manda a dire \\enquote{attacco domani alle 6}. $A$ deve attaccare? No, se non sa che $B$ ha ricevuto il messaggio. Allora $B$ rimanda una conferma di ricezione. $B$ deve attaccare? No, se non sa che la conferma è arrivata; allora $A$ conferma la conferma, e così via all'infinito. Qualunque sia il numero di messaggi, l'ultimo messaggero potrebbe essersi perso, e chi ha inviato l'ultimo messaggio non può essere certo che l'altra parte sappia. Il three-way handshake di TCP affronta lo stesso problema e si limita a fermarsi dopo tre messaggi: se qualcosa va storto, si ritenta la connessione. Per una pagina web è accettabile, per un attacco in cui ne va della vita no."
 
 #. type: example
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Beyond the slides: the two generals problem is about an \\emph{unreliable channel} (lost messages); the FLP theorem assumes that messages are eventually delivered and that a \\emph{process} may crash; the \\emph{Byzantine} generals problem\\index{Byzantine generals problem} adds participants who lie. The Internet has all three: lost messages, crashed nodes, and malicious ones."
-msgstr ""
+msgstr "Oltre le slide: il problema dei due generali riguarda un \\emph{canale inaffidabile} (messaggi persi); il teorema FLP suppone che i messaggi prima o poi vengano consegnati e che un \\emph{processo} possa andare in crash; il problema dei generali \\emph{bizantini}\\index{problema dei generali bizantini} aggiunge partecipanti che mentono. Internet ha tutte e tre le cose: messaggi persi, nodi in crash e nodi malevoli."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The Bitcoin blockchain"
-msgstr ""
+msgstr "La blockchain di Bitcoin"
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Blockchain"
-msgstr ""
+msgstr "Blockchain"
 
 #. type: definition
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An append-only list of records, called \\emph{blocks},\\index{block|idxmain} linked together with cryptography, typically maintained by a decentralised P2P network as a publicly distributed ledger.\\index{blockchain|idxmain} Trust is based on strong cryptographic primitives and protocols, and everyone has a copy of the ledger."
-msgstr ""
+msgstr "Un elenco append-only di record, detti \\emph{blocchi},\\index{blocco|idxmain} collegati tra loro con la crittografia, in genere mantenuto da una rete P2P decentralizzata come registro distribuito pubblico.\\index{blockchain|idxmain} La fiducia si basa su primitive e protocolli crittografici robusti, e tutti hanno una copia del registro."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/15_blockchain.tex
@@ -246,121 +246,152 @@ msgid ""
 "    \\node[lbl, anchor=west] at ([xshift=1mm]c-hdr) {header};\n"
 "    \\draw[brace] ([xshift=2.5mm]c-h34.north -| c-t4.east) -- node[lbl, right=5pt] {body} ([xshift=2.5mm]c-t4.south east);"
 msgstr ""
+"[\n"
+"        hf/.style={field=#1, font=\\footnotesize, minimum width=30mm, minimum height=5.6mm}, hf/.default=plain,\n"
+"        hn/.style={data=violet, font=\\scriptsize, minimum width=9mm, minimum height=5mm},\n"
+"        tx/.style={data, font=\\scriptsize, minimum width=7mm, minimum height=5mm},\n"
+"        ptr/.style={flow, draw=themeorange!85!black, rounded corners=2pt}]\n"
+"    \\foreach \\b/\\x/\\title in {a/0/Blocco $n-1$, b/4.7/Blocco $n$, c/9.4/Blocco $n+1$ (l'ultimo)} {\n"
+"        \\begin{scope}[shift={(\\x,0)}]\n"
+"            \\node[hf=orange] (\\b-prev) at (0,0)     {hash precedente};\n"
+"            \\node[hf]        (\\b-time) at (0,-0.56) {timestamp};\n"
+"            \\node[hf]        (\\b-targ) at (0,-1.12) {target};\n"
+"            \\node[hf]        (\\b-nonc) at (0,-1.68) {nonce};\n"
+"            \\node[hf=violet] (\\b-root) at (0,-2.24) {radice di Merkle};\n"
+"            \\node[hn] (\\b-h12) at (-0.75,-3.25) {$h_{12}$};\n"
+"            \\node[hn] (\\b-h34) at (0.75,-3.25)  {$h_{34}$};\n"
+"            \\foreach \\i/\\dx in {1/-1.125, 2/-0.375, 3/0.375, 4/1.125}\n"
+"                \\node[tx] (\\b-t\\i) at (\\dx,-4.2) {tx$_{\\i}$};\n"
+"            \\draw[wire] (\\b-root.south) -- (\\b-h12.north) (\\b-root.south) -- (\\b-h34.north);\n"
+"            \\draw[wire] (\\b-h12.south) -- (\\b-t1.north) (\\b-h12.south) -- (\\b-t2.north);\n"
+"            \\draw[wire] (\\b-h34.south) -- (\\b-t3.north) (\\b-h34.south) -- (\\b-t4.north);\n"
+"            \\draw[brace] ([xshift=1mm]\\b-prev.north east) -- coordinate[xshift=1.9mm] (\\b-hdr) ([xshift=1mm]\\b-root.south east);\n"
+"        \\end{scope}\n"
+"        \\begin{scope}[on background layer]\n"
+"            \\node[zone, fit=(\\b-prev)(\\b-t1)(\\b-t4), inner xsep=11pt, inner ysep=6pt] (\\b-box) {};\n"
+"        \\end{scope}\n"
+"        \\node[heading, anchor=south] at (\\b-box.north) {\\title};\n"
+"    }\n"
+"    \\draw[ptr] (b-prev.west) -- ++(-0.85,0) |- (a-hdr);\n"
+"    \\draw[ptr] (c-prev.west) -- ++(-0.85,0) |- (b-hdr);\n"
+"    \\draw[ptr] (a-prev.west) -- ++(-1.0,0) node[lbl, left] {$\\cdots$};\n"
+"    \\node[lbl, anchor=west] at ([xshift=1mm]c-hdr) {intestazione};\n"
+"    \\draw[brace] ([xshift=2.5mm]c-h34.north -| c-t4.east) -- node[lbl, right=5pt] {corpo} ([xshift=2.5mm]c-t4.south east);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Three blocks of the chain. The orange field of each header holds the hash of the \\emph{whole} previous header (arrows), and the Merkle root commits the header to the transactions of the body (\\cref{fig:merkle-tree}). Changing one transaction changes its block's Merkle root, hence the header's hash, hence the \\enquote{previous hash} that the next block should contain."
-msgstr ""
+msgstr "Tre blocchi della catena. Il campo arancione di ogni intestazione contiene l'hash dell'\\emph{intera} intestazione precedente (frecce), e la radice di Merkle vincola l'intestazione alle transazioni del corpo (\\cref{fig:merkle-tree}). Cambiare una transazione cambia la radice di Merkle del suo blocco, quindi l'hash dell'intestazione, quindi l'\\enquote{hash precedente} che il blocco successivo dovrebbe contenere."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The chain."
-msgstr ""
+msgstr "La catena."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Each block contains the hash of the previous block (\\cref{fig:blockchain}). Changing anything in a block changes its hash and breaks the link with the next block; to make the chain valid again, all following blocks must be recomputed. Since the chain is replicated across the network, the correct version can be found by asking the majority of the nodes, \\emph{assuming that the majority is honest} (50\\% + 1)."
-msgstr ""
+msgstr "Ogni blocco contiene l'hash del blocco precedente (\\cref{fig:blockchain}). Cambiare qualsiasi cosa in un blocco ne cambia l'hash e rompe il collegamento con il blocco successivo; per rendere di nuovo valida la catena bisogna ricalcolare tutti i blocchi seguenti. Poiché la catena è replicata in tutta la rete, la versione corretta si può trovare chiedendo alla maggioranza dei nodi, \\emph{supponendo che la maggioranza sia onesta} (50\\% + 1)."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The block"
-msgstr ""
+msgstr "Il blocco"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "has a \\term[block!header]{header} and a \\term[block!body]{body}. The body is a Merkle tree\\index{Merkle tree} whose leaves are the transactions; thanks to it, a node can prove that a transaction is in a block with a logarithmic number of hashes. The header contains the hash of the previous block, a Unix timestamp, the \\emph{target}\\index{proof of work!target} (a 256-bit value starting with many zero bits), a 32-bit \\emph{nonce}, and the Merkle root. The hash of the block is computed over the header only (in Bitcoin, SHA-256 applied twice), but the header commits to all the transactions through the Merkle root. Beyond the slides: the real header is 80 bytes long and has six fields. The sixth is a version number, and the target is stored in a compact 4-byte encoding, not as 256 bits."
-msgstr ""
+msgstr "ha un'\\term[blocco!intestazione]{intestazione} (header) e un \\term[blocco!corpo]{corpo} (body). Il corpo è un albero di Merkle\\index{albero di Merkle} le cui foglie sono le transazioni; grazie a questa struttura un nodo può dimostrare che una transazione è in un blocco con un numero logaritmico di hash. L'intestazione contiene l'hash del blocco precedente, un timestamp Unix, il \\emph{target}\\index{proof of work!target} (un valore di 256 bit che comincia con molti bit a zero), un \\emph{nonce} di 32 bit e la radice di Merkle (Merkle root). L'hash del blocco si calcola solo sull'intestazione (in Bitcoin, SHA-256 applicato due volte), ma l'intestazione vincola tutte le transazioni attraverso la radice di Merkle. Oltre le slide: l'intestazione vera è lunga 80 byte e ha sei campi. Il sesto è un numero di versione, e il target è conservato in una codifica compatta di 4 byte, non come 256 bit."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Nakamoto consensus"
-msgstr ""
+msgstr "Il consenso di Nakamoto"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Bitcoin operates in an asynchronous, distributed, and decentralised environment, where the number of nodes is unknown and they may be Byzantine.\\index{Nakamoto consensus|idxmain} The only assumption is that the majority (of computing power) is honest. The peers must agree on the next block to append. Nodes that build blocks are \\term[miner]{miners}: they receive transactions from clients, validate them, and try to produce a block. The intuition is that each block is generated by a \\emph{randomly chosen} miner, and the randomness comes from a puzzle."
-msgstr ""
+msgstr "Bitcoin opera in un ambiente asincrono, distribuito e decentralizzato, in cui il numero dei nodi è sconosciuto e i nodi possono essere bizantini.\\index{consenso di Nakamoto|idxmain} L'unica ipotesi è che la maggioranza (della potenza di calcolo) sia onesta. I peer devono accordarsi sul prossimo blocco da aggiungere. I nodi che costruiscono i blocchi sono i \\term{miner}: ricevono le transazioni dai client, le validano e cercano di produrre un blocco. L'idea intuitiva è che ogni blocco sia generato da un miner \\emph{scelto a caso}, e che la casualità venga da un puzzle."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Proof of work"
-msgstr ""
+msgstr "Proof of work"
 
 #. type: definition
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "To create a block, a miner must find a nonce such that the hash of the block header is less than or equal to the target.\\index{proof of work|idxmain} Since the hash behaves like a random function, the best algorithm is brute force: try nonces until one works. A target whose first $s$ bits are zero is met by about one hash in $2^s$: the smaller the target, the harder the puzzle. Solving it quickly requires a large amount of computing power; checking a solution takes one hash."
-msgstr ""
+msgstr "Per creare un blocco, un miner deve trovare un nonce tale che l'hash dell'intestazione del blocco sia minore o uguale al target.\\index{proof of work|idxmain} Poiché l'hash si comporta come una funzione casuale, l'algoritmo migliore è la forza bruta: provare un nonce dopo l'altro finché uno funziona. Un target con i primi $s$ bit a zero è soddisfatto da circa un hash su $2^s$: più il target è piccolo, più il puzzle è difficile. Risolverlo in fretta richiede una grande potenza di calcolo; per verificare una soluzione basta un hash."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The puzzle."
-msgstr ""
+msgstr "Il puzzle."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "When a miner starts, almost everything in the header is fixed: the hash of the previous block, the Merkle root of the transactions it has chosen, the target, the timestamp. The only free field is the nonce. So the miner tries nonce 0, hashes the header, compares the result with the target, then tries 1, 2, and so on. (Beyond the slides: a 32-bit nonce gives only $2^{32} \\approx 4 \\cdot 10^9$ attempts, while in December 2026 a block takes about $2^{79}$ hashes on average, with the whole network computing about $10^{21}$ per second. When the nonces run out, the miner changes something else, usually a field of its own coinbase transaction, which changes the Merkle root, and starts again.) A near miss means nothing: if nonce 1 gives a hash just above the target, nonce 2 is no more likely to succeed, because changing one bit of the input gives an unrelated output (the avalanche effect, \\cref{sec:base-mechanisms}). The winner broadcasts the whole block, and every other node checks it with a single hash, without having to trust the miner. Why make block creation deliberately hard? Without a cost, Byzantine nodes could flood the network with blocks and create millions of competing chains. Proof of work slows everybody down and makes spam expensive. Proof of stake, used by Ethereum since 2022, reaches the same goal differently (see \\enquote{Beyond Bitcoin} below)."
-msgstr ""
+msgstr "Quando un miner comincia, quasi tutto nell'intestazione è fissato: l'hash del blocco precedente, la radice di Merkle delle transazioni che ha scelto, il target, il timestamp. L'unico campo libero è il nonce. Il miner prova quindi il nonce 0, calcola l'hash dell'intestazione, confronta il risultato con il target, poi prova 1, 2 e così via. (Oltre le slide: un nonce di 32 bit permette solo $2^{32} \\approx 4 \\cdot 10^9$ tentativi, mentre nel dicembre 2026 un blocco richiede in media circa $2^{79}$ hash, e l'intera rete ne calcola circa $10^{21}$ al secondo. Quando i nonce finiscono, il miner cambia qualcos'altro, di solito un campo della propria transazione coinbase, il che cambia la radice di Merkle, e ricomincia.) Esserci andati vicino non significa nulla: se il nonce 1 dà un hash appena sopra il target, il nonce 2 non ha più probabilità di riuscire, perché cambiare un bit dell'input dà un output del tutto scorrelato (l'effetto valanga, \\cref{sec:base-mechanisms}). Chi vince trasmette a tutti l'intero blocco, e ogni altro nodo lo verifica con un solo hash, senza doversi fidare del miner. Perché rendere volutamente difficile la creazione dei blocchi? Se non avesse un costo, i nodi bizantini potrebbero inondare la rete di blocchi e creare milioni di catene concorrenti. La proof of work rallenta tutti e rende costoso lo spam. La proof of stake, usata da Ethereum dal 2022, raggiunge lo stesso obiettivo in un altro modo (si veda \\enquote{Oltre Bitcoin} più avanti)."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Quantum computers and proof of work"
-msgstr ""
+msgstr "Computer quantistici e proof of work"
 
 #. type: remark
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Do quantum computers threaten the blockchain? Proof of work rests on SHA-256, which no known quantum algorithm breaks. More precisely, Grover's algorithm\\index{Grover's algorithm} would give a quantum miner a quadratic speed-up in the search, an advantage but not a break. The real quantum threat to Bitcoin is to its \\emph{signatures}. They use elliptic curves, which Shor's algorithm\\index{Shor's algorithm} breaks (\\cref{sec:asymmetric}), so coins whose public key is visible on the chain could be stolen."
-msgstr ""
+msgstr "I computer quantistici minacciano la blockchain? La proof of work si basa su SHA-256, che nessun algoritmo quantistico conosciuto viola. Più precisamente, l'algoritmo di Grover\\index{algoritmo di Grover} darebbe a un miner quantistico un'accelerazione quadratica nella ricerca: un vantaggio, non una violazione. La vera minaccia quantistica per Bitcoin riguarda le \\emph{firme}. Usano le curve ellittiche, che l'algoritmo di Shor\\index{algoritmo di Shor} viola (\\cref{sec:asymmetric}), quindi le monete la cui chiave pubblica è visibile sulla catena potrebbero essere rubate."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Proof of work discourages Byzantine miners and denial of service: proposing blocks costs real resources. The miner who succeeds is rewarded with newly created bitcoins (the \\emph{block reward}\\index{block reward|idxmain}) plus the transaction fees. The reward started at 50~BTC in 2009 and halves every 210{,}000 blocks (about four years):\\index{halving|idxmain} it has been 3.125~BTC since April 2024 (one slide still shows the previous 6.25), and the next halving is expected in 2028. Every 2016 blocks (about two weeks) the target is adjusted so that, whatever the total computing power, a block is found every 10 minutes on average.\\index{proof of work!difficulty adjustment|idxmain}"
-msgstr ""
+msgstr "La proof of work scoraggia i miner bizantini e il denial of service: proporre blocchi costa risorse reali. Il miner che ci riesce viene ricompensato con bitcoin appena creati (la \\emph{ricompensa di blocco},\\index{ricompensa di blocco|idxmain} block reward) più le commissioni delle transazioni. La ricompensa era di 50~BTC nel 2009 e si dimezza ogni 210{.}000 blocchi (circa quattro anni):\\index{halving|idxmain} dall'aprile 2024 è di 3,125~BTC (una slide riporta ancora il valore precedente, 6,25), e il prossimo dimezzamento (halving) è atteso nel 2028. Ogni 2016 blocchi (circa due settimane) il target viene aggiustato in modo che, qualunque sia la potenza di calcolo totale, si trovi in media un blocco ogni 10 minuti.\\index{proof of work!aggiustamento della difficoltà|idxmain}"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Forks."
-msgstr ""
+msgstr "Fork."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A miner either solves the puzzle first, appends its block, and broadcasts it, or receives a valid block from another miner first, stops, and appends that. But in an asynchronous network a block may arrive at any moment, and two miners may solve the puzzle almost simultaneously: nodes then keep both branches, a \\term{fork} (\\cref{fig:bc-forks}a). The rule is that the \\term{longest chain} (strictly, the one with the most accumulated work) is the valid one. When one branch gets ahead, the blocks of the other become \\emph{orphans}\\index{orphan block|idxmain} (the slides' term; Bitcoin developers call them \\emph{stale} blocks), and their transactions return to the pool of transactions to be included."
-msgstr ""
+msgstr "Un miner o risolve il puzzle per primo, aggiunge il proprio blocco e lo trasmette a tutti, oppure riceve prima un blocco valido da un altro miner, si ferma e aggiunge quello. Ma in una rete asincrona un blocco può arrivare in qualsiasi momento, e due miner possono risolvere il puzzle quasi contemporaneamente: i nodi allora tengono entrambi i rami, cioè un \\term{fork} (\\cref{fig:bc-forks}a). La regola è che è valida la \\term{catena più lunga} (longest chain; a rigore, quella con più lavoro accumulato). Quando un ramo passa in vantaggio, i blocchi dell'altro diventano \\emph{orfani}\\index{blocco orfano|idxmain} (orphan, il termine delle slide; chi sviluppa Bitcoin li chiama blocchi \\emph{stale}), e le loro transazioni tornano nel pool delle transazioni da includere."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "How should a miner choose between two competing blocks? Not by timestamp: in an asynchronous system clocks are not shared, and anyone can set their own clock to look first. Not by order of arrival either, since that says nothing about what the rest of the network has. The only option is to keep both and wait. The forks then resolve themselves through the miners' self-interest: the reward is a transaction inside the block, and it counts only if the block ends up in the longest chain. So every miner builds on the longest branch it knows, since that is the one most likely to be kept. As soon as one branch gets ahead, everybody moves to it."
-msgstr ""
+msgstr "Come dovrebbe scegliere un miner tra due blocchi concorrenti? Non in base al timestamp: in un sistema asincrono gli orologi non sono condivisi, e chiunque può regolare il proprio in modo da sembrare il primo. Nemmeno in base all'ordine di arrivo, che non dice nulla su ciò che ha il resto della rete. L'unica possibilità è tenerli entrambi e aspettare. I fork si risolvono poi da soli grazie all'interesse dei miner: la ricompensa è una transazione dentro il blocco, e conta solo se il blocco finisce nella catena più lunga. Perciò ogni miner costruisce sul ramo più lungo che conosce, perché è quello che ha più probabilità di essere mantenuto. Appena un ramo passa in vantaggio, tutti si spostano su quello."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Double spending."
-msgstr ""
+msgstr "Doppia spesa."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An attacker can send two conflicting transactions spending the same coins to two different miners. A transaction that spends money already spent in the valid chain is rejected, and eventually only one of the two blocks remains in the longest chain.\\index{double spending} The rule for recipients is therefore to wait until the block containing their transaction is \\enquote{buried} by about \\term[confirmation]{6 further blocks} (about an hour): the probability that a fork overtakes it then becomes negligible. Beyond the slides: Nakamoto's paper \\cite{nakamoto2008} computes it. An attacker with 10\\% of the computing power catches up from six blocks behind with probability 0.02\\%; with 30\\% the probability is 13\\%, so against a strong attacker six blocks are not enough."
-msgstr ""
+msgstr "Un attaccante può inviare a due miner diversi due transazioni in conflitto, che spendono le stesse monete. Una transazione che spende denaro già speso nella catena valida viene rifiutata, e alla fine solo uno dei due blocchi resta nella catena più lunga.\\index{doppia spesa} La regola per chi riceve è quindi aspettare che il blocco con la propria transazione sia \\enquote{sepolto} sotto circa \\term[conferma]{altri 6 blocchi} (circa un'ora): la probabilità che un fork lo superi diventa allora trascurabile. Oltre le slide: l'articolo di Nakamoto \\cite{nakamoto2008} la calcola. Un attaccante con il 10\\% della potenza di calcolo recupera uno svantaggio di sei blocchi con una probabilità dello 0,02\\%; con il 30\\% la probabilità è del 13\\%, quindi contro un attaccante forte sei blocchi non bastano."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An example: a car dealer accepts one bitcoin for a car. A careful dealer waits for six blocks after the one containing the payment, about an hour, before handing over the keys. If the payment ends up in an orphaned block, it is not lost: it goes back into a later block, and the buyer can send it to several miners to speed things up. A double-spending buyer, who sent the same coin both to the dealer and to someone else, finds that only one of the two payments survives in the longest chain."
-msgstr ""
+msgstr "Un esempio: un concessionario accetta un bitcoin per un'auto. Se è prudente, prima di consegnare le chiavi aspetta sei blocchi dopo quello che contiene il pagamento, circa un'ora. Se il pagamento finisce in un blocco orfano non è perso: rientra in un blocco successivo, e chi compra può inviarlo a più miner per fare prima. Chi tenta la doppia spesa, inviando la stessa moneta sia al concessionario sia a qualcun altro, scopre che solo uno dei due pagamenti sopravvive nella catena più lunga."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "51\\% attack."
-msgstr ""
+msgstr "Attacco del 51\\%."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An entity controlling more than half of the computing power can build a secret chain faster than everyone else, then publish it: being longer, it replaces the public chain, and with it the transactions the attacker wants to undo (e.g.\\ a payment already used to obtain goods).\\index{51\\% attack|idxmain} In 2014 the mining pool Ghash.io briefly controlled more than 50\\% of Bitcoin's computing power."
-msgstr ""
+msgstr "Un'entità che controlla più di metà della potenza di calcolo può costruire una catena segreta più in fretta di tutti gli altri e poi pubblicarla: essendo più lunga, sostituisce la catena pubblica e, con essa, le transazioni che l'attaccante vuole annullare (per esempio un pagamento già usato per ottenere della merce).\\index{attacco del 51\\%|idxmain} Nel 2014 il mining pool Ghash.io controllò per breve tempo più del 50\\% della potenza di calcolo di Bitcoin."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "In the dealer's example (\\cref{fig:bc-forks}b), the attacker pays, waits while the dealer counts six blocks, and drives away. Meanwhile, in secret, he has been mining his own branch from the block \\emph{before} the payment, without the payment in it. With most of the computing power his branch grows faster. When it is longer, he publishes it. The other nodes cannot treat late blocks as malicious, since in an asynchronous network they may just have been delayed, so they switch to the longer chain. The payment disappears: the attacker has the car and still has the coin. Against Bitcoin this is out of reach today, because nobody has that much computing power; against small blockchains it has happened (Bitcoin Gold in 2018, Ethereum Classic in 2019 and 2020)."
-msgstr ""
+msgstr "Nell'esempio del concessionario (\\cref{fig:bc-forks}b), l'attaccante paga, aspetta mentre il concessionario conta sei blocchi e se ne va con l'auto. Nel frattempo, in segreto, ha minato un proprio ramo a partire dal blocco \\emph{prima} del pagamento, senza il pagamento al suo interno. Con la maggior parte della potenza di calcolo il suo ramo cresce più in fretta. Quando è più lungo, lo pubblica. Gli altri nodi non possono trattare come malevoli i blocchi in ritardo, perché in una rete asincrona potrebbero semplicemente aver tardato ad arrivare, quindi passano alla catena più lunga. Il pagamento sparisce: l'attaccante ha l'auto e ha ancora la moneta. Contro Bitcoin oggi è fuori portata, perché nessuno ha tanta potenza di calcolo; contro blockchain piccole è successo (Bitcoin Gold nel 2018, Ethereum Classic nel 2019 e nel 2020)."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/15_blockchain.tex
@@ -405,111 +436,149 @@ msgid ""
 "        \\draw[brace mirror] ([yshift=-1.5mm]s1.south west) -- node[note, below=4pt] {published when it is longer: the nodes switch to it, and the payment disappears} ([yshift=-1.5mm]s8.south east);\n"
 "    \\end{scope}"
 msgstr ""
+"[\n"
+"        blk/.style={data=#1, font=\\scriptsize, minimum width=6.5mm, minimum height=5mm, inner sep=1pt,\n"
+"            text height=1.5ex, text depth=0.4ex}, blk/.default=blue,\n"
+"        ptr/.style={flow, shorten >=0.5pt}]\n"
+"    % (a) a fork, resolved by the longest chain\n"
+"    \\node[heading, anchor=west] at (-0.9,1.1) {(a) Un fork};\n"
+"    \\node[lbl] (a0) at (-0.6,0) {$\\cdots$};\n"
+"    \\foreach \\i/\\x in {1/0.5, 2/1.7} \\node[blk] (a\\i) at (\\x,0) {};\n"
+"    \\foreach \\i/\\x in {3/3.2, 4/4.4, 5/5.6} \\node[blk] (u\\i) at (\\x,0.45) {};\n"
+"    \\node[blk=muted] (o3) at (3.2,-0.45) {};\n"
+"    \\coordinate (ja) at ($(a2.east)+(0.45,0)$);\n"
+"    \\draw[ptr] (a1) -- (a0);\n"
+"    \\draw[ptr] (a2) -- (a1);\n"
+"    \\draw[wire] (u3.west) -| (ja) |- (o3.west);\n"
+"    \\draw[ptr] (ja) -- (a2.east);\n"
+"    \\draw[ptr] (u4) -- (u3);\n"
+"    \\draw[ptr] (u5) -- (u4);\n"
+"    \\node[lbl, anchor=west] at ([xshift=1mm]u5.east) {catena più lunga: si tiene};\n"
+"    \\node[lbl, anchor=west] at ([xshift=1mm]o3.east) {orfano: le sue transazioni tornano nel pool};\n"
+"    % (b) the 51% attack in the dealer's example\n"
+"    \\begin{scope}[yshift=-2.55cm]\n"
+"        \\node[heading, anchor=west] at (-0.9,1.1) {(b) Un attacco del 51\\%};\n"
+"        \\node[lbl] (b0) at (-0.6,0) {$\\cdots$};\n"
+"        \\node[blk] (b1) at (0.5,0) {};\n"
+"        \\node[blk=orange] (p0) at (2.0,0.45) {pag.};\n"
+"        \\foreach \\i in {1,...,6} \\node[blk] (p\\i) at ({2.0+1.2*\\i},0.45) {\\i};\n"
+"        \\foreach \\i in {1,...,8} \\node[blk=red] (s\\i) at ({0.8+1.2*\\i},-0.45) {};\n"
+"        \\coordinate (jb) at ($(b1.east)+(0.45,0)$);\n"
+"        \\draw[ptr] (b1) -- (b0);\n"
+"        \\draw[wire] (p0.west) -| (jb);\n"
+"        \\draw[wire, draw=themered] (s1.west) -| (jb);\n"
+"        \\draw[ptr] (jb) -- (b1.east);\n"
+"        \\foreach \\a/\\b in {0/1, 1/2, 2/3, 3/4, 4/5, 5/6} \\draw[ptr] (p\\b) -- (p\\a);\n"
+"        \\foreach \\a/\\b in {1/2, 2/3, 3/4, 4/5, 5/6, 6/7, 7/8} \\draw[flow bad, shorten >=0.5pt] (s\\b) -- (s\\a);\n"
+"        \\node[lbl, anchor=west] at ([xshift=1mm]p6.east) {catena pubblica: il concessionario\\\\conta sei blocchi};\n"
+"        \\node[lbl, anchor=west, text=themered!90!black] at ([xshift=1mm]s8.east) {ramo segreto, senza il pagamento};\n"
+"        \\draw[brace mirror] ([yshift=-1.5mm]s1.south west) -- node[note, below=4pt] {pubblicato quando è più lungo: i nodi passano a questo ramo e il pagamento sparisce} ([yshift=-1.5mm]s8.south east);\n"
+"    \\end{scope}"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Forks and the longest-chain rule. Each arrow points to the previous block. (a) Two blocks found almost at once create two branches; when one gets ahead, the other block becomes an orphan. (b) The attacker mines in secret from the block before the payment; with most of the computing power the secret branch overtakes the public one, which is then abandoned with the payment in it."
-msgstr ""
+msgstr "I fork e la regola della catena più lunga. Ogni freccia punta al blocco precedente. (a) Due blocchi trovati quasi nello stesso momento creano due rami; quando uno passa in vantaggio, l'altro blocco diventa orfano. (b) L'attaccante mina in segreto a partire dal blocco prima del pagamento; con la maggior parte della potenza di calcolo il ramo segreto supera quello pubblico, che viene abbandonato insieme al pagamento che contiene."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Consensus, revisited."
-msgstr ""
+msgstr "Il consenso, rivisto."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Nakamoto consensus does not escape the FLP theorem; it relaxes agreement:"
-msgstr ""
+msgstr "Il consenso di Nakamoto non sfugge al teorema FLP; allenta l'accordo:"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Agreement is probabilistic}: at any moment there may be forks, and a recent block can still be replaced; the probability decreases with every block added on top."
-msgstr ""
+msgstr "\\textbf{L'accordo è probabilistico}: in ogni momento possono esserci dei fork, e un blocco recente può ancora essere sostituito; la probabilità diminuisce con ogni blocco aggiunto sopra."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Termination}: for agreement to become ever more certain, the protocol can never stop. The main drawback of Bitcoin is that it must keep running to work."
-msgstr ""
+msgstr "\\textbf{Terminazione}: perché l'accordo diventi sempre più certo, il protocollo non può mai fermarsi. Il principale svantaggio di Bitcoin è che, per funzionare, deve continuare a girare."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Recall the distinction of \\cref{sec:security-basics}: every property is a combination of a \\emph{safety} property\\index{safety property} (\\enquote{nothing bad happens}, here agreement) and a \\emph{liveness} property\\index{liveness property} (\\enquote{something good eventually happens}, here termination) \\cite{alpern1985}. In Bitcoin, \\emph{liveness ensures safety}: new blocks keep coming, and it is their accumulation that makes past blocks final."
-msgstr ""
+msgstr "Si ricordi la distinzione della \\cref{sec:security-basics}: ogni proprietà è la combinazione di una proprietà di \\emph{safety}\\index{proprietà di safety} (\\enquote{non accade nulla di male}, qui l'accordo) e di una proprietà di \\emph{liveness}\\index{proprietà di liveness} (\\enquote{prima o poi accade qualcosa di buono}, qui la terminazione) \\cite{alpern1985}. In Bitcoin \\emph{la liveness garantisce la safety}: continuano ad arrivare nuovi blocchi, ed è il loro accumularsi a rendere definitivi quelli passati."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Nodes, identities, and wallets"
-msgstr ""
+msgstr "Nodi, identità e wallet"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Roles."
-msgstr ""
+msgstr "Ruoli."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A Bitcoin node can be a \\emph{wallet} (stores an identity), a \\emph{network} node (receives and forwards blocks), a \\emph{miner}, or a \\emph{full blockchain} node (stores the whole chain, headers and transactions); real nodes combine them (the reference client Bitcoin Core\\index{Bitcoin Core} does all of them; a lightweight wallet only some). A full node stores the whole chain (more than 600~GB according to the slides, about 790~GB in December 2026) and validates every block and fork. Other nodes keep only a recent part of the chain, or only block headers, and verify that a transaction is in a block with a Merkle proof (\\enquote{simplified payment verification}).\\index{simplified payment verification|idxmain}"
-msgstr ""
+msgstr "Un nodo Bitcoin può essere un \\emph{wallet} (conserva un'identità), un nodo di \\emph{rete} (riceve e inoltra i blocchi), un \\emph{miner} o un nodo con la \\emph{blockchain completa} (conserva l'intera catena, intestazioni e transazioni); i nodi reali combinano questi ruoli (il client di riferimento Bitcoin Core\\index{Bitcoin Core} li svolge tutti; un wallet leggero solo alcuni). Un nodo completo conserva l'intera catena (più di 600~GB secondo le slide, circa 790~GB nel dicembre 2026) e valida ogni blocco e ogni fork. Altri nodi tengono solo una parte recente della catena, o solo le intestazioni dei blocchi, e verificano che una transazione sia in un blocco con una prova di Merkle (\\enquote{simplified payment verification}).\\index{simplified payment verification|idxmain}"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Identities and addresses."
-msgstr ""
+msgstr "Identità e indirizzi."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An identity is a public key: a pseudonymous identifier, not a name. But reusing a key lets anyone track all its activity on the public chain and possibly link it to a real person, and nodes that relay a transaction can log the IP address it came from. Real anonymity requires changing key frequently and masking the IP address. Transactions are made between \\term[Bitcoin!address]{addresses}, derived from the public key: version byte \\texttt{0x00}, then the fingerprint $\\mathrm{RIPEMD160}(\\mathrm{SHA256}(\\mathit{pk}))$, then a 4-byte checksum (the first bytes of a double SHA-256 of the preceding bytes, to catch typing errors), all encoded in Base58,\\index{Base58} e.g.\\ \\texttt{1BpCB9Qzm2LePrQKu6RzASzEKvjc6utsQQ}. Keys and signatures use elliptic curves (secp256k1),\\index{secp256k1} not RSA (\\cref{sec:asymmetric})."
-msgstr ""
+msgstr "Un'identità è una chiave pubblica: un identificatore pseudonimo, non un nome. Riusare una chiave, però, permette a chiunque di seguirne tutta l'attività sulla catena pubblica ed eventualmente di collegarla a una persona reale, e i nodi che inoltrano una transazione possono registrare l'indirizzo IP da cui è arrivata. Per un vero anonimato bisogna cambiare chiave spesso e mascherare l'indirizzo IP. Le transazioni avvengono tra \\term[Bitcoin!indirizzo]{indirizzi}, derivati dalla chiave pubblica: il byte di versione \\texttt{0x00}, poi la fingerprint $\\mathrm{RIPEMD160}(\\mathrm{SHA256}(\\mathit{pk}))$, poi un checksum di 4 byte (i primi byte di un doppio SHA-256 dei byte precedenti, per scoprire gli errori di battitura), il tutto codificato in Base58,\\index{Base58} per esempio \\texttt{1BpCB9Qzm2LePrQKu6RzASzEKvjc6utsQQ}. Chiavi e firme usano le curve ellittiche (secp256k1),\\index{secp256k1} non RSA (\\cref{sec:asymmetric})."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Wallets."
-msgstr ""
+msgstr "Wallet."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A wallet is a device or program for holding and sending bitcoins.\\index{wallet|idxmain} It contains the \\textbf{private keys} needed to sign transactions, \\emph{not} the coins, which exist only as entries on the blockchain. Whoever knows a private key controls the coins of its address, and losing the key means losing them: there is no bank to call. This is why the backup of a wallet is sometimes split with secret sharing (\\cref{sec:secret-sharing})."
-msgstr ""
+msgstr "Un wallet è un dispositivo o un programma per conservare e inviare bitcoin.\\index{wallet|idxmain} Contiene le \\textbf{chiavi private} necessarie per firmare le transazioni, \\emph{non} le monete, che esistono solo come voci sulla blockchain. Chi conosce una chiave privata controlla le monete del suo indirizzo, e perdere la chiave significa perderle: non c'è una banca da chiamare. Per questo il backup di un wallet a volte viene diviso con la condivisione di segreti (\\cref{sec:secret-sharing})."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Transactions"
-msgstr ""
+msgstr "Transazioni"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A transaction transfers value and is broadcast to the network to be collected into blocks. There are two kinds: transfers of existing money between identities, and the \\term[coinbase transaction]{coinbase} transaction, the first of each block, which pays the miner the block reward (new money) plus all the fees of the block. Since it creates money, it is valid without spending any earlier output."
-msgstr ""
+msgstr "Una transazione trasferisce valore e viene trasmessa a tutta la rete per essere raccolta nei blocchi. Ce ne sono di due tipi: i trasferimenti di denaro esistente tra identità e la transazione \\term[transazione coinbase]{coinbase}, la prima di ogni blocco, che paga al miner la ricompensa di blocco (denaro nuovo) più tutte le commissioni del blocco. Poiché crea denaro, è valida senza spendere alcun output precedente."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Bitcoin does not store \\enquote{coins} or balances: it stores every transaction. As with cash passing from hand to hand, the history of every amount can be traced back to its creation; to prove that I may spend some bitcoins, I point to a transaction on the blockchain that paid them to me."
-msgstr ""
+msgstr "Bitcoin non conserva \\enquote{monete} o saldi: conserva ogni transazione. Come per i contanti che passano di mano in mano, la storia di ogni importo si può ripercorrere fino alla sua creazione; per dimostrare che posso spendere dei bitcoin, indico una transazione sulla blockchain che li ha pagati a me."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[transaction input]{Inputs} reference earlier transaction outputs that prove possession of the coins."
-msgstr ""
+msgstr "Gli \\term[input della transazione]{input} fanno riferimento a output di transazioni precedenti che dimostrano il possesso delle monete."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[transaction output]{Outputs} name the receivers' addresses and amounts (possibly including myself, for the change)."
-msgstr ""
+msgstr "Gli \\term[output della transazione]{output} indicano gli indirizzi dei destinatari (compreso eventualmente il mio, per il resto) e gli importi."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Inputs minus outputs is unclaimed: it is the \\term[transaction fee]{fee} that goes to the miner, an incentive to include the transaction (quickly)."
-msgstr ""
+msgstr "La differenza tra input e output non è reclamata da nessuno: è la \\term[commissione di transazione]{commissione} (fee) che va al miner, un incentivo a includere la transazione (in fretta)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An output that has not been spent yet is an \\textbf{unspent transaction output} (UTXO)\\acro{UTXO}{Unspent Transaction Output}; the sum of all UTXOs is the total supply at that moment."
-msgstr ""
+msgstr "Un output che non è ancora stato speso è un \\textbf{unspent transaction output} (UTXO);\\acro{UTXO}{Unspent Transaction Output} la somma di tutti gli UTXO è la quantità totale di moneta in quel momento."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A useful analogy is a banknote's life. The European Central Bank prints it, a bank receives it, Mario withdraws it, and Mario pays Paolo with it. Paolo may spend it because he holds it. If every hand-over were written down, Paolo's right to spend would follow from the record alone, with no physical note: that record is the ledger. An example of a transaction (\\cref{fig:bc-transaction}): to pay 1~BTC, I point to two earlier payments to my address, of 0.5 and 0.7~BTC, as inputs. The outputs are 1~BTC to you and, say, 0.15 back to my own address as change. The remaining 0.05 is unclaimed and goes to the miner as a fee. The larger the fee, the sooner a miner will include my transaction, since a block has room for a limited number of them."
-msgstr ""
+msgstr "Un'analogia utile è la vita di una banconota. La Banca centrale europea la stampa, una banca la riceve, Mario la preleva e con quella paga Paolo. Paolo può spenderla perché ce l'ha in mano. Se ogni passaggio di mano fosse messo per iscritto, il diritto di Paolo a spendere risulterebbe dalla sola annotazione, senza alcuna banconota fisica: quell'annotazione è il registro. Un esempio di transazione (\\cref{fig:bc-transaction}): per pagare 1~BTC indico come input due pagamenti precedenti al mio indirizzo, di 0,5 e 0,7~BTC. Gli output sono 1~BTC al destinatario e, per esempio, 0,15 di resto al mio stesso indirizzo. Gli 0,05 che rimangono non sono reclamati e vanno al miner come commissione. Più alta è la commissione, prima un miner includerà la mia transazione, perché in un blocco c'è posto solo per un numero limitato di transazioni."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/15_blockchain.tex
@@ -529,176 +598,189 @@ msgid ""
 "    \\node[heading] at (i1.north |- 0,1.45) {inputs: 1.2 BTC};\n"
 "    \\node[heading] at (o1.north |- 0,1.45) {outputs: 1.15 BTC};"
 msgstr ""
+"[amt/.style={data=#1, font=\\footnotesize, minimum width=36mm}, amt/.default=plain]\n"
+"    \\node[amt=muted] (i1) at (0,0.5)  {pagamento già ricevuto\\\\0.5 BTC};\n"
+"    \\node[amt=muted] (i2) at (0,-0.7) {pagamento già ricevuto\\\\0.7 BTC};\n"
+"    \\node[op, minimum width=26mm, minimum height=22mm] (tx) at (4.5,-0.1) {transazione\\\\(firmata da me)};\n"
+"    \\node[amt=green, anchor=west, minimum width=42mm] (o1) at (7.6,0.7)  {1 BTC al destinatario};\n"
+"    \\node[amt, anchor=west, minimum width=42mm] (o2) at (7.6,-0.1) {0.15 BTC a me (resto)};\n"
+"    \\node[amt=orange, anchor=west, minimum width=42mm] (o3) at (7.6,-0.9) {0.05 BTC non reclamati};\n"
+"    \\foreach \\i in {i1, i2} \\draw[flow] (\\i.east) -- (\\i.east -| tx.west);\n"
+"    \\foreach \\o in {o1, o2} \\draw[flow] (\\o.west -| tx.east) -- (\\o.west);\n"
+"    \\draw[flow weak] (o3.west -| tx.east) -- (o3.west);\n"
+"    \\node[lbl, anchor=west] at ([xshift=1mm]o3.east) {la commissione,\\\\per il miner};\n"
+"    \\node[heading] at (i1.north |- 0,1.45) {input: 1.2 BTC};\n"
+"    \\node[heading] at (o1.north |- 0,1.45) {output: 1.15 BTC};"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The example transaction. The inputs point to two earlier outputs paid to my address; the outputs pay 1 BTC to you and 0.15 BTC back to me. The 0.05 BTC that no output claims is the fee, collected by the miner who includes the transaction."
-msgstr ""
+msgstr "La transazione dell'esempio. Gli input puntano a due output precedenti pagati al mio indirizzo; gli output pagano 1 BTC al destinatario e restituiscono 0,15 BTC a me. Gli 0,05 BTC che nessun output reclama sono la commissione, incassata dal miner che include la transazione."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "What is in the exam"
-msgstr ""
+msgstr "Che cosa c'è nell'esame"
 
 #. type: remark
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "This part (the structure of transactions and how they are validated) will not be in the exam; for the blockchain, only what the lectures covered counts."
-msgstr ""
+msgstr "Questa parte (la struttura delle transazioni e il modo in cui vengono validate) non sarà nell'esame; per la blockchain conta solo ciò che è stato trattato a lezione."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Scripts."
-msgstr ""
+msgstr "Script."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Inputs and outputs actually contain small programs in Bitcoin's (deliberately limited) scripting language.\\index{Bitcoin script|idxmain} The output's \\emph{locking script}\\index{locking script|idxmain} (\\texttt{scriptPubKey}) says what is needed to spend it; the spending input's \\emph{unlocking script}\\index{unlocking script|idxmain} (\\texttt{scriptSig}) provides it. The common \\emph{pay to public key hash} (P2PKH)\\acro{P2PKH}{Pay to Public Key Hash} output is"
-msgstr ""
+msgstr "Input e output contengono in realtà piccoli programmi nel linguaggio di scripting di Bitcoin (volutamente limitato).\\index{Bitcoin script|idxmain} Il \\emph{locking script}\\index{locking script|idxmain} dell'output (\\texttt{scriptPubKey}) dice che cosa serve per spenderlo; l'\\emph{unlocking script}\\index{unlocking script|idxmain} dell'input che lo spende (\\texttt{scriptSig}) lo fornisce. L'output più comune, \\emph{pay to public key hash} (P2PKH),\\acro{P2PKH}{Pay to Public Key Hash} è"
 
 #. type: center
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\small\\texttt{OP\\_DUP OP\\_HASH160 <address hash> OP\\_EQUALVERIFY OP\\_CHECKSIG}"
-msgstr ""
+msgstr "\\small\\texttt{OP\\_DUP OP\\_HASH160 <address hash> OP\\_EQUALVERIFY OP\\_CHECKSIG}"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "and is unlocked by \\texttt{<signature> <public key>}. Running the two together, the public key is duplicated and hashed, the hash must equal the one in the address, and the signature must verify with that public key over the spending transaction. \\emph{Pay to script hash} (P2SH)\\acro{P2SH}{Pay to Script Hash} generalises this, e.g.\\ for multi-signature outputs\\index{multi-signature} (\\enquote{2 of 3 keys must sign}). The security rests on two hard problems: computing the public key from the address (a hash preimage) and the private key from the public key (an elliptic-curve discrete logarithm)."
-msgstr ""
+msgstr "e si sblocca con \\texttt{<signature> <public key>}. Eseguendo i due script insieme, la chiave pubblica viene duplicata e se ne calcola l'hash, che deve essere uguale a quello contenuto nell'indirizzo; la firma, poi, deve risultare valida con quella chiave pubblica sulla transazione che spende. \\emph{Pay to script hash} (P2SH)\\acro{P2SH}{Pay to Script Hash} generalizza questo schema, per esempio per gli output a firma multipla\\index{firma multipla} (\\enquote{devono firmare 2 chiavi su 3}). La sicurezza poggia su due problemi difficili: calcolare la chiave pubblica dall'indirizzo (una preimmagine dell'hash) e la chiave privata dalla chiave pubblica (un logaritmo discreto su curva ellittica)."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Some numbers."
-msgstr ""
+msgstr "Qualche numero."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "There will never be more than 21 million bitcoins. The limit follows from the halving rule written in the protocol: $210{,}000 \\cdot 50 \\cdot (1 + \\tfrac12 + \\tfrac14 + \\dots) = 21$ million, with the last fraction of a coin created around 2140. About 20 million are already in circulation (20.1 million in December 2026). Mining difficulty has grown by many orders of magnitude, and so has energy consumption, comparable to that of a mid-sized country according to the Cambridge Bitcoin Electricity Consumption Index. In May 2021 Chinese authorities ordered a crackdown on crypto mining and trading, which moved a large share of mining elsewhere."
-msgstr ""
+msgstr "Non ci saranno mai più di 21 milioni di bitcoin. Il limite deriva dalla regola del dimezzamento scritta nel protocollo: $210{,}000 \\cdot 50 \\cdot (1 + \\tfrac12 + \\tfrac14 + \\dots) = 21$ milioni, con l'ultima frazione di moneta creata intorno al 2140. Ne sono già in circolazione circa 20 milioni (20,1 milioni nel dicembre 2026). La difficoltà del mining è cresciuta di molti ordini di grandezza, e così il consumo di energia, paragonabile a quello di un Paese di medie dimensioni secondo il Cambridge Bitcoin Electricity Consumption Index. Nel maggio 2021 le autorità cinesi ordinarono una stretta sul mining e sullo scambio di criptovalute, che spostò altrove una larga parte del mining."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A toy blockchain."
-msgstr ""
+msgstr "Una blockchain giocattolo."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Beyond the slides: a few lines of Python with the essential mechanisms (hash links, Merkle roots, proof of work), with \\enquote{the hash starts with four hexadecimal zeros} as target."
-msgstr ""
+msgstr "Oltre le slide: poche righe di Python con i meccanismi essenziali (collegamenti tramite hash, radici di Merkle, proof of work), con \\enquote{l'hash comincia con quattro zeri esadecimali} come target."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Each block needs on average $16^4 = 65{,}536$ attempts: the run prints the nonces \\texttt{[31113, 30468]} and a last hash that starts with \\texttt{0000}. The chain is valid (\\texttt{True}); after rewriting the first transaction it is not (\\texttt{False}): the Merkle root no longer matches, and fixing it would change the block's hash, break the link from the next block, and require mining every following block again, faster than the rest of the network."
-msgstr ""
+msgstr "Ogni blocco richiede in media $16^4 = 65{,}536$ tentativi: l'esecuzione stampa i nonce \\texttt{[31113, 30468]} e un ultimo hash che comincia con \\texttt{0000}. La catena è valida (\\texttt{True}); dopo aver riscritto la prima transazione non lo è più (\\texttt{False}): la radice di Merkle non corrisponde, e correggerla cambierebbe l'hash del blocco, romperebbe il collegamento dal blocco successivo e costringerebbe a minare di nuovo tutti i blocchi seguenti, più in fretta del resto della rete."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Beyond Bitcoin"
-msgstr ""
+msgstr "Oltre Bitcoin"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Bitcoin has open problems. Non-technical: huge storage and energy consumption, and concentration of computing power in a few large pools. Technical: \\emph{limited scalability} (the number of transactions per second is bounded by block size and block time, around seven per second), \\emph{low efficiency} (at least an hour to confirm a transaction safely), \\emph{poor data expressiveness} (only economic transactions; relationships between data are hard to express), and \\emph{lack of standardisation} among the many cryptocurrencies. From 2014, starting with \\term{Ethereum} (white paper 2014, network launched 2015), new platforms introduced smart contracts, decentralised applications, DAOs, NFTs, and oracles. Beyond the slides: in September 2022 Ethereum replaced proof of work with \\emph{proof of stake}.\\index{proof of stake|idxmain} The creator of each block is drawn at random among \\emph{validators}\\index{validator|idxmain} that have locked a deposit of the currency (the stake), in proportion to it, and a validator that cheats loses part of the deposit. Producing a block no longer burns energy, which cut Ethereum's consumption by more than 99\\%."
-msgstr ""
+msgstr "Bitcoin ha problemi aperti. Non tecnici: enorme consumo di spazio di archiviazione e di energia, e concentrazione della potenza di calcolo in pochi grandi pool. Tecnici: \\emph{scalabilità limitata} (il numero di transazioni al secondo è limitato dalla dimensione dei blocchi e dal tempo tra un blocco e l'altro, a circa sette al secondo), \\emph{bassa efficienza} (almeno un'ora per confermare una transazione in modo sicuro), \\emph{scarsa espressività dei dati} (solo transazioni economiche; le relazioni tra i dati sono difficili da esprimere) e \\emph{mancanza di standardizzazione} tra le tante criptovalute. Dal 2014, a cominciare da \\term{Ethereum} (white paper del 2014, rete avviata nel 2015), nuove piattaforme hanno introdotto smart contract, applicazioni decentralizzate, DAO, NFT e oracoli. Oltre le slide: nel settembre 2022 Ethereum ha sostituito la proof of work con la \\emph{proof of stake}.\\index{proof of stake|idxmain} Chi crea ogni blocco viene estratto a sorte tra i \\emph{validatori}\\index{validatore|idxmain} (validator) che hanno vincolato un deposito in criptovaluta (lo stake), in proporzione al deposito, e un validatore che imbroglia ne perde una parte. Produrre un blocco non brucia più energia, e questo ha ridotto i consumi di Ethereum di oltre il 99\\%."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Smart contracts"
-msgstr ""
+msgstr "Smart contract"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Bitcoin's scripting language is deliberately not Turing-complete, which limits what it can do."
-msgstr ""
+msgstr "Il linguaggio di scripting di Bitcoin volutamente non è Turing-completo, il che limita ciò che può fare."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Smart contract"
-msgstr ""
+msgstr "Smart contract"
 
 #. type: definition
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A computer program stored and executed on a blockchain platform.\\index{smart contract|idxmain} Every node has a copy of it; it has an address, functions that can be invoked, and an internal state (e.g.\\ the value of a variable), which can always be recomputed by re-executing the whole history of its transactions."
-msgstr ""
+msgstr "Un programma conservato ed eseguito su una piattaforma blockchain.\\index{smart contract|idxmain} Ogni nodo ne ha una copia; ha un indirizzo, delle funzioni che si possono invocare e uno stato interno (per esempio il valore di una variabile), che si può sempre ricalcolare rieseguendo l'intera storia delle sue transazioni."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "With the blockchain as enabler, a smart contract needs no intermediary to execute, runs in a distributed and fault-tolerant way, and is immutable with its data, with full traceability and complete history of its state. In the slides' example, a contract records the owner of a car: when the current owner (Alice) sends a transaction invoking \\texttt{TransferOwnership} to Bob, every node executes it, and the recorded owner becomes Bob."
-msgstr ""
+msgstr "Grazie alla blockchain, uno smart contract non ha bisogno di intermediari per essere eseguito, gira in modo distribuito e tollerante ai guasti ed è immutabile insieme ai suoi dati, con piena tracciabilità e la storia completa del suo stato. Nell'esempio delle slide, un contratto registra chi possiede un'auto: quando chi la possiede al momento (Alice) invia una transazione che invoca \\texttt{TransferOwnership} a favore di Bob, ogni nodo la esegue, e come proprietario risulta Bob."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Lifecycle."
-msgstr ""
+msgstr "Ciclo di vita."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The contract is first \\emph{deployed} on the blockchain, which distributes it to all nodes. To execute a function, a transaction is sent to the contract's address with the function name and arguments. Each node executes it independently on its local copy, and all must obtain the same result to reach consensus; otherwise the transaction is invalid. (On Ethereum each computation step costs \\emph{gas},\\index{gas (Ethereum)|idxmain} paid by the caller, which also stops infinite loops.)"
-msgstr ""
+msgstr "Il contratto viene prima \\emph{distribuito} (deploy) sulla blockchain, che lo fa arrivare a tutti i nodi. Per eseguire una funzione si invia all'indirizzo del contratto una transazione con il nome della funzione e gli argomenti. Ogni nodo la esegue in modo indipendente sulla propria copia locale, e tutti devono ottenere lo stesso risultato per raggiungere il consenso; altrimenti la transazione non è valida. (Su Ethereum ogni passo di calcolo costa del \\emph{gas},\\index{gas (Ethereum)|idxmain} pagato da chi chiama la funzione, il che ferma anche i cicli infiniti.)"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Limitations."
-msgstr ""
+msgstr "Limiti."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Execution must be \\textbf{deterministic}, or nodes would disagree: no local random numbers, clocks, or network calls. Consider a contract whose only function returns a random number. Every node would compute a different value, and there would be no \\enquote{right} result to agree on; this is why Solidity,\\index{Solidity} Ethereum's language, has no random-number library."
-msgstr ""
+msgstr "L'esecuzione deve essere \\textbf{deterministica}, altrimenti i nodi non sarebbero d'accordo: niente numeri casuali generati in locale, orologi o chiamate di rete. Si pensi a un contratto la cui unica funzione restituisce un numero casuale. Ogni nodo calcolerebbe un valore diverso, e non ci sarebbe un risultato \\enquote{giusto} su cui accordarsi; per questo Solidity,\\index{Solidity} il linguaggio di Ethereum, non ha una libreria per i numeri casuali."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Contrary to what is often said, a smart contract cannot \\emph{execute itself}: something must send it a transaction."
-msgstr ""
+msgstr "Al contrario di ciò che si dice spesso, uno smart contract non può \\emph{eseguirsi da solo}: qualcosa deve inviargli una transazione."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Immutability prevents adding features or fixing bugs: an upgrade means deploying a new contract and convincing everybody to use it."
-msgstr ""
+msgstr "L'immutabilità impedisce di aggiungere funzionalità o correggere bug: aggiornarlo significa distribuire un nuovo contratto e convincere tutti a usarlo."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The code is public, so anyone can study it and exploit its vulnerabilities."
-msgstr ""
+msgstr "Il codice è pubblico, quindi chiunque può studiarlo e sfruttarne le vulnerabilità."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A contract can only use data already on the blockchain."
-msgstr ""
+msgstr "Un contratto può usare solo dati già presenti sulla blockchain."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Decentralised applications"
-msgstr ""
+msgstr "Le applicazioni decentralizzate"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "(dApps)\\acro{dApp}{Decentralised Application} combine one or more smart contracts (the backend logic), a frontend (e.g.\\ a web interface), and the blockchain as decentralised storage. Benefits: zero downtime, privacy (no real-world identity needed), censorship resistance, data integrity, and verifiable behaviour (public, deterministic code). Drawbacks: hard maintenance, poor performance and scalability, and dependence on external services, which cancels many of the advantages."
-msgstr ""
+msgstr "(dApp)\\acro{dApp}{Decentralised Application} combinano uno o più smart contract (la logica di backend), un frontend (per esempio un'interfaccia web) e la blockchain come archiviazione decentralizzata. Vantaggi: nessuna interruzione del servizio, privacy (non serve un'identità del mondo reale), resistenza alla censura, integrità dei dati e comportamento verificabile (codice pubblico e deterministico). Svantaggi: manutenzione difficile, prestazioni e scalabilità scarse, e dipendenza da servizi esterni, che annulla molti dei vantaggi."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "DAOs and The DAO"
-msgstr ""
+msgstr "Le DAO e The DAO"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A \\textbf{decentralised autonomous organisation} (DAO)\\acro{DAO}{Decentralised Autonomous Organisation} is an organisation whose rules are encoded in smart contracts, controlled by its members with no central leadership: an instance of \\emph{algocracy},\\index{algocracy} algorithms applied to rules and their enforcement."
-msgstr ""
+msgstr "Una \\textbf{organizzazione autonoma decentralizzata} (decentralised autonomous organisation, DAO)\\acro{DAO}{Decentralised Autonomous Organisation} è un'organizzazione le cui regole sono scritte in smart contract, controllata dai suoi membri senza una direzione centrale: un caso di \\emph{algocrazia},\\index{algocrazia} cioè di algoritmi a cui sono affidate le regole e la loro applicazione."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The DAO, 2016"
-msgstr ""
+msgstr "The DAO, 2016"
 
 #. type: example
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\emph{The DAO} was an investor-directed venture fund on Ethereum.\\index{DAO, The@The DAO|idxmain} It raised about \\$150 million in Ether by selling tokens (100 tokens per Ether, one token one vote). Token holders proposed investments; if a proposal reached a 20\\% quorum, the funds were sent to the contract of the project, and profits flowed back into the fund. To protect minorities who disagreed with a project, a \\texttt{splitDAO()} function\\idxcmd{splitDAO()} let them move their funds into a \\enquote{child DAO}. That function had a \\emph{recursive call} vulnerability: it sent the Ether to the caller \\emph{before} updating the caller's balance. On 8 June 2016 an attacker created a split proposal (\\enquote{lonely, so lonely}) that nobody else joined, and a contract that, when it received the Ether, called the split function again, before the balance had been set to zero. The attack itself ran on 17 June: about 3.6 million Ether, then worth some \\$50 million, were drained into the child DAO, where they stayed locked for a waiting period of four weeks before they could be withdrawn. The attacker had arguably broken no law: the contract did what its code said. In July the Ethereum community \\emph{hard-forked}\\index{hard fork|idxmain} the blockchain to move the funds to a recovery address; those who rejected the fork kept the original chain, now \\emph{Ethereum Classic}.\\index{Ethereum Classic}"
-msgstr ""
+msgstr "\\emph{The DAO} era un fondo di venture capital su Ethereum gestito direttamente dagli investitori.\\index{DAO, The@The DAO|idxmain} Raccolse circa 150 milioni di~\\$ in Ether vendendo token (100 token per Ether, un token un voto). Chi aveva token proponeva investimenti; se una proposta raggiungeva un quorum del 20\\%, i fondi venivano inviati al contratto del progetto, e i profitti tornavano nel fondo. Per proteggere le minoranze in disaccordo con un progetto, una funzione \\texttt{splitDAO()}\\idxcmd{splitDAO()} permetteva loro di spostare i propri fondi in una \\enquote{DAO figlia} (child DAO). Quella funzione aveva una vulnerabilità di \\emph{chiamata ricorsiva}: inviava gli Ether al chiamante \\emph{prima} di aggiornarne il saldo. L'8 giugno 2016 un attaccante creò una proposta di divisione (\\enquote{lonely, so lonely}) a cui non aderì nessun altro, e un contratto che, quando riceveva gli Ether, chiamava di nuovo la funzione di divisione, prima che il saldo fosse azzerato. L'attacco vero e proprio avvenne il 17 giugno: circa 3,6 milioni di Ether, che allora valevano circa 50 milioni di~\\$, furono sottratti e finirono nella DAO figlia, dove rimasero bloccati per un periodo di attesa di quattro settimane prima di poter essere prelevati. Si può sostenere che l'attaccante non avesse violato alcuna legge: il contratto aveva fatto ciò che diceva il suo codice. In luglio la comunità di Ethereum fece un \\emph{hard fork}\\index{hard fork|idxmain} della blockchain per spostare i fondi su un indirizzo di recupero; chi rifiutò il fork tenne la catena originale, oggi \\emph{Ethereum Classic}.\\index{Ethereum Classic}"
 
 #. type: remark
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The vulnerability is now called \\emph{reentrancy}\\index{reentrancy|idxmain} (\\cref{fig:reentrancy}), and the standard defence is the \\emph{checks--effects--interactions}\\index{checks--effects--interactions|idxmain} order: verify the conditions, update the contract's own state (set the balance to zero), and only then interact with external contracts (send the money). The fork also showed that \\enquote{code is law} and immutability give way when the stakes are high enough, which is itself a trust issue."
-msgstr ""
+msgstr "La vulnerabilità oggi si chiama \\emph{reentrancy}\\index{reentrancy|idxmain} (\\cref{fig:reentrancy}), e la difesa standard è l'ordine \\emph{checks--effects--interactions}:\\index{checks--effects--interactions|idxmain} verificare le condizioni, aggiornare lo stato del contratto stesso (azzerare il saldo) e solo dopo interagire con contratti esterni (inviare il denaro). Il fork ha anche mostrato che \\enquote{il codice è legge} e l'immutabilità cedono quando la posta in gioco è abbastanza alta, il che è a sua volta un problema di fiducia."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/15_blockchain.tex
@@ -727,246 +809,268 @@ msgid ""
 "        \\node[act=green] at (5,-4.5) {balance is $0$: refused};\n"
 "    \\end{scope}"
 msgstr ""
+"[act/.style={data=#1, font=\\footnotesize}, act/.default=plain]\n"
+"    \\foreach \\p/\\x/\\title in {v/0/{(a) The DAO: paga, poi aggiorna}, s/8.6/{(b) Aggiorna, poi paga}} {\n"
+"        \\node[heading] at (\\x+2.5,0.95) {\\title};\n"
+"        \\node[party=red] (\\p x) at (\\x,0) {attaccante};\n"
+"        \\node[party] (\\p d) at (\\x+5,0) {contratto};\n"
+"        \\foreach \\n in {x, d} \\draw[lifeline] (\\p\\n.south) -- (\\p\\n |- 0,-5.0);\n"
+"    }\n"
+"    % (a) the balance is still full when the second call arrives\n"
+"    \\draw[flow bad] (0,-1.1) -- node[lbl, above] {\\texttt{splitDAO()}} (5,-1.1);\n"
+"    \\draw[msg] (5,-1.8) -- node[lbl, above] {Ether} (0,-1.8);\n"
+"    \\draw[flow bad] (0,-2.5) -- node[lbl, above] {\\texttt{splitDAO()} di nuovo} (5,-2.5);\n"
+"    \\draw[msg] (5,-3.2) -- node[lbl, above] {Ether, una seconda volta} (0,-3.2);\n"
+"    \\node[lbl] at (2.5,-3.75) {$\\vdots$};\n"
+"    \\node[act=red] at (5,-4.5) {saldo $\\leftarrow 0$, troppo tardi};\n"
+"    % (b) the balance is already zero\n"
+"    \\begin{scope}[xshift=8.6cm]\n"
+"        \\draw[flow bad] (0,-1.1) -- node[lbl, above] {\\texttt{splitDAO()}} (5,-1.1);\n"
+"        \\node[act=green] at (5,-1.75) {saldo $\\leftarrow 0$};\n"
+"        \\draw[msg] (5,-2.75) -- node[lbl, above] {Ether} (0,-2.75);\n"
+"        \\draw[flow bad] (0,-3.6) -- node[lbl, above] {\\texttt{splitDAO()} di nuovo} (5,-3.6);\n"
+"        \\node[act=green] at (5,-4.5) {il saldo è $0$: rifiuto};\n"
+"    \\end{scope}"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Reentrancy. The attacker's contract calls the split function again as soon as it receives the Ether. In (a) the balance has not been updated yet, so every call is paid; in (b), the checks--effects--interactions order, the balance is zero before the payment leaves, and the second call finds nothing."
-msgstr ""
+msgstr "Reentrancy. Il contratto dell'attaccante chiama di nuovo la funzione di divisione appena riceve gli Ether. In (a) il saldo non è ancora stato aggiornato, quindi ogni chiamata viene pagata; in (b), con l'ordine checks--effects--interactions, il saldo è zero prima che il pagamento parta, e la seconda chiamata non trova nulla."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "NFTs."
-msgstr ""
+msgstr "NFT."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A non-fungible token is a non-interchangeable unit of data on a blockchain, mostly used to represent a (physical or digital) item and to claim a public certificate of authenticity or ownership, created and transferred by transactions.\\acro{NFT}{Non-Fungible Token} The legal rights it conveys can be unclear. NFT trading exceeded \\$17 billion in 2021, from \\$82 million in 2020."
-msgstr ""
+msgstr "Un non-fungible token è un'unità di dati non interscambiabile su una blockchain, usata per lo più per rappresentare un oggetto (fisico o digitale) e rivendicare un certificato pubblico di autenticità o di proprietà, creata e trasferita con delle transazioni.\\acro{NFT}{Non-Fungible Token} I diritti legali che conferisce possono essere poco chiari. Gli scambi di NFT hanno superato i 17 miliardi di~\\$ nel 2021, contro gli 82 milioni di~\\$ del 2020."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Oracles"
-msgstr ""
+msgstr "Gli oracoli"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "connect blockchains to the outside world, so that smart contracts can act on real-world inputs (prices, weather, delivery confirmations).\\index{oracle|idxmain} They reintroduce exactly what the blockchain wanted to avoid: a trusted single point of failure, a bottleneck, and a target for man-in-the-middle attacks. A typical use is \\emph{randomness}: since a contract cannot generate random numbers deterministically, it asks an oracle, which returns the same value to all nodes executing the function."
-msgstr ""
+msgstr "collegano le blockchain al mondo esterno, così che gli smart contract possano agire in base a input del mondo reale (prezzi, meteo, conferme di consegna).\\index{oracolo|idxmain} Reintroducono proprio ciò che la blockchain voleva evitare: un single point of failure di cui bisogna fidarsi, un collo di bottiglia e un bersaglio per attacchi man-in-the-middle. Un uso tipico è la \\emph{casualità}: poiché un contratto non può generare numeri casuali in modo deterministico, li chiede a un oracolo, che restituisce lo stesso valore a tutti i nodi che eseguono la funzione."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Use cases and legal value."
-msgstr ""
+msgstr "Casi d'uso e valore legale."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Notarisation of documents, deeds, and registries; chain of custody of evidence; online dispute resolution; registration of intellectual property and proof of priority; compliance and audit (KYC/AML). In Italy, Law 12/2019 (art.~8-ter) gives data stored on a distributed ledger the legal effect of an electronic time stamp under eIDAS.\\index{eIDAS} eIDAS~2.0 introduces the \\term{qualified electronic ledger} as a trust service, with a rebuttable presumption of the integrity and chronological order of its entries; qualification is optional, but without it the holder must prove integrity. An open issue is the tension between immutability and the GDPR rights to rectification and erasure (a common approach is to keep personal data off the chain and store only their hashes on it)."
-msgstr ""
+msgstr "Notarizzazione di documenti, atti e registri; catena di custodia delle prove; risoluzione delle controversie online; registrazione della proprietà intellettuale e prova di priorità; compliance e audit (KYC/AML). In Italia la legge 12/2019 (art.~8-ter) riconosce ai dati memorizzati su un registro distribuito gli effetti giuridici della validazione temporale elettronica prevista da eIDAS.\\index{eIDAS} eIDAS~2.0 introduce il \\term{registro elettronico qualificato} (qualified electronic ledger) come servizio fiduciario, con una presunzione, valida fino a prova contraria, di integrità e di ordine cronologico delle registrazioni; la qualificazione è facoltativa, ma senza di essa spetta a chi detiene il registro dimostrarne l'integrità. Una questione aperta è la tensione tra l'immutabilità e i diritti di rettifica e cancellazione del GDPR (una soluzione comune è tenere i dati personali fuori dalla catena e conservarvi solo i loro hash)."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Distributed ledgers: a taxonomy"
-msgstr ""
+msgstr "Registri distribuiti: una tassonomia"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A \\term{distributed ledger} is a replicated, shared, and synchronised database spread across multiple sites, maintained by a P2P network with a consensus algorithm. A blockchain is one kind, organised as a chain of blocks; the IOTA Tangle,\\index{IOTA Tangle} designed for the Internet of Things, is another, a directed acyclic graph in which each transaction is a vertex."
-msgstr ""
+msgstr "Un \\term{registro distribuito} (distributed ledger) è un database replicato, condiviso e sincronizzato, distribuito su più sedi e mantenuto da una rete P2P con un algoritmo di consenso. Una blockchain ne è un tipo, organizzato come catena di blocchi; IOTA Tangle,\\index{IOTA Tangle} progettato per l'Internet of Things, ne è un altro: un grafo orientato aciclico in cui ogni transazione è un vertice."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[permissionless ledger]{Permissionless}: open to anyone, to interact and to take part in consensus; fully decentralised among unknown parties. Pros: broad decentralisation, transparency, censorship resistance, resilience. Cons: energy, slowness and poor scalability, less privacy and control over information."
-msgstr ""
+msgstr "\\term[registro permissionless]{Permissionless}: aperto a chiunque, sia per interagire sia per partecipare al consenso; completamente decentralizzato tra parti che non si conoscono. Pro: ampia decentralizzazione, trasparenza, resistenza alla censura, resilienza. Contro: energia, lentezza e scarsa scalabilità, meno privacy e meno controllo sulle informazioni."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[permissioned ledger]{Permissioned}: closed; designated parties interact and validate; partially decentralised. Pros: privacy, customisation, speed and scalability. Cons: limited decentralisation, weaker security (fewer parties to subvert), less transparency to outside oversight."
-msgstr ""
+msgstr "\\term[registro permissioned]{Permissioned}: chiuso; interagiscono e validano solo parti designate; parzialmente decentralizzato. Pro: privacy, personalizzazione, velocità e scalabilità. Contro: decentralizzazione limitata, sicurezza più debole (meno parti da corrompere), meno trasparenza verso il controllo esterno."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[tokenised ledger]{Tokenised} ledgers manage a digital asset (token); \\term[tokenless ledger]{tokenless} ones offer no asset as incentive and charge nothing for deploying contracts, and are typically permissioned, since trust is established when participants register."
-msgstr ""
+msgstr "I registri \\term[registro con token]{con token} (tokenised) gestiscono un asset digitale (il token); quelli \\term[registro senza token]{senza token} (tokenless) non offrono alcun asset come incentivo e non fanno pagare la distribuzione dei contratti, e in genere sono permissioned, perché la fiducia si stabilisce quando i partecipanti si registrano."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Tokens serve two purposes: an \\emph{economic incentive} to take part honestly in consensus (only relevant in decentralised systems: a miner who mines outside the consensus wastes energy and loses the reward), and protection against \\emph{spam and DoS}, since every operation costs a fee and flooding the ledger becomes expensive."
-msgstr ""
+msgstr "I token hanno due scopi: un \\emph{incentivo economico} a partecipare onestamente al consenso (rilevante solo nei sistemi decentralizzati: un miner che mina fuori dal consenso spreca energia e perde la ricompensa), e la protezione da \\emph{spam e DoS}, perché ogni operazione costa una commissione e inondare il registro diventa costoso."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The taxonomy at a glance (from the slides)."
-msgstr ""
+msgstr "La tassonomia in sintesi (dalle slide)."
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\multicolumn{2}{c}{Distributed}"
-msgstr ""
+msgstr "\\multicolumn{2}{c}{Distribuito}"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Localised \\\\ \\cmidrule(lr){3-4}\\cmidrule(l){5-5}"
-msgstr ""
+msgstr "Localizzato \\\\ \\cmidrule(lr){3-4}\\cmidrule(l){5-5}"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Decentralised"
-msgstr ""
+msgstr "Decentralizzato"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Centralised"
-msgstr ""
+msgstr "Centralizzato"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Centralised \\\\ \\midrule Permissioned"
-msgstr ""
+msgstr "Centralizzato \\\\ \\midrule Permissioned"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Tokenised"
-msgstr ""
+msgstr "Con token"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\multirow{2}{*}{\\emph{pointless}}"
-msgstr ""
+msgstr "\\multirow{2}{*}{\\emph{inutile}}"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\emph{application unclear}"
-msgstr ""
+msgstr "\\emph{applicazione poco chiara}"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "WoW Gold \\\\"
-msgstr ""
+msgstr "WoW Gold \\\\"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Tokenless"
-msgstr ""
+msgstr "Senza token"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Financial applications"
-msgstr ""
+msgstr "Applicazioni finanziarie"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Wikipedia \\\\ \\midrule Permissionless"
-msgstr ""
+msgstr "Wikipedia \\\\ \\midrule Permissionless"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Bitcoin, Ethereum"
-msgstr ""
+msgstr "Bitcoin, Ethereum"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Ripple, Stellar"
-msgstr ""
+msgstr "Ripple, Stellar"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\emph{application unclear} \\\\"
-msgstr ""
+msgstr "\\emph{applicazione poco chiara} \\\\"
 
 #. type: tabular
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\multicolumn{3}{c}{\\emph{subject to spam}} \\\\ \\bottomrule"
-msgstr ""
+msgstr "\\multicolumn{3}{c}{\\emph{soggetto a spam}} \\\\ \\bottomrule"
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Hyperledger Fabric"
-msgstr ""
+msgstr "Hyperledger Fabric"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term{Hyperledger Fabric} is a permissioned distributed ledger, originally developed by IBM and now an open-source project of the Linux Foundation's Hyperledger umbrella, aimed at enterprise use. Key features: permissioned architecture, high modularity, pluggable consensus, smart contracts in general-purpose languages (Go, Java, Node.js), low latency, and a flexible endorsement model for agreement among organisations. Its elements:"
-msgstr ""
+msgstr "\\term{Hyperledger Fabric} è un registro distribuito permissioned, sviluppato in origine da IBM e oggi progetto open source della famiglia Hyperledger della Linux Foundation, pensato per l'uso aziendale. Caratteristiche principali: architettura permissioned, elevata modularità, algoritmo di consenso intercambiabile, smart contract in linguaggi di uso generale (Go, Java, Node.js), bassa latenza e un modello di endorsement flessibile per l'accordo tra organizzazioni. I suoi elementi:"
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[Hyperledger Fabric!channel]{Channel}: a private \\enquote{subnet} between two or more members for confidential transactions; every transaction runs on a channel, where each party must be authenticated and authorised. An organisation can join several channels."
-msgstr ""
+msgstr "\\term[Hyperledger Fabric!canale]{Canale} (channel): una \\enquote{sottorete} privata tra due o più membri per transazioni riservate; ogni transazione si svolge su un canale, in cui ciascuna parte deve essere autenticata e autorizzata. Un'organizzazione può far parte di più canali."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Client}: an application that interacts with the network."
-msgstr ""
+msgstr "\\textbf{Client}: un'applicazione che interagisce con la rete."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[Hyperledger Fabric!peer]{Peer}: a node that commits transactions and keeps the state and a copy of the ledger. \\emph{Committing peers} only keep the ledger; \\emph{endorsing peers} also execute and endorse transactions for a given chaincode, according to its \\term[Hyperledger Fabric!endorsement policy]{endorsement policy} (which peers must agree on a transaction's result before it can be added to the ledger)."
-msgstr ""
+msgstr "\\term[Hyperledger Fabric!peer]{Peer}: un nodo che registra le transazioni (commit) e conserva lo stato e una copia del registro. I \\emph{committing peer} si limitano a conservare il registro; gli \\emph{endorsing peer} inoltre eseguono e approvano (endorse) le transazioni di un dato chaincode, secondo la sua \\term[Hyperledger Fabric!policy di endorsement]{policy di endorsement} (quali peer devono essere d'accordo sul risultato di una transazione prima che possa essere aggiunta al registro)."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[Hyperledger Fabric!orderer]{Orderer}: the service that orders transactions, builds blocks, and distributes them to the peers of the channel."
-msgstr ""
+msgstr "\\term[Hyperledger Fabric!orderer]{Orderer}: il servizio che ordina le transazioni, costruisce i blocchi e li distribuisce ai peer del canale."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Certificate authority}: manages the members' X.509 certificates (\\cref{sec:pki}): identities are known, which is what \\enquote{permissioned} means."
-msgstr ""
+msgstr "\\textbf{Certification authority}: gestisce i certificati X.509 dei membri (\\cref{sec:pki}): le identità sono note, ed è questo che significa \\enquote{permissioned}."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\term[Hyperledger Fabric!chaincode]{Chaincode}: the package of related smart contracts that an administrator deploys, together with its endorsement policy."
-msgstr ""
+msgstr "\\term[Hyperledger Fabric!chaincode]{Chaincode}: il pacchetto di smart contract collegati tra loro che chi amministra la rete distribuisce, insieme alla sua policy di endorsement."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "\\textbf{Ledger}: on each peer, the \\emph{blockchain} (the history of all transactions of the channel) and the \\emph{world state}\\index{Hyperledger Fabric!world state} (the current value of every variable, for fast reads)."
-msgstr ""
+msgstr "\\textbf{Registro}: su ogni peer, la \\emph{blockchain} (la storia di tutte le transazioni del canale) e il \\emph{world state}\\index{Hyperledger Fabric!world state} (il valore attuale di ogni variabile, per letture veloci)."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Transaction flow"
-msgstr ""
+msgstr "Flusso della transazione"
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "(execute, order, validate; \\cref{fig:bc-fabric-flow}):\\index{Hyperledger Fabric!transaction flow|idxmain}"
-msgstr ""
+msgstr "(eseguire, ordinare, validare; \\cref{fig:bc-fabric-flow}):\\index{Hyperledger Fabric!flusso della transazione|idxmain}"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "the client sends a transaction proposal to the endorsing peers required by the policy;"
-msgstr ""
+msgstr "il client invia una proposta di transazione agli endorsing peer richiesti dalla policy;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "each endorser \\emph{simulates} the transaction on its copy of the state, without updating the ledger;"
-msgstr ""
+msgstr "ogni endorsing peer \\emph{simula} la transazione sulla propria copia dello stato, senza aggiornare il registro;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "and returns the signed result (the endorsement) to the client;"
-msgstr ""
+msgstr "e restituisce al client il risultato firmato (l'endorsement);"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "the client submits the endorsed transaction to the orderer;"
-msgstr ""
+msgstr "il client invia la transazione approvata all'orderer;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "the orderer puts transactions in order and creates a new block;"
-msgstr ""
+msgstr "l'orderer mette in ordine le transazioni e crea un nuovo blocco;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "the block is distributed to all peers, which check the endorsements against the policy and that the data read during simulation have not changed in the meantime, then commit it;"
-msgstr ""
+msgstr "il blocco viene distribuito a tutti i peer, che controllano che gli endorsement rispettino la policy e che i dati letti durante la simulazione non siano cambiati nel frattempo, poi lo registrano;"
 
 #. type: enumerate
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "the client is notified of the outcome."
-msgstr ""
+msgstr "al client viene comunicato l'esito."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/15_blockchain.tex
@@ -993,123 +1097,143 @@ msgid ""
 "    \\node[act=green] at (12.7,-6.0) {checks endorsements\\\\and read data; commits};\n"
 "    \\draw[flow weak] (12.7,-6.85) -- node[msg lbl, pos=0.75] {(7) outcome} (0,-6.85);"
 msgstr ""
+"[act/.style={data=#1, font=\\footnotesize}, act/.default=plain]\n"
+"    \\node[party] (C) at (0,0)    {Client};\n"
+"    \\node[party] (E) at (4.3,0)  {Endorsing peer};\n"
+"    \\node[party] (O) at (8.6,0)  {Orderer};\n"
+"    \\node[party] (P) at (12.7,0) {Tutti i peer};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\top/\\bot/\\what in {-0.5/-2.85/eseguire, -3.1/-4.6/ordinare, -4.85/-7.15/validare} {\n"
+"            \\fill[band] (-1.3,\\top) rectangle (14.75,\\bot);\n"
+"            \\node[note, anchor=north west] at (-1.25,\\top-0.05) {\\what};\n"
+"        }\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {C, E, O, P} \\draw[lifeline] (\\n.south) -- ++(0,-6.9);\n"
+"    \\draw[msg] (0,-1.0) -- node[msg lbl] {(1) proposta} (4.3,-1.0);\n"
+"    \\node[act] at (4.3,-1.65) {(2) simula, senza\\\\aggiornare il registro};\n"
+"    \\draw[msg] (4.3,-2.55) -- node[msg lbl, pos=0.7] {(3) risultato\\\\firmato} (0,-2.55);\n"
+"    \\draw[msg] (0,-3.6) -- node[msg lbl, pos=0.25] {(4) transazione approvata} (8.6,-3.6);\n"
+"    \\node[act] at (8.6,-4.15) {(5) ordina, crea un blocco};\n"
+"    \\draw[msg] (8.6,-5.35) -- node[msg lbl] {(6) blocco} (12.7,-5.35);\n"
+"    \\node[act=green] at (12.7,-6.0) {controlla gli endorsement\\\\e i dati letti; registra};\n"
+"    \\draw[flow weak] (12.7,-6.85) -- node[msg lbl, pos=0.75] {(7) esito} (0,-6.85);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The transaction flow of Hyperledger Fabric. The endorsing peers execute the transaction without changing the ledger, the orderer only puts transactions in order, and every peer validates the block before committing it."
-msgstr ""
+msgstr "Il flusso della transazione in Hyperledger Fabric. Gli endorsing peer eseguono la transazione senza cambiare il registro, l'orderer si limita a mettere in ordine le transazioni, e ogni peer valida il blocco prima di registrarlo."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Consensus."
-msgstr ""
+msgstr "Consenso."
 
 #. type: Plain text
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Fabric relies on \\emph{deterministic} consensus: a block validated by a peer is final and correct, with no forks. Determinism comes from the ordering service, normally \\term{Raft}, which is crash fault tolerant (not Byzantine fault tolerant: it assumes the orderers do not lie; recent Fabric versions also offer a BFT ordering service). Have we solved consensus? No: Fabric has \\emph{deterministic agreement but probabilistic termination}. By the FLP theorem, in an asynchronous network Raft may in principle keep electing leaders without deciding; in practice it terminates with high probability. Bitcoin makes the opposite choice: it always makes progress, but agreement is only probabilistic."
-msgstr ""
+msgstr "Fabric si affida a un consenso \\emph{deterministico}: un blocco validato da un peer è definitivo e corretto, senza fork. Il determinismo viene dal servizio di ordinamento, di norma \\term{Raft}, che è crash fault tolerant (non Byzantine fault tolerant: suppone che gli orderer non mentano; le versioni recenti di Fabric offrono anche un servizio di ordinamento BFT). Abbiamo risolto il consenso? No: Fabric ha un \\emph{accordo deterministico ma una terminazione probabilistica}. Per il teorema FLP, in una rete asincrona Raft in teoria potrebbe continuare a eleggere leader senza mai decidere; in pratica termina con alta probabilità. Bitcoin fa la scelta opposta: va sempre avanti, ma l'accordo è solo probabilistico."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Blockchains remove the trusted third party from digital money: a replicated, append-only ledger prevents double spending."
-msgstr ""
+msgstr "Le blockchain eliminano la terza parte fidata dal denaro digitale: un registro replicato e append-only impedisce la doppia spesa."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Background: distributed vs decentralised; synchronous vs asynchronous; benign vs Byzantine faults; consensus requires agreement and termination, and FLP makes it impossible deterministically with one crash in an asynchronous system."
-msgstr ""
+msgstr "Nozioni di base: distribuito e decentralizzato; sincrono e asincrono; guasti benigni e bizantini; il consenso richiede accordo e terminazione, e FLP lo rende impossibile in modo deterministico con un solo crash in un sistema asincrono."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Bitcoin: blocks linked by hash pointers, transactions in a Merkle tree, header with previous hash, timestamp, target, nonce, Merkle root. Proof of work (hash below target, target retuned every 2016 blocks for 10-minute blocks, reward halved every 210{,}000 blocks), longest-chain rule, 6 confirmations, 51\\% attack."
-msgstr ""
+msgstr "Bitcoin: blocchi collegati da puntatori hash, transazioni in un albero di Merkle, intestazione con hash precedente, timestamp, target, nonce, radice di Merkle. Proof of work (hash sotto il target, target ricalibrato ogni 2016 blocchi per avere un blocco ogni 10 minuti, ricompensa dimezzata ogni 210{.}000 blocchi), regola della catena più lunga, 6 conferme, attacco del 51\\%."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Nakamoto consensus: probabilistic agreement and endless operation; liveness ensures safety."
-msgstr ""
+msgstr "Consenso di Nakamoto: accordo probabilistico e funzionamento senza fine; la liveness garantisce la safety."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Identity = public key (pseudonymous); addresses from RIPEMD160(SHA256(pk)); wallets hold private keys, not coins. Transactions spend UTXOs through locking and unlocking scripts; coinbase creates new coins (3.125 BTC per block today, 21 million in total)."
-msgstr ""
+msgstr "Identità = chiave pubblica (pseudonima); indirizzi da RIPEMD160(SHA256(pk)); i wallet contengono chiavi private, non monete. Le transazioni spendono UTXO attraverso locking script e unlocking script; la coinbase crea nuove monete (oggi 3,125 BTC per blocco, 21 milioni in totale)."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Smart contracts: deterministic programs on the blockchain, immutable and public (The DAO reentrancy, 2016, and the Ethereum fork). dApps, DAOs, NFTs, oracles (trusted again)."
-msgstr ""
+msgstr "Smart contract: programmi deterministici sulla blockchain, immutabili e pubblici (la reentrancy di The DAO, 2016, e il fork di Ethereum). dApp, DAO, NFT, oracoli (di cui bisogna di nuovo fidarsi)."
 
 #. type: itemize
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Ledgers are permissionless or permissioned, tokenised or tokenless. Hyperledger Fabric: permissioned, channels, endorsing peers and policies, orderer (Raft), execute--order--validate; deterministic agreement but probabilistic termination."
-msgstr ""
+msgstr "I registri sono permissionless o permissioned, con o senza token. Hyperledger Fabric: permissioned, canali, endorsing peer e policy, orderer (Raft), eseguire--ordinare--validare; accordo deterministico ma terminazione probabilistica."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "An attacker wants to change a transaction in block $n$ of a blockchain whose current length is $n + 5$. What must be recomputed, and why does this require more than half of the network's computing power?"
-msgstr ""
+msgstr "Un attaccante vuole cambiare una transazione nel blocco $n$ di una blockchain la cui lunghezza attuale è $n + 5$. Che cosa bisogna ricalcolare, e perché serve più di metà della potenza di calcolo della rete?"
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Changing the transaction changes the Merkle root, hence block $n$'s header and hash; block $n+1$ points to the old hash, so it must be updated and re-mined, which changes its hash, and so on: blocks $n$ to $n+5$ must all be mined again. Meanwhile the honest network keeps extending the public chain, and nodes follow the longest chain. With less than half of the computing power, the attacker falls further behind on average and the probability of ever catching up decreases exponentially with the number of blocks to redo; with more than half, the attacker eventually overtakes (the 51\\% attack)."
-msgstr ""
+msgstr "Cambiare la transazione cambia la radice di Merkle, quindi l'intestazione e l'hash del blocco $n$; il blocco $n+1$ punta al vecchio hash, quindi va aggiornato e minato di nuovo, il che ne cambia l'hash, e così via: i blocchi da $n$ a $n+5$ vanno tutti minati di nuovo. Nel frattempo la rete onesta continua ad allungare la catena pubblica, e i nodi seguono la catena più lunga. Con meno di metà della potenza di calcolo, in media l'attaccante resta sempre più indietro, e la probabilità di riuscire mai a recuperare diminuisce esponenzialmente con il numero di blocchi da rifare; con più di metà, prima o poi l'attaccante passa in vantaggio (l'attacco del 51\\%)."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "(a) With the toy target \\enquote{the hash starts with $d$ hexadecimal zeros}, how many attempts are needed on average? (b) If the total computing power of the Bitcoin network suddenly doubles, what happens to the block interval, and what does the protocol do?"
-msgstr ""
+msgstr "(a) Con il target giocattolo \\enquote{l'hash comincia con $d$ zeri esadecimali}, quanti tentativi servono in media? (b) Se la potenza di calcolo totale della rete Bitcoin raddoppia all'improvviso, che cosa succede all'intervallo tra i blocchi, e che cosa fa il protocollo?"
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "(a) Each hexadecimal digit is zero with probability $1/16$, so about $16^d = 2^{4d}$ attempts; checking a solution takes one hash. (b) Blocks arrive about every 5 minutes instead of 10 until the next adjustment, which comes after the 2016th block of the current period (at most a week away, instead of two). The protocol sees that the last 2016 blocks took less than two weeks and lowers the target in proportion (to half, once a whole period has run at the new speed), so the expected work per block doubles and the interval returns to 10 minutes."
-msgstr ""
+msgstr "(a) Ogni cifra esadecimale è zero con probabilità $1/16$, quindi servono circa $16^d = 2^{4d}$ tentativi; per verificare una soluzione basta un hash. (b) I blocchi arrivano circa ogni 5 minuti invece di 10 fino al successivo aggiustamento, che avviene dopo il 2016° blocco del periodo in corso (al massimo dopo una settimana, invece di due). Il protocollo vede che gli ultimi 2016 blocchi hanno richiesto meno di due settimane e abbassa il target in proporzione (alla metà, una volta che un intero periodo si è svolto alla nuova velocità), quindi il lavoro atteso per blocco raddoppia e l'intervallo torna a 10 minuti."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A shop ships goods as soon as a payment transaction appears in a block. Describe a double-spending attack, and the rule that prevents it."
-msgstr ""
+msgstr "Un negozio spedisce la merce appena una transazione di pagamento compare in un blocco. Descrivere un attacco di doppia spesa e la regola che lo impedisce."
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The attacker pays the shop in a transaction $T_1$ and, in parallel, prepares a conflicting transaction $T_2$ that sends the same coins back to itself, mined on a separate branch. When $T_1$ appears in a block, the shop ships; if the attacker's branch becomes longer (by luck in a fork, or with a large share of the computing power), the block with $T_1$ is orphaned and $T_1$ becomes invalid, since the coins were spent by $T_2$. The rule is to wait until the block with the payment is buried under about 6 blocks: the probability of a reversal then becomes negligible for an attacker with a minority of the computing power."
-msgstr ""
+msgstr "L'attaccante paga il negozio con una transazione $T_1$ e, in parallelo, prepara una transazione in conflitto $T_2$ che rimanda le stesse monete a sé, minata su un ramo separato. Quando $T_1$ compare in un blocco, il negozio spedisce; se il ramo dell'attaccante diventa più lungo (per fortuna in un fork, o con una larga parte della potenza di calcolo), il blocco con $T_1$ diventa orfano e $T_1$ non è più valida, perché le monete sono state spese da $T_2$. La regola è aspettare che il blocco con il pagamento sia sepolto sotto circa 6 blocchi: la probabilità di un annullamento diventa allora trascurabile per un attaccante che ha una minoranza della potenza di calcolo."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Alice controls two UTXOs of 0.7 and 0.5 BTC. She pays Bob 1.0 BTC and offers a fee of 0.01 BTC. Write the inputs and outputs of the transaction. What happens to any amount she forgets to send back to herself?"
-msgstr ""
+msgstr "Alice controlla due UTXO da 0,7 e 0,5 BTC. Paga a Bob 1,0 BTC e offre una commissione di 0,01 BTC. Scrivere gli input e gli output della transazione. Che cosa succede all'eventuale importo che Alice dimentica di rimandare a sé stessa?"
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Inputs: the two UTXOs, 1.2 BTC in total (each unlocked with Alice's signature and public key). Outputs: 1.0 BTC to Bob's address and 0.19 BTC of change to an address of Alice's. Inputs minus outputs $= 1.2 - 1.19 = 0.01$ BTC, the fee, which the miner collects in the coinbase transaction. Any amount not assigned to an output is also part of the fee: forgetting the change output would give 0.2 BTC to the miner."
-msgstr ""
+msgstr "Input: i due UTXO, 1,2 BTC in totale (ciascuno sbloccato con la firma e la chiave pubblica di Alice). Output: 1,0 BTC all'indirizzo di Bob e 0,19 BTC di resto a un indirizzo di Alice. Input meno output $= 1.2 - 1.19 = 0.01$ BTC, la commissione, che il miner incassa nella transazione coinbase. Anche qualsiasi importo non assegnato a un output fa parte della commissione: dimenticare l'output del resto darebbe al miner 0,2 BTC."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "In a Hyperledger Fabric network with two endorsing organisations, a chaincode function returns \\texttt{Math.random()}. What happens when a client invokes it, and why? What does the general rule for smart contracts say?"
-msgstr ""
+msgstr "In una rete Hyperledger Fabric con due organizzazioni che danno l'endorsement, una funzione del chaincode restituisce \\texttt{Math.random()}. Che cosa succede quando un client la invoca, e perché? Che cosa dice la regola generale per gli smart contract?"
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Each endorsing peer simulates the transaction independently and obtains a different random number, so the two endorsements contain different results. The endorsement policy requires both organisations to agree on the result, so the transaction cannot satisfy it and is not committed. Smart contracts must be deterministic, since all nodes must reach the same result; randomness must come from outside, e.g.\\ from an oracle or as an input of the transaction."
-msgstr ""
+msgstr "Ogni endorsing peer simula la transazione in modo indipendente e ottiene un numero casuale diverso, quindi i due endorsement contengono risultati diversi. La policy di endorsement richiede che entrambe le organizzazioni siano d'accordo sul risultato, quindi la transazione non può soddisfarla e non viene registrata. Gli smart contract devono essere deterministici, perché tutti i nodi devono arrivare allo stesso risultato; la casualità deve venire dall'esterno, per esempio da un oracolo o come input della transazione."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Explain the reentrancy flaw of The DAO in terms of the order of operations in \\texttt{splitDAO()}, and give the fix."
-msgstr ""
+msgstr "Spiegare il difetto di reentrancy di The DAO in termini di ordine delle operazioni in \\texttt{splitDAO()}, e indicare la correzione."
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "The function sent the caller's Ether \\emph{before} setting the caller's balance to zero. The attacker's receiving contract, when it got the Ether, called \\texttt{splitDAO()} again; the balance was still unchanged, so the checks passed and the Ether was sent again, recursively. The fix is the checks--effects--interactions order: check the conditions, update the state (zero the balance), and only then make the external call; a re-entrant call then finds a zero balance."
-msgstr ""
+msgstr "La funzione inviava gli Ether al chiamante \\emph{prima} di azzerarne il saldo. Il contratto ricevente dell'attaccante, appena gli arrivavano gli Ether, chiamava di nuovo \\texttt{splitDAO()}; il saldo era ancora invariato, quindi i controlli venivano superati e gli Ether venivano inviati di nuovo, ricorsivamente. La correzione è l'ordine checks--effects--interactions: controllare le condizioni, aggiornare lo stato (azzerare il saldo) e solo dopo fare la chiamata esterna; una chiamata rientrante trova allora un saldo pari a zero."
 
 #. type: exercise
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "A consortium of hospitals wants a shared, tamper-evident log of who accessed which patient record. Would you choose a permissionless or a permissioned ledger? What should be stored on it, given the GDPR?"
-msgstr ""
+msgstr "Un consorzio di ospedali vuole un log condiviso, in cui le manomissioni siano evidenti, di chi ha consultato quale cartella clinica. È meglio un registro permissionless o uno permissioned? Che cosa conviene memorizzarvi, tenuto conto del GDPR?"
 
 #. type: solution
 #: chapters/01_fundamentals/15_blockchain.tex
 msgid "Permissioned (e.g.\\ Fabric): the participants are known organisations, the data are confidential, throughput and finality matter, and no token incentive is needed; channels can restrict visibility. Personal data should not be written on the ledger, since it cannot be erased or rectified: store the records off-chain and put on the ledger only hashes, timestamps, and pseudonymous identifiers, which prove integrity and order and can be made meaningless by deleting the off-chain data."
-msgstr ""
+msgstr "Permissioned (per esempio Fabric): i partecipanti sono organizzazioni note, i dati sono riservati, contano il throughput e la definitività dei blocchi (finality), e non serve l'incentivo di un token; i canali possono limitare la visibilità. I dati personali non vanno scritti sul registro, perché non si potrebbero cancellare né rettificare: conservare le cartelle fuori dalla catena (off-chain) e mettere sul registro solo hash, timestamp e identificatori pseudonimi, che dimostrano integrità e ordine e si possono rendere privi di significato cancellando i dati off-chain."
