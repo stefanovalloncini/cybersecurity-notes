@@ -35,18 +35,18 @@ msgstr "\\toprule"
 #: chapters/02_network/03_addressing_dns.tex
 #: chapters/02_network/13_transport.tex
 msgid "TCP"
-msgstr ""
+msgstr "TCP"
 
 #. type: subsection{#2}
 #: chapters/02_network/03_addressing_dns.tex
 #: chapters/02_network/13_transport.tex
 msgid "UDP"
-msgstr ""
+msgstr "UDP"
 
 #. type: tabularx
 #: chapters/02_network/04_lan.tex chapters/02_network/13_transport.tex
 msgid "0"
-msgstr ""
+msgstr "0"
 
 #. type: tabularx
 #: chapters/02_network/04_lan.tex chapters/02_network/11_routing.tex
@@ -54,23 +54,23 @@ msgstr ""
 #: chapters/03_computer_security/04_shell_scripting.tex
 #: chapters/03_computer_security/06_linux_users.tex
 msgid "1"
-msgstr ""
+msgstr "1"
 
 #. type: tabularx
 #: chapters/02_network/07_forwarding.tex chapters/02_network/11_routing.tex
 #: chapters/02_network/13_transport.tex
 msgid "--"
-msgstr ""
+msgstr "--"
 
 #. type: tabularx
 #: chapters/02_network/11_routing.tex chapters/02_network/13_transport.tex
 msgid "From $\\to$ to"
-msgstr ""
+msgstr "Da $\\to$ a"
 
 #. type: paragraph{#2}
 #: chapters/02_network/11_routing.tex chapters/02_network/13_transport.tex
 msgid "The main message."
-msgstr ""
+msgstr "Il messaggio principale."
 
 #.  Source: Callegati, Unit6 slides (Transport Layer, 61 slides, dated 18/12/26, on the shared drive
 #.          after the lecture); lecture of 18 Dec 2026, in person with remote students, last part
@@ -85,77 +85,77 @@ msgstr ""
 #. type: section{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The Transport Layer"
-msgstr ""
+msgstr "Il livello di trasporto"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "This section covers the transport layer. The network layer carries a packet from one place to another; the transport layer has the role of carrying it to the end application, of creating the link between the application and the network. A computer normally has one network (one IP layer, with one or two interfaces, independent of the software) and many applications: when a packet arrives, which application is it for? And on the way down, the packets of each application must reach the network correctly. The user does not manage the network, only uses it, but does manage the applications."
-msgstr ""
+msgstr "Questa sezione tratta il livello di trasporto. Il livello di rete porta un pacchetto da un luogo a un altro; il livello di trasporto ha il compito di portarlo fino all'applicazione finale, cioè di creare il collegamento tra l'applicazione e la rete. Un computer ha di norma una sola rete (un unico livello IP, con una o due interfacce, indipendente dal software) e molte applicazioni: quando arriva un pacchetto, a quale applicazione è destinato? E nel verso opposto, i pacchetti di ogni applicazione devono arrivare correttamente alla rete. L'utente non gestisce la rete, si limita a usarla, ma gestisce le applicazioni."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "There is a key difference with IP. The IP layer must behave in the same way in the whole network, otherwise there is no end-to-end path. The transport protocol, instead, is closed inside the two computers: all that is needed is that the peer uses the same one. If both have it, ten different protocols could be used, and for the network it would make no difference. That is why many transport protocols exist. The slides list the legacy ones, \\textbf{TCP} (connection oriented) and \\textbf{UDP} (connectionless), for data, and the newer ones for real-time multimedia services with their own quality-of-service requirements, such as RTP and RTCP; only UDP and TCP are treated here."
-msgstr ""
+msgstr "C'è una differenza fondamentale rispetto a IP. Il livello IP deve comportarsi allo stesso modo in tutta la rete, altrimenti non esiste un percorso end-to-end. Il protocollo di trasporto, invece, resta chiuso dentro i due computer: basta che il peer usi lo stesso. Se ce l'hanno entrambi, si potrebbero usare dieci protocolli diversi e per la rete non cambierebbe nulla. Per questo esistono molti protocolli di trasporto. Le slide elencano quelli storici, \\textbf{TCP} (orientato alla connessione) e \\textbf{UDP} (senza connessione), per i dati, e quelli più recenti per i servizi multimediali in tempo reale, che hanno requisiti propri di qualità del servizio, come RTP e RTCP; qui si trattano solo UDP e TCP."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The problems of transport"
-msgstr ""
+msgstr "I problemi del trasporto"
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Linking to the application."
-msgstr ""
+msgstr "Il collegamento con l'applicazione."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The first problem, already met in \\cref{sec:net-addressing}, is solved by the \\textbf{port number}, a 16-bit number (0--65535) that addresses the application: an application asks the transport protocol to start on a port, and from then on the two talk on that number."
-msgstr ""
+msgstr "Il primo problema, già incontrato nella \\cref{sec:net-addressing}, si risolve con il \\textbf{numero di porta}, un numero di 16 bit (0--65535) che fa da indirizzo dell'applicazione: un'applicazione chiede al protocollo di trasporto di attivarsi su una porta, e da quel momento i due si parlano attraverso quel numero."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "One port space per protocol"
-msgstr ""
+msgstr "Uno spazio di porte per ogni protocollo"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "It is tempting to think that the port numbers are a single set shared by all transport protocols, not 65,000 for one protocol and 65,000 for another. It is the other way round: each transport protocol has its own port space, and a communication endpoint is identified by the protocol together with the address and the port, so TCP port 53 and UDP port 53 are two different endpoints, and both can be in use at the same time. What is shared is the IANA registry: a service registered on a number usually gets it for both TCP and UDP (DNS uses 53 on both)."
-msgstr ""
+msgstr "Verrebbe da pensare che i numeri di porta siano un unico insieme condiviso da tutti i protocolli di trasporto, e non 65.000 per un protocollo e 65.000 per un altro. È il contrario: ogni protocollo di trasporto ha il proprio spazio di porte, e un endpoint di comunicazione è identificato dal protocollo insieme all'indirizzo e alla porta, quindi la porta TCP 53 e la porta UDP 53 sono due endpoint diversi, che possono essere in uso nello stesso momento. A essere condiviso è il registro della IANA: un servizio registrato su un numero di solito lo ottiene sia per TCP sia per UDP (il DNS usa la 53 su entrambi)."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Channel control."
-msgstr ""
+msgstr "Controllo del canale."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "An ideal channel guarantees full transparency, but it does not exist. A real channel lacks semantic and time transparency: data may be lost (the packet does not arrive), wrong (a transmission error) or out of sequence (some packets travelled faster than others). There are two alternatives, either we do not care, and the user receives wrong data, or we care, and we need tools to correct them; a packet that does not arrive is just a different kind of wrong arrival. It is a very big issue, and an extremely difficult one."
-msgstr ""
+msgstr "Un canale ideale garantisce la trasparenza completa, ma non esiste. A un canale reale mancano la trasparenza semantica e quella temporale: i dati possono andare persi (il pacchetto non arriva), essere sbagliati (un errore di trasmissione) o fuori sequenza (alcuni pacchetti hanno viaggiato più velocemente di altri). Le alternative sono due: o non ce ne curiamo, e l'utente riceve dati sbagliati, oppure ce ne curiamo, e allora servono strumenti per correggerli; un pacchetto che non arriva è solo un altro modo di arrivare sbagliato. È un problema molto grande, ed estremamente difficile."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Flow control."
-msgstr ""
+msgstr "Controllo di flusso."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The transmitter may be too fast for the network, the receiver, or both.\\index{flow control|idxmain} In the network, data queue in the routers along the way, and packets may suffer long delays or be lost (\\term{congestion}); at the receiver, data queue waiting to be processed, and packets may be lost or the system may crash (\\textbf{overload}). Across the Internet two computers may have very different capabilities, a big server and a sensor, and the fast one must not send more packets than the slow one can manage. The network is a receiver too, hop by hop, since every packet must get into and out of each device. In general this is unsolved: there are solutions that work in some cases and not in others, and flow control is in some way even more difficult than error control."
-msgstr ""
+msgstr "Il trasmettitore può essere troppo veloce per la rete, per il ricevitore o per entrambi.\\index{controllo di flusso|idxmain} Nella rete i dati si accodano nei router lungo il percorso, e i pacchetti possono subire lunghi ritardi o andare persi (\\term{congestione}, congestion); nel ricevitore i dati si accodano in attesa di essere elaborati, e i pacchetti possono andare persi oppure il sistema può andare in crash (\\textbf{sovraccarico}, overload). Ai due capi di Internet possono esserci computer con capacità molto diverse, un grande server e un sensore, e quello veloce non deve inviare più pacchetti di quanti ne possa gestire quello lento. Anche la rete è un ricevitore, hop per hop, perché ogni pacchetto deve entrare in ogni dispositivo e uscirne. In generale il problema è irrisolto: ci sono soluzioni che funzionano in alcuni casi e non in altri, e il controllo di flusso è per certi versi ancora più difficile del controllo degli errori."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The big question."
-msgstr ""
+msgstr "La grande domanda."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Controlling the channel requires information, carried in the \\textbf{protocol control information} (PCI, the header)\\index{PCI}, which may become long; and the control mechanisms have dynamics that may take time. The more we want to do, the larger the PCI, and since the packet size is more or less fixed by the data link layer, the fewer the data. The alternatives are to give up control and be simple, or to accept complexity and guarantee control; control may be bit-stream oriented or message oriented. UDP and TCP are the two extremes. In an ideal network with no errors and infinite capacity UDP would be by far the best option, but real networks are finite, so UDP alone is often not enough. Operating systems use both continuously, because they suit different applications: a DNS request is one small packet sent once, and if no answer arrives in a while it is simply sent again, a typical UDP case; a one-gigabyte file is thousands of related packets, and if one of them is lost one wants to resend just that one, which requires a way to know which one is missing."
-msgstr ""
+msgstr "Per controllare il canale servono informazioni, che viaggiano nelle \\textbf{informazioni di controllo del protocollo} (protocol control information, PCI, cioè l'intestazione)\\index{PCI}, che può diventare lunga; e i meccanismi di controllo hanno dinamiche che possono richiedere tempo. Più cose si vogliono fare, più grande è la PCI, e poiché la dimensione del pacchetto è più o meno fissata dal livello di collegamento, meno spazio resta per i dati. Le alternative sono rinunciare al controllo e restare semplici, oppure accettare la complessità e garantire il controllo; il controllo può essere orientato al flusso di bit o ai messaggi. UDP e TCP sono i due estremi. In una rete ideale, senza errori e con capacità infinita, UDP sarebbe di gran lunga la scelta migliore, ma le reti reali sono finite, quindi spesso UDP da solo non basta. I sistemi operativi li usano entrambi di continuo, perché sono adatti ad applicazioni diverse: una richiesta DNS è un unico pacchetto piccolo inviato una volta sola, e se per un po' non arriva risposta lo si invia semplicemente di nuovo, un caso tipico per UDP; un file da un gigabyte è fatto di migliaia di pacchetti legati tra loro, e se uno va perso si vuole rispedire soltanto quello, il che richiede un modo per sapere quale manca."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The \\textbf{User Datagram Protocol}\\acro{UDP}{User Datagram Protocol} is connectionless: all packets are fully independent of one another, there is no state variable to control the packet flow, simplicity is maximal. It was designed to transfer small blocks of data that fit into a single packet, and as a light protocol for applications with no quality-of-service requirements (the slides' examples: e-mail and DNS). Its header (\\cref{fig:net-udp-header}) has only the source and destination ports, the length and a checksum.\\index{UDP!header|idxmain}"
-msgstr ""
+msgstr "Lo \\textbf{User Datagram Protocol}\\acro{UDP}{User Datagram Protocol} è senza connessione: tutti i pacchetti sono completamente indipendenti l'uno dall'altro, non c'è nessuna variabile di stato per controllare il flusso dei pacchetti, la semplicità è massima. È stato progettato per trasferire piccoli blocchi di dati che stanno in un solo pacchetto, e come protocollo leggero per le applicazioni senza requisiti di qualità del servizio (gli esempi delle slide: e-mail e DNS). La sua intestazione (\\cref{fig:net-udp-header}) ha soltanto le porte sorgente e di destinazione, la lunghezza e un checksum.\\index{UDP!intestazione|idxmain}"
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -169,71 +169,78 @@ msgid ""
 "    \\bitfield{0}{2}{32}{Data}\n"
 "    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {8 bytes} ($(32\\bitunit,-2\\bitrowht)+(4pt,0)$);"
 msgstr ""
+"    \\bitruler[0,16,31]\n"
+"    \\bitfield[l4]{0}{0}{16}{Source port}\n"
+"    \\bitfield[l4]{16}{0}{16}{Destination port}\n"
+"    \\bitfield[l4]{0}{1}{16}{Length}\n"
+"    \\bitfield[l4]{16}{1}{16}{Checksum}\n"
+"    \\bitfield{0}{2}{32}{Dati}\n"
+"    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {8 byte} ($(32\\bitunit,-2\\bitrowht)+(4pt,0)$);"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The UDP header, 32 bits per row: two ports, the length of header and data, and a checksum."
-msgstr ""
+msgstr "L'intestazione UDP, 32 bit per riga: due porte, la lunghezza di intestazione e dati, e un checksum."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "There is little to say about UDP: the ports in front of the data and that is all. The checksum is a hash-like check that the bits arrived as they were sent. It is tempting to think that in UDP it covers only the header, which tells what to do with the data, so that data never go to the wrong application, while the data themselves are not checked."
-msgstr ""
+msgstr "Su UDP c'è poco da dire: le porte davanti ai dati e nient'altro. Il checksum è un controllo, simile a un hash, che i bit siano arrivati così come sono stati inviati. Verrebbe da pensare che in UDP copra solo l'intestazione, che dice che cosa fare dei dati, in modo che questi non finiscano mai all'applicazione sbagliata, mentre i dati in sé non sarebbero controllati."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "What the UDP checksum covers"
-msgstr ""
+msgstr "Che cosa copre il checksum di UDP"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "That is not so. The UDP checksum is computed over a pseudo-header (source and destination IP addresses, protocol number, UDP length), the UDP header \\emph{and the data}; it is optional over IPv4, where the value 0 means \\enquote{not computed}, and mandatory over IPv6. So UDP does detect corrupted data.\\index{UDP!checksum|idxmain} What it does not do is recover: a datagram that fails the check is silently discarded, and loss, duplication and reordering are left to the application. It is the IPv4 header checksum that covers only the header (\\cref{sec:net-ipv4}). (The checksum is also weaker than a cryptographic hash: a 16-bit ones'-complement sum detects random errors, not deliberate changes.)"
-msgstr ""
+msgstr "Non è così. Il checksum di UDP si calcola su una pseudo-intestazione (indirizzi IP sorgente e di destinazione, numero del protocollo, lunghezza UDP), sull'intestazione UDP \\emph{e sui dati}; è facoltativo su IPv4, dove il valore 0 significa \\enquote{non calcolato}, e obbligatorio su IPv6. UDP quindi i dati corrotti li rileva.\\index{UDP!checksum|idxmain} Quello che non fa è rimediare: un datagramma che non supera il controllo viene scartato in silenzio, e di perdite, duplicazioni e cambi di ordine si deve occupare l'applicazione. È l'header checksum di IPv4 a coprire solo l'intestazione (\\cref{sec:net-ipv4}). (Il checksum è anche più debole di un hash crittografico: una somma a 16 bit in complemento a uno rileva gli errori casuali, non le modifiche intenzionali.)"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The \\textbf{Transmission Control Protocol}\\acro{TCP}{Transmission Control Protocol} is connection oriented: it guarantees maximum transparency, controlling data loss and the data flow. Control means complexity: a larger PCI and complex dynamic mechanisms. TCP wants to control everything, so it has a long header and a checksum over header plus data.\\index{TCP!header|idxmain} The fields (\\cref{fig:net-tcp-header}):"
-msgstr ""
+msgstr "Il \\textbf{Transmission Control Protocol}\\acro{TCP}{Transmission Control Protocol} è orientato alla connessione (connection oriented): garantisce la massima trasparenza, controllando la perdita dei dati e il loro flusso. Controllo significa complessità: una PCI più grande e meccanismi dinamici complessi. TCP vuole controllare tutto, quindi ha un'intestazione lunga e un checksum su intestazione e dati.\\index{TCP!intestazione|idxmain} I campi (\\cref{fig:net-tcp-header}):"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{source and destination port};"
-msgstr ""
+msgstr "\\textbf{Source port e Destination port}: la porta sorgente e quella di destinazione;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{sequence number}: the data are numbered in sequence;\\index{TCP!sequence number|idxmain}"
-msgstr ""
+msgstr "\\textbf{Sequence number} (numero di sequenza): i dati sono numerati in sequenza;\\index{TCP!numero di sequenza|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{acknowledgement number}: confirms the reception;\\index{TCP!acknowledgement number|idxmain}"
-msgstr ""
+msgstr "\\textbf{Acknowledgement number} (numero di riscontro): conferma la ricezione;\\index{TCP!numero di riscontro|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{header length} (4 bits): the header has options, so its length varies and must be stated (beyond the slides: in 32-bit words, so 20 to 60 bytes);"
-msgstr ""
+msgstr "\\textbf{Header length} (4 bit), la lunghezza dell'intestazione: l'intestazione ha delle opzioni, quindi la sua lunghezza varia e va indicata (oltre le slide: in parole da 32 bit, quindi da 20 a 60 byte);"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{reserved} bits, then the six flags URG, ACK, PSH, RST, SYN, FIN;\\index{TCP!flags|idxmain}"
-msgstr ""
+msgstr "i bit \\textbf{Reserved}, riservati, poi i sei flag URG, ACK, PSH, RST, SYN, FIN;\\index{TCP!flag|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{window}: the size of the receiver window (sliding window, below);"
-msgstr ""
+msgstr "\\textbf{Window}: la dimensione della finestra di ricezione (finestra scorrevole, più avanti);"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{checksum}: detects errors on the bits;"
-msgstr ""
+msgstr "\\textbf{Checksum}: rileva gli errori sui bit;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{urgent pointer}; \\textbf{options}, additional optional fields; \\textbf{padding}, dummy bytes so that the header is a multiple of 32 bits."
-msgstr ""
+msgstr "\\textbf{Urgent pointer}; \\textbf{Options}, campi facoltativi aggiuntivi; \\textbf{Padding}, byte di riempimento che rendono la lunghezza dell'intestazione un multiplo di 32 bit."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -253,66 +260,79 @@ msgid ""
 "    \\bitfield[muted]{0}{5}{32}{Options and padding (0--40 bytes)}\n"
 "    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 bytes} ($(32\\bitunit,-5\\bitrowht)+(4pt,1pt)$);"
 msgstr ""
+"    \\bitruler[0,4,10,16,31]\n"
+"    \\bitfield[l4]{0}{0}{16}{Source port}\n"
+"    \\bitfield[l4]{16}{0}{16}{Destination port}\n"
+"    \\bitfield[l4]{0}{1}{32}{Sequence number}\n"
+"    \\bitfield[l4]{0}{2}{32}{Acknowledgement number}\n"
+"    \\bitfield[l4]{0}{3}{4}{Hdr len}\n"
+"    \\bitfield{4}{3}{6}{Reserved}\n"
+"    \\bitfield[strong]{10}{3}{6}{U\\,A\\,P\\,R\\,S\\,F}\n"
+"    \\bitfield[l4]{16}{3}{16}{Window}\n"
+"    \\bitfield[l4]{0}{4}{16}{Checksum}\n"
+"    \\bitfield[l4]{16}{4}{16}{Urgent pointer}\n"
+"    \\bitfield[muted]{0}{5}{32}{Options e Padding (0--40 byte)}\n"
+"    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 byte} ($(32\\bitunit,-5\\bitrowht)+(4pt,1pt)$);"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The TCP header, 32 bits per row. The flags are URG, ACK, PSH, RST, SYN and FIN."
-msgstr ""
+msgstr "L'intestazione TCP, 32 bit per riga. I flag sono URG, ACK, PSH, RST, SYN e FIN."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "Two fields, precisely"
-msgstr ""
+msgstr "Due campi, con precisione"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "Beyond the slides. Slide 11 describes the urgent pointer as a \\enquote{request to have immediate ACK}. It is not: when the URG flag is set, the pointer marks where the urgent data end, data the receiving application should handle out of band; it is practically unused today. The flag closest to the slide's description is PSH, which asks the receiver to pass the data to the application without waiting to fill its buffer. Of the reserved bits, two are now flags for explicit congestion notification (CWR and ECE, RFC 3168). Common options are the maximum segment size, window scaling and timestamps (RFC 7323) and selective acknowledgements (SACK, RFC 2018)\\acro{SACK}{Selective Acknowledgement}."
-msgstr ""
+msgstr "Oltre le slide. La slide 11 descrive l'urgent pointer come una \\enquote{richiesta di avere un ACK immediato}. Non lo è: quando il flag URG è impostato, il puntatore indica dove finiscono i dati urgenti, cioè dati che l'applicazione ricevente dovrebbe gestire fuori banda; oggi è praticamente inutilizzato. Il flag più vicino alla descrizione della slide è PSH, che chiede al ricevitore di passare i dati all'applicazione senza aspettare di riempire il proprio buffer. Dei bit riservati, due sono oggi flag per la notifica esplicita della congestione (CWR ed ECE, RFC 3168). Opzioni comuni sono la dimensione massima del segmento, il window scaling e i timestamp (RFC 7323) e i riscontri selettivi (selective acknowledgement, SACK, RFC 2018)\\acro{SACK}{Selective Acknowledgement}."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Numbering, windows and error recovery"
-msgstr ""
+msgstr "Numerazione, finestre e recupero degli errori"
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Numbering."
-msgstr ""
+msgstr "Numerazione."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "There are several numbering strategies; the slides take the simplest, numbering every packet with consecutive integers. Transmitter and receiver keep two counters: $S$ counts the packets sent, $R$ the packets received correctly (checked with the checksum, not just any bits). $S$ allows the sequence to be recovered, $R$ allows reception to be acknowledged. Every packet carries a copy of the two counters, $S$ in the sequence number and $R$ in the acknowledgement number. Algorithmically it is the simplest thing possible: count one by one and write the numbers in the packets."
-msgstr ""
+msgstr "Esistono diverse strategie di numerazione; le slide prendono la più semplice, numerare ogni pacchetto con interi consecutivi. Trasmettitore e ricevitore tengono due contatori: $S$ conta i pacchetti inviati, $R$ i pacchetti ricevuti correttamente (controllati con il checksum, non bit qualsiasi). $S$ permette di ricostruire la sequenza, $R$ permette di riscontrare la ricezione. Ogni pacchetto porta una copia dei due contatori, $S$ nel numero di sequenza e $R$ nel numero di riscontro. Dal punto di vista algoritmico è la cosa più semplice possibile: contare a uno a uno e scrivere i numeri nei pacchetti."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Acknowledgements."
-msgstr ""
+msgstr "Riscontri."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "How is reception confirmed? By sending $R$: if I receive packet 0, my $R$ becomes 1, and by telling you $R = 1$ I tell you I got 0. But a receiver may have no data to send. The answer is the \\term{acknowledgement}, which has no slide in the deck: a packet that is just a header, with the protocol information and the $R$ counter, sent back when a packet is received."
-msgstr ""
+msgstr "Come si conferma la ricezione? Inviando $R$: a chi riceve il pacchetto 0 il contatore $R$ passa a 1, e comunicare $R = 1$ all'altra parte equivale a dirle che lo 0 è arrivato. Ma un ricevitore può non avere dati da inviare. La risposta è il \\term{riscontro} (acknowledgement, ACK), a cui il blocco di slide non dedica nessuna slide: un pacchetto fatto della sola intestazione, con le informazioni del protocollo e il contatore $R$, inviato indietro quando si riceve un pacchetto."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Sliding window."
-msgstr ""
+msgstr "Finestra scorrevole (sliding window)."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The transmitter can send \\emph{at most} $W$ packets without receiving the related acknowledgement.\\index{sliding window|idxmain} Numbering is typically modulo a power of 2, with $n$-bit counters. A new packet may be transmitted if and only if the reception of the first packet of the window is confirmed: the numbering slides in time, hence the name. The counter can be pictured as a clock with numbers 0 to 7 and the window as an arrow covering a few of them, moving one place at every acknowledgement (in the slide, $W = 4$: send 0--3, ACK 1 lets 4 go, ACK 2 lets 5 go)."
-msgstr ""
+msgstr "Il trasmettitore può inviare \\emph{al massimo} $W$ pacchetti senza ricevere il relativo riscontro.\\index{finestra scorrevole|idxmain} La numerazione è di norma modulo una potenza di 2, con contatori a $n$ bit. Si può trasmettere un nuovo pacchetto se e solo se è confermata la ricezione del primo pacchetto della finestra: la numerazione scorre nel tempo, da cui il nome. Si può immaginare il contatore come un orologio con i numeri da 0 a 7 e la finestra come una freccia che ne copre alcuni, spostandosi di un posto a ogni riscontro (nella slide, $W = 4$: si inviano 0--3, l'ACK 1 fa partire il 4, l'ACK 2 fa partire il 5)."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Error recovery."
-msgstr ""
+msgstr "Recupero degli errori."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Packet 5 is lost (slide 14, $W = 3$; \\cref{fig:net-go-back-n}). The receiver does not acknowledge 5; it discards 6 and 7, which are correct in content but wrong in sequence, and does not acknowledge them either. Both sides are stuck, and without some action the communication would stop for ever. So the transmitter starts a \\textbf{retransmission timeout} (RTO)\\acro[RTO (retransmission)]{RTO}{Retransmission Timeout} for every packet sent: when the one of packet 5 expires it sends 5 again, then 6 and 7 as their timeouts expire; this time 5 arrives, $R$ goes to 6, then 7, and the transmission goes on with 8, 9 and so on. Starting again from the first packet lost is called \\term{go-back-N}. Pros: easy to understand and to implement. Cons: not very efficient, it can be improved. It looks stupid, but if few packets are lost it has been shown to be very efficient, and it is what TCP uses."
-msgstr ""
+msgstr "Il pacchetto 5 va perso (slide 14, $W = 3$; \\cref{fig:net-go-back-n}). Il ricevitore non riscontra il 5; scarta il 6 e il 7, corretti nel contenuto ma sbagliati nella sequenza, e non riscontra nemmeno quelli. Entrambe le parti sono bloccate, e se non si facesse qualcosa la comunicazione si fermerebbe per sempre. Perciò il trasmettitore avvia un \\textbf{timeout di ritrasmissione} (retransmission timeout, RTO)\\acro[RTO (ritrasmissione)]{RTO}{Retransmission Timeout} per ogni pacchetto inviato: quando scade quello del pacchetto 5 invia di nuovo il 5, poi il 6 e il 7 allo scadere dei loro timeout; questa volta il 5 arriva, $R$ passa a 6, poi a 7, e la trasmissione prosegue con 8, 9 e così via. Ricominciare dal primo pacchetto perso si chiama \\term{go-back-N}. Pro: è facile da capire e da implementare. Contro: non è molto efficiente, si può migliorare. Sembra stupido, ma è stato dimostrato che se si perdono pochi pacchetti è molto efficiente, ed è ciò che usa TCP."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -341,31 +361,53 @@ msgid ""
 "    \\node[side, anchor=east, align=right] at (-0.2,-4.4) {6 and 7 follow\\\\as their RTOs expire};\n"
 "    \\node[side, anchor=east, align=right] at (-0.2,-6.5) {then 8, 9, \\dots};"
 msgstr ""
+"[m/.style={lbl on, pos=0.07}, a/.style={lbl on, pos=0.45}, side/.style={note, align=left}]\n"
+"    \\node[party] (t) at (0,0) {Trasmettitore};\n"
+"    \\node[party] (r) at (7.5,0) {Ricevitore};\n"
+"    \\foreach \\n in {t, r} \\draw[lifeline] (\\n.south) -- ++(0,-6.75);\n"
+"    \\node[side, anchor=west] at (7.65,-0.9) {attende 5 ($R = 5$)};\n"
+"    % the first window: 5 is lost, 6 and 7 arrive out of sequence\n"
+"    \\draw[wire] (0,-0.9) -- node[m] {5} (3.6,-1.332);\n"
+"    \\node[text=themegray, font=\\small] at (3.6,-1.332) {$\\boldsymbol{\\times}$};\n"
+"    \\node[note, anchor=south west] at (3.75,-1.3) {perso};\n"
+"    \\draw[msg] (0,-1.45) -- node[m] {6} (7.5,-2.35);\n"
+"    \\draw[msg] (0,-2.0) -- node[m] {7} (7.5,-2.9);\n"
+"    \\node[side, anchor=west] at (7.65,-2.6) {fuori sequenza:\\\\scartati, non riscontrati};\n"
+"    \\draw[brace] (-0.2,-3.6) -- node[lbl, left=5pt] {RTO di 5} (-0.2,-0.9);\n"
+"    % the retransmissions and their acknowledgements\n"
+"    \\draw[msg] (0,-3.6) -- node[m] {5} (7.5,-4.5);\n"
+"    \\draw[msg] (0,-4.15) -- node[m] {6} (7.5,-5.05);\n"
+"    \\draw[msg] (0,-4.7) -- node[m] {7} (7.5,-5.6);\n"
+"    \\draw[msg] (7.5,-4.5) -- node[a] {$R = 6$} (0,-5.4);\n"
+"    \\draw[msg] (7.5,-5.05) -- node[a] {$R = 7$} (0,-5.95);\n"
+"    \\draw[msg] (7.5,-5.6) -- node[a] {$R = 8$} (0,-6.5);\n"
+"    \\node[side, anchor=east, align=right] at (-0.2,-4.4) {seguono 6 e 7, allo\\\\scadere dei loro RTO};\n"
+"    \\node[side, anchor=east, align=right] at (-0.2,-6.5) {poi 8, 9, \\dots};"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Go-back-N with $W = 3$, after slide 14. Packet 5 is lost; 6 and 7 arrive but are out of sequence, so the receiver discards them and acknowledges nothing. When the timeout of 5 expires the transmitter sends 5, 6 and 7 again, and the acknowledgements let the transmission go on."
-msgstr ""
+msgstr "Go-back-N con $W = 3$, dalla slide 14. Il pacchetto 5 va perso; il 6 e il 7 arrivano ma sono fuori sequenza, quindi il ricevitore li scarta e non riscontra nulla. Quando scade il timeout del 5 il trasmettitore invia di nuovo 5, 6 e 7, e i riscontri permettono alla trasmissione di proseguire."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "Precisions on the model"
-msgstr ""
+msgstr "Precisazioni sul modello"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "Three simplifications of slides 12--14. First, TCP numbers bytes, not packets, as the paragraph on byte numbering below says; the packet counters are a model. Second, with $n$-bit counters go-back-N works only with $W \\le 2^n - 1$, not $W = 2^n$ as slide 13 has it: with $W = 2^n$, if all the acknowledgements of a window are lost the receiver cannot tell the retransmitted window from the next one, which carries the same numbers. Third, TCP is not strictly go-back-N: receivers normally keep out-of-order segments and answer with duplicate acknowledgements, three of which make the sender retransmit just the missing segment (\\emph{fast retransmit}),\\index{fast retransmit} and SACK tells the sender exactly which blocks arrived. Only after a timeout does the sender restart from the first unacknowledged byte."
-msgstr ""
+msgstr "Tre semplificazioni delle slide 12--14. Primo, TCP numera i byte, non i pacchetti, come dice più avanti il paragrafo sulla numerazione dei byte; i contatori di pacchetti sono un modello. Secondo, con contatori a $n$ bit il go-back-N funziona solo con $W \\le 2^n - 1$, non con $W = 2^n$ come riporta la slide 13: con $W = 2^n$, se tutti i riscontri di una finestra vanno persi il ricevitore non può distinguere la finestra ritrasmessa da quella successiva, che porta gli stessi numeri. Terzo, TCP non è go-back-N in senso stretto: di norma i ricevitori conservano i segmenti fuori ordine e rispondono con riscontri duplicati, tre dei quali fanno sì che il mittente ritrasmetta soltanto il segmento mancante (\\emph{fast retransmit}),\\index{fast retransmit} e SACK dice al mittente esattamente quali blocchi sono arrivati. Solo dopo un timeout il mittente ricomincia dal primo byte non riscontrato."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Flow control comes for free."
-msgstr ""
+msgstr "Il controllo di flusso viene gratis."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "A fast transmitter talks to a slow receiver that needs $T_e$ seconds to process a packet and acknowledges each packet as soon as it is processed (slide 18, $W = 4$; \\cref{fig:net-flow-control}). The transmitter sends the first window back to back; the receiver queues it and processes one packet at a time; each acknowledgement lets one new packet go. After the first window the transmitter sends one packet every $T_e$: the speeds of transmitter and receiver are equalised automatically, modulated by the acknowledgements. The only requirement is that the receiver can queue a whole window. If it can hold two packets and not four, two are lost and everything starts again, a mess; so the window must be small enough for the receiver, and the receiver can say so before the transfer starts."
-msgstr ""
+msgstr "Un trasmettitore veloce parla con un ricevitore lento, che impiega $T_e$ secondi per elaborare un pacchetto e riscontra ogni pacchetto appena lo ha elaborato (slide 18, $W = 4$; \\cref{fig:net-flow-control}). Il trasmettitore invia la prima finestra senza pause tra un pacchetto e l'altro; il ricevitore la accoda ed elabora un pacchetto alla volta; ogni riscontro fa partire un nuovo pacchetto. Dopo la prima finestra il trasmettitore invia un pacchetto ogni $T_e$: le velocità di trasmettitore e ricevitore si uguagliano automaticamente, modulate dai riscontri. L'unico requisito è che il ricevitore possa accodare un'intera finestra. Se ha posto per due pacchetti e non per quattro, due vanno persi e tutto ricomincia da capo, un pasticcio; la finestra deve quindi essere abbastanza piccola per il ricevitore, e il ricevitore può dirlo prima che il trasferimento cominci."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -408,26 +450,62 @@ msgid ""
 "    \\draw[brace] (-0.45,-4.90) -- node[lbl, left=5pt] {$T_e$} (-0.45,-3.70);\n"
 "    \\node[side, anchor=east] at (-0.1,-7.30) {7, and so on};"
 msgstr ""
+"[y=0.75cm, a/.style={lbl on, pos=0.5}, side/.style={note, align=left}]\n"
+"    \\node[party] (t) at (0,0) {Trasmettitore};\n"
+"    \\node[party] (r) at (7,0) {Ricevitore};\n"
+"    \\foreach \\n in {t, r} \\draw[lifeline] (\\n.south) -- (\\n |- 0,-7.50);\n"
+"    \\draw[msg] (0,-0.90) -- (7,-1.70);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-0.90) {0};\n"
+"    \\draw[msg] (0,-1.35) -- (7,-2.15);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-1.35) {1};\n"
+"    \\draw[msg] (0,-1.80) -- (7,-2.60);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-1.80) {2};\n"
+"    \\draw[msg] (0,-2.25) -- (7,-3.05);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-2.25) {3};\n"
+"    \\draw[msg] (0,-3.70) -- (7,-4.50);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-3.70) {4};\n"
+"    \\draw[msg] (0,-4.90) -- (7,-5.70);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-4.90) {5};\n"
+"    \\draw[msg] (0,-6.10) -- (7,-6.90);\n"
+"    \\node[lbl, anchor=east, inner sep=1pt] at (-0.1,-6.10) {6};\n"
+"    \\draw[tone=strong, line width=0.5pt] (6.93,-1.70) rectangle (7.07,-2.90);\n"
+"    \\draw[msg] (7,-2.90) -- node[a] {ACK 1} (0,-3.70);\n"
+"    \\draw[tone=strong, line width=0.5pt] (6.93,-2.90) rectangle (7.07,-4.10);\n"
+"    \\draw[msg] (7,-4.10) -- node[a] {ACK 2} (0,-4.90);\n"
+"    \\draw[tone=strong, line width=0.5pt] (6.93,-4.10) rectangle (7.07,-5.30);\n"
+"    \\draw[msg] (7,-5.30) -- node[a] {ACK 3} (0,-6.10);\n"
+"    \\draw[tone=strong, line width=0.5pt] (6.93,-5.30) rectangle (7.07,-6.50);\n"
+"    \\draw[msg] (7,-6.50) -- node[a] {ACK 4} (0,-7.30);\n"
+"    \\draw[tone=strong, line width=0.5pt] (6.93,-6.50) -- (6.93,-7.50) (7.07,-6.50) -- (7.07,-7.50);\n"
+"    \\fill[themeblue!22] (6.94,-6.50) rectangle (7.06,-7.50);\n"
+"    \\node[side, anchor=west] at (7.95,-2.30) {elabora 0;\\\\1, 2, 3 attendono in coda};\n"
+"    \\node[side, anchor=west] at (7.95,-3.50) {elabora 1};\n"
+"    \\node[side, anchor=west] at (7.95,-4.70) {elabora 2};\n"
+"    \\node[side, anchor=west] at (7.95,-5.90) {elabora 3};\n"
+"    \\node[side, anchor=west] at (7.95,-7.00) {elabora 4};\n"
+"    \\draw[brace mirror] (7.17,-2.90) -- node[lbl, right=5pt] {$T_e$} (7.17,-4.10);\n"
+"    \\draw[brace] (-0.45,-4.90) -- node[lbl, left=5pt] {$T_e$} (-0.45,-3.70);\n"
+"    \\node[side, anchor=east] at (-0.1,-7.30) {7, e così via};"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Flow control from the acknowledgements, after slide 18 ($W = 4$). The transmitter sends the first window back to back; the receiver processes one packet every $T_e$ and acknowledges it, and each acknowledgement lets one new packet go. From then on the transmitter sends one packet every $T_e$, at the receiver's speed."
-msgstr ""
+msgstr "Controllo di flusso ottenuto dai riscontri, dalla slide 18 ($W = 4$). Il trasmettitore invia la prima finestra senza pause; il ricevitore elabora un pacchetto ogni $T_e$ e lo riscontra, e ogni riscontro fa partire un nuovo pacchetto. Da quel momento il trasmettitore invia un pacchetto ogni $T_e$, alla velocità del ricevitore."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Connections and the three-way handshake"
-msgstr ""
+msgstr "Le connessioni e il three-way handshake"
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The state machine."
-msgstr ""
+msgstr "La macchina a stati."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Slide 15 shows TCP's finite state machine (from Tanenbaum): the boxes are states, the transitions are labelled \\emph{cause/consequence}; dashed lines are the typical server actions, continuous lines the client's, thin lines special cases.\\index{TCP!state machine|idxmain} Data flow only in the ESTABLISHED state; before and after there are phases to start and to stop, each with two alternatives, the caller and the called. The caller starts from CLOSED with the programming primitive \\texttt{connect}: TCP sends a SYN, a message with no content and the SYN bit set to 1, and goes to SYN\\_SENT; when a SYN+ACK arrives it answers with an ACK and goes to ESTABLISHED. A server, instead, must already be active when the request arrives (a browser can be closed when not in use, a web server cannot): the operating system takes it from CLOSED to LISTEN, opening the port, with no message; when a SYN arrives it answers SYN+ACK and goes to SYN\\_RCVD; when the ACK arrives it goes to ESTABLISHED."
-msgstr ""
+msgstr "La slide 15 mostra la macchina a stati finiti di TCP (da Tanenbaum): i riquadri sono gli stati, le transizioni sono etichettate \\emph{causa/conseguenza}; le linee tratteggiate sono le azioni tipiche del server, quelle continue le azioni del client, quelle sottili i casi particolari.\\index{TCP!macchina a stati|idxmain} I dati scorrono solo nello stato ESTABLISHED; prima e dopo ci sono le fasi di avvio e di chiusura, ognuna con due alternative, il chiamante e il chiamato. Il chiamante parte da CLOSED con la primitiva di programmazione \\texttt{connect}: TCP invia un SYN, un messaggio senza contenuto e con il bit SYN a 1, e passa a SYN\\_SENT; quando arriva un SYN+ACK risponde con un ACK e passa a ESTABLISHED. Un server, invece, deve essere già attivo quando arriva la richiesta (un browser si può chiudere quando non serve, un server web no): il sistema operativo lo porta da CLOSED a LISTEN, aprendo la porta, senza alcun messaggio; quando arriva un SYN risponde SYN+ACK e passa a SYN\\_RCVD; quando arriva l'ACK passa a ESTABLISHED."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -446,61 +524,73 @@ msgid ""
 "    \\node[st, anchor=west] at (8.2,-1.85) {SYN\\_RCVD};\n"
 "    \\node[st, anchor=west] at (8.2,-4.05) {ESTABLISHED};"
 msgstr ""
+"[m/.style={lbl, fill=white, inner sep=1.5pt}, st/.style={note, font=\\scriptsize\\ttfamily}]\n"
+"    \\node[party] (A) at (0,0) {Client};\n"
+"    \\node[party] (B) at (8,0) {Server};\n"
+"    \\foreach \\n in {A, B} \\draw[lifeline] (\\n.south) -- ++(0,-4.6);\n"
+"    \\draw[msg] (0,-0.9) -- node[m, sloped] {SYN = 1, Seq = $x$} (8,-1.7);\n"
+"    \\draw[msg] (8,-2.0) -- node[m, sloped] {SYN = 1, ACK = 1, Seq = $y$, Ack = $x+1$} (0,-2.8);\n"
+"    \\draw[msg] (0,-3.1) -- node[m, sloped] {ACK = 1, Seq = $x+1$, Ack = $y+1$} (8,-3.9);\n"
+"    \\node[st, anchor=east] at (-0.2,-0.9) {SYN\\_SENT};\n"
+"    \\node[st, anchor=east] at (-0.2,-2.95) {ESTABLISHED};\n"
+"    \\node[st, anchor=west] at (8.2,-0.6) {LISTEN};\n"
+"    \\node[st, anchor=west] at (8.2,-1.85) {SYN\\_RCVD};\n"
+"    \\node[st, anchor=west] at (8.2,-4.05) {ESTABLISHED};"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The three-way handshake, after slide 16, with the states of the two ends. $x$ and $y$ are the initial sequence numbers, chosen at random by each side."
-msgstr ""
+msgstr "Il three-way handshake, dalla slide 16, con gli stati dei due estremi. $x$ e $y$ sono i numeri di sequenza iniziali, scelti a caso da ciascuna parte."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The handshake."
-msgstr ""
+msgstr "L'handshake."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "In detail (\\cref{fig:net-tcp-handshake}): the caller sends SYN = 1 with sequence number $x$, a random number; the called answers SYN = 1, ACK = 1, its own random sequence number $y$, and acknowledgement number $x + 1$, which links the answer to the previous message; the caller answers ACK = 1, sequence number $x + 1$, acknowledgement $y + 1$. With the three messages caller and called agree to talk, and agree that the data of each direction will be numbered from a starting point chosen at random, the \\textbf{initial sequence number} (ISN),\\acro{ISN}{Initial Sequence Number} used to match the messages of the handshake.\\index{TCP!three-way handshake|idxmain} The windows travel in the same messages, so each side tells the other how much it may send at first. Slide 17 (not discussed) shows the handshake's robustness: an old duplicate SYN arriving late is answered, the caller recognises an acknowledgement for a connection it never asked for and rejects it with a reset (RST), and the genuine handshake proceeds."
-msgstr ""
+msgstr "In dettaglio (\\cref{fig:net-tcp-handshake}): il chiamante invia SYN = 1 con numero di sequenza $x$, un numero casuale; il chiamato risponde SYN = 1, ACK = 1, un proprio numero di sequenza casuale $y$ e numero di riscontro $x + 1$, che lega la risposta al messaggio precedente; il chiamante risponde ACK = 1, numero di sequenza $x + 1$, riscontro $y + 1$. Con i tre messaggi chiamante e chiamato si accordano per parlare, e concordano che i dati di ciascuna direzione saranno numerati a partire da un punto scelto a caso, il \\textbf{numero di sequenza iniziale} (initial sequence number, ISN),\\acro{ISN}{Initial Sequence Number} usato per far corrispondere tra loro i messaggi dell'handshake.\\index{TCP!three-way handshake|idxmain} Le finestre viaggiano negli stessi messaggi, quindi ogni parte dice all'altra quanto può inviare all'inizio. La slide 17 (non discussa) mostra la robustezza dell'handshake: un vecchio SYN duplicato che arriva in ritardo riceve risposta, il chiamante riconosce il riscontro di una connessione che non ha mai chiesto e lo rifiuta con un reset (RST), e l'handshake autentico va avanti."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "Initial numbers and windows"
-msgstr ""
+msgstr "Numeri iniziali e finestre"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "Beyond the slides. Starting from a fresh, random number keeps the segments of an old connection between the same ports from being accepted in a new one. And the windows are not negotiated: every segment carries the window its sender can currently accept, so the advertised window keeps changing during the connection; without the window-scaling option it cannot exceed 65535 bytes."
-msgstr ""
+msgstr "Oltre le slide. Partire da un numero nuovo e casuale evita che i segmenti di una vecchia connessione tra le stesse porte vengano accettati in una nuova. E le finestre non sono negoziate: ogni segmento porta la finestra che il suo mittente può accettare in quel momento, quindi la finestra annunciata cambia di continuo durante la connessione; senza l'opzione di window scaling non può superare 65535 byte."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The handshake and security."
-msgstr ""
+msgstr "L'handshake e la sicurezza."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "A server in LISTEN must answer every SYN, which is what port scanning and SYN floods\\index{SYN flood} rely on, and this cannot be switched off without making the server useless; filtering servers that need not be public and limiting the rate of SYNs at a stateful firewall are the mitigations (see also the SYN proxy in \\cref{sec:net-firewalls-vpn}). Port scanning comes up again in the practical exercises (\\cref{sec:net-practical}); the deep dive that follows this subsection (\\cref{subsec:net-idle-scan}) shows a port scan that never reveals the scanner's address to the target."
-msgstr ""
+msgstr "Un server in LISTEN deve rispondere a ogni SYN, ed è su questo che si basano il port scanning e i SYN flood\\index{SYN flood}; non lo si può disattivare senza rendere inutile il server. Le mitigazioni sono filtrare i server che non devono essere pubblici e limitare la frequenza dei SYN con un firewall stateful (si veda anche il SYN proxy nella \\cref{sec:net-firewalls-vpn}). Il port scanning si ritrova negli esercizi pratici (\\cref{sec:net-practical}); l'approfondimento che segue questa sottosezione (\\cref{subsec:net-idle-scan}) presenta un port scan che non rivela mai al bersaglio l'indirizzo di chi lo esegue."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Closing."
-msgstr ""
+msgstr "Chiusura."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The lower part of the state machine closes the connection, with a few alternatives depending on who closes first; the course did not go into it. What matters is why: the handshake creates the \\term{transmission control block}, the memory used by the connection ($S$, $R$, window size and so on), which must be freed at the end, or sooner or later memory runs out. Like a phone call: if you never hang up, nobody can call you again."
-msgstr ""
+msgstr "La parte inferiore della macchina a stati chiude la connessione, con alcune alternative a seconda di chi chiude per primo; il corso non è entrato nei dettagli. Ciò che conta è il perché: l'handshake crea il \\term{transmission control block}, la memoria usata dalla connessione ($S$, $R$, dimensione della finestra e così via), che alla fine va liberata, altrimenti prima o poi la memoria si esaurisce. È come una telefonata: se non si riattacca mai, nessuno può più chiamare."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Byte numbering."
-msgstr ""
+msgstr "Numerazione dei byte."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The big difference from the simple model: TCP does not number the packets but the bytes, an old choice, because logically TCP works on a byte stream. The sequence number of a segment is the number of its first byte in the stream."
-msgstr ""
+msgstr "La grande differenza rispetto al modello semplice: TCP non numera i pacchetti ma i byte, una scelta antica, dovuta al fatto che logicamente TCP lavora su un flusso di byte. Il numero di sequenza di un segmento è il numero del suo primo byte nel flusso."
 
 #.  Source: beyond the course, in neither the slides nor the lectures. Written from Sanfilippo's
 #.          post (Bugtraq, 18 Dec 1998), the Nmap book (idle scan and SYN scan chapters), RFC 791,
@@ -511,277 +601,277 @@ msgstr ""
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Deep dive: the idle scan"
-msgstr ""
+msgstr "Approfondimento: l'idle scan"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "This subsection goes beyond the course. It follows one port scan that uses three things this chapter has already met: the answers of the handshake, the Identification field of IPv4 (\\cref{sec:net-ipv4}) and source spoofing (\\cref{sec:net-attacks}). Spoofing, the attacks section noted, suits TCP badly, because the replies go to the forged address and the attacker never sees them. The idle scan turns this around: the attacker still never sees the target's replies, but reads their effect on a third host."
-msgstr ""
+msgstr "Questa sottosezione va oltre il corso. Segue da vicino un port scan che sfrutta tre cose già incontrate in questo capitolo: le risposte dell'handshake, il campo Identification di IPv4 (\\cref{sec:net-ipv4}) e lo spoofing della sorgente (\\cref{sec:net-attacks}). Lo spoofing, come si è osservato nella sezione sugli attacchi, si presta male a TCP, perché le risposte vanno all'indirizzo falsificato e l'attaccante non le vede mai. L'idle scan ribalta la situazione: l'attaccante continua a non vedere le risposte del bersaglio, ma ne legge l'effetto su un terzo host."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The story."
-msgstr ""
+msgstr "La storia."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "On 18 December 1998 Salvatore Sanfilippo,\\index{Sanfilippo, Salvatore} known as antirez and later the author of the Redis database, posted a message titled \\enquote{new tcp scan method} to the Bugtraq security mailing list \\cite{sanfilippo1998}. Its first sentence: \\enquote{I have uncovered a new tcp port scan method.} The method finds the open ports of a host without sending it any packet that carries the scanner's own address. Sanfilippo called it the \\enquote{dumb host scan}, \\enquote{in honour of host B characteristics}, host B being the silent third host the scan relies on, and tested it with hping,\\idxcmd{hping} the packet tool he had written. It has since become known as the \\term{idle scan}, and Nmap\\idxcmd{Nmap} implements it as its \\texttt{-sI} scan \\cite{lyon2009}; the Nmap book calls the third host the \\emph{zombie}."
-msgstr ""
+msgstr "Il 18 dicembre 1998 Salvatore Sanfilippo,\\index{Sanfilippo, Salvatore} noto come antirez e in seguito autore del database Redis, pubblicò un messaggio intitolato \\enquote{new tcp scan method} sulla mailing list di sicurezza Bugtraq \\cite{sanfilippo1998}. La prima frase: \\enquote{Ho scoperto un nuovo metodo di port scan tcp.} Il metodo trova le porte aperte di un host senza inviargli alcun pacchetto che porti l'indirizzo di chi esegue la scansione. Sanfilippo lo chiamò \\enquote{dumb host scan}, \\enquote{in onore delle caratteristiche dell'host B}, dove l'host B è il terzo host silenzioso su cui si basa la scansione, e lo provò con hping,\\idxcmd{hping} lo strumento per manipolare pacchetti scritto da lui. Da allora è diventato noto come \\term{idle scan}, e Nmap\\idxcmd{Nmap} lo implementa con la scansione \\texttt{-sI} \\cite{lyon2009}; il libro di Nmap chiama il terzo host \\emph{zombie}."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Port scanning in brief."
-msgstr ""
+msgstr "Il port scanning in breve."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "A port scan\\index{port scan|idxmain} asks which ports of a host have a server behind them, that is, which are in LISTEN. The usual probe is the first message of the handshake (\\cref{fig:net-tcp-handshake}), a SYN to the port, and the answer puts the port in one of three states:"
-msgstr ""
+msgstr "Un port scan\\index{port scan|idxmain} chiede quali porte di un host hanno dietro un server, cioè quali sono in LISTEN. La sonda abituale è il primo messaggio dell'handshake (\\cref{fig:net-tcp-handshake}), un SYN verso la porta, e la risposta assegna alla porta uno di tre stati:"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{open}: a SYN/ACK, the second message of the handshake; a server is listening;"
-msgstr ""
+msgstr "\\textbf{aperta} (open): un SYN/ACK, il secondo messaggio dell'handshake; c'è un server in ascolto;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{closed}: a reset (RST); the host is there, but nothing listens on that port;"
-msgstr ""
+msgstr "\\textbf{chiusa} (closed): un reset (RST); l'host c'è, ma su quella porta non è in ascolto nulla;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{filtered}: no answer, even after retransmissions, or an ICMP destination unreachable error (\\cref{sec:net-icmp-dhcp-nat}); something on the way, usually a firewall, stopped the probe, and the state of the port stays unknown."
-msgstr ""
+msgstr "\\textbf{filtrata} (filtered): nessuna risposta, nemmeno dopo le ritrasmissioni, oppure un errore ICMP destination unreachable (\\cref{sec:net-icmp-dhcp-nat}); qualcosa lungo il percorso, di solito un firewall, ha fermato la sonda, e lo stato della porta resta sconosciuto."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "A \\term{SYN scan}, also called \\emph{half-open}, stops there: when the SYN/ACK arrives, the scanner's operating system answers it with a reset, as it would any SYN/ACK it did not ask for, and the connection never reaches ESTABLISHED. A \\emph{connect scan}\\index{connect scan|idxmain} completes the handshake through the \\texttt{connect} primitive and then closes, so the connection reaches the application, which may log it. The Nmap book calls the SYN scan \\enquote{subtler} than a connect scan, but warns that intrusion detection systems and even personal firewalls detect it. The point made above holds for every variant: a server in LISTEN must answer every SYN, so the open ports of a host cannot be hidden from whoever is allowed to reach them."
-msgstr ""
+msgstr "Un \\term{SYN scan}, detto anche \\emph{half-open}, si ferma qui: quando arriva il SYN/ACK, il sistema operativo di chi esegue la scansione risponde con un reset, come farebbe con qualsiasi SYN/ACK che non ha chiesto, e la connessione non arriva mai a ESTABLISHED. Un \\emph{connect scan}\\index{connect scan|idxmain} completa l'handshake con la primitiva \\texttt{connect} e poi chiude, quindi la connessione arriva all'applicazione, che può registrarla nei log. Il libro di Nmap definisce il SYN scan \\enquote{più discreto} di un connect scan, ma avverte che i sistemi di rilevamento delle intrusioni e persino i firewall personali lo rilevano. Quanto detto sopra vale per ogni variante: un server in LISTEN deve rispondere a ogni SYN, quindi le porte aperte di un host non si possono nascondere a chi ha il permesso di raggiungerle."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Three ingredients."
-msgstr ""
+msgstr "Tre ingredienti."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Sanfilippo built the scan on three \\enquote{well known tcp/ip implementation peculiarities of most OS}, all met earlier in this chapter:"
-msgstr ""
+msgstr "Sanfilippo costruì la scansione su tre \\enquote{peculiarità ben note delle implementazioni tcp/ip della maggior parte dei sistemi operativi}, tutte già incontrate in questo capitolo:"
 
 #. type: enumerate
 #: chapters/02_network/13_transport.tex
 msgid "\\enquote{hosts reply SYN|ACK to SYN if tcp target port is open, reply RST|ACK if tcp target port is closed}: the answers of the handshake, as above;"
-msgstr ""
+msgstr "\\enquote{gli host rispondono SYN|ACK a un SYN se la porta tcp bersaglio è aperta, rispondono RST|ACK se la porta tcp bersaglio è chiusa}: le risposte dell'handshake, come sopra;"
 
 #. type: enumerate
 #: chapters/02_network/13_transport.tex
 msgid "\\enquote{You can know the number of packets that hosts are sending using id ip header field}: the global Identification counter of older stacks (\\cref{sec:net-ipv4}). Every datagram the host sends takes the next value, so two readings tell how many datagrams it sent in between;"
-msgstr ""
+msgstr "\\enquote{Si può conoscere il numero di pacchetti che gli host stanno inviando usando il campo id dell'intestazione ip}: il contatore globale di Identification degli stack più vecchi (\\cref{sec:net-ipv4}). Ogni datagramma che l'host invia prende il valore successivo, quindi due letture dicono quanti datagrammi ha inviato nel frattempo;"
 
 #. type: enumerate
 #: chapters/02_network/13_transport.tex
 msgid "\\enquote{hosts reply RST to SYN|ACK, reply nothing to RST}: an unsolicited SYN/ACK is rejected with a reset, the behaviour of slide 17's old duplicate SYN, while a reset is never answered, since TCP sends a reset in response to any unexpected segment except another reset \\cite{rfc9293}."
-msgstr ""
+msgstr "\\enquote{gli host rispondono RST a un SYN|ACK, non rispondono nulla a un RST}: un SYN/ACK non richiesto viene rifiutato con un reset, come succede per il vecchio SYN duplicato della slide 17, mentre a un reset non si risponde mai, perché TCP invia un reset in risposta a qualsiasi segmento inatteso tranne un altro reset \\cite{rfc9293}."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Together they turn such a host into a packet counter that anyone can read remotely: send it a SYN/ACK, and the reset that comes back carries the counter's current value."
-msgstr ""
+msgstr "Insieme trasformano un host di questo tipo in un contatore di pacchetti che chiunque può leggere da remoto: basta inviargli un SYN/ACK, e il reset che torna indietro porta il valore attuale del contatore."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Three hosts."
-msgstr ""
+msgstr "Tre host."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The scan involves three hosts (\\cref{fig:net-idle-scan}):"
-msgstr ""
+msgstr "La scansione coinvolge tre host (\\cref{fig:net-idle-scan}):"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "the \\textbf{attacker} $A$, which wants the open ports of the target and can send packets with a forged source address;"
-msgstr ""
+msgstr "l'\\textbf{attaccante} $A$, che vuole conoscere le porte aperte del bersaglio e può inviare pacchetti con un indirizzo sorgente falsificato;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "the \\term{idle host} $I$ (Sanfilippo's \\enquote{silent host}, the Nmap book's \\emph{zombie}),\\index{zombie host} which numbers its datagrams with one global Identification counter and sends almost nothing on its own;"
-msgstr ""
+msgstr "l'\\term{idle host} $I$ (il \\enquote{silent host} di Sanfilippo, lo \\emph{zombie} del libro di Nmap),\\index{zombie host} che numera i propri datagrammi con un unico contatore globale di Identification e di suo non invia quasi nulla;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "the \\textbf{target} $T$, the host being scanned."
-msgstr ""
+msgstr "il \\textbf{bersaglio} (target) $T$, l'host sottoposto alla scansione."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "$I$ is neither compromised nor cooperative: it only answers as any TCP/IP stack answers. Any of its ports serves for reading the counter, since a SYN/ACK that belongs to no connection is answered with a reset whether the port is in LISTEN or CLOSED \\cite{rfc9293}."
-msgstr ""
+msgstr "$I$ non è compromesso e non collabora: si limita a rispondere come risponde qualsiasi stack TCP/IP. Per leggere il contatore va bene una qualsiasi delle sue porte, perché a un SYN/ACK che non appartiene a nessuna connessione si risponde con un reset sia che la porta sia in LISTEN sia che sia in CLOSED \\cite{rfc9293}."
 
 #. type: example[#1]
 #: chapters/02_network/13_transport.tex
 msgid "An idle scan in numbers"
-msgstr ""
+msgstr "Un idle scan in numeri"
 
 #. type: example
 #: chapters/02_network/13_transport.tex
 msgid "Take $A$ = \\texttt{198.51.100.7}, $I$ = \\texttt{192.0.2.10} and $T$ = \\texttt{203.0.113.20} (addresses reserved for documentation, RFC 5737), with port 80 of $T$ open and port 23 closed. Each row is one datagram; ID is the Identification value of the datagrams $I$ sends."
-msgstr ""
+msgstr "Siano $A$ = \\texttt{198.51.100.7}, $I$ = \\texttt{192.0.2.10} e $T$ = \\texttt{203.0.113.20} (indirizzi riservati alla documentazione, RFC 5737), con la porta 80 di $T$ aperta e la porta 23 chiusa. Ogni riga è un datagramma; ID è il valore di Identification dei datagrammi inviati da $I$."
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Source in the header"
-msgstr ""
+msgstr "Indirizzo sorgente"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Flags"
-msgstr ""
+msgstr "Flag"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Meaning \\\\ \\midrule 1"
-msgstr ""
+msgstr "Significato \\\\ \\midrule 1"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "$A \\to I$"
-msgstr ""
+msgstr "$A \\to I$"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "\\texttt{198.51.100.7}"
-msgstr ""
+msgstr "\\texttt{198.51.100.7}"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "SYN, ACK"
-msgstr ""
+msgstr "SYN, ACK"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "first probe of the counter \\\\ 2"
-msgstr ""
+msgstr "prima sonda del contatore \\\\ 2"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "$I \\to A$"
-msgstr ""
+msgstr "$I \\to A$"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "\\texttt{192.0.2.10}"
-msgstr ""
+msgstr "\\texttt{192.0.2.10}"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "RST"
-msgstr ""
+msgstr "RST"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1000"
-msgstr ""
+msgstr "1000"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "first reading \\\\ 3"
-msgstr ""
+msgstr "prima lettura \\\\ 3"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "$A \\to T$"
-msgstr ""
+msgstr "$A \\to T$"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "\\texttt{192.0.2.10} (forged)"
-msgstr ""
+msgstr "\\texttt{192.0.2.10} (falsificato)"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "SYN"
-msgstr ""
+msgstr "SYN"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "to port 80 \\\\ 4"
-msgstr ""
+msgstr "verso la porta 80 \\\\ 4"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "$T \\to I$"
-msgstr ""
+msgstr "$T \\to I$"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "\\texttt{203.0.113.20}"
-msgstr ""
+msgstr "\\texttt{203.0.113.20}"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "port open: $T$ answers the source it saw \\\\ 5"
-msgstr ""
+msgstr "porta aperta: $T$ risponde alla sorgente che ha visto \\\\ 5"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "$I \\to T$"
-msgstr ""
+msgstr "$I \\to T$"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1001"
-msgstr ""
+msgstr "1001"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "$I$ never sent that SYN \\\\ 6"
-msgstr ""
+msgstr "$I$ non ha mai inviato quel SYN \\\\ 6"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "second probe \\\\ 7"
-msgstr ""
+msgstr "seconda sonda \\\\ 7"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1002"
-msgstr ""
+msgstr "1002"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "second reading: $+2$ \\\\ \\bottomrule"
-msgstr ""
+msgstr "seconda lettura: $+2$ \\\\ \\bottomrule"
 
 #. type: example
 #: chapters/02_network/13_transport.tex
 msgid "\\emph{Port 23, closed.} Steps 1--3 are the same, with the SYN to port 23. In step 4 $T$ answers $I$ with RST, ACK; $I$ does not answer a reset, so step 5 does not happen, and the second reading gives 1001: $+1$."
-msgstr ""
+msgstr "\\emph{Porta 23, chiusa.} I passi 1--3 sono gli stessi, con il SYN verso la porta 23. Nel passo 4 $T$ risponde a $I$ con RST, ACK; a un reset $I$ non risponde, quindi il passo 5 non avviene e la seconda lettura dà 1001: $+1$."
 
 #. type: example
 #: chapters/02_network/13_transport.tex
 msgid "\\emph{A filtered port.} A firewall in front of $T$ drops the SYN of step 3, or answers $I$ with an ICMP error, which $I$ does not answer either (no host sends an ICMP error about an ICMP error, and TCP has no connection to reset). Again $I$ sends nothing to $T$, and the second reading gives 1001: $+1$."
-msgstr ""
+msgstr "\\emph{Una porta filtrata.} Un firewall davanti a $T$ scarta il SYN del passo 3, oppure risponde a $I$ con un errore ICMP, a cui $I$ non risponde comunque (nessun host invia un errore ICMP a proposito di un errore ICMP, e TCP non ha nessuna connessione da resettare). Anche in questo caso $I$ non invia nulla a $T$, e la seconda lettura dà 1001: $+1$."
 
 #. type: example
 #: chapters/02_network/13_transport.tex
 msgid "In each case the attacker subtracts the two readings, modulo $2^{16}$ because the field is 16 bits wide and wraps around. One increment is the second reset itself; a second one can only be a datagram $I$ sent in between, here its reset to $T$. Step 6 must wait until steps 4 and 5 are over, which $A$ cannot see, so it waits longer than a round trip between $T$ and $I$ is likely to take. The step need not be 1: some hosts, usually Windows machines according to the Nmap book, appear to step by 256, because they write the counter in their own byte order instead of the network's; the reasoning is the same, in units of 256."
-msgstr ""
+msgstr "In ogni caso l'attaccante sottrae le due letture, modulo $2^{16}$ perché il campo è largo 16 bit e, arrivato al massimo, ricomincia da capo. Un incremento è il secondo reset stesso; un secondo incremento può essere solo un datagramma che $I$ ha inviato nel frattempo, qui il suo reset a $T$. Il passo 6 deve aspettare che i passi 4 e 5 siano conclusi, cosa che $A$ non può vedere: l'attesa è quindi più lunga di quanto è probabile che duri un'andata e ritorno tra $T$ e $I$. L'incremento non è necessariamente 1: alcuni host, di solito macchine Windows secondo il libro di Nmap, sembrano avanzare di 256, perché scrivono il contatore nel proprio ordine dei byte invece che in quello della rete; il ragionamento è lo stesso, in unità di 256."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Who sees what."
-msgstr ""
+msgstr "Chi vede che cosa."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Each host sees a different scan. $T$ receives a SYN from \\texttt{192.0.2.10} and, when the port is open, a reset from the same address after its SYN/ACK: exactly the half-open SYN scan of the primer, performed by $I$. Its logs and its intrusion detection blame $I$; the Nmap book notes that such systems \\enquote{generally send alerts claiming that the zombie machine has launched a scan}. This was the point of Sanfilippo's post: with spoofed packets \\enquote{scanned hosts can't see your real address}. $I$, for its part, receives unsolicited SYN/ACKs from $A$, which it answers with resets, interleaved with SYN/ACKs or resets from $T$ for connections it never opened. The attacker's address appears only there, in traffic that looks harmless on its own. For an investigation, a source address in $T$'s logs proves nothing about who sent the packets (\\cref{sec:net-attacks}): the trail leads to an innocent host, and goes further only if $I$, or the network in front of it, kept records of who was probing it at the same time."
-msgstr ""
+msgstr "Ogni host vede una scansione diversa. $T$ riceve un SYN da \\texttt{192.0.2.10} e, quando la porta è aperta, un reset dallo stesso indirizzo dopo il proprio SYN/ACK: esattamente il SYN scan half-open descritto sopra, eseguito da $I$. I suoi log e il suo rilevamento delle intrusioni danno la colpa a $I$; il libro di Nmap osserva che questi sistemi \\enquote{in genere inviano avvisi secondo cui la macchina zombie ha lanciato una scansione}. Era questo il punto del messaggio di Sanfilippo: con pacchetti falsificati \\enquote{gli host scansionati non possono vedere il tuo vero indirizzo}. $I$, da parte sua, riceve da $A$ SYN/ACK non richiesti, a cui risponde con dei reset, alternati a SYN/ACK o reset di $T$ per connessioni che non ha mai aperto. L'indirizzo dell'attaccante compare solo lì, in un traffico che preso da solo sembra innocuo. In un'indagine, un indirizzo sorgente nei log di $T$ non dimostra nulla su chi abbia inviato i pacchetti (\\cref{sec:net-attacks}): la traccia porta a un host innocente, e prosegue solo se $I$, o la rete che gli sta davanti, ha conservato una registrazione di chi lo stava sondando nello stesso momento."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -815,301 +905,328 @@ msgid ""
 "        \\node[block=orange, font=\\footnotesize] at (2.9,-5.8) {$1001 - 1000 = 1$: closed or filtered};\n"
 "    \\end{scope}"
 msgstr ""
+"[pt/.style={party=#1, minimum height=10mm, minimum width=15mm}, pt/.default=blue,\n"
+"        m/.style={lbl, above=1pt, inner sep=1pt}]\n"
+"    \\foreach \\dx/\\head in {0/{Porta 80 aperta}, 8.4/{Porta 23 chiusa}} {\n"
+"        \\begin{scope}[xshift=\\dx cm]\n"
+"            \\node[heading] at (2.9,0.95) {\\head};\n"
+"            \\node[pt=red] (a) at (0,0)   {$A$\\\\[-2pt]{\\scriptsize\\mdseries attaccante}};\n"
+"            \\node[pt]     (i) at (2.9,0) {$I$\\\\[-2pt]{\\scriptsize\\mdseries idle host}};\n"
+"            \\node[pt]     (t) at (5.8,0) {$T$\\\\[-2pt]{\\scriptsize\\mdseries bersaglio}};\n"
+"            \\foreach \\n in {a, i, t} \\draw[lifeline] (\\n.south) -- ++(0,-4.85);\n"
+"            \\foreach \\s/\\y in {1/-1.0, 2/-1.65, 3/-2.3, 4/-2.95, 5/-3.6, 6/-4.25, 7/-4.9}\n"
+"                \\node[stepno] at (-0.6,\\y) {\\s};\n"
+"            \\draw[flow bad] (0,-1.0) -- node[m] {SYN, ACK} (2.9,-1.0);\n"
+"            \\draw[msg] (2.9,-1.65) -- node[m] {RST (ID 1000)} (0,-1.65);\n"
+"            \\draw[flow bad] (0,-2.3) -- node[m, pos=0.75] {SYN, sorgente $I$} (5.8,-2.3);\n"
+"            \\draw[flow bad] (0,-4.25) -- node[m] {SYN, ACK} (2.9,-4.25);\n"
+"        \\end{scope}\n"
+"    }\n"
+"    \\draw[msg] (5.8,-2.95) -- node[m] {SYN, ACK} (2.9,-2.95);\n"
+"    \\draw[msg] (2.9,-3.6) -- node[m] {RST (ID 1001)} (5.8,-3.6);\n"
+"    \\draw[msg] (2.9,-4.9) -- node[m] {RST (ID 1002)} (0,-4.9);\n"
+"    \\node[block=orange, font=\\footnotesize] at (2.9,-5.8) {$1002 - 1000 = 2$: aperta};\n"
+"    \\begin{scope}[xshift=8.4cm]\n"
+"        \\draw[msg] (5.8,-2.95) -- node[m] {RST, ACK} (2.9,-2.95);\n"
+"        \\node[note] at (4.35,-3.6) {$I$ non invia nulla};\n"
+"        \\draw[msg] (2.9,-4.9) -- node[m] {RST (ID 1001)} (0,-4.9);\n"
+"        \\node[block=orange, font=\\footnotesize] at (2.9,-5.8) {$1001 - 1000 = 1$: chiusa o filtrata};\n"
+"    \\end{scope}"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The idle scan of the example. Left, port 80 is open: $T$'s SYN/ACK to $I$ makes $I$ send a reset, and the counter rises by 2 between the readings. Right, port 23 is closed: $T$'s reset gets no answer, and the counter rises by 1. $T$ only ever sees $I$'s address."
-msgstr ""
+msgstr "L'idle scan dell'esempio. A sinistra, la porta 80 è aperta: il SYN/ACK di $T$ a $I$ fa sì che $I$ invii un reset, e tra le due letture il contatore cresce di 2. A destra, la porta 23 è chiusa: il reset di $T$ non riceve risposta, e il contatore cresce di 1. $T$ vede sempre e solo l'indirizzo di $I$."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Limits."
-msgstr ""
+msgstr "Limiti."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The idle scan tells less than a direct scan, and less reliably."
-msgstr ""
+msgstr "L'idle scan dice meno di una scansione diretta, e in modo meno affidabile."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "Closed and filtered give the same $+1$, since in both cases $I$ sends nothing to $T$; Nmap reports such ports as \\emph{closed|filtered}. A filter that rejects with a reset (\\cref{sec:net-firewalls-vpn}) looks closed as well."
-msgstr ""
+msgstr "Chiusa e filtrata danno lo stesso $+1$, perché in entrambi i casi $I$ non invia nulla a $T$; Nmap indica queste porte come \\emph{closed|filtered}. Anche un filtro che rifiuta con un reset (\\cref{sec:net-firewalls-vpn}) fa sembrare chiusa la porta."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "The counter counts every datagram $I$ sends, to anyone. Any traffic of its own between the two readings adds increments and makes a closed port look open, which is why the third host must be idle. The Nmap book reads $+2$ as \\enquote{usually} open and more than $+2$ as the sign of a host that is not idle; Nmap tests ports in groups, splits the groups whose counter rose, checks that the results are consistent and rescans when they are not."
-msgstr ""
+msgstr "Il contatore conta ogni datagramma che $I$ invia, a chiunque. Qualsiasi suo traffico tra le due letture aggiunge incrementi e fa sembrare aperta una porta chiusa, ed è per questo che il terzo host deve essere inattivo (idle). Il libro di Nmap interpreta $+2$ come \\enquote{di solito} aperta e più di $+2$ come il segno di un host che non è inattivo; Nmap prova le porte a gruppi, divide i gruppi per i quali il contatore è cresciuto, controlla che i risultati siano coerenti e ripete la scansione quando non lo sono."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "$A$ must be able to send datagrams with $I$'s address as source: a provider that applies ingress filtering (BCP 38, \\cref{sec:net-attacks}) stops step 3 at the edge of $A$'s network."
-msgstr ""
+msgstr "$A$ deve poter inviare datagrammi con l'indirizzo di $I$ come sorgente: un provider che applica l'ingress filtering (BCP 38, \\cref{sec:net-attacks}) ferma il passo 3 al bordo della rete di $A$."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The twist: trust."
-msgstr ""
+msgstr "Il colpo di scena: la fiducia."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "$T$ answers as it would answer $I$, so the scan shows the view from $I$, not from $A$. As noted for packet filters (\\cref{sec:net-firewalls-vpn}), a rule that trusts a source address, say a management host or a partner's network, accepts every packet that carries it, whoever sent it, and the forged SYNs of step 3 pass it. In the Nmap book's words, the results \\enquote{list open ports from the zombie host's perspective}, and \\enquote{idle scanning can sometimes be used to map out these trust relationships}. It also calls filtering on source addresses \\enquote{a common (though weak) security mechanism}."
-msgstr ""
+msgstr "$T$ risponde come risponderebbe a $I$, quindi la scansione mostra ciò che si vede da $I$, non da $A$. Come si è osservato per i packet filter (\\cref{sec:net-firewalls-vpn}), una regola che si fida di un indirizzo sorgente, per esempio quello di un host di gestione o della rete di un partner, accetta ogni pacchetto che lo porta, chiunque lo abbia inviato, e i SYN falsificati del passo 3 la superano. Nelle parole del libro di Nmap, i risultati \\enquote{elencano le porte aperte dal punto di vista dell'host zombie}, e \\enquote{a volte l'idle scan si può usare per mappare queste relazioni di fiducia}. Il libro definisce inoltre il filtraggio in base all'indirizzo sorgente \\enquote{un meccanismo di sicurezza comune (anche se debole)}."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Why it mostly stopped working."
-msgstr ""
+msgstr "Perché ha quasi smesso di funzionare."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The scan rests on one property of the idle host: a single Identification counter for all destinations.\\index{IPv4!identification} RFC 791 never required one. It asks for a value unique for each source, destination and protocol while the datagram can still be in the network, and foresees two ways of keeping it: a table with one counter for each destination or, since the field allows 65536 values, \\enquote{unique identifiers independent of destination} \\cite{rfc791}. Many stacks took the simpler way. RFC 6864 (2013) relaxed the rule \\cite{rfc6864}. It calls a datagram \\emph{atomic}\\index{atomic datagram|idxmain} when it is not fragmented and may not be (DF~=~1, MF~=~0, offset~0), which is how hosts usually send, since they set DF and use path MTU discovery (\\cref{sec:net-ipv4}). For atomic datagrams the source \\enquote{MAY} put any value in the field, and every device \\enquote{MUST ignore} it; only datagrams that may still be fragmented need an ID that does not repeat, for the same source, destination and protocol, within about two minutes. The RFC does not mention the idle scan, but it leaves stacks free to drop the global counter: for a separate counter per destination, as the Nmap book reports of Solaris and some other systems, or for values that cannot be predicted. Either breaks the reading. With a counter per destination, $I$'s resets to $A$ and its reset to $T$ come from different counters, and every port reads $+1$; with unpredictable values, the difference between two readings means nothing."
-msgstr ""
+msgstr "La scansione si basa su una sola proprietà dell'idle host: un unico contatore di Identification per tutte le destinazioni.\\index{IPv4!identificazione} La RFC 791 non lo ha mai richiesto. Chiede un valore unico per ogni sorgente, destinazione e protocollo finché il datagramma può trovarsi ancora nella rete, e prevede due modi per ottenerlo: una tabella con un contatore per ogni destinazione oppure, visto che il campo ammette 65536 valori, \\enquote{identificatori unici indipendenti dalla destinazione} \\cite{rfc791}. Molti stack scelsero la via più semplice. La RFC 6864 (2013) ha allentato la regola \\cite{rfc6864}. Chiama \\emph{atomico}\\index{datagramma atomico|idxmain} (atomic) un datagramma che non è frammentato e che non può esserlo (DF~=~1, MF~=~0, offset~0), ed è così che gli host inviano di solito, perché impostano DF e usano la path MTU discovery (\\cref{sec:net-ipv4}). Per i datagrammi atomici la sorgente \\enquote{PUÒ} (MAY) mettere nel campo qualsiasi valore, e ogni dispositivo \\enquote{DEVE ignorarlo} (MUST ignore); solo i datagrammi che possono ancora essere frammentati hanno bisogno di un ID che non si ripeta, per la stessa sorgente, la stessa destinazione e lo stesso protocollo, entro circa due minuti. La RFC non nomina l'idle scan, ma lascia gli stack liberi di abbandonare il contatore globale: a favore di un contatore separato per ogni destinazione, come il libro di Nmap riferisce di Solaris e di alcuni altri sistemi, oppure di valori imprevedibili. In entrambi i casi la lettura non funziona più. Con un contatore per ogni destinazione, i reset di $I$ ad $A$ e il suo reset a $T$ vengono da contatori diversi, e per ogni porta si legge $+1$; con valori imprevedibili, la differenza tra due letture non significa nulla."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Defences."
-msgstr ""
+msgstr "Difese."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Each of the three hosts, and the networks between them, can break one of the assumptions of the scan."
-msgstr ""
+msgstr "Ognuno dei tre host, e le reti che li separano, può far cadere uno dei presupposti della scansione."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{A host that could serve as idle host}, because its stack still numbers its datagrams with a global counter, should be updated. Until it is, a stateful filter in front of it (\\cref{sec:net-firewalls-vpn}) helps twice: it drops unsolicited SYN/ACKs from outside, which belong to no connection in its state table, so the attacker cannot read the counter; and it drops $T$'s SYN/ACK of step 4 for the same reason, so $I$ never sends the reset that makes the $+2$."
-msgstr ""
+msgstr "\\textbf{Un host che potrebbe fare da idle host}, perché il suo stack numera ancora i datagrammi con un contatore globale, andrebbe aggiornato. Finché non lo è, un filtro stateful davanti a esso (\\cref{sec:net-firewalls-vpn}) aiuta due volte: scarta i SYN/ACK non richiesti che arrivano dall'esterno, che non appartengono a nessuna connessione nella sua tabella degli stati, quindi l'attaccante non può leggere il contatore; e scarta per lo stesso motivo il SYN/ACK di $T$ del passo 4, quindi $I$ non invia mai il reset da cui nasce il $+2$."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{The target} should not grant trust by source address. A rule that trusts a host's address trusts anyone who can forge it, and the idle scan shows the result from that host's point of view; access that matters is better tied to authentication, for instance through a VPN (\\cref{sec:net-firewalls-vpn})."
-msgstr ""
+msgstr "\\textbf{Il bersaglio} non dovrebbe concedere fiducia in base all'indirizzo sorgente. Una regola che si fida dell'indirizzo di un host si fida di chiunque sappia falsificarlo, e l'idle scan ne mostra il risultato dal punto di vista di quell'host; è meglio legare gli accessi che contano a un'autenticazione, per esempio attraverso una VPN (\\cref{sec:net-firewalls-vpn})."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{The attacker's provider}, with ingress filtering\\index{ingress filtering} (BCP 38, \\cref{sec:net-attacks}), drops the forged SYN of step 3 before it leaves the attacker's network. As for spoofing in general, this protects the rest of the Internet more than the network that deploys it."
-msgstr ""
+msgstr "\\textbf{Il provider dell'attaccante}, con l'ingress filtering\\index{ingress filtering} (BCP 38, \\cref{sec:net-attacks}), scarta il SYN falsificato del passo 3 prima che lasci la rete dell'attaccante. Come per lo spoofing in generale, questo protegge il resto di Internet più della rete che lo adotta."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "\\textbf{Detection} needs both views. $T$'s intrusion detection reports a SYN scan from $I$: wrong about the source, right about the scan. $I$'s operator can see the rest: repeated unsolicited SYN/ACKs from one address, interleaved with SYN/ACKs and resets from another for connections $I$ never opened, are the mark of a host being used as idle host, and the first address is the real scanner."
-msgstr ""
+msgstr "\\textbf{Il rilevamento} ha bisogno di entrambi i punti di vista. Il rilevamento delle intrusioni di $T$ segnala un SYN scan da parte di $I$: sbaglia sulla sorgente, ma ha ragione sulla scansione. Chi gestisce $I$ può vedere il resto: ripetuti SYN/ACK non richiesti da un certo indirizzo, alternati a SYN/ACK e reset da un altro per connessioni che $I$ non ha mai aperto, sono il segno di un host usato come idle host, e il primo indirizzo è quello di chi esegue davvero la scansione."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Afterlife."
-msgstr ""
+msgstr "La seconda vita."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The counter trick outlived the port scan, as a way to measure the Internet from places one cannot reach. Ensafi, Knockel, Alexander and Crandall (2014) turned it into the \\emph{hybrid idle scan} \\cite{ensafi2014}:\\index{hybrid idle scan} from a measurement machine, with \\enquote{a client with a global IP Identifier (IPID) and a target server with an open port}, they detect whether packets between the two are dropped, for instance by a censor, and in which direction, \\enquote{without controlling either of them}. They used it to test the reachability of Tor directory authorities, Tor bridges and web servers from clients in China and elsewhere, and warned that the measurement creates traffic for which the client's operator may be blamed. Augur (Pearce et al., 2017) took the method to Internet scale \\cite{pearce2017}:\\index{Augur} the measurement machine reads the counter of a \\emph{reflector} with unsolicited SYN/ACKs and sends a \\emph{site}, typically a web server, SYNs forged with the reflector's address; whether the reflector's counter moves as expected tells whether the two can reach each other. It covered nearly 180 countries over 17 days. Because the method makes it look as if the reflector tried to reach a possibly censored site, the authors measured only from Internet infrastructure, such as routers and middleboxes, never from users' machines."
-msgstr ""
+msgstr "Il trucco del contatore è sopravvissuto al port scan, come modo per misurare Internet da luoghi a cui non si ha accesso. Ensafi, Knockel, Alexander e Crandall (2014) ne hanno ricavato l'\\emph{idle scan ibrido} \\cite{ensafi2014}\\index{idle scan ibrido} (hybrid idle scan): da una macchina di misura, con \\enquote{un client con un identificatore IP (IPID) globale e un server bersaglio con una porta aperta}, rilevano se i pacchetti tra i due vengono scartati, per esempio da un censore, e in quale direzione, \\enquote{senza controllare nessuno dei due}. Lo hanno usato per verificare la raggiungibilità delle directory authority di Tor, dei bridge di Tor e di server web da client in Cina e altrove, e hanno avvertito che la misura crea traffico di cui si potrebbe dare la colpa a chi gestisce il client. Augur (Pearce et al., 2017) ha portato il metodo alla scala di Internet \\cite{pearce2017}:\\index{Augur} la macchina di misura legge il contatore di un \\emph{reflector} con SYN/ACK non richiesti e invia a un \\emph{sito} (site), tipicamente un server web, dei SYN falsificati con l'indirizzo del reflector; dal fatto che il contatore del reflector si muova o meno come previsto si capisce se i due possono raggiungersi. Ha coperto quasi 180 Paesi nell'arco di 17 giorni. Poiché con questo metodo sembra che sia il reflector a cercare di raggiungere un sito magari censurato, gli autori hanno misurato solo a partire dall'infrastruttura di Internet, come router e middlebox, mai dalle macchine degli utenti."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The lesson behind the scan, that a counter shared by all destinations leaks what a host does for each of them, came back in TCP itself. RFC 5961 hardened TCP against blind resets and data injection: a reset whose sequence number is in the window but not exactly the expected one, or a SYN on an open connection, is answered with a \\term{challenge ACK} instead of being obeyed, and the number of challenge ACKs may be limited. Linux implemented the limit in 2012 (version 3.6) as one global counter, 100 challenge ACKs per second for all connections. Cao et al.\\ showed in 2016 that an off-path attacker can use that shared counter to find out whether two hosts have a connection, then its sequence numbers, and so reset it or inject data into it, in about 40 to 60 seconds on average (CVE-2016-5696)\\index{CVE-2016-5696} \\cite{cao2016}. Their proposed fix is the idle scan's: a separate counter for each connection, or noise added to the shared one.\\index{side channel}"
-msgstr ""
+msgstr "La lezione che sta dietro alla scansione, cioè che un contatore condiviso da tutte le destinazioni rivela che cosa fa un host per ciascuna di esse, si è ripresentata nello stesso TCP. La RFC 5961 ha rafforzato TCP contro i reset e l'iniezione di dati alla cieca: a un reset il cui numero di sequenza è nella finestra ma non è esattamente quello atteso, o a un SYN su una connessione aperta, si risponde con un \\term{challenge ACK} invece di obbedire, e il numero di challenge ACK può essere limitato. Linux implementò il limite nel 2012 (versione 3.6) come un unico contatore globale, 100 challenge ACK al secondo per tutte le connessioni. Cao et al.\\ hanno mostrato nel 2016 che un attaccante che non si trova sul percorso (off-path) può usare quel contatore condiviso per scoprire se due host hanno una connessione, poi i suoi numeri di sequenza, e quindi resettarla o iniettarvi dati, in media in 40--60 secondi circa (CVE-2016-5696)\\index{CVE-2016-5696} \\cite{cao2016}. La soluzione che propongono è la stessa dell'idle scan: un contatore separato per ogni connessione, oppure del rumore aggiunto a quello condiviso.\\index{canale laterale}"
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "TCP at work: a capture"
-msgstr ""
+msgstr "TCP all'opera: una cattura"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "A Wireshark capture of a connection to a web server shows these mechanisms in practice (\\cref{tab:net-tcp-capture}). The client, \\texttt{192.168.10.199}, uses port 1058, chosen when it starts; the server listens on port 80, the well-known port of web servers (DNS gives the address, a list of well-known ports gives the port). Wireshark shows \\emph{relative} sequence numbers, starting from 0, because the real ones are large random 32-bit numbers, impossible to remember; values in square brackets, such as the next sequence number, are computed by Wireshark and are not in the packet."
-msgstr ""
+msgstr "Una cattura di Wireshark della connessione a un server web mostra questi meccanismi in pratica (\\cref{tab:net-tcp-capture}). Il client, \\texttt{192.168.10.199}, usa la porta 1058, scelta quando si avvia; il server è in ascolto sulla porta 80, la porta ben nota dei server web (il DNS dà l'indirizzo, un elenco di porte ben note dà la porta). Wireshark mostra numeri di sequenza \\emph{relativi}, che partono da 0, perché quelli veri sono grandi numeri casuali di 32 bit, impossibili da ricordare; i valori tra parentesi quadre, come il numero di sequenza successivo, sono calcolati da Wireshark e non sono nel pacchetto."
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The TCP segments of a capture of an HTTP download, with Wireshark's relative numbers (the two DNS messages before them are omitted)."
-msgstr ""
+msgstr "I segmenti TCP della cattura di un download HTTP, con i numeri relativi di Wireshark (i due messaggi DNS che li precedono sono omessi)."
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Direction"
-msgstr ""
+msgstr "Direzione"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Seq"
-msgstr ""
+msgstr "Seq"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Ack"
-msgstr ""
+msgstr "Ack"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "Data and notes \\\\ \\midrule 1"
-msgstr ""
+msgstr "Dati e note \\\\ \\midrule 1"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "client $\\to$ server"
-msgstr ""
+msgstr "client $\\to$ server"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "window 65535 \\\\ 2"
-msgstr ""
+msgstr "finestra 65535 \\\\ 2"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "server $\\to$ client"
-msgstr ""
+msgstr "server $\\to$ client"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "window 5840 \\\\ 3"
-msgstr ""
+msgstr "finestra 5840 \\\\ 3"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "ACK"
-msgstr ""
+msgstr "ACK"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "handshake complete \\\\ 4"
-msgstr ""
+msgstr "handshake completato \\\\ 4"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "ACK, PSH"
-msgstr ""
+msgstr "ACK, PSH"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "HTTP GET, 736 bytes (next seq 737) \\\\ 5"
-msgstr ""
+msgstr "HTTP GET, 736 byte (seq successivo 737) \\\\ 5"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "737"
-msgstr ""
+msgstr "737"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "acknowledges the request \\\\ 6--7"
-msgstr ""
+msgstr "riscontra la richiesta \\\\ 6--7"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1, 1461"
-msgstr ""
+msgstr "1, 1461"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1460 bytes each \\\\ 8"
-msgstr ""
+msgstr "1460 byte ciascuno \\\\ 8"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "2921"
-msgstr ""
+msgstr "2921"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "one ACK for two segments \\\\ 9--10"
-msgstr ""
+msgstr "un solo ACK per due segmenti \\\\ 9--10"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "2921, 4381"
-msgstr ""
+msgstr "2921, 4381"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1460 bytes each \\\\ 11"
-msgstr ""
+msgstr "1460 byte ciascuno \\\\ 11"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "5841"
-msgstr ""
+msgstr "5841"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "\\\\ 12--13"
-msgstr ""
+msgstr "\\\\ 12--13"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "5841, 7301"
-msgstr ""
+msgstr "5841, 7301"
 
 #. type: tabularx
 #: chapters/02_network/13_transport.tex
 msgid "1460 and 132 bytes: the end of the page \\\\ \\bottomrule"
-msgstr ""
+msgstr "1460 e 132 byte: la fine della pagina \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "It reads as follows. The first three segments are the handshake: SYN with relative number 0, SYN+ACK acknowledging 1, ACK. The SYN carries no data, yet the third segment's sequence number is one more than the first: the SYN counts as one byte. The client offers a window of 65535 bytes, the server only 5840: each side proposes the window for the other direction, so the flow can differ in the two directions, and one reason for the difference is that the client has one connection while the server has many, and keeps its windows small to avoid filling its memory. Then the GET, 736 bytes, so the next sequence number is 737. Before sending the page the server acknowledges the request (Ack = 737): the first thing it does is to say that the request arrived. Then the page: segments of 1460 bytes, which with the 40 bytes of IP and TCP headers make the famous 1500 bytes of Ethernet (\\cref{sec:net-layering}); after two of them the client sends one small acknowledgement (2921), because a receiver may acknowledge every second segment, to save acknowledgements. The last segment is smaller, 132 bytes: the page is the size it is, cut into full segments plus what is left."
-msgstr ""
+msgstr "Si legge così. I primi tre segmenti sono l'handshake: SYN con numero relativo 0, SYN+ACK che riscontra 1, ACK. Il SYN non porta dati, eppure il numero di sequenza del terzo segmento è maggiore di uno rispetto a quello del primo: il SYN conta come un byte. Il client offre una finestra di 65535 byte, il server solo 5840: ogni parte propone la finestra per la direzione opposta, quindi il flusso può essere diverso nelle due direzioni, e una ragione della differenza è che il client ha una sola connessione mentre il server ne ha molte, e tiene piccole le proprie finestre per non riempire la memoria. Poi il GET, 736 byte, quindi il numero di sequenza successivo è 737. Prima di inviare la pagina il server riscontra la richiesta (Ack = 737): la prima cosa che fa è dire che la richiesta è arrivata. Poi la pagina: segmenti di 1460 byte, che con i 40 byte delle intestazioni IP e TCP danno i famosi 1500 byte di Ethernet (\\cref{sec:net-layering}); dopo due segmenti il client invia un solo piccolo riscontro (2921), perché un destinatario può riscontrare un segmento ogni due, per risparmiare riscontri. L'ultimo segmento è più piccolo, 132 byte: la pagina ha la dimensione che ha, e viene tagliata in segmenti pieni più quello che resta."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Cutting the page this way is not fragmentation in the IP sense: the transport layer cuts the data into segments that already fit the data link, and IP does not touch them (UDP applications do the same)."
-msgstr ""
+msgstr "Tagliare la pagina in questo modo non è frammentazione nel senso di IP: è il livello di trasporto a tagliare i dati in segmenti che stanno già nel frame del collegamento dati, e IP non li tocca (le applicazioni UDP fanno lo stesso)."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "Notes on the capture"
-msgstr ""
+msgstr "Note sulla cattura"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "The rows are reconstructed from a description of the capture; the flags of row 4 and the acknowledgement numbers of rows 11--13 follow from the arithmetic rather than from the screen. The receive window of 5840 bytes, four segments of 1460, was a common initial value of Linux servers of the time, and grows as the connection proceeds; the explanation above (a server with many clients keeps windows small) is a reasonable motivation for small initial windows, not a rule. Acknowledging every second full-sized segment is the standard \\emph{delayed ACK} (RFC 1122, RFC 5681)\\index{delayed acknowledgement}: an acknowledgement may be delayed, but by at most 500 ms, and at least every second full segment must be acknowledged. A common slip is to say that the 32-bit sequence number ranges from 0 to \\enquote{10 to the 32}: it is $2^{32} - 1$."
-msgstr ""
+msgstr "Le righe sono ricostruite da una descrizione della cattura; i flag della riga 4 e i numeri di riscontro delle righe 11--13 si ricavano dai calcoli e non dallo schermo. La finestra di ricezione di 5840 byte, quattro segmenti da 1460, era un valore iniziale comune nei server Linux dell'epoca, e cresce man mano che la connessione procede; la spiegazione data sopra (un server con molti client tiene piccole le finestre) è una motivazione ragionevole per finestre iniziali piccole, non una regola. Riscontrare un segmento pieno ogni due è il normale \\emph{riscontro ritardato} (delayed ACK, RFC 1122, RFC 5681)\\index{riscontro ritardato}: un riscontro si può ritardare, ma al massimo di 500 ms, e va riscontrato almeno un segmento pieno ogni due. Una svista comune è dire che il numero di sequenza a 32 bit va da 0 a \\enquote{10 alla 32}: è $2^{32} - 1$."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Acknowledgements and performance."
-msgstr ""
+msgstr "Riscontri e prestazioni."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Since the sending rate is driven by the acknowledgements, which are visible on the path, their loss slows a connection down, whether or not the data are encrypted."
-msgstr ""
+msgstr "Poiché la velocità di invio è regolata dai riscontri, che sono visibili lungo il percorso, la loro perdita rallenta una connessione, che i dati siano cifrati o no."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The message is the same as for routing: network security is not very complicated, there are a few things that can happen, but without a clear understanding of how and why the network behaves as it does, problems cannot be recognised or analysed. In the network most threats are a misuse of what is normal: nothing special, just the usual mechanisms used in the wrong way."
-msgstr ""
+msgstr "Il messaggio è lo stesso del routing: la sicurezza delle reti non è molto complicata, le cose che possono succedere sono poche, ma senza una comprensione chiara di come e perché la rete si comporta in un certo modo non si possono riconoscere né analizzare i problemi. Nella rete la maggior parte delle minacce è un uso improprio di ciò che è normale: niente di speciale, solo i soliti meccanismi usati nel modo sbagliato."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Congestion control"
-msgstr ""
+msgstr "Controllo della congestione"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Written from the slides (19--34, not covered in class). The relevant quantities: the bandwidth $B$ available on a link, the round-trip time RTT between source and destination, the maximum segment size MSS,\\acro{MSS}{Maximum Segment Size} the TCP window $W$, the receiver's \\term{advertised window} AW, the \\term{congestion window} CW, and the retransmission timeout RTO (when the ACK does not arrive). The sender uses $W = \\min(\\mathrm{AW}, \\mathrm{CW})$: AW protects the receiver (flow control), CW protects the network.\\index{congestion control|idxmain}"
-msgstr ""
+msgstr "Scritto a partire dalle slide (19--34, non trattate a lezione). Le grandezze in gioco: la banda $B$ disponibile su un link, il tempo di andata e ritorno RTT (round-trip time) tra sorgente e destinazione, la dimensione massima del segmento MSS,\\acro{MSS}{Maximum Segment Size} la finestra di TCP $W$, la \\term{finestra annunciata} dal destinatario (advertised window) AW, la \\term{finestra di congestione} (congestion window) CW e il timeout di ritrasmissione RTO (quando l'ACK non arriva). Il mittente usa $W = \\min(\\mathrm{AW}, \\mathrm{CW})$: AW protegge il destinatario (controllo di flusso), CW protegge la rete.\\index{controllo della congestione|idxmain}"
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The bandwidth-delay product."
-msgstr ""
+msgstr "Il prodotto banda-ritardo."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "TCP A sends data to TCP B over a link with $B = 10$\\,Mbit/s and a one-way delay of 10\\,ms, so RTT = 20\\,ms, with negligible processing time and MSS = 1000 bytes = 8000 bits.\\index{bandwidth-delay product|idxmain} In one round trip the link can carry $B \\cdot \\mathrm{RTT} = 10 \\cdot 10^6 \\cdot 20 \\cdot 10^{-3} = 200 \\cdot 10^3$ bits, i.e.\\ $B \\cdot \\mathrm{RTT}/\\mathrm{MSS} = 25$ segments. To keep the link busy the window must cover a whole round trip, $W_{id} \\ge B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; a smaller window leaves the sender idle while it waits for acknowledgements. Slide 21 shows Jacobson's picture of a connection, time on the horizontal axis and bandwidth on the vertical: a segment of 4000 bits takes 15.6\\,ms at 256\\,kbit/s and a segment of 8000 bits 0.8\\,ms at 10\\,Mbit/s. In the real world (22--23) the path has a bottleneck where segments queue, and the first window must be compatible with the queues."
-msgstr ""
+msgstr "TCP A invia dati a TCP B su un link con $B = 10$\\,Mbit/s e un ritardo di sola andata di 10\\,ms, quindi RTT = 20\\,ms, con tempo di elaborazione trascurabile e MSS = 1000 byte = 8000 bit.\\index{prodotto banda-ritardo|idxmain} In un'andata e ritorno il link può portare $B \\cdot \\mathrm{RTT} = 10 \\cdot 10^6 \\cdot 20 \\cdot 10^{-3} = 200 \\cdot 10^3$ bit, cioè $B \\cdot \\mathrm{RTT}/\\mathrm{MSS} = 25$ segmenti. Per tenere occupato il link la finestra deve coprire un'intera andata e ritorno, $W_{id} \\ge B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; con una finestra più piccola il mittente resta inattivo mentre aspetta i riscontri. La slide 21 mostra la rappresentazione di una connessione secondo Jacobson, con il tempo sull'asse orizzontale e la banda su quello verticale: un segmento di 4000 bit impiega 15,6\\,ms a 256\\,kbit/s e un segmento di 8000 bit 0,8\\,ms a 10\\,Mbit/s. Nel mondo reale (22--23) il percorso ha un collo di bottiglia dove i segmenti si accodano, e la prima finestra deve essere compatibile con le code."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Slow start and congestion avoidance."
-msgstr ""
+msgstr "Slow start e congestion avoidance."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The bandwidth is unknown and changes, so TCP adapts CW dynamically, in phases. At start-up CW is very small (usually 1 or 2 MSS). \\term[slow start]{Slow start} brings it quickly close to $W_{id}$: at every ACK received, $W \\leftarrow W + 1$ (in bytes, $w \\leftarrow w + \\mathrm{MSS}$). If RTT is roughly constant, all the ACKs of a window arrive within one RTT, so the window doubles every RTT ($W_i = 2 W_{i-1}$: 1, 2, 4, 8, \\dots): growth is exponential, and slow start lasts about $T_{ss} = \\mathrm{RTT} \\log_2 \\mathrm{ssthr}$. It stops when an RTO expires (probable congestion) or when $W$ exceeds the \\term{slow-start threshold} ssthr, a value initially configured by hand. Then \\term{congestion avoidance} keeps $W$ as close as possible to $W_{id}$: growth becomes linear, $W_i = W_{i-1} + 1/W_{i-1}$ at each ACK, about $W \\leftarrow W + 1$ per RTT (\\cref{fig:net-tcp-cwnd})."
-msgstr ""
+msgstr "La banda è sconosciuta e cambia, quindi TCP adatta CW dinamicamente, per fasi. All'avvio CW è molto piccola (di solito 1 o 2 MSS). Lo \\term{slow start} la porta rapidamente vicino a $W_{id}$: a ogni ACK ricevuto, $W \\leftarrow W + 1$ (in byte, $w \\leftarrow w + \\mathrm{MSS}$). Se RTT è più o meno costante, tutti gli ACK di una finestra arrivano entro un RTT, quindi la finestra raddoppia a ogni RTT ($W_i = 2 W_{i-1}$: 1, 2, 4, 8, \\dots): la crescita è esponenziale, e lo slow start dura circa $T_{ss} = \\mathrm{RTT} \\log_2 \\mathrm{ssthr}$. Si ferma quando scade un RTO (probabile congestione) o quando $W$ supera la \\term{soglia di slow start} (slow-start threshold) ssthr, un valore configurato inizialmente a mano. Poi la \\term{congestion avoidance} tiene $W$ il più vicino possibile a $W_{id}$: la crescita diventa lineare, $W_i = W_{i-1} + 1/W_{i-1}$ a ogni ACK, circa $W \\leftarrow W + 1$ per RTT (\\cref{fig:net-tcp-cwnd})."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -1129,31 +1246,44 @@ msgid ""
 "    \\node[lbl, text=themered, anchor=west] at (9.0,12.0) {RTO: CW $= 1$, ssthr $= 6.5$};\n"
 "    \\draw[themered, ->] (9.0,12.0) -- (8.15,12.6);"
 msgstr ""
+"[x=0.62cm, y=0.3cm]\n"
+"    \\draw[->, themegray] (0,0) -- (15,0) node[lbl, anchor=west] {tempo (RTT)};\n"
+"    \\draw[->, themegray] (0,0) -- (0,15.5) node[lbl, left] {CW (segmenti)};\n"
+"    \\foreach \\t in {0,2,...,14} \\node[note, below] at (\\t,0) {\\t};\n"
+"    \\foreach \\w in {4,8,12} \\node[note, left] at (0,\\w) {\\w};\n"
+"    \\draw[dashed, themegray] (0,8) -- (14.5,8);\n"
+"    \\node[note, below] at (5.6,8) {ssthr iniziale = 8};\n"
+"    \\draw[line width=0.9pt, themeblue] (0,1) -- (1,2) -- (2,4) -- (3,8) -- (4,9) -- (5,10) -- (6,11) -- (7,12) -- (8,13)\n"
+"        -- (8,1) -- (9,2) -- (10,4) -- (11,6.5) -- (12,7.5) -- (13,8.5) -- (14,9.5);\n"
+"    \\node[lbl, themeblue] at (1.3,7) {slow start};\n"
+"    \\node[lbl, themeblue, anchor=south east] at (5.4,11.0) {congestion avoidance};\n"
+"    \\node[lbl, text=themered, anchor=west] at (9.0,12.0) {RTO: CW $= 1$, ssthr $= 6.5$};\n"
+"    \\draw[themered, ->] (9.0,12.0) -- (8.15,12.6);"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "An illustration of the slides' rules (not their example): slow start doubles CW every RTT up to ssthr, congestion avoidance adds one segment per RTT; at the RTO, ssthr becomes half the window reached and slow start begins again from 1."
-msgstr ""
+msgstr "Un'illustrazione delle regole delle slide (non un loro esempio): lo slow start raddoppia CW a ogni RTT fino a ssthr, la congestion avoidance aggiunge un segmento per RTT; allo scadere dell'RTO, ssthr diventa la metà della finestra raggiunta e lo slow start ricomincia da 1."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "Losses."
-msgstr ""
+msgstr "Perdite."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "When the RTO of a segment expires, either the network slowed down and the ACK is still on its way (the RTO was underestimated), or the segment was lost and the ACK will never come. In today's networks a loss is usually due to congestion: the queue of a router filled up and packets were dropped. Whether TCP is in slow start or in congestion avoidance, it restarts with slow start from $W = 1$, and sets ssthr $= \\max(W/2, 2\\,\\mathrm{MSS})$. In a reliable network the time spent in slow start is much smaller than that in congestion avoidance, so to a first approximation a connection is a series of congestion-avoidance sections: CW grows linearly, and when an RTO expires it drops abruptly, divided by a constant, typically 2: a sawtooth."
-msgstr ""
+msgstr "Quando scade l'RTO di un segmento, o la rete ha rallentato e l'ACK è ancora in viaggio (l'RTO era sottostimato), oppure il segmento è andato perso e l'ACK non arriverà mai. Nelle reti di oggi una perdita è di solito dovuta alla congestione: la coda di un router si è riempita e dei pacchetti sono stati scartati. Che si trovi in slow start o in congestion avoidance, TCP riparte con lo slow start da $W = 1$ e imposta ssthr $= \\max(W/2, 2\\,\\mathrm{MSS})$. In una rete affidabile il tempo trascorso in slow start è molto minore di quello trascorso in congestion avoidance, quindi in prima approssimazione una connessione è una serie di tratti di congestion avoidance: CW cresce linearmente, e quando scade un RTO cala bruscamente, divisa per una costante, tipicamente 2: un dente di sega."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "AIMD."
-msgstr ""
+msgstr "AIMD."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "This strategy is called \\textbf{additive increase, multiplicative decrease}\\acro{AIMD}{Additive Increase, Multiplicative Decrease}. Call $r$ the bit rate of the connection, related to its window. Additive increase: $r(t_{i+1}) = r(t_i) + c$, with $c \\ll r_{max}$. Multiplicative decrease: $r(t_{i+1}) = a \\cdot r(t_i)$, with $a < 1$. Why AIMD (slide 34): two connections share a path of bandwidth $B$. While both increase, $r_1(t) = r_1(0) + ct$ and $r_2(t) = r_2(0) + ct$: the \\emph{difference} between them stays constant. When $r_1 + r_2$ reaches $B$ both are cut, $r_1 \\to a\\,r_1$ and $r_2 \\to a\\,r_2$: the \\emph{ratio} stays constant, so the difference shrinks by the factor $a$. Cycle after cycle the two rates converge to the fair share, $B/2$ each (\\cref{fig:net-aimd})."
-msgstr ""
+msgstr "Questa strategia si chiama \\textbf{incremento additivo, decremento moltiplicativo}\\acro{AIMD}{Additive Increase, Multiplicative Decrease} (additive increase, multiplicative decrease). Sia $r$ la velocità di trasmissione della connessione, legata alla sua finestra. Incremento additivo: $r(t_{i+1}) = r(t_i) + c$, con $c \\ll r_{max}$. Decremento moltiplicativo: $r(t_{i+1}) = a \\cdot r(t_i)$, con $a < 1$. Perché AIMD (slide 34): due connessioni condividono un percorso di banda $B$. Finché crescono entrambe, $r_1(t) = r_1(0) + ct$ e $r_2(t) = r_2(0) + ct$: la loro \\emph{differenza} resta costante. Quando $r_1 + r_2$ raggiunge $B$ vengono tagliate entrambe, $r_1 \\to a\\,r_1$ e $r_2 \\to a\\,r_2$: il \\emph{rapporto} resta costante, quindi la differenza si riduce del fattore $a$. Ciclo dopo ciclo le due velocità convergono alla quota equa, $B/2$ ciascuna (\\cref{fig:net-aimd})."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -1180,46 +1310,66 @@ msgid ""
 "    \\draw[inc] (4.4,3.4) -- (5.0,3.4) node[lbl, anchor=west] {additive increase: both $+\\,c$};\n"
 "    \\draw[dec] (4.4,2.9) -- (5.0,2.9) node[lbl, anchor=west] {multiplicative decrease: both $\\times\\,a$};"
 msgstr ""
+"[x=0.84cm, y=0.84cm, inc/.style={->, line width=0.9pt, draw=themeblue}, dec/.style={inc, dashed}]\n"
+"    \\draw[->, themegray] (0,0) -- (6.5,0) node[lbl, anchor=west] {$r_1$};\n"
+"    \\draw[->, themegray] (0,0) -- (0,6.5) node[lbl, anchor=south] {$r_2$};\n"
+"    \\foreach \\v/\\t in {3.0/{B/2}, 6.0/B} {\n"
+"        \\draw[themegray] (\\v,0) -- (\\v,-0.08) node[note, below] {$\\t$};\n"
+"        \\draw[themegray] (0,\\v) -- (-0.08,\\v) node[note, left] {$\\t$};\n"
+"    }\n"
+"    \\draw[wire, themegray] (6.0,0) -- (0,6.0) node[lbl, anchor=south west, pos=0.06] {$r_1 + r_2 = B$};\n"
+"    \\draw[dashed, themegray] (0,0) -- (5.4,5.4) node[note, anchor=south west] {equità: $r_1 = r_2$};\n"
+"    \\draw[inc] (0.480,3.120) -- (1.680,4.320);\n"
+"    \\draw[dec] (1.680,4.320) -- (0.840,2.160);\n"
+"    \\draw[inc] (0.840,2.160) -- (2.340,3.660);\n"
+"    \\draw[dec] (2.340,3.660) -- (1.170,1.830);\n"
+"    \\draw[inc] (1.170,1.830) -- (2.670,3.330);\n"
+"    \\node[dot] at (0.480,3.120) {};\n"
+"    \\node[lbl, anchor=north] at (0.480,3.120) {inizio};\n"
+"    \\node[circle, fill=themeorange, inner sep=0pt, minimum size=4pt] at (3.0,3.0) {};\n"
+"    % legend in the empty corner\n"
+"    \\draw[inc] (4.4,3.4) -- (5.0,3.4) node[lbl, anchor=west] {incremento additivo: entrambe $+\\,c$};\n"
+"    \\draw[dec] (4.4,2.9) -- (5.0,2.9) node[lbl, anchor=west] {decremento moltiplicativo: entrambe $\\times\\,a$};"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "AIMD for two connections sharing a path of bandwidth $B$, with $a = 1/2$ (an illustration of the argument of slide 34). Additive increase moves the pair of rates parallel to the fairness line, so their difference stays the same; each cut at $r_1 + r_2 = B$ moves it towards the origin and halves the difference. The rates converge to $B/2$ each."
-msgstr ""
+msgstr "AIMD per due connessioni che condividono un percorso di banda $B$, con $a = 1/2$ (un'illustrazione del ragionamento della slide 34). L'incremento additivo sposta la coppia di velocità parallelamente alla retta di equità, quindi la loro differenza resta la stessa; ogni taglio, quando $r_1 + r_2 = B$, la sposta verso l'origine e dimezza la differenza. Le velocità convergono a $B/2$ ciascuna."
 
 #. type: remark[#1]
 #: chapters/02_network/13_transport.tex
 msgid "Which TCP"
-msgstr ""
+msgstr "Quale TCP"
 
 #. type: remark
 #: chapters/02_network/13_transport.tex
 msgid "Beyond the slides. Restarting from $W = 1$ at every loss is the behaviour of the old TCP Tahoe. Since TCP Reno, a loss detected by three duplicate ACKs triggers fast retransmit and \\emph{fast recovery}, which halves the window instead of collapsing it; only a timeout restarts slow start. Today's default in Linux, CUBIC, grows the window along a cubic curve rather than linearly, and the initial window is 10 segments (RFC 6928); slides 26--27 are in Italian in the deck."
-msgstr ""
+msgstr "Oltre le slide. Ripartire da $W = 1$ a ogni perdita è il comportamento del vecchio TCP Tahoe. A partire da TCP Reno, una perdita rilevata da tre ACK duplicati fa scattare il fast retransmit e il \\emph{fast recovery}, che dimezza la finestra invece di farla crollare; solo un timeout fa ricominciare lo slow start. L'algoritmo predefinito di oggi in Linux, CUBIC, fa crescere la finestra lungo una curva cubica e non linearmente, e la finestra iniziale è di 10 segmenti (RFC 6928); nel blocco di slide le 26--27 sono in italiano."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "TLS"
-msgstr ""
+msgstr "TLS"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Written from the slides (35--53, not covered in class). SSL was created by Netscape; an IETF working group then standardised TLS,\\index{TLS} whose first version can be seen as SSL 3.1. SSL/TLS is an independent layer below the applications (Telnet, FTP, HTTP) and above TCP, providing authentication and cryptography, which can be introduced without changes to the transport and network protocols. (Slide 36 puts it \\enquote{between layer 4 and layer 3}: in the picture, and in fact, it sits between the transport layer, 4, and the application; see also \\cref{sec:net-layering}.)"
-msgstr ""
+msgstr "Scritto a partire dalle slide (35--53, non trattate a lezione). SSL fu creato da Netscape; un gruppo di lavoro dell'IETF standardizzò poi TLS,\\index{TLS} la cui prima versione si può considerare come SSL 3.1. SSL/TLS è un livello indipendente sotto le applicazioni (Telnet, FTP, HTTP) e sopra TCP, che fornisce autenticazione e crittografia e si può introdurre senza modifiche ai protocolli di trasporto e di rete. (La slide 36 lo colloca \\enquote{tra il livello 4 e il livello 3}: nella figura, e nei fatti, si trova tra il livello di trasporto, il 4, e l'applicazione; si veda anche la \\cref{sec:net-layering}.)"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Two entities may open a \\textbf{session}, which may include several \\textbf{connections}, and may open several sessions. The architecture (slide 38) has a \\term[TLS!record layer]{record layer} below and, on top of it, the handshake protocol, the alert protocol and the application data protocol. The \\term[TLS!handshake protocol]{handshake protocol} is the most complex part: it lets server and client authenticate each other and negotiate the encryption and MAC algorithms and the keys, before any application data are sent. Client and server start with HELLO messages and agree on the ciphers and on a primary key, from which the actual keys are derived. A session number can be negotiated, so that an interrupted session is restored without renegotiating its parameters; caching sessions limits the number of full handshakes, and so the processing load and the messages on the network. TLS 1.0 (RFC 2246) has the same record format as SSL 3.0 and differs in the version number, the MAC, the pseudorandom function, the alert codes, the cipher suites, the client certificate types, the certificate-verify and finished messages, the cryptographic computations and the padding."
-msgstr ""
+msgstr "Due entità possono aprire una \\textbf{sessione}, che può comprendere più \\textbf{connessioni}, e possono aprire più sessioni. L'architettura (slide 38) ha in basso un \\term[TLS!record layer]{record layer} e, sopra di esso, il protocollo di handshake, il protocollo di alert e il protocollo dei dati applicativi. Il \\term[TLS!protocollo di handshake]{protocollo di handshake} (handshake protocol) è la parte più complessa: permette a server e client di autenticarsi a vicenda e di negoziare gli algoritmi di cifratura e di MAC e le chiavi, prima che si invii qualsiasi dato applicativo. Client e server cominciano con i messaggi HELLO e si accordano sui cifrari e su una chiave primaria, da cui si derivano le chiavi effettive. Si può negoziare un numero di sessione, così che una sessione interrotta venga ripristinata senza rinegoziarne i parametri; tenere le sessioni in cache limita il numero di handshake completi, e quindi il carico di elaborazione e i messaggi sulla rete. TLS 1.0 (RFC 2246) ha lo stesso formato dei record di SSL 3.0 e ne differisce per il numero di versione, il MAC, la funzione pseudocasuale, i codici di alert, le cipher suite, i tipi di certificato del client, i messaggi certificate verify e finished, i calcoli crittografici e il padding."
 
 #. type: paragraph{#2}
 #: chapters/02_network/13_transport.tex
 msgid "An HTTPS handshake."
-msgstr ""
+msgstr "Un handshake HTTPS."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Slides 44--49 follow a capture of a browser connecting to the University's web server on port 443 (\\cref{fig:net-tls-handshake}). After the TCP handshake, the \\term[TLS!Client Hello]{Client Hello} carries the protocol version, a random number and the options for encryption (15 cipher suites); the session ID lets secrets be tracked at the session level and reused on a parallel TCP connection. The \\term[TLS!Server Hello]{Server Hello} carries the version, another random number and the server's choice among the cipher suites. Then one handshake message, split over three TCP segments, carries the certificates (server authentication), the key exchange (to secure the channel) and the end of the handshake. The certificates are three, a \\textbf{chain of trust}\\index{certificate chain}: each one authenticates the subject below it, so the \\texttt{unibo.it} certificate is signed by \\enquote{thawte SSL}, which is signed by \\enquote{thawte Primary}, a root certification authority that the browser trusts (\\cref{sec:pki}). Each certificate holds the CA that signed it, the validity period, the identity of the subject and its public key."
-msgstr ""
+msgstr "Le slide 44--49 seguono la cattura di un browser che si collega al server web dell'Università sulla porta 443 (\\cref{fig:net-tls-handshake}). Dopo l'handshake TCP, il \\term[TLS!Client Hello]{Client Hello} porta la versione del protocollo, un numero casuale e le opzioni per la cifratura (15 cipher suite); il session ID permette di tenere traccia dei segreti a livello di sessione e di riutilizzarli su una connessione TCP parallela. Il \\term[TLS!Server Hello]{Server Hello} porta la versione, un altro numero casuale e la scelta del server tra le cipher suite. Poi un unico messaggio di handshake, diviso in tre segmenti TCP, porta i certificati (autenticazione del server), lo scambio di chiavi (per rendere sicuro il canale) e la fine dell'handshake. I certificati sono tre, una \\textbf{catena di fiducia}\\index{catena di certificati} (chain of trust): ognuno autentica il soggetto che gli sta sotto, quindi il certificato di \\texttt{unibo.it} è firmato da \\enquote{thawte SSL}, che è firmato da \\enquote{thawte Primary}, una certification authority radice di cui il browser si fida (\\cref{sec:pki}). Ogni certificato contiene la CA che lo ha firmato, il periodo di validità, l'identità del soggetto e la sua chiave pubblica."
 
 #. type: tikzpicture
 #: chapters/02_network/13_transport.tex
@@ -1245,168 +1395,187 @@ msgid ""
 "    \\node[heading] at (12.9,-0.85) {The certificates of (3)};\n"
 "    \\node[note, below=1pt of k1.south west, anchor=north east, xshift=-1pt, yshift=12pt] {trusted by\\\\the browser};"
 msgstr ""
+"[cert/.style={data=#1, font=\\footnotesize, minimum width=30mm}, cert/.default=plain]\n"
+"    \\node[party] (c) at (0,0) {Browser};\n"
+"    \\node[party] (s) at (8.6,0) {Server web};\n"
+"    \\foreach \\n in {c, s} \\draw[lifeline] (\\n.south) -- ++(0,-4.7);\n"
+"    \\draw[msg, flow weak, <->] (0,-1.05) -- node[lbl, above] {handshake TCP, verso la porta 443} (8.6,-1.05);\n"
+"    \\draw[msg] (0,-2.0) -- node[lbl, above] {(1) Client Hello} (8.6,-2.0);\n"
+"    \\node[note, below] at (4.3,-2.0) {versione, numero casuale, session ID, 15 cipher suite};\n"
+"    \\draw[msg] (8.6,-3.2) -- node[lbl, above] {(2) Server Hello} (0,-3.2);\n"
+"    \\node[note, below] at (4.3,-3.2) {versione, numero casuale, la cipher suite scelta};\n"
+"    \\draw[msg] (8.6,-4.4) -- node[lbl, above] {(3) certificati, scambio di chiavi, fine dell'handshake} (0,-4.4);\n"
+"    \\node[note, below] at (4.3,-4.4) {un solo messaggio in tre segmenti TCP};\n"
+"    % the chain carried by message 3\n"
+"    \\node[cert=green] (k1) at (12.9,-1.6) {\\texttt{thawte Primary}};\n"
+"    \\node[cert] (k2) at (12.9,-3.0) {\\texttt{thawte SSL}};\n"
+"    \\node[cert] (k3) at (12.9,-4.4) {\\texttt{unibo.it}};\n"
+"    \\draw[flow] (k1) -- node[lbl, right] {firma} (k2);\n"
+"    \\draw[flow] (k2) -- node[lbl, right] {firma} (k3);\n"
+"    \\node[heading] at (12.9,-0.85) {I certificati di (3)};\n"
+"    \\node[note, below=1pt of k1.south west, anchor=north east, xshift=-1pt, yshift=12pt] {fidato per\\\\il browser};"
 
 #. type: caption{#2}
 #: chapters/02_network/13_transport.tex
 msgid "The captured HTTPS connection up to the end of the server's messages. The hellos agree on the cipher suite; message 3 authenticates the server, with a chain of certificates that ends at a root the browser trusts, and carries what is needed to secure the channel."
-msgstr ""
+msgstr "La connessione HTTPS catturata, fino alla fine dei messaggi del server. I messaggi hello concordano la cipher suite; il messaggio 3 autentica il server, con una catena di certificati che finisce con una radice di cui il browser si fida, e porta ciò che serve per rendere sicuro il canale."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Slides 50--53, not detailed here, list the risks for HTTPS when an attacker is already on the path between client and server, and the defences: HTTP Strict Transport Security (HSTS, RFC 6797)\\acro{HSTS}{HTTP Strict Transport Security}, by which a site tells browsers to use only HTTPS with it, and public key pinning\\index{public key pinning} (since abandoned by browsers). Beyond the slides: TLS 1.3 (RFC 8446, 2018) encrypts the handshake after the Server Hello and drops the old key exchanges and ciphers."
-msgstr ""
+msgstr "Le slide 50--53, qui non approfondite, elencano i rischi per HTTPS quando un attaccante si trova già sul percorso tra client e server, e le difese: HTTP Strict Transport Security (HSTS, RFC 6797)\\acro{HSTS}{HTTP Strict Transport Security}, con cui un sito dice ai browser di usare solo HTTPS nelle connessioni verso di esso, e il public key pinning\\index{public key pinning} (poi abbandonato dai browser). Oltre le slide: TLS 1.3 (RFC 8446, 2018) cifra l'handshake dopo il Server Hello ed elimina i vecchi scambi di chiavi e i vecchi cifrari."
 
 #. type: subsection{#2}
 #: chapters/02_network/13_transport.tex
 msgid "IKEv2"
-msgstr ""
+msgstr "IKEv2"
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "Written from the slides (54--60, not covered in class), completing the IKE of \\cref{sec:net-firewalls-vpn}.\\index{IKEv2|idxmain} The documents: RFC 2407 defined the IPsec domain of interpretation for ISAKMP, RFC 2408 ISAKMP itself, RFC 2409 IKE; RFC 4306 introduced IKEv2, RFC 4718 clarified some open details, RFC 5996 merged them, and RFC 7296 made IKEv2 an Internet Standard (October 2014). A security association establishes agreed security attributes for a secure data exchange between two entities; in practice, most often, a symmetric key for encryption. IKEv2:"
-msgstr ""
+msgstr "Scritto a partire dalle slide (54--60, non trattate a lezione), a completamento di quanto detto su IKE nella \\cref{sec:net-firewalls-vpn}.\\index{IKEv2|idxmain} I documenti: la RFC 2407 definì il dominio di interpretazione di IPsec per ISAKMP, la RFC 2408 ISAKMP stesso, la RFC 2409 IKE; la RFC 4306 introdusse IKEv2, la RFC 4718 chiarì alcuni dettagli rimasti aperti, la RFC 5996 le unì, e la RFC 7296 rese IKEv2 un Internet Standard (ottobre 2014). Una security association stabilisce attributi di sicurezza concordati per uno scambio sicuro di dati tra due entità; in pratica, il più delle volte, una chiave simmetrica per la cifratura. IKEv2:"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "works over UDP port 500, as a request-response protocol: usually two request-response pairs create the SA, i.e.\\ the IKE SA and the first IPsec SA (a \\emph{child} SA: ESP, AH or IPComp) in four messages (\\cref{fig:net-ikev2}), the child SA during messages 3 and 4;"
-msgstr ""
+msgstr "funziona sulla porta UDP 500, come protocollo a richiesta e risposta: di solito due coppie richiesta-risposta creano la SA, cioè la IKE SA e la prima SA di IPsec (una \\emph{child} SA: ESP, AH o IPComp), in quattro messaggi (\\cref{fig:net-ikev2}), la child SA durante i messaggi 3 e 4;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "authenticates with public signature keys, and hides both identities from a passive attacker;"
-msgstr ""
+msgstr "autentica con chiavi pubbliche di firma, e nasconde entrambe le identità a un attaccante passivo;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "creates further child SAs, or rekeys the IKE SA, in two messages;"
-msgstr ""
+msgstr "crea altre child SA, o rinnova le chiavi della IKE SA (rekey), in due messaggi;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "numbers its messages in sequence (IKEv1 used random message IDs); the initiator retransmits if it gets no reply; several requests may be in transit (for instance to set up many child SAs in parallel), up to a window size that is stated, not negotiated, and may differ in the two directions;"
-msgstr ""
+msgstr "numera i propri messaggi in sequenza (IKEv1 usava ID di messaggio casuali); l'initiator ritrasmette se non riceve risposta; più richieste possono essere in transito (per esempio per creare molte child SA in parallelo), fino a una dimensione della finestra che è dichiarata, non negoziata, e può essere diversa nelle due direzioni;"
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "uses an ID payload only for the IKE SA; child SAs use \\term[traffic selector]{traffic selectors}, lists of address ranges and port ranges, which the responder can narrow instead of just rejecting: it may choose a subset of the ranges, or a subset within a range, or require a single address pair."
-msgstr ""
+msgstr "usa un payload ID solo per la IKE SA; le child SA usano i \\term{traffic selector}, elenchi di intervalli di indirizzi e di porte, che il responder può restringere invece di limitarsi a rifiutarli: può scegliere un sottoinsieme degli intervalli, o un sottoinsieme all'interno di un intervallo, oppure richiedere una singola coppia di indirizzi."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "Transport links the network to the applications through ports (one 16-bit space per protocol); it can also control errors and flow, at the cost of a longer PCI. UDP and TCP are the two extremes."
-msgstr ""
+msgstr "Il trasporto collega la rete alle applicazioni attraverso le porte (uno spazio di 16 bit per ogni protocollo); può anche controllare gli errori e il flusso, al prezzo di una PCI più lunga. UDP e TCP sono i due estremi."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "UDP: ports, length, checksum (over pseudo-header, header and data; discards, never recovers). Good for small independent requests such as DNS."
-msgstr ""
+msgstr "UDP: porte, lunghezza, checksum (su pseudo-intestazione, intestazione e dati; scarta, non recupera mai). Adatto a piccole richieste indipendenti, come quelle DNS."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "TCP: sequence and acknowledgement numbers (counting bytes), window, flags, checksum over header and data. Sliding window: at most $W$ unacknowledged; timeouts and retransmission (go-back-N in the model); flow control comes from the acknowledgements."
-msgstr ""
+msgstr "TCP: numeri di sequenza e di riscontro (che contano i byte), finestra, flag, checksum su intestazione e dati. Finestra scorrevole: al massimo $W$ pacchetti non riscontrati; timeout e ritrasmissione (go-back-N nel modello); il controllo di flusso viene dai riscontri."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "Three-way handshake SYN, SYN+ACK, ACK with random ISNs; the TCB is freed at closing. A listening server must answer SYNs, so the handshake can only be protected by filtering and rate limiting."
-msgstr ""
+msgstr "Three-way handshake SYN, SYN+ACK, ACK con ISN casuali; il TCB viene liberato alla chiusura. Un server in ascolto deve rispondere ai SYN, quindi l'handshake si può proteggere solo con filtri e limiti di frequenza (rate limiting)."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "Congestion control: $W = \\min(\\mathrm{AW}, \\mathrm{CW})$; window at least $B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; slow start doubles per RTT up to ssthr, congestion avoidance adds one per RTT; on loss halve ssthr and restart. AIMD converges to fairness."
-msgstr ""
+msgstr "Controllo della congestione: $W = \\min(\\mathrm{AW}, \\mathrm{CW})$; finestra di almeno $B \\cdot \\mathrm{RTT}/\\mathrm{MSS}$; lo slow start raddoppia a ogni RTT fino a ssthr, la congestion avoidance aggiunge uno per RTT; in caso di perdita si dimezza ssthr e si ricomincia. AIMD converge all'equità."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "TLS sits between TCP and the application: handshake (hellos, cipher suites, certificate chain, key exchange), record layer, sessions resumable; HSTS makes browsers insist on HTTPS."
-msgstr ""
+msgstr "TLS sta tra TCP e l'applicazione: handshake (messaggi hello, cipher suite, catena di certificati, scambio di chiavi), record layer, sessioni che si possono riprendere; con HSTS i browser esigono HTTPS."
 
 #. type: itemize
 #: chapters/02_network/13_transport.tex
 msgid "IKEv2: UDP 500, IKE SA plus first child SA in four messages, traffic selectors."
-msgstr ""
+msgstr "IKEv2: UDP 500, IKE SA più prima child SA in quattro messaggi, traffic selector."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "A TCP connection crosses a path with a bottleneck of 100\\,Mbit/s and an RTT of 40\\,ms, with MSS = 1460 bytes. (a) What window, in bytes and in segments, keeps the path full? (b) What throughput can a connection reach with the largest window allowed without the window-scaling option?"
-msgstr ""
+msgstr "Una connessione TCP attraversa un percorso con un collo di bottiglia di 100\\,Mbit/s e un RTT di 40\\,ms, con MSS = 1460 byte. (a) Quale finestra, in byte e in segmenti, tiene pieno il percorso? (b) Quale throughput può raggiungere una connessione con la finestra più grande ammessa senza l'opzione di window scaling?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "(a) $B \\cdot \\mathrm{RTT} = 100 \\cdot 10^6 \\cdot 0.04 = 4 \\cdot 10^6$ bits = 500\\,000 bytes, i.e.\\ $500\\,000/1460 \\approx 342.5$, so at least 343 segments. (b) Without scaling the advertised window is at most 65535 bytes, and the sender can send at most one window per RTT: $65535 \\cdot 8 / 0.04 \\approx 13.1$\\,Mbit/s, about an eighth of the available bandwidth. Window scaling (RFC 7323) exists for such \\enquote{long fat} paths."
-msgstr ""
+msgstr "(a) $B \\cdot \\mathrm{RTT} = 100 \\cdot 10^6 \\cdot 0{,}04 = 4 \\cdot 10^6$ bit = 500\\,000 byte, cioè $500\\,000/1460 \\approx 342{,}5$, quindi almeno 343 segmenti. (b) Senza scaling la finestra annunciata è al massimo di 65535 byte, e il mittente può inviare al massimo una finestra per RTT: $65535 \\cdot 8 / 0{,}04 \\approx 13{,}1$\\,Mbit/s, circa un ottavo della banda disponibile. Il window scaling (RFC 7323) esiste per percorsi come questo, \\enquote{lunghi e larghi} (long fat)."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "In the capture of \\cref{tab:net-tcp-capture}: (a) how many bytes long is the web page? (b) Which acknowledgement number does the client send after the last segment? (c) If the client then closes the connection, which sequence number does its FIN carry?"
-msgstr ""
+msgstr "Nella cattura della \\cref{tab:net-tcp-capture}: (a) quanti byte è lunga la pagina web? (b) Quale numero di riscontro invia il client dopo l'ultimo segmento? (c) Se poi il client chiude la connessione, quale numero di sequenza porta il suo FIN?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "(a) Five full segments and a last one of 132 bytes: $5 \\cdot 1460 + 132 = 7432$ bytes, from relative byte 1 to 7432 (this includes the HTTP headers of the response, which travel in the same byte stream). (b) $7432 + 1 = 7433$, the next byte it expects. (c) 737: the client sent bytes 1--736 (the GET) and nothing else, so its next sequence number is 737."
-msgstr ""
+msgstr "(a) Cinque segmenti pieni e un ultimo di 132 byte: $5 \\cdot 1460 + 132 = 7432$ byte, dal byte relativo 1 al 7432 (comprese le intestazioni HTTP della risposta, che viaggiano nello stesso flusso di byte). (b) $7432 + 1 = 7433$, il prossimo byte che si aspetta. (c) 737: il client ha inviato i byte 1--736 (il GET) e nient'altro, quindi il suo prossimo numero di sequenza è 737."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "A connection starts with CW = 1 segment and ssthr = 32 segments, over a path with RTT = 50\\,ms and no losses. How long does slow start last, and after how long does CW reach 40 segments? What happens to CW and ssthr if an RTO expires when CW = 40?"
-msgstr ""
+msgstr "Una connessione parte con CW = 1 segmento e ssthr = 32 segmenti, su un percorso con RTT = 50\\,ms e senza perdite. Quanto dura lo slow start, e dopo quanto tempo CW raggiunge 40 segmenti? Che cosa succede a CW e a ssthr se scade un RTO quando CW = 40?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "CW doubles every RTT: 1, 2, 4, 8, 16, 32, so it reaches ssthr after $\\log_2 32 = 5$ RTTs, 250\\,ms. Then congestion avoidance adds one segment per RTT: from 32 to 40 takes 8 more RTTs, so CW = 40 after 13 RTTs, 650\\,ms. If an RTO expires at CW = 40, then by the slides' rule ssthr $= 40/2 = 20$ and CW restarts from 1 in slow start, reaching 20 after a little more than 4 RTTs and growing linearly from there."
-msgstr ""
+msgstr "CW raddoppia a ogni RTT: 1, 2, 4, 8, 16, 32, quindi raggiunge ssthr dopo $\\log_2 32 = 5$ RTT, 250\\,ms. Poi la congestion avoidance aggiunge un segmento per RTT: da 32 a 40 servono altri 8 RTT, quindi CW = 40 dopo 13 RTT, 650\\,ms. Se scade un RTO con CW = 40, per la regola delle slide ssthr $= 40/2 = 20$ e CW riparte da 1 in slow start, raggiunge 20 dopo poco più di 4 RTT e da lì cresce linearmente."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "Go-back-N with 3-bit counters (numbers 0--7). (a) Why can the window not be 8? (b) With $W = 4$, packets 0--3 are sent and packet 1 is lost: what does the receiver do with 2 and 3, and what does the sender retransmit?"
-msgstr ""
+msgstr "Go-back-N con contatori a 3 bit (numeri 0--7). (a) Perché la finestra non può essere 8? (b) Con $W = 4$, si inviano i pacchetti 0--3 e il pacchetto 1 va perso: che cosa fa il ricevitore con il 2 e il 3, e che cosa ritrasmette il mittente?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "(a) With $W = 8$ the sender may send 0--7; if they all arrive but all the acknowledgements are lost, the sender times out and resends 0--7, while the receiver, which now expects the next 0, accepts the old packet 0 as new: duplicated data. With $W \\le 7$ the expected number never coincides with a retransmitted one. (b) The receiver accepts 0 ($R = 1$), discards 2 and 3 as out of sequence and does not acknowledge them (it keeps confirming $R = 1$); when the timeout of packet 1 expires the sender retransmits 1, 2 and 3."
-msgstr ""
+msgstr "(a) Con $W = 8$ il mittente può inviare 0--7; se arrivano tutti ma tutti i riscontri vanno persi, al mittente scade il timeout e invia di nuovo 0--7, mentre il ricevitore, che ora si aspetta il prossimo 0, accetta il vecchio pacchetto 0 come nuovo: dati duplicati. Con $W \\le 7$ il numero atteso non coincide mai con uno ritrasmesso. (b) Il ricevitore accetta lo 0 ($R = 1$), scarta il 2 e il 3 perché fuori sequenza e non li riscontra (continua a confermare $R = 1$); quando scade il timeout del pacchetto 1 il mittente ritrasmette 1, 2 e 3."
 
 #. type: Plain text
 #: chapters/02_network/13_transport.tex
 msgid "The last four exercises belong to the deep dive on the idle scan (\\cref{subsec:net-idle-scan}): they are for practice, not in the style of the exam."
-msgstr ""
+msgstr "Gli ultimi quattro esercizi riguardano l'approfondimento sull'idle scan (\\cref{subsec:net-idle-scan}): servono a esercitarsi, non sono nello stile dell'esame."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "An attacker reads the Identification value of an idle host, sends a target a SYN forged with the idle host's address, and reads the value again. The first reading is 5000. What can it conclude if the second reading is (a) 5002, (b) 5001, (c) 5004? (d) What if the first reading is 65535 and the second is 1?"
-msgstr ""
+msgstr "Un attaccante legge il valore di Identification di un idle host, invia a un bersaglio un SYN falsificato con l'indirizzo dell'idle host e legge di nuovo il valore. La prima lettura è 5000. Che cosa può concludere se la seconda lettura è (a) 5002, (b) 5001, (c) 5004? (d) E se la prima lettura è 65535 e la seconda è 1?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "One increment is always the second reset itself. (a) $+2$: the idle host sent one more datagram in between, presumably its reset to the target's SYN/ACK, so the port is open. (b) $+1$: the idle host sent nothing to the target, so the port is closed or filtered. (c) $+4$: the idle host sent other traffic in between, and the reading says nothing about the port; the probe must be repeated, or the host is not idle enough. (d) The field is 16 bits wide and wraps around: $(1 - 65535) \\bmod 2^{16} = 2$, so the port is open, as in (a)."
-msgstr ""
+msgstr "Un incremento è sempre il secondo reset stesso. (a) $+2$: nel frattempo l'idle host ha inviato un altro datagramma, presumibilmente il suo reset al SYN/ACK del bersaglio, quindi la porta è aperta. (b) $+1$: l'idle host non ha inviato nulla al bersaglio, quindi la porta è chiusa o filtrata. (c) $+4$: nel frattempo l'idle host ha inviato altro traffico, e la lettura non dice nulla sulla porta; bisogna ripetere la prova, oppure l'host non è abbastanza inattivo. (d) Il campo è largo 16 bit e, arrivato al massimo, ricomincia da capo: $(1 - 65535) \\bmod 2^{16} = 2$, quindi la porta è aperta, come in (a)."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "Why can the idle scan not tell a closed port from a filtered one? What would the attacker need in order to tell them apart, and at what cost?"
-msgstr ""
+msgstr "Perché l'idle scan non può distinguere una porta chiusa da una filtrata? Di che cosa avrebbe bisogno l'attaccante per distinguerle, e a quale prezzo?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "In both cases the idle host sends nothing to the target. If the port is closed, the target answers the idle host with a reset, and a reset is never answered. If it is filtered, either nothing reaches the idle host or an ICMP error does, and no host answers an ICMP error with another one. Only the target's answer itself differs, and the attacker never sees it. To tell the two apart it must see that answer, that is, probe the target directly, which reveals its own address: exactly what the idle scan avoids."
-msgstr ""
+msgstr "In entrambi i casi l'idle host non invia nulla al bersaglio. Se la porta è chiusa, il bersaglio risponde all'idle host con un reset, e a un reset non si risponde mai. Se è filtrata, all'idle host non arriva nulla oppure arriva un errore ICMP, e nessun host risponde a un errore ICMP con un altro. A essere diversa è solo la risposta del bersaglio, e l'attaccante non la vede mai. Per distinguere i due casi deve vedere quella risposta, cioè sondare direttamente il bersaglio, il che rivela l'indirizzo dell'attaccante stesso: proprio ciò che l'idle scan evita."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "The idle host has a global counter but sits behind a stateful firewall that lets in only the packets of connections opened from inside. What happens to the scan?"
-msgstr ""
+msgstr "L'idle host ha un contatore globale ma si trova dietro un firewall stateful che lascia entrare solo i pacchetti delle connessioni aperte dall'interno. Che cosa succede alla scansione?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "The attacker's SYN/ACKs to the idle host belong to no connection in the firewall's state table, so they are dropped: the attacker gets no resets and cannot read the counter at all. Even with a way to read it, the target's SYN/ACK of an open port would be dropped for the same reason, the idle host would never send its reset, and every port would read $+1$. The firewall breaks the scan twice."
-msgstr ""
+msgstr "I SYN/ACK dell'attaccante verso l'idle host non appartengono a nessuna connessione nella tabella degli stati del firewall, quindi vengono scartati: l'attaccante non ottiene nessun reset e non può leggere affatto il contatore. Anche se avesse un modo per leggerlo, il SYN/ACK del bersaglio per una porta aperta verrebbe scartato per lo stesso motivo, l'idle host non invierebbe mai il proprio reset e per ogni porta si leggerebbe $+1$. Il firewall blocca la scansione due volte."
 
 #. type: exercise
 #: chapters/02_network/13_transport.tex
 msgid "The idle host keeps a separate Identification counter for each destination. What do the two readings show for an open port, and why does the scan fail? What if the values are chosen at random instead?"
-msgstr ""
+msgstr "L'idle host tiene un contatore di Identification separato per ogni destinazione. Che cosa mostrano le due letture per una porta aperta, e perché la scansione fallisce? E se invece i valori sono scelti a caso?"
 
 #. type: solution
 #: chapters/02_network/13_transport.tex
 msgid "The resets to the attacker take their values from the attacker's counter, the reset to the target from the target's counter. However many datagrams the idle host sends to the target, the attacker's counter grows only by the second reset, so every port reads $+1$, closed or filtered, and the open ones are never found. With random values the difference between two readings carries no information at all."
-msgstr ""
+msgstr "I reset verso l'attaccante prendono i valori dal contatore dell'attaccante, il reset verso il bersaglio da quello del bersaglio. Per quanti datagrammi l'idle host invii al bersaglio, il contatore dell'attaccante cresce solo per il secondo reset, quindi per ogni porta si legge $+1$, chiusa o filtrata, e quelle aperte non si trovano mai. Con valori casuali la differenza tra due letture non porta alcuna informazione."
