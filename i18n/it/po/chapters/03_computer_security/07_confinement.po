@@ -26,77 +26,77 @@ msgstr ""
 #. type: section{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Confining Applications"
-msgstr ""
+msgstr "Confinare le applicazioni"
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "\\enquote{Advanced permission management} tries to solve the problem of \\cref{sec:access-control}. The baseline of access control in Linux, Windows and macOS is discretionary, and every application run by a user can access all the data of that user. Starting again from scratch is not possible, so the idea is continuity: keep DAC, but add per-application restrictions borrowed from mandatory and role-based access control, without the problems of a full implementation of either. That is why the theory of MAC and RBAC comes first. The slides present the three most famous solutions; new ones keep appearing, now that so much code is written carelessly."
-msgstr ""
+msgstr "La \\enquote{gestione avanzata dei permessi} cerca di risolvere il problema della \\cref{sec:access-control}. In Linux, Windows e macOS la base del controllo degli accessi è discrezionale, e ogni applicazione avviata da un utente può accedere a tutti i dati di quell'utente. Ricominciare da zero non è possibile, quindi l'idea è la continuità: mantenere il DAC, ma aggiungere restrizioni per singola applicazione prese in prestito dal controllo degli accessi obbligatorio e da quello basato sui ruoli, senza i problemi di una realizzazione completa dell'uno o dell'altro. Ecco perché la teoria di MAC e RBAC viene prima. Le slide presentano le tre soluzioni più famose; ne compaiono di continuo di nuove, ora che si scrive tanto codice senza la dovuta cura."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "AppArmor"
-msgstr ""
+msgstr "AppArmor"
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "\\term{AppArmor} is a Linux kernel security module that lets the administrator restrict the capabilities of programs with per-program \\term[AppArmor!profile]{profiles} (slide 34). A profile describes the behaviour expected from an application; the kernel compares what the application does with its profile, and blocks any action the profile does not allow, or reports it. A profile can allow \\enquote{capabilities} (in AppArmor's sense, not only the Linux capabilities of \\cref{subsec:capabilities}) such as network access and raw socket access, and the permission to read, write or execute files on matching paths. It is often the most practical of the three. Some examples:"
-msgstr ""
+msgstr "\\term{AppArmor} è un modulo di sicurezza del kernel Linux che permette a chi amministra il sistema di limitare le capacità dei programmi con dei \\term[AppArmor!profilo]{profili} (profile) per singolo programma (slide 34). Un profilo descrive il comportamento atteso da un'applicazione; il kernel confronta ciò che l'applicazione fa con il suo profilo, e blocca ogni azione che il profilo non consente, oppure la segnala. Un profilo può consentire delle \\enquote{capability} (nel senso di AppArmor, non solo le capability di Linux della \\cref{subsec:capabilities}), come l'accesso alla rete e ai raw socket, e il permesso di leggere, scrivere o eseguire i file nei percorsi che corrispondono a un pattern. Spesso è la più pratica delle tre soluzioni. Alcuni esempi:"
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "\\texttt{ping} sends a packet and receives one. If it tries to open \\texttt{/etc/shadow}, a buffer overflow has very likely been exploited, and the profile stops the remote code execution there;"
-msgstr ""
+msgstr "\\texttt{ping} invia un pacchetto e ne riceve uno. Se prova ad aprire \\texttt{/etc/shadow}, molto probabilmente è stato sfruttato un buffer overflow, e il profilo ferma lì l'esecuzione di codice da remoto;"
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "a DHCP server listens on the network and answers requests for addresses, a small and well-defined set of actions. It is also dangerous: on a public Wi-Fi anybody can try to compromise it, and from it attack the network from inside. A tight profile around it is a very good idea;"
-msgstr ""
+msgstr "un server DHCP ascolta sulla rete e risponde alle richieste di indirizzi, un insieme di azioni piccolo e ben definito. È anche pericoloso: su una rete Wi-Fi pubblica chiunque può provare a comprometterlo, e da lì attaccare la rete dall'interno. Costruirgli intorno un profilo stretto è un'ottima idea;"
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "an application that works only locally can be denied the network: if it is compromised, it cannot communicate. A kiosk in a railway station should have its public interface separated from the component that talks to the reservation system, so that the process exposed to (possibly malicious) users cannot reach the network;"
-msgstr ""
+msgstr "a un'applicazione che lavora solo in locale si può negare la rete: se viene compromessa, non può comunicare. Un chiosco self-service in una stazione ferroviaria dovrebbe avere l'interfaccia pubblica separata dal componente che parla con il sistema di prenotazione, così che il processo esposto agli utenti (magari malintenzionati) non possa raggiungere la rete;"
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "a mail client, if compromised by a remote code execution, should not be able to read the user's SSH keys in \\texttt{\\textasciitilde/.ssh}."
-msgstr ""
+msgstr "un client di posta, se viene compromesso con un'esecuzione di codice da remoto, non dovrebbe poter leggere le chiavi SSH dell'utente in \\texttt{\\textasciitilde/.ssh}."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Pros and cons."
-msgstr ""
+msgstr "Pro e contro."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "AppArmor is much simpler than the alternatives, SELinux first of all (or it was: profiles have become more complicated). It does not need the labelling of MAC, where every file and user must be tagged, and a new program with two thousand files needs two thousand labels: an application gets a single profile, as strict as possible. The drawbacks: lower granularity than SELinux; compatibility, since profiles have to be written for old applications; and the fact that many applications are designed with thousands of functions and interactions with other software, so their profiles end up coarse-grained and almost useless: jails that are not tight."
-msgstr ""
+msgstr "AppArmor è molto più semplice delle alternative, prima fra tutte SELinux (o almeno lo era: i profili sono diventati più complicati). Non ha bisogno dell'etichettatura del MAC, in cui ogni file e ogni utente deve avere un'etichetta e a un nuovo programma con duemila file servono duemila etichette: un'applicazione riceve un unico profilo, il più restrittivo possibile. Gli svantaggi: una granularità inferiore a quella di SELinux; la compatibilità, perché per le vecchie applicazioni i profili vanno scritti; e il fatto che molte applicazioni sono progettate con migliaia di funzioni e di interazioni con altro software, quindi i loro profili finiscono per essere a grana grossa e quasi inutili: gabbie dalle maglie troppo larghe."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Where it is used (slide 35)."
-msgstr ""
+msgstr "Dove si usa (slide 35)."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Ubuntu was the first distribution to use AppArmor, followed by Debian, which enforces it by default since Debian~10. Kali is Debian-based, so it is easy to test, but on Kali AppArmor is installed and \\emph{not} enabled. The reason is simple: Kali is used to do a lot of nasty things on the machine itself and on the network, and jails would get in the way. The slide lists tutorials on profiles for Ubuntu and Debian, on creating a profile, and the syntax of the profiles (\\texttt{apparmor.d})."
-msgstr ""
+msgstr "Ubuntu è stata la prima distribuzione a usare AppArmor, seguita da Debian, che lo applica di default da Debian~10. Kali è basata su Debian, quindi è facile provarlo, ma su Kali AppArmor è installato e \\emph{non} abilitato. Il motivo è semplice: Kali si usa per fare un sacco di brutte cose sulla macchina stessa e sulla rete, e le gabbie sarebbero d'intralcio. La slide elenca dei tutorial sui profili per Ubuntu e Debian, sulla creazione di un profilo, e la sintassi dei profili (\\texttt{apparmor.d})."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "On a real system."
-msgstr ""
+msgstr "Su un sistema reale."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "On an Ubuntu machine, \\texttt{aa-status} can list\\idxcmd{aa-status} a couple of hundred loaded profiles (234 on one installation), only part of them in \\term[AppArmor!enforce mode]{enforce} mode, the others in \\term[AppArmor!complain mode]{complain} mode:"
-msgstr ""
+msgstr "Su una macchina Ubuntu, \\texttt{aa-status} può elencare\\idxcmd{aa-status} un paio di centinaia di profili caricati (234 su un'installazione), solo in parte in modalità \\term[AppArmor!modalità enforce]{enforce}, gli altri in modalità \\term[AppArmor!modalità complain]{complain}:"
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "In enforce mode a forbidden action is blocked immediately, and the application, unable to complete the operation, typically fails (often with a segmentation fault). In complain mode the action is allowed and a line is written to the log (\\cref{fig:apparmor-modes}). Applications that do not work in enforce mode are left in complain mode, to collect enough information to write a profile that works. The same is done for a new profile: first log what the application does, then write a coarse profile, and then restrict it step by step. A large number of profiles in enforce mode means nothing by itself: a profile can be enforced and allow everything. The real metric is how strict the jail around the application is: the quality of the profiles rather than their quantity."
-msgstr ""
+msgstr "In modalità enforce un'azione vietata viene bloccata subito e l'applicazione, che non riesce a completare l'operazione, di solito fallisce (spesso con un segmentation fault). In modalità complain l'azione viene consentita e si scrive una riga nel log (\\cref{fig:apparmor-modes}). Le applicazioni che non funzionano in modalità enforce si lasciano in modalità complain, per raccogliere le informazioni necessarie a scrivere un profilo che funzioni. Lo stesso si fa per un profilo nuovo: prima si registra nel log ciò che fa l'applicazione, poi si scrive un profilo grossolano, e poi lo si restringe un passo alla volta. Un gran numero di profili in modalità enforce di per sé non significa niente: un profilo può essere in enforce e consentire tutto. La vera metrica è quanto è stretta la gabbia intorno all'applicazione: la qualità dei profili, più che la loro quantità."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/07_confinement.tex
@@ -120,126 +120,143 @@ msgid ""
 "        \\node[zone, fit=(K), inner xsep=8pt, inner ysep=12pt, label={[heading]above:kernel (AppArmor)}] {};\n"
 "    \\end{scope}"
 msgstr ""
+"[\n"
+"    out/.style={block=#1, font=\\footnotesize, minimum width=46mm, minimum height=9.5mm, anchor=west},\n"
+"    br/.style={lbl, above, pos=0.75}]\n"
+"    \\node[block, font=\\footnotesize, minimum height=10mm] (A) at (-0.3,0) {applicazione\\\\con un profilo};\n"
+"    \\node[op, font=\\footnotesize, minimum height=10mm] (K) at (4.0,0) {il profilo consente\\\\l'azione?};\n"
+"    \\node[out=green] (ok)  at (9.5,1.25)  {azione eseguita};\n"
+"    \\node[out=red]   (no)  at (9.5,0)     {azione bloccata:\\\\di solito l'applicazione fallisce};\n"
+"    \\node[out=green] (log) at (9.5,-1.25) {azione eseguita,\\\\e una riga scritta nel log};\n"
+"    \\draw[flow] (A) -- node[lbl, above] {azione} (K);\n"
+"    \\coordinate (j) at ($(K.east)+(0.75,0)$);\n"
+"    \\draw[wire] (K.east) -- (j);\n"
+"    \\draw[flow] (j) |- node[br] {sì} (ok.west);\n"
+"    \\draw[flow] (j) -- node[lbl, above, pos=0.55] {no, in enforce} (no.west);\n"
+"    \\draw[flow] (j) |- node[br] {no, in complain} (log.west);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(K), inner xsep=8pt, inner ysep=12pt, label={[heading]above:kernel (AppArmor)}] {};\n"
+"    \\end{scope}"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "What AppArmor does with each action of a confined application. An action the profile allows is performed; a forbidden one is blocked in enforce mode, and in complain mode it is performed and logged, which is how the log for writing a profile is collected."
-msgstr ""
+msgstr "Che cosa fa AppArmor con ogni azione di un'applicazione confinata. Un'azione che il profilo consente viene eseguita; una vietata viene bloccata in modalità enforce, mentre in modalità complain viene eseguita e registrata nel log, ed è così che si raccoglie il log per scrivere un profilo."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Among the profiles: the document viewer \\texttt{evince} (examined below), NetworkManager, CUPS, the printing system (better not installed unless needed, since a new vulnerability turns up almost every week), the DHCP client, snaps (Ubuntu's self-contained packages, which often bundle obsolete libraries that nobody updates), Thunderbird, VLC (a few years ago a crafted MP4 file could exploit a buffer overflow in it and run code on the machine playing the video), and \\texttt{tcpdump}. A PDF reader is incredibly dangerous: it processes content from outside, runs as the user, and has no sandbox around it; reading PDFs in the browser, inside its sandbox, is better. With a profile, a malicious PDF that exploits \\texttt{evince} is still jailed: it cannot read, for example, the shell history, which may contain passwords. \\texttt{tcpdump} is often run as root, the hardcore alternative to Wireshark, and it parses everything that arrives from the network, so a vulnerability in it is very dangerous."
-msgstr ""
+msgstr "Tra i profili ci sono: il visualizzatore di documenti \\texttt{evince} (esaminato più avanti), NetworkManager, CUPS, il sistema di stampa (che è meglio non installare se non serve, perché quasi ogni settimana salta fuori una nuova vulnerabilità), il client DHCP, gli snap (i pacchetti autosufficienti di Ubuntu, che spesso includono librerie obsolete che nessuno aggiorna), Thunderbird, VLC (qualche anno fa un file MP4 confezionato ad arte poteva sfruttarne un buffer overflow ed eseguire codice sulla macchina che riproduceva il video) e \\texttt{tcpdump}. Un lettore di PDF è incredibilmente pericoloso: elabora contenuti che vengono da fuori, gira con i privilegi dell'utente e non ha intorno nessuna sandbox; è meglio leggere i PDF nel browser, dentro la sua sandbox. Con un profilo, un PDF malevolo che sfrutta una falla di \\texttt{evince} resta comunque in gabbia: non può leggere, per esempio, la cronologia della shell, che può contenere password. \\texttt{tcpdump} viene spesso eseguito come root, l'alternativa hardcore a Wireshark, e analizza tutto ciò che arriva dalla rete, quindi una sua vulnerabilità è molto pericolosa."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "What is in a profile."
-msgstr ""
+msgstr "Che cosa c'è in un profilo."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "A look at what the profiles contain shows why they deserve criticism. The profile of \\texttt{tcpdump}, a simple program that reads packets from an interface, must allow reading \\texttt{/proc} and \\texttt{/sys}; since \\texttt{tcpdump} supports compressed captures, it must allow running the compression tools; and the user's home directory is readable, and in part writable. It is a big castle built on sand: a compromised \\texttt{tcpdump} could still read or write much of the home directory, which does not belong to it. The profile of \\texttt{evince} is far larger. A PDF reader looks like a simple program, but it must interact with the file managers, printing, attachments (opening other applications), the GNOME configuration, all the file types GNOME recognises, archives, \\dots\\ and NFS, since documents may sit on a network share. So a compromised reader cannot be kept away from NFS, and the archivers it may run could be used to compress, and maybe encrypt, the victim's data before asking for a ransom. Unused rules (NFS, when no share is mounted) can be commented out by hand, which is better than nothing, but the default configuration is what most people run."
-msgstr ""
+msgstr "Uno sguardo al contenuto dei profili mostra perché meritano delle critiche. Il profilo di \\texttt{tcpdump}, un programma semplice che legge pacchetti da un'interfaccia, deve consentire la lettura di \\texttt{/proc} e \\texttt{/sys}; poiché \\texttt{tcpdump} supporta le catture compresse, deve consentire l'esecuzione degli strumenti di compressione; e la home directory dell'utente è leggibile, e in parte scrivibile. È un grande castello costruito sulla sabbia: un \\texttt{tcpdump} compromesso potrebbe comunque leggere o scrivere gran parte della home directory, che non gli appartiene. Il profilo di \\texttt{evince} è molto più grande. Un lettore di PDF sembra un programma semplice, ma deve interagire con i file manager, la stampa, gli allegati (cioè aprire altre applicazioni), la configurazione di GNOME, tutti i tipi di file che GNOME riconosce, gli archivi, \\dots\\ e NFS, perché i documenti possono trovarsi su una condivisione di rete. Quindi non si può tenere un lettore compromesso lontano da NFS, e i programmi di archiviazione che può eseguire si potrebbero usare per comprimere, e magari cifrare, i dati della vittima prima di chiedere un riscatto. Le regole inutilizzate (NFS, quando non è montata nessuna condivisione) si possono commentare a mano, che è meglio di niente, ma la maggior parte delle persone usa la configurazione predefinita."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "The most dangerous application on a typical computer, the browser, is \\textbf{unconfined}: its profile allows everything, because it is so interconnected with the rest of the system that bounding it is incredibly hard. That AppArmor is useless for the most exposed application is a serious failure."
-msgstr ""
+msgstr "L'applicazione più pericolosa su un computer tipico, il browser, è \\textbf{non confinata} (unconfined): il suo profilo consente tutto, perché il browser è così interconnesso con il resto del sistema che delimitarlo è incredibilmente difficile. Che AppArmor sia inutile per l'applicazione più esposta è un fallimento grave."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "The profiles."
-msgstr ""
+msgstr "I profili."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Profiles come with the distribution; some are enabled by default, and their number grows with every release of Ubuntu (and Debian). Others are known to cause problems and are not enabled, but can be, depending on the use; the community writes more, and anyone can write their own. The security of the whole framework depends on how tight the profiles are. In theory, install only what is really needed, restrict every profile by manual tuning (and check after every update that nothing broke), and every new application should ship with a profile as strict as possible. It is not really okay, but it is the so-called state of the art. Still, AppArmor is much better than nothing: use it, improve it, and push it in what you develop. With an LLM, creating and refining a profile is now quite simple, which is not the case for SELinux."
-msgstr ""
+msgstr "I profili arrivano con la distribuzione; alcuni sono abilitati di default, e il loro numero cresce a ogni nuova versione di Ubuntu (e di Debian). Altri causano notoriamente dei problemi e non sono abilitati, ma si possono abilitare, a seconda dell'uso; la comunità ne scrive altri ancora, e chiunque può scriversi i propri. La sicurezza dell'intero framework dipende da quanto sono stretti i profili. In teoria bisogna installare solo ciò che serve davvero e restringere ogni profilo con una messa a punto manuale (controllando dopo ogni aggiornamento che non si sia rotto nulla), e ogni nuova applicazione dovrebbe arrivare con un profilo il più restrittivo possibile. Non va proprio bene, ma è il cosiddetto stato dell'arte. AppArmor resta comunque molto meglio di niente: bisogna usarlo, migliorarlo e promuoverlo in ciò che si sviluppa. Con un LLM creare e affinare un profilo è ormai abbastanza semplice, cosa che non vale per SELinux."
 
 #. type: example[#1]
 #: chapters/03_computer_security/07_confinement.tex
 msgid "A minimal profile"
-msgstr ""
+msgstr "Un profilo minimo"
 
 #. type: example
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Beyond the slides, a profile I wrote to show the syntax, for a hypothetical kiosk program:"
-msgstr ""
+msgstr "Oltre le slide, un profilo che ho scritto per mostrare la sintassi, per l'ipotetico programma di un chiosco:"
 
 #. type: example
 #: chapters/03_computer_security/07_confinement.tex
 msgid "A rule is a path pattern followed by permissions (\\texttt{r} read, \\texttt{w} write, \\texttt{m} map as executable memory, \\texttt{x} execute, in a few variants); everything a profile does not allow is denied, and an explicit \\texttt{deny} also suppresses the log message. The \\texttt{abstractions} are shared sets of rules (here, the files every program needs). A profile is loaded with \\texttt{sudo apparmor\\_parser -r}\\idxcmd{apparmor\\_parser} \\emph{file}, and switched between modes with \\texttt{aa-complain}\\idxcmd{aa-complain} and \\texttt{aa-enforce}\\idxcmd{aa-enforce} (package \\texttt{apparmor-utils}), whose \\texttt{aa-genprof}\\idxcmd{aa-genprof} and \\texttt{aa-logprof}\\idxcmd{aa-logprof} build a profile from the log of a program run in complain mode, as described above."
-msgstr ""
+msgstr "Una regola è un pattern di percorsi seguito dai permessi (\\texttt{r} lettura, \\texttt{w} scrittura, \\texttt{m} mappatura come memoria eseguibile, \\texttt{x} esecuzione, in alcune varianti); tutto ciò che un profilo non consente è negato, e un \\texttt{deny} esplicito sopprime anche il messaggio nel log. Le \\texttt{abstractions} sono insiemi di regole condivisi (qui, i file che servono a ogni programma). Un profilo si carica con \\texttt{sudo apparmor\\_parser -r}\\idxcmd{apparmor\\_parser} \\emph{file}, e si passa da una modalità all'altra con \\texttt{aa-complain}\\idxcmd{aa-complain} e \\texttt{aa-enforce}\\idxcmd{aa-enforce} (pacchetto \\texttt{apparmor-utils}); dello stesso pacchetto, \\texttt{aa-genprof}\\idxcmd{aa-genprof} e \\texttt{aa-logprof}\\idxcmd{aa-logprof} costruiscono un profilo dal log di un programma eseguito in modalità complain, come descritto sopra."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/07_confinement.tex
 msgid "The kernel is the fixed point"
-msgstr ""
+msgstr "Il kernel è il punto fisso"
 
 #. type: remark
 #: chapters/03_computer_security/07_confinement.tex
 msgid "AppArmor is a module of the kernel: if the kernel is compromised, it is useless, and so is every separation the kernel implements. To be protected from that too, open the dangerous PDF in a virtual machine, or on a separate system. Physical separation is different from logical separation, and the different kinds of logical separation are not equivalent: they all assume that the kernel has integrity."
-msgstr ""
+msgstr "AppArmor è un modulo del kernel: se il kernel è compromesso, è inutile, e lo è anche ogni separazione realizzata dal kernel. Per proteggersi anche da questo bisogna aprire il PDF pericoloso in una macchina virtuale, o su un sistema separato. La separazione fisica è diversa da quella logica, e i vari tipi di separazione logica non sono equivalenti: tutti presuppongono che il kernel sia integro."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "SELinux"
-msgstr ""
+msgstr "SELinux"
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "\\term[SELinux]{Security-Enhanced Linux} is a Linux kernel security module that provides a mechanism for supporting access control policies, including mandatory access control (slide 36). Under the hood it is a strict implementation of MAC, originally developed by the NSA, which knows this field very well. Its pros, according to the slides, are better granularity than AppArmor, very tight jails around applications, and several access control policies; its cons are complexity and limited documentation (\\enquote{even if the developers say that it is easy}). Its granularity is excellent: since everything is labelled, it goes down to single files, an application is a subject with its clearance, and the policy is multidimensional, so it can define exactly which interactions are allowed between applications. Reportedly, there is one single book about it."
-msgstr ""
+msgstr "\\term[SELinux]{Security-Enhanced Linux} è un modulo di sicurezza del kernel Linux che fornisce un meccanismo per supportare policy di controllo degli accessi, compreso il controllo degli accessi obbligatorio (slide 36). Dietro le quinte è una realizzazione rigorosa del MAC, sviluppata in origine dalla NSA, che conosce molto bene questo campo. I suoi pregi, secondo le slide, sono una granularità migliore di quella di AppArmor, gabbie molto strette intorno alle applicazioni e diverse policy di controllo degli accessi; i suoi difetti sono la complessità e la documentazione limitata (\\enquote{anche se gli sviluppatori dicono che è facile}). La granularità è eccellente: poiché tutto ha un'etichetta, si arriva fino ai singoli file, un'applicazione è un soggetto con la sua clearance e la policy è multidimensionale, quindi può definire esattamente quali interazioni sono consentite tra le applicazioni. A quanto pare, sull'argomento esiste un solo libro."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "SELinux is used in Android, enforcing since version~5.0, and in Red Hat Enterprise Linux and its relatives, CentOS Stream, AlmaLinux and Rocky Linux (slide 37, with tutorials, among them \\enquote{Security-Enhanced Linux for mere mortals}). Android, where it is combined with other mechanisms, is where it fits perfectly: separate silos, clear paths for the interaction between applications, and well-defined APIs for their interoperability. On a Linux server it works very badly. The distribution arrives properly labelled, but nobody has the time to label their own applications with the same quality, and in practice two things tend to happen:"
-msgstr ""
+msgstr "SELinux è usato in Android, in modalità enforcing dalla versione~5.0, e in Red Hat Enterprise Linux e nelle distribuzioni imparentate, CentOS Stream, AlmaLinux e Rocky Linux (slide 37, con dei tutorial, tra cui \\enquote{Security-Enhanced Linux for mere mortals}). Android, dove è combinato con altri meccanismi, è il contesto a cui si adatta alla perfezione: silos separati, percorsi chiari per l'interazione tra le applicazioni e API ben definite per la loro interoperabilità. Su un server Linux funziona molto male. La distribuzione arriva con le etichette giuste, ma nessuno ha il tempo di etichettare le proprie applicazioni con la stessa qualità, e in pratica tendono a succedere due cose:"
 
 #. type: enumerate
 #: chapters/03_computer_security/07_confinement.tex
 msgid "SELinux is turned off: the application exposed on the Internet does not work with it, so it is disabled, with the promise of fixing it in a next version that never arrives;"
-msgstr ""
+msgstr "SELinux viene spento: l'applicazione esposta su Internet non funziona se è attivo, quindi lo si disabilita, con la promessa di sistemare le cose in una versione successiva che non arriva mai;"
 
 #. type: enumerate
 #: chapters/03_computer_security/07_confinement.tex
 msgid "the whole application goes into one big silo. Better than nothing, but if the part listening on the network is compromised, so is everything else. This goes against the philosophy of compartmentalisation,\\index{compartmentalisation} which is to divide carefully, so that a compromise of the exposed part does not reach the others."
-msgstr ""
+msgstr "l'intera applicazione finisce in un unico grande silo. Meglio di niente, ma se viene compromessa la parte in ascolto sulla rete, lo è anche tutto il resto. Questo va contro la filosofia della compartimentazione,\\index{compartimentazione} che consiste nel dividere con cura, così che una compromissione della parte esposta non raggiunga le altre."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "SELinux is rarely seen used as it should be, so it is more realistic to use AppArmor well than SELinux badly; for Android, SELinux was the best choice. Of course nobody labels a modern distribution by hand: tools do it. The two families reflect two philosophies: Debian at first adopted neither SELinux nor AppArmor, then included AppArmor, and finally enabled it by default."
-msgstr ""
+msgstr "È raro vedere SELinux usato come si dovrebbe, quindi è più realistico usare bene AppArmor che usare male SELinux; per Android, SELinux è stata la scelta migliore. Naturalmente nessuno etichetta a mano una distribuzione moderna: lo fanno degli strumenti. Le due famiglie riflettono due filosofie: Debian all'inizio non adottò né SELinux né AppArmor, poi incluse AppArmor, e infine lo abilitò di default."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Beyond the slides, the first commands on a system with SELinux: \\texttt{getenforce}\\idxcmd{getenforce} or \\texttt{sestatus}\\idxcmd{sestatus} show whether it is enforcing, permissive (log only, like AppArmor's complain mode) or disabled, and the option \\texttt{-Z} of \\texttt{ls}, \\texttt{ps} and \\texttt{id} shows the labels (\\emph{security contexts})\\index{security context} of files, processes and users. A denial appears in the audit log; the right answer to one is to fix the label or the policy, not to switch SELinux off."
-msgstr ""
+msgstr "Oltre le slide, i primi comandi su un sistema con SELinux: \\texttt{getenforce}\\idxcmd{getenforce} o \\texttt{sestatus}\\idxcmd{sestatus} mostrano se è enforcing, permissive (solo log, come la modalità complain di AppArmor) o disabilitato, e l'opzione \\texttt{-Z} di \\texttt{ls}, \\texttt{ps} e \\texttt{id} mostra le etichette (\\emph{contesti di sicurezza}, security context)\\index{contesto di sicurezza} di file, processi e utenti. Un accesso negato compare nel log di audit; la risposta giusta è correggere l'etichetta o la policy, non spegnere SELinux."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Firejail"
-msgstr ""
+msgstr "Firejail"
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "\\term{Firejail} (slide 38) is, as its site says, a setuid program that reduces the risk of security breaches by restricting the running environment of untrusted applications using Linux \\term[namespace]{namespaces} and \\term[seccomp]{seccomp-bpf}. It gives a process and all its descendants their own private view of the globally shared kernel resources, such as the network stack, the process table and the mount table. It is also based on profiles: install one, and start the application with \\texttt{firejail} in front of its name (for example \\texttt{firejail evince report.pdf}). The idea of creating compartments, a specific view of the resources for each application, with the kernel still shared, is a good one. The features it uses are standard kernel features, the same ones on which Docker and the other forms of compartmentalisation we use daily are built.\\index{container} In practice it works well, with few side effects."
-msgstr ""
+msgstr "\\term{Firejail} (slide 38) è, come dice il suo sito, un programma setuid che riduce il rischio di violazioni della sicurezza limitando l'ambiente di esecuzione delle applicazioni non fidate per mezzo dei \\term{namespace} di Linux e di \\term[seccomp]{seccomp-bpf}. Dà a un processo e a tutti i suoi discendenti una propria vista privata delle risorse del kernel condivise globalmente, come lo stack di rete, la tabella dei processi e la tabella dei mount. Anche Firejail si basa su profili: se ne installa uno, e si avvia l'applicazione con \\texttt{firejail} davanti al nome (per esempio \\texttt{firejail evince report.pdf}). L'idea di creare dei compartimenti, una vista specifica delle risorse per ogni applicazione, con il kernel comunque condiviso, è buona. Le funzionalità che usa sono quelle standard del kernel, le stesse su cui sono costruiti Docker e le altre forme di compartimentazione che usiamo ogni giorno.\\index{container} In pratica funziona bene, con pochi effetti collaterali."
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "The problem with it is that Firejail itself is setuid root: a vulnerability in Firejail is immediately root, with no need to chain a kernel vulnerability. This is a matter of perception rather than rational, since with a hundred kernel vulnerabilities a month the extra attack surface is small; but running other applications through a setuid program does not feel comfortable."
-msgstr ""
+msgstr "Il problema è che Firejail stesso è setuid root: una vulnerabilità in Firejail significa subito root, senza bisogno di concatenarne una del kernel. È una questione di percezione più che un problema razionale, perché con cento vulnerabilità del kernel al mese la superficie di attacco in più è piccola; ma eseguire altre applicazioni attraverso un programma setuid non lascia tranquilli."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Which one?"
-msgstr ""
+msgstr "Quale scegliere?"
 
 #. type: Plain text
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Consider your threat model and the performance of the solutions, and combine them. Something really dangerous, such as access to valuable data, should run in a \\term{virtual machine}, not in a container: with compartmentalisation the kernel is shared, and full separation needs full virtualisation, which is costly (\\cref{fig:shared-kernel-vm}). Since containers and Firejail are cheap, it makes sense to use them \\emph{inside} a virtual machine as well. This works on computers; smartphones generally offer no virtualisation, so a vulnerable kernel lets a malicious game reach a banking app: keeping the banking app on a different device from the games avoids trusting the logical separation of the kernel, SELinux included. Only you can decide what is best for you, depending on the value you protect and the risks you face."
-msgstr ""
+msgstr "Bisogna considerare il proprio modello di minaccia e le prestazioni delle soluzioni, e combinarle. Qualcosa di davvero pericoloso, come l'accesso a dati di valore, dovrebbe girare in una \\term{macchina virtuale} (virtual machine), non in un container: con la compartimentazione il kernel è condiviso, e per una separazione completa serve una virtualizzazione completa, che è costosa (\\cref{fig:shared-kernel-vm}). Poiché i container e Firejail costano poco, ha senso usarli anche \\emph{dentro} una macchina virtuale. Questo funziona sui computer; gli smartphone in genere non offrono la virtualizzazione, quindi un kernel vulnerabile permette a un gioco malevolo di raggiungere l'app di una banca: tenere l'app della banca su un dispositivo diverso da quello dei giochi evita di doversi fidare della separazione logica del kernel, SELinux compreso. Che cosa sia meglio lo può decidere solo ognuno per sé, in base al valore che protegge e ai rischi che corre."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/07_confinement.tex
@@ -275,63 +292,92 @@ msgid ""
 "    \\end{scope}\n"
 "    \\node[note, anchor=base] at (11.3,-1.9) {the attacker must break the guest kernel and the hypervisor};"
 msgstr ""
+"[\n"
+"    ap/.style={block=#1, font=\\footnotesize, minimum width=23mm, minimum height=10mm},\n"
+"    ap/.default=blue,\n"
+"    bar/.style={block=strong, font=\\footnotesize, minimum height=6.5mm},\n"
+"    ttl/.style={heading, anchor=base west},\n"
+"    hit/.style={flow, draw=themered}]\n"
+"    % (a) compartments on a shared kernel\n"
+"    \\node[ttl] at (-1.15,2.35) {(a)\\enspace Compartimenti su un unico kernel};\n"
+"    \\node[ap=red] (a1) at (0,1.3)   {applicazione\\\\compromessa};\n"
+"    \\node[ap]     (a2) at (2.65,1.3) {applicazione\\\\con un profilo};\n"
+"    \\node[ap]     (a3) at (5.3,1.3) {container};\n"
+"    \\node[bar, minimum width=76mm] (k) at (2.65,0) {kernel};\n"
+"    \\draw[hit] (a1.south) -- (a1.south |- k.north);\n"
+"    \\draw[hit] (a2.south |- k.north) -- (a2.south);\n"
+"    \\draw[hit] (a3.south |- k.north) -- (a3.south);\n"
+"    \\node[note, anchor=base] at (2.65,-1.9) {un solo bug del kernel raggiunge ogni compartimento};\n"
+"    % (b) a virtual machine\n"
+"    \\node[ttl] at (8.15,2.35) {(b)\\enspace Una macchina virtuale};\n"
+"    \\node[ap=red] (v1) at (9.65,1.3) {applicazione\\\\compromessa};\n"
+"    \\node[bar, minimum width=27mm] (gk) at (9.65,0) {kernel guest};\n"
+"    \\node[ap, minimum width=20mm, minimum height=23mm] (h) at (12.95,0.65) {resto del\\\\sistema};\n"
+"    \\node[bar, minimum width=61mm] (hv) at (11.3,-1.15) {hypervisor};\n"
+"    \\draw[hit] (v1.south) -- (v1.south |- gk.north);\n"
+"    \\draw[hit] (gk.south) -- (gk.south |- hv.north);\n"
+"    \\draw[hit] (h.south |- hv.north) -- (h.south);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(v1)(gk), inner sep=5pt] (vm) {};\n"
+"    \\end{scope}\n"
+"    \\node[note, anchor=base] at (11.3,-1.9) {l'attaccante deve violare il kernel guest e l'hypervisor};"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Logical and full separation. (a) AppArmor, SELinux, Firejail and containers are all enforced by the one kernel the applications share: a kernel vulnerability defeats all of them at once. (b) An application in a virtual machine runs on its own kernel, and reaching the rest of the system also needs a vulnerability in the hypervisor."
-msgstr ""
+msgstr "Separazione logica e separazione completa. (a) AppArmor, SELinux, Firejail e i container vengono tutti applicati dall'unico kernel che le applicazioni condividono: una vulnerabilità del kernel li sconfigge tutti in una volta. (b) Un'applicazione in una macchina virtuale gira su un kernel tutto suo, e per raggiungere il resto del sistema serve anche una vulnerabilità nell'hypervisor."
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "On a DAC baseline, Linux adds per-application restrictions inspired by MAC and RBAC: AppArmor, SELinux, Firejail. All rely on the kernel: if it is compromised, they are useless."
-msgstr ""
+msgstr "A partire da una base DAC, Linux aggiunge restrizioni per singola applicazione ispirate a MAC e RBAC: AppArmor, SELinux, Firejail. Tutti si affidano al kernel: se è compromesso, sono inutili."
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "AppArmor: per-program profiles of allowed paths, network and capabilities, in enforce or complain mode (\\texttt{aa-status}); simple, default on Ubuntu and Debian, but many profiles are coarse and the browser is unconfined. What matters is how tight a profile is."
-msgstr ""
+msgstr "AppArmor: profili per singolo programma con i percorsi, la rete e le capability consentiti, in modalità enforce o complain (\\texttt{aa-status}); semplice, predefinito su Ubuntu e Debian, ma molti profili sono grossolani e il browser non è confinato. Ciò che conta è quanto è stretto un profilo."
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "SELinux: a strict, label-based MAC by the NSA, default on Red Hat-like systems and Android; very fine-grained but complex, and often disabled or misused on servers."
-msgstr ""
+msgstr "SELinux: un MAC rigoroso basato su etichette, creato dalla NSA, predefinito sui sistemi di tipo Red Hat e su Android; a grana molto fine ma complesso, e spesso disabilitato o usato male sui server."
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Firejail: namespaces and seccomp sandboxes from profiles, the same kernel features as containers; itself setuid root."
-msgstr ""
+msgstr "Firejail: sandbox con namespace e seccomp definite da profili, le stesse funzionalità del kernel usate dai container; è a sua volta setuid root."
 
 #. type: itemize
 #: chapters/03_computer_security/07_confinement.tex
 msgid "For really dangerous tasks, use a virtual machine, possibly with containers inside it."
-msgstr ""
+msgstr "Per i compiti davvero pericolosi, usare una macchina virtuale, magari con dei container al suo interno."
 
 #. type: exercise
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Why is a large number of AppArmor profiles in enforce mode \\enquote{meaningless} by itself? What would be a better measure?"
-msgstr ""
+msgstr "Perché un gran numero di profili AppArmor in modalità enforce è di per sé \\enquote{privo di significato}? Quale sarebbe una misura migliore?"
 
 #. type: solution
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Enforce mode only means that the profile's rules are applied; a profile that allows almost everything (read and write the whole home directory, run other programs, use the network) is enforced and still confines nothing. The measure that matters is how tight each profile is compared with what the program really needs: for example, whether a compromised \\texttt{tcpdump} or \\texttt{evince} could read \\texttt{\\textasciitilde/.ssh}, write outside its own files, or reach the network. And the most exposed applications, like the browser, should be confined at all."
-msgstr ""
+msgstr "La modalità enforce significa solo che le regole del profilo vengono applicate; un profilo che consente quasi tutto (leggere e scrivere l'intera home directory, eseguire altri programmi, usare la rete) è in enforce e comunque non confina nulla. La misura che conta è quanto è stretto ogni profilo rispetto a ciò che serve davvero al programma: per esempio, se un \\texttt{tcpdump} o un \\texttt{evince} compromesso possa leggere \\texttt{\\textasciitilde/.ssh}, scrivere fuori dai propri file o raggiungere la rete. E le applicazioni più esposte, come il browser, dovrebbero almeno essere confinate."
 
 #. type: exercise
 #: chapters/03_computer_security/07_confinement.tex
 msgid "Compare AppArmor and SELinux on: how the policy is attached to programs and files, granularity, effort for a new application, and where each is used by default."
-msgstr ""
+msgstr "Confrontare AppArmor e SELinux su: come la policy è collegata a programmi e file, granularità, lavoro richiesto per una nuova applicazione, e dove ciascuno è usato di default."
 
 #. type: solution
 #: chapters/03_computer_security/07_confinement.tex
 msgid "AppArmor attaches a profile to a program, by path, and describes what it may access; files need no labels. SELinux labels every subject and object, and the policy says which labels may interact. SELinux is finer-grained (single files, multiple dimensions); AppArmor is coarser, and its profiles are often loose. A new application needs one profile in AppArmor, but correct labels for all its files and a policy module in SELinux, which in practice often leads to SELinux being disabled or to one big domain. AppArmor is the default on Ubuntu and Debian (enforced since Debian~10, installed but not enabled on Kali); SELinux on Red Hat Enterprise Linux and its derivatives, and on Android."
-msgstr ""
+msgstr "AppArmor collega un profilo a un programma, in base al percorso, e descrive a che cosa il programma può accedere; i file non hanno bisogno di etichette. SELinux etichetta ogni soggetto e ogni oggetto, e la policy dice quali etichette possono interagire. SELinux ha una grana più fine (singoli file, più dimensioni); AppArmor è più grossolano, e i suoi profili sono spesso larghi. A una nuova applicazione serve un solo profilo in AppArmor, mentre in SELinux servono etichette corrette per tutti i suoi file e un modulo di policy, il che in pratica porta spesso a disabilitare SELinux o a un unico grande dominio. AppArmor è predefinito su Ubuntu e Debian (applicato da Debian~10, installato ma non abilitato su Kali); SELinux su Red Hat Enterprise Linux e derivate, e su Android."
 
 #. type: exercise
 #: chapters/03_computer_security/07_confinement.tex
 msgid "You must open PDF attachments from unknown senders on a Linux laptop. Rank these options from the weakest to the strongest isolation, and say what each relies on: (a)~\\texttt{evince} with its default AppArmor profile; (b)~the browser's PDF viewer; (c)~\\texttt{evince} in a virtual machine; (d)~\\texttt{firejail evince}."
-msgstr ""
+msgstr "Bisogna aprire, su un portatile Linux, allegati PDF di mittenti sconosciuti. Ordinare queste opzioni dall'isolamento più debole a quello più forte, e dire su che cosa si basa ognuna: (a)~\\texttt{evince} con il suo profilo AppArmor predefinito; (b)~il visualizzatore di PDF del browser; (c)~\\texttt{evince} in una macchina virtuale; (d)~\\texttt{firejail evince}."
 
 #. type: solution
 #: chapters/03_computer_security/07_confinement.tex
 msgid "(a) is the weakest: the default profile is broad (home directory, other applications, NFS) and relies on the kernel. (d) relies on the kernel too, but gives the reader private namespaces and a seccomp filter, at the cost of trusting a setuid program. (b) adds the browser's own sandbox, designed for hostile content, still on the shared kernel; between (b) and (d) the order depends on the profiles and on the browser. (c) is the strongest: an attacker must also break the virtual machine's kernel and the hypervisor; it is the costliest option, and it can be combined with the others inside the virtual machine."
-msgstr ""
+msgstr "(a) è la più debole: il profilo predefinito è ampio (home directory, altre applicazioni, NFS) e si affida al kernel. Anche (d) si affida al kernel, ma dà al lettore di PDF dei namespace privati e un filtro seccomp, al prezzo di doversi fidare di un programma setuid. (b) aggiunge la sandbox del browser, progettata per contenuti ostili, sempre sul kernel condiviso; tra (b) e (d) l'ordine dipende dai profili e dal browser. (c) è la più forte: un attaccante deve violare anche il kernel della macchina virtuale e l'hypervisor; è l'opzione più costosa, e dentro la macchina virtuale si può combinare con le altre."
