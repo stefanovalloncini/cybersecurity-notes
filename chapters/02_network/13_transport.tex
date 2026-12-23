@@ -436,7 +436,7 @@ Written from the slides (19--34, not covered in class). The relevant quantities:
 \end{figure}
 
 \begin{remark}[Which TCP]
-Beyond the slides. Restarting from $W = 1$ at every loss is the behaviour of the old TCP Tahoe. Since TCP Reno, a loss detected by three duplicate ACKs triggers fast retransmit and \emph{fast recovery}, which halves the window instead of collapsing it; only a timeout restarts slow start. Today's default in Linux, CUBIC, grows the window along a cubic curve rather than linearly, and the initial window is 10 segments (RFC 6928); slides 26--27 are in Italian in the deck.
+Beyond the slides. Restarting from $W = 1$ at every loss is the behaviour of the old TCP Tahoe, which already resent a segment after three duplicate ACKs (fast retransmit). Since TCP Reno, such a loss also triggers \emph{fast recovery}, which halves the window instead of collapsing it; only a timeout restarts slow start. Today's default in Linux, CUBIC, grows the window along a cubic curve rather than linearly, and the initial window is 10 segments (RFC 6928); slides 26--27 are in Italian in the deck.
 \end{remark}
 
 \subsection{TLS}
@@ -492,7 +492,7 @@ Written from the slides (54--60, not covered in class), completing the IKE of \c
     \item UDP: ports, length, checksum (over pseudo-header, header and data; discards, never recovers). Good for small independent requests such as DNS.
     \item TCP: sequence and acknowledgement numbers (counting bytes), window, flags, checksum over header and data. Sliding window: at most $W$ unacknowledged; timeouts and retransmission (go-back-N in the model); flow control comes from the acknowledgements.
     \item Three-way handshake SYN, SYN+ACK, ACK with random ISNs; the TCB is freed at closing. A listening server must answer SYNs, so the handshake can only be protected by filtering and rate limiting.
-    \item Congestion control: $W = \min(\mathrm{AW}, \mathrm{CW})$; window at least $B \cdot \mathrm{RTT}/\mathrm{MSS}$; slow start doubles per RTT up to ssthr, congestion avoidance adds one per RTT; on loss halve ssthr and restart. AIMD converges to fairness.
+    \item Congestion control: $W = \min(\mathrm{AW}, \mathrm{CW})$; window at least $B \cdot \mathrm{RTT}/\mathrm{MSS}$; slow start doubles per RTT up to ssthr, congestion avoidance adds one per RTT; on loss ssthr becomes half the window and slow start begins again. AIMD converges to fairness.
     \item TLS sits between TCP and the application: handshake (hellos, cipher suites, certificate chain, key exchange), record layer, sessions resumable; HSTS makes browsers insist on HTTPS.
     \item IKEv2: UDP 500, IKE SA plus first child SA in four messages, traffic selectors.
 \end{itemize}
