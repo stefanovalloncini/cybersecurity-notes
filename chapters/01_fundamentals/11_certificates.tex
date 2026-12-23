@@ -157,7 +157,7 @@ Certification is based on trust: users trust the CA to issue only certificates t
     \draw[flow] (0.6,-2.75) -- ++(0.9,0) node[lbl, right] {signature verified with this public key};
     \draw[flow weak] (7.8,-2.75) -- ++(0.9,0) node[lbl, right] {issuer name equals this subject name};
 \end{tikzpicture}
-\caption{A certificate chain: leaf (end user), intermediate, root. Each signature is verified with the public key in the next certificate, whose subject must be the issuer named in the one below. The chain ends at a root that the verifier already holds; the root's own signature only matches its own key.}
+\caption{A certificate chain: leaf (end entity), intermediate, root. Each signature is verified with the public key in the next certificate, whose subject must be the issuer named in the one below. The chain ends at a root that the verifier already holds; the root's own signature only matches its own key.}
 \label{fig:cert-chain}
 \end{figure}
 
@@ -193,7 +193,7 @@ Before using a certificate,\index{certificate validation|idxmain} the verifier c
 
 \paragraph{Walking the chain.} The verifier does not always have to reach the root. It climbs the chain one certificate at a time and stops at the first one it already trusts, i.e.\ one in its trust store: a trusted intermediate is enough. If it reaches the top without finding any, the site cannot be trusted, and the browser shows its warning page (you may proceed at your own risk, and the connection is no longer marked as secure). The browser does all of this automatically. It may also cache intermediate certificates of sites visited often, and you can install a site's certificate yourself, so that it is trusted directly.
 
-\paragraph{What the verifier does, step by step.} Beyond the slides, the procedure of RFC 5280 has two phases.
+\paragraph{What the verifier does, step by step.} Beyond the slides, the procedure has three steps. RFC 5280 specifies the second.
 \begin{enumerate}
     \item \emph{Building the path}, from the leaf upwards. The server sends its leaf and the intermediates. For each certificate the verifier looks for one whose subject is that certificate's issuer, among those received, those it has cached, and those it can download from the URL in the \emph{Authority Information Access} extension, until it reaches a certificate of its trust store (a \emph{trust anchor}\index{trust anchor|idxmain}).
     \item \emph{Validating the path}, from the anchor downwards. For every certificate: the signature verifies with the public key of the one above, the current time is within the validity period, and it has not been revoked. Every certificate except the leaf must also be a CA (basic constraints \texttt{CA:TRUE}, key usage \enquote{certificate signing}).

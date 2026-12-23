@@ -116,7 +116,7 @@ Writing the signature as \enquote{decrypting the digest with the private key}, a
 \begin{remark}[Two pitfalls of the textbook protocol]
 Beyond the slides; both are discussed by Davis \cite{davis2001}.
 \begin{itemize}
-    \item \emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\Enc(s, k_A^{\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \enquote{yes} or \enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. Schemes other than textbook RSA do not reveal the digest, but the attacker can still run $\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \Enc(m \concat s, k_B^{\mathrm{pub}})$.
+    \item \emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\Enc(s, k_A^{\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \enquote{yes} or \enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. RSA with PKCS\#1 v1.5 padding reveals the digest too. PSS, DSA, ECDSA, and EdDSA do not, but the attacker can still run $\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \Enc(m \concat s, k_B^{\mathrm{pub}})$.
     \item \emph{Surreptitious forwarding.} After decrypting, $B$ holds $m$ and $A$'s valid signature on it, and can re-encrypt both for Carol (\cref{fig:sign-forwarding}).\index{surreptitious forwarding|idxmain} Carol sees a message signed by $A$ and believes $A$ wrote it to her (e.g.\ \enquote{I accept your offer}). The signature says nothing about the intended recipient; the fix is to sign the recipient's name too: $s = \Sign(B \concat m, k_A^{\mathrm{priv}})$.
 \end{itemize}
 \end{remark}
@@ -162,7 +162,7 @@ where the \emph{encoded message} $\mathrm{EM}$ is as long as the modulus: 256 by
 \end{itemize}
 The padding gives the signed value a rigid format, which removes the algebraic structure of textbook RSA\index{textbook RSA} (\cref{sec:rsa-practice}): without it, the product of two signatures is a valid signature on the product of the two signed values.
 
-\paragraph{Other schemes} do not encrypt anything, not even as a mental model. A DSA,\acro{DSA}{Digital Signature Algorithm} ECDSA,\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} or EdDSA signature\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} is a pair of numbers, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \enquote{recovered} from the signature. \Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\cref{sec:asymmetric}), have much larger signatures.
+\paragraph{Other schemes} do not encrypt anything, not even as a mental model. A DSA,\acro{DSA}{Digital Signature Algorithm} ECDSA,\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} or EdDSA signature\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} is a pair of values, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \enquote{recovered} from the signature. \Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\cref{sec:asymmetric}), have much larger signatures.
 
 \begin{table}[H]
 \centering

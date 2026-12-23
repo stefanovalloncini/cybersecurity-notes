@@ -257,7 +257,7 @@ This is the most important point.\index{key length} A good symmetric cipher has 
     \item \term{RSA-260} (260 digits, 862 bits), factored on 3 September 2026 \cite{lu2026rsa260}. An engineer at Cognition had the Devin coding agent move the expensive steps of CADO-NFS,\index{CADO-NFS} an open-source implementation of the number field sieve, to GPUs (above all the lattice sieving); the run took about 13.5 GPU-years.
     \item \term{RSA-896} (270 digits, 896 bits), factored on 19 September 2026 \cite{weis2026rsa896}, with a similar GPU port of CADO-NFS written with Claude, running for ten days on up to 2048 GPUs (about 30 GPU-years).
 \end{itemize}
-Both used the classical algorithm on ordinary (if very large) hardware: no quantum computer and no new mathematics, only much better engineering, produced quickly with AI agents. By the usual cost estimate of the number field sieve, a 1024-bit modulus is only about 30 times harder than RSA-896, within reach of a well-funded attacker, while a 2048-bit one is about $10^{10}$ times harder and still far beyond reach. The jump is a reminder that \enquote{secure today} is an empirical statement, and one more reason to prefer 3072-bit keys for long-term use and to plan the move to post-quantum algorithms.
+Both used the classical algorithm on ordinary (if very large) hardware: no quantum computer and no new mathematics, only much better engineering, produced quickly with AI agents. By the usual cost estimate of the number field sieve, a 1024-bit modulus is only about 30 times harder than RSA-896, within reach of a well-funded attacker, while a 2048-bit one is more than $10^{10}$ times harder and still far beyond reach. The jump is a reminder that \enquote{secure today} is an empirical statement, and one more reason to prefer 3072-bit keys for long-term use and to plan the move to post-quantum algorithms.
 
 \begin{remark}[Precisions on RSA challenges and key sizes]
 \leavevmode
@@ -437,7 +437,7 @@ Beyond the slides: the picture shows the geometric rule, but cryptographic curve
 \begin{itemize}
     \item More complex mathematics: harder to understand and to implement correctly.
     \item Security depends on the curve: use only standard curves (e.g.\ P-256,\index{P-256} Curve25519).\index{Curve25519}
-    \item ECDSA\index{ECDSA} signatures need a fresh, unpredictable random number (a \emph{nonce})\index{nonce} for every signature. If it is repeated or predictable, the private key can be computed from two signatures: this is how Sony's PlayStation 3 signing key was recovered in 2010, because Sony used the same number every time.
+    \item ECDSA\index{ECDSA} signatures need a fresh, unpredictable random number (a \emph{nonce})\index{nonce} for every signature. If it is predictable, the private key can be computed from a single signature; if it is repeated, from the two signatures that share it: this is how Sony's PlayStation 3 signing key was recovered in 2010, because Sony used the same number every time.
     \item A quantum computer breaks ECC just as it breaks RSA: switching to ECC is no protection.
     \item RSA is simpler and still everywhere; ECC is the default only in newer systems.
 \end{itemize}

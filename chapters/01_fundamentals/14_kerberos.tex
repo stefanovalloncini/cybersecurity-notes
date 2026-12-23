@@ -209,14 +209,14 @@ With a single server, the user would either have to type the password for every 
 An eavesdropper records messages 3 to 5 of a Kerberos session. (a) Can it use the recorded $\mathit{Ticket}_V$ to access $V$ from its own machine? (b) Can it replay message 5 unchanged ten minutes later?
 \end{exercise}
 \begin{solution}
-(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only inside message 4, encrypted with $K_{c,tgs}$, which the eavesdropper does not have. The ticket also contains the client's address $AD_C$, so $V$ expects the request to come from there (a weak check on its own, since addresses can be forged). (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once.
+(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only encrypted, in message 4 with $K_{c,tgs}$ and inside the ticket with $K_v$: the eavesdropper has neither key. The ticket also contains the client's address $AD_C$, so $V$ expects the request to come from there (a weak check on its own, since addresses can be forged). (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once.
 \end{solution}
 
 \begin{exercise}
 What is the purpose of message 6, $\Enc_{K_{c,v}}(TS_5 + 1)$? Why $TS_5 + 1$ and not simply $TS_5$?
 \end{exercise}
 \begin{solution}
-It authenticates the server to the client: only the real $V$ knows $K_v$, so only it could open $\mathit{Ticket}_V$, extract $K_{c,v}$, read $TS_5$ from the authenticator, and encrypt $TS_5 + 1$. Returning $TS_5$ unchanged would not prove anything, because an impostor could just send back the encrypted value from the client's own authenticator without decrypting it; the $+1$ forces decryption, transformation, and re-encryption (the same idea as $f(N_2)$ in \cref{fig:kdc}).
+It authenticates the server to the client: only the real $V$ knows $K_v$, so only it could open $\mathit{Ticket}_V$, extract $K_{c,v}$, read $TS_5$ from the authenticator, and encrypt $TS_5 + 1$. Returning $TS_5$ unchanged would prove less, because an impostor could try to assemble the reply from pieces of the client's own encrypted authenticator, without decrypting it; the $+1$ forces decryption, transformation, and re-encryption (the same idea as $f(N_2)$ in \cref{fig:kdc}).
 \end{solution}
 
 \begin{exercise}

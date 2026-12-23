@@ -145,7 +145,7 @@ The plugboard and the rotors define the key, with about $1.6 \times 10^{20}$ (${
 \end{itemize}
 
 \begin{remark}
-$10^{20}$ ($\approx 2^{67}$) keys was enormous for hand work and for the Bombes, which is why the cribs mattered. By modern standards it is small: still a lot for one computer, but feasible for a large GPU cluster, and modern statistical attacks break Enigma messages on a laptop without trying all settings. AES-128 has $2^{128}$ keys, i.e.\ $2^{61}$ times more. Breaking Enigma is widely considered to have been decisive for the Allied victory.
+$1.6 \times 10^{20}$ ($\approx 2^{67}$) keys was enormous for hand work and for the Bombes, which is why the cribs mattered. By modern standards it is small: still a lot for one computer, but feasible for a large GPU cluster, and modern statistical attacks break Enigma messages on a laptop without trying all settings. AES-128 has $2^{128}$ keys, i.e.\ $2^{61}$ times more. Breaking Enigma is widely considered to have been decisive for the Allied victory.
 \end{remark}
 
 % ------------------------------------------------------------------
@@ -446,7 +446,7 @@ It is tempting to think that AES-256 uses 256-bit blocks.\index{AES!block size a
 \leavevmode
 \begin{itemize}
     \item The 168-bit key of 3DES gives only about 112 bits of security: a \emph{meet-in-the-middle} attack\index{meet-in-the-middle attack|idxmain} tabulates the first encryption for all $2^{56}$ values of $K_1$ and matches it against the other two steps undone for all $2^{112}$ pairs $(K_2, K_3)$. The same attack is why double DES was never used: it would cost about $2^{57}$ operations instead of $2^{112}$.
-    \item With 64-bit blocks, two ciphertext blocks under the same key are expected to collide after about $2^{32}$ blocks (32~GB, birthday paradox), and in CBC a collision reveals the XOR of two plaintext blocks. This is the Sweet32 attack (2016)\index{Sweet32|idxmain} on 3DES and Blowfish in TLS and VPNs. With 128-bit blocks the bound moves to $2^{64}$ blocks.
+    \item With 64-bit blocks, two ciphertext blocks under the same key are expected to collide after about $2^{32}$ blocks (32~GiB, birthday paradox), and in CBC a collision reveals the XOR of two plaintext blocks. This is the Sweet32 attack (2016)\index{Sweet32|idxmain} on 3DES and Blowfish in TLS and VPNs. With 128-bit blocks the bound moves to $2^{64}$ blocks.
     \item AES is not a Feistel network.\index{AES!structure} Each round transforms the whole 128-bit block, seen as $4 \times 4$ bytes: a byte-wise S-box, a shift of the rows, a mixing of the columns, and an XOR with the round key. Every step is invertible, and decryption runs the inverse steps.
 \end{itemize}
 \end{remark}
@@ -610,9 +610,9 @@ Beyond the slides. In the real attack the party that encrypts the injected block
 \label{fig:beast}
 \end{figure}
 
-The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). There is no need to memorise the byte-level details; what matters is the principle: \emph{a predictable IV lets the attacker make the server encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}.
+The fix is a fresh, unpredictable IV for every record (TLS 1.1 onwards). There is no need to memorise the byte-level details; what matters is the principle: \emph{a predictable IV lets the attacker make the victim encrypt chosen data under a known chaining value, and compare the result with intercepted ciphertext}.
 
-\paragraph{A recap of BEAST.} It helps to go over BEAST\index{BEAST} again, starting from ECB. There, the attacker who suspects that block $C_2$ hides \texttt{Kim} simply asks the server to encrypt \texttt{Kim}: ECB is deterministic, so an equal output confirms the guess. A random IV stops this, because the same plaintext now gives a different block. TLS~1.0 brought the problem back by making the next IV predictable. The XOR facts the attack rests on are $x \xor x = 0$, $x \xor 0 = x$, and commutativity. If the next IV is $C_2$ itself (the last block sent), the attacker injects $G \xor C_1 \xor C_2$, and the server computes $E_K(G \xor C_1 \xor C_2 \xor C_2) = E_K(G \xor C_1)$, which equals $C_2$ exactly when the guess is right. The exam will not ask you to replay the attack. Instead it may ask a question such as \emph{\enquote{What was the problem in TLS~1.0 that led to the BEAST attack?}} (answer: the IV was predictable), either open or as a multiple choice.
+\paragraph{A recap of BEAST.} It helps to go over BEAST\index{BEAST} again, starting from ECB. There, the attacker who suspects that block $C_2$ hides \texttt{Kim} simply makes the victim encrypt \texttt{Kim}: ECB is deterministic, so an equal output confirms the guess. A random IV stops this, because the same plaintext now gives a different block. TLS~1.0 brought the problem back by making the next IV predictable. The XOR facts the attack rests on are $x \xor x = 0$, $x \xor 0 = x$, and commutativity. If the next IV is $C_2$ itself (the last block sent), the attacker injects $G \xor C_1 \xor C_2$, and the victim computes $E_K(G \xor C_1 \xor C_2 \xor C_2) = E_K(G \xor C_1)$, which equals $C_2$ exactly when the guess is right. The exam will not ask you to replay the attack. Instead it may ask a question such as \emph{\enquote{What was the problem in TLS~1.0 that led to the BEAST attack?}} (answer: the IV was predictable), either open or as a multiple choice.
 
 \subsubsection{Cipher Feedback (CFB)}
 
@@ -729,7 +729,7 @@ What happens if one ciphertext bit is flipped, by noise or by an attacker?\index
 \begin{itemize}
     \item \textbf{ECB}: only the corresponding plaintext block is garbled.
     \item \textbf{CBC}: the corresponding plaintext block is garbled, and the \emph{same bit} flips in the next plaintext block, because $C_i$ is XORed into $P_{i+1}$ (\cref{fig:cbc-flip}). Block $i+2$ is correct again: the error is self-limiting.
-    \item \textbf{CFB}: the same bit flips in the corresponding block, and the next block is garbled (the corrupted ciphertext sits in the shift register). Then it recovers.
+    \item \textbf{CFB}: the same bit flips in the corresponding block, and the next block is garbled (the corrupted ciphertext sits in the shift register). Then it recovers. With segments shorter than a block, every segment is garbled until the wrong bits have left the register.
     \item \textbf{OFB, CTR}: only the same plaintext bit flips: \textbf{no propagation}.
 \end{itemize}
 No propagation suits noisy channels (e.g.\ satellite links), but it also lets an attacker flip \emph{chosen} plaintext bits\index{bit-flipping attack} without being noticed: a confidentiality-only mode gives no integrity.

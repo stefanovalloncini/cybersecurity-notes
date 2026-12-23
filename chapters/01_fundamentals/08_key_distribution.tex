@@ -51,7 +51,7 @@ Master keys still have to be distributed somehow, but the scale of the problem d
 
 \paragraph{The protocol, step by step} (\cref{fig:kdc}).
 \begin{enumerate}
-    \item $A$ asks the KDC for a session key to talk to $B$, and includes a \textbf{nonce} $N_1$: a fresh random value never used before (a timestamp, a counter, or a random number).
+    \item $A$ asks the KDC for a session key to talk to $B$, and includes a \textbf{nonce} $N_1$: a fresh value never used before (a timestamp, a counter, or a random number).
     \item The KDC answers with two parts. The first is encrypted under $A$'s master key, so only $A$ can read it: the session key $K_s$, plus a copy of the request, so that $A$ can check that the request was not altered on its way to the KDC (e.g.\ $ID_B$ replaced by the attacker's identity), and $N_1$, so that $A$ knows the answer is fresh and not the replay of an old reply. The second part, encrypted under $B$'s master key, is meant for $B$; $A$ cannot read it and simply forwards it.
     \item $A$ sends $B$ that second part, sometimes called a \emph{ticket}. $B$ learns $K_s$ and that it is meant for a conversation with $A$; since only the KDC knows $K_b$, the ticket must come from the KDC.
     \item $B$ sends a nonce $N_2$ encrypted with the new session key.
@@ -180,7 +180,7 @@ Public-key encryption is slow and works on small blocks, so one of its most impo
     \item $B$ generates a session key $K_s$ and sends it back encrypted: $\Enc_{PU_a}(K_s)$.
     \item $A$ decrypts with $PR_a$. Both now share $K_s$, and $A$ discards the key pair.
 \end{enumerate}
-No key exists before the exchange and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \emph{active} attacker, however, the scheme fails (\cref{fig:merkle-mitm}). Darth intercepts message 1 and sends $B$ his own public key in $A$'s name, $PU_d \concat ID_A$; $B$ replies with $\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a private key, and Darth reads everything. The scheme only resists passive attacks.\index{MITM!on Merkle's scheme}
+No key exists before the conversation and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \emph{active} attacker, however, the scheme fails (\cref{fig:merkle-mitm}). Darth intercepts message 1 and sends $B$ his own public key in $A$'s name, $PU_d \concat ID_A$; $B$ replies with $\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a secret key, and Darth reads everything. The scheme only resists passive attacks.\index{MITM!on Merkle's scheme}
 
 \begin{figure}[H]
 \centering
@@ -437,7 +437,7 @@ Pairwise: $5000 \cdot 4999 / 2 = 12{,}497{,}500$ keys. With a KDC: 5000 master k
 In step 2 of the KDC protocol (\cref{fig:kdc}), the part encrypted for $A$ repeats $ID_B$ and $N_1$. Describe an attack that would work if (a) $N_1$ were missing, (b) $ID_B$ were missing.
 \end{exercise}
 \begin{solution}
-(a) Without $N_1$, $A$ cannot tell a fresh reply from an old one. An attacker who has recorded an old reply and later learned its session key (e.g.\ from a compromised machine) replays it: $A$ starts using a key the attacker already knows. (b) Without $ID_B$, the attacker can change the request in step 1 from \enquote{$A$ wants to talk to $B$} to \enquote{$A$ wants to talk to $D$}. The KDC then issues a ticket for $D$, the attacker, who intercepts step 3 and reads $K_s$ from it. Seeing $ID_B$ in the encrypted reply, $A$ detects the substitution.
+(a) Without $N_1$, $A$ cannot tell a fresh reply from an old one. An attacker who has recorded an old reply and later learned its session key (e.g.\ from a compromised machine) replays it: $A$ starts using a key the attacker already knows. (b) Without $ID_B$, the attacker can change the request in step 1 from \enquote{$A$ wants to talk to $B$} to \enquote{$A$ wants to talk to $D$}. The KDC then issues a ticket for $D$, the attacker, who intercepts step 3 and reads $K_s$ from it. With the identity in the encrypted reply, $A$ sees $ID_D$ instead of $ID_B$ and detects the substitution.
 \end{solution}
 
 \begin{exercise}
