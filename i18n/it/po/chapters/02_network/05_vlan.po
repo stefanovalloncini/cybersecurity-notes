@@ -29,42 +29,42 @@ msgstr ""
 #. type: section{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "Redundant Switches and VLANs"
-msgstr ""
+msgstr "Switch ridondanti e VLAN"
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "Written from the Unit2 slides; the VLAN part was also recalled at the start of the VLAN lab (the paragraphs marked \\enquote{in the lab}). A LAN built with several switches raises two problems: redundant links create loops, and the whole LAN remains a single broadcast domain."
-msgstr ""
+msgstr "Scritto a partire dalle slide di Unit2; la parte sulle VLAN è stata anche richiamata all'inizio del laboratorio sulle VLAN (i paragrafi segnalati da \\enquote{in laboratorio}). Una LAN costruita con più switch pone due problemi: i link ridondanti creano loop, e l'intera LAN resta un unico dominio di broadcast."
 
 #. type: subsection{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "Loops and the Spanning Tree Protocol"
-msgstr ""
+msgstr "I loop e lo Spanning Tree Protocol"
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "Redundant links between switches improve reliability, but create \\term[switching loop]{loops}. Ethernet frames have no time-to-live field, so a broadcast frame sent into a loop is flooded by every switch and circulates forever, copied at every switch:"
-msgstr ""
+msgstr "I link ridondanti tra switch migliorano l'affidabilità, ma creano dei \\term[loop di switching]{loop}. I frame Ethernet non hanno un campo time to live, quindi un frame di broadcast che entra in un loop viene inviato in flooding da ogni switch e circola all'infinito, copiato a ogni passaggio:"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\term{broadcast storm}: the copies multiply and the LAN saturates within seconds;"
-msgstr ""
+msgstr "\\term{tempesta di broadcast} (broadcast storm): le copie si moltiplicano e la LAN si satura in pochi secondi;"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "MAC tables become unstable, since the same source address is seen on different ports (\\term{MAC flapping});"
-msgstr ""
+msgstr "le tabelle MAC diventano instabili, perché lo stesso indirizzo sorgente compare su porte diverse (\\term{MAC flapping});"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "hosts receive duplicated frames."
-msgstr ""
+msgstr "gli host ricevono frame duplicati."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "With two switches SW1 and SW2 joined by two links, a broadcast from A reaches SW1, which floods it on both links; SW2 floods each copy back on the other link, and the two copies keep circling in opposite directions, delivering a new copy to B at every turn (\\cref{fig:net-loop})."
-msgstr ""
+msgstr "Con due switch SW1 e SW2 uniti da due link, un broadcast di A arriva a SW1, che lo invia in flooding su entrambi i link; SW2 rimanda in flooding ogni copia sull'altro link, e le due copie continuano a girare in versi opposti, consegnando a B una nuova copia a ogni giro (\\cref{fig:net-loop})."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -92,51 +92,72 @@ msgid ""
 "    \\draw[flow] (a) -- node[lbl, above] {broadcast} (s1);\n"
 "    \\draw[flow] (s2) -- node[note, below=1pt] {a new copy\\\\at every turn} (b);"
 msgstr ""
+"[lp/.style={flow, rounded corners=3pt}, ln/.style={link, line width=1.8pt}]\n"
+"    \\node[switch] (s1) at (0,0) {SW1};\n"
+"    \\node[switch] (s2) at (6,0) {SW2};\n"
+"    \\node[host] (a) at (-3.2,0) {A};\n"
+"    \\node[host] (b) at (9.4,0) {B};\n"
+"    % the two links between the switches\n"
+"    \\draw[ln] (0,0.3) -- (0,1.2) -- (6,1.2) -- (6,0.3);\n"
+"    \\draw[ln] (0,-0.3) -- (0,-1.2) -- (6,-1.2) -- (6,-0.3);\n"
+"    % copy 1 goes round clockwise, outside the links; copy 2 anticlockwise, inside\n"
+"    \\draw[lp] (-0.25,0.3) -- (-0.25,1.5) -- (3,1.5);\n"
+"    \\draw[lp] (3,1.5) -- (6.25,1.5) -- (6.25,0.3);\n"
+"    \\draw[lp] (6.25,-0.3) -- (6.25,-1.5) -- (3,-1.5);\n"
+"    \\draw[lp] (3,-1.5) -- (-0.25,-1.5) -- (-0.25,-0.3);\n"
+"    \\draw[lp] (5.75,0.3) -- (5.75,0.9) -- (3,0.9);\n"
+"    \\draw[lp] (3,0.9) -- (0.25,0.9) -- (0.25,0.3);\n"
+"    \\draw[lp] (0.25,-0.3) -- (0.25,-0.9) -- (3,-0.9);\n"
+"    \\draw[lp] (3,-0.9) -- (5.75,-0.9) -- (5.75,-0.3);\n"
+"    \\node[lbl, above] at (3,1.5) {copia 1};\n"
+"    \\node[lbl, below] at (3,0.9) {copia 2};\n"
+"    \\draw[flow] (a) -- node[lbl, above] {broadcast} (s1);\n"
+"    \\draw[flow] (s2) -- node[note, below=1pt] {nuova copia\\\\a ogni giro} (b);"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "A loop of two links between two switches. Each switch floods every copy of A's broadcast on the other link, so the two copies circle in opposite directions for ever: nothing in an Ethernet frame limits its lifetime."
-msgstr ""
+msgstr "Un loop di due link tra due switch. Ogni switch invia in flooding sull'altro link ogni copia del broadcast di A, quindi le due copie girano per sempre in versi opposti: nulla in un frame Ethernet ne limita il tempo di vita."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "Can a frame, having no time to live, go round for ever? As discussed in the lab, frames stay local, exchanged between the two interfaces of one stretch of the path; in a mesh of switches the spanning tree is built precisely to avoid loops, and rather than circling for ever, a broadcast would be multiplied for ever, since every switch replicates it."
-msgstr ""
+msgstr "Un frame, che non ha un time to live, può girare per sempre? Come si è discusso in laboratorio, i frame restano locali, scambiati tra le due interfacce di un singolo tratto del percorso; in una maglia di switch lo spanning tree si costruisce proprio per evitare i loop, e un broadcast, più che girare per sempre, si moltiplicherebbe per sempre, perché ogni switch lo replica."
 
 #. type: definition[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "Spanning Tree Protocol"
-msgstr ""
+msgstr "Spanning Tree Protocol"
 
 #. type: definition
 #: chapters/02_network/05_vlan.tex
 msgid "STP\\acro{STP}{Spanning Tree Protocol} (IEEE 802.1D; today Rapid STP,\\acro{RSTP}{Rapid Spanning Tree Protocol} 802.1w, now part of IEEE 802.1Q) turns the physical topology into a loop-free \\emph{tree} (\\cref{fig:net-stp}). Switches exchange control frames called \\textbf{BPDUs} (Bridge Protocol Data Units):\\acro{BPDU}{Bridge Protocol Data Unit}"
-msgstr ""
+msgstr "STP\\acro{STP}{Spanning Tree Protocol} (IEEE 802.1D; oggi Rapid STP,\\acro{RSTP}{Rapid Spanning Tree Protocol} 802.1w, ormai parte di IEEE 802.1Q) trasforma la topologia fisica in un \\emph{albero} senza loop (\\cref{fig:net-stp}). Gli switch si scambiano frame di controllo chiamati \\textbf{BPDU} (Bridge Protocol Data Unit):\\acro{BPDU}{Bridge Protocol Data Unit}"
 
 #. type: enumerate
 #: chapters/02_network/05_vlan.tex
 msgid "they elect the \\term{root bridge}: the switch with the lowest Bridge ID,\\index{Bridge ID|idxmain} a configurable priority followed by the switch's MAC address (the priority decides, the MAC address breaks ties);"
-msgstr ""
+msgstr "eleggono il \\term{root bridge}: lo switch con il Bridge ID più basso,\\index{Bridge ID|idxmain} cioè una priorità configurabile seguita dall'indirizzo MAC dello switch (decide la priorità, e a parità di priorità l'indirizzo MAC);"
 
 #. type: enumerate
 #: chapters/02_network/05_vlan.tex
 msgid "each other switch keeps as \\term{root port} its port with the lowest-cost path to the root;"
-msgstr ""
+msgstr "ogni altro switch tiene come \\term{porta root} (root port) la propria porta con il percorso di costo minimo verso il root bridge;"
 
 #. type: enumerate
 #: chapters/02_network/05_vlan.tex
 msgid "on each link, one \\term{designated port} forwards traffic: the one at the end closer to the root (so every port of the root is designated);"
-msgstr ""
+msgstr "su ogni link, una \\term{porta designata} (designated port) inoltra il traffico: quella all'estremità più vicina al root bridge (quindi tutte le porte del root bridge sono designate);"
 
 #. type: enumerate
 #: chapters/02_network/05_vlan.tex
 msgid "all other ports are \\term[blocked port]{blocked}: they carry no data frames."
-msgstr ""
+msgstr "tutte le altre porte sono \\term[porta bloccata]{bloccate}: non trasportano frame di dati."
 
 #. type: definition
 #: chapters/02_network/05_vlan.tex
 msgid "If a link or switch fails, blocked ports are re-enabled (in seconds with RSTP)."
-msgstr ""
+msgstr "Se un link o uno switch si guasta, le porte bloccate vengono riattivate (nel giro di secondi con RSTP)."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -154,66 +175,77 @@ msgid ""
 "    \\draw[link, dashed] (s2) -- node[pt, pos=0.1] {D} node[pt, pos=0.9, text=themered] {\\large$\\boldsymbol{\\times}$}\n"
 "        node[note, below=3pt] {no data frames: kept as backup} (s3);"
 msgstr ""
+"[pt/.style={lbl on, font=\\footnotesize\\bfseries}]\n"
+"    \\node[switch] (s1) at (0,2.6) {SW1};\n"
+"    \\node[switch] (s2) at (-3.8,0) {SW2};\n"
+"    \\node[switch] (s3) at (3.8,0) {SW3};\n"
+"    \\node[lbl, above=1pt of s1] {priorità 4096: root bridge};\n"
+"    \\node[lbl, left=2pt of s2, align=right] {priorità 32768\\\\MAC \\texttt{\\dots:02}};\n"
+"    \\node[lbl, right=2pt of s3, align=left] {priorità 32768\\\\MAC \\texttt{\\dots:03}};\n"
+"    \\draw[link] (s1) -- node[pt, pos=0.2] {D} node[pt, pos=0.8] {R} (s2);\n"
+"    \\draw[link] (s1) -- node[pt, pos=0.2] {D} node[pt, pos=0.8] {R} (s3);\n"
+"    \\draw[link, dashed] (s2) -- node[pt, pos=0.1] {D} node[pt, pos=0.9, text=themered] {\\large$\\boldsymbol{\\times}$}\n"
+"        node[note, below=3pt] {nessun frame di dati: link di riserva} (s3);"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "STP on a triangle of switches: R = root port, D = designated port, $\\times$ = blocked port. SW1 has the lowest priority and becomes the root. SW2 and SW3 are equally far from it, so the lower Bridge ID wins their link: SW2 (same priority, lower MAC address) has the designated port, SW3's port is blocked. Frames between SW2 and SW3 travel through SW1; the direct link is activated only if SW1--SW2 or SW1--SW3 fails."
-msgstr ""
+msgstr "STP su un triangolo di switch: R = porta root, D = porta designata, $\\times$ = porta bloccata. SW1 ha la priorità più bassa e diventa il root bridge. SW2 e SW3 ne sono ugualmente distanti, quindi sul loro link vince il Bridge ID più basso: SW2 (stessa priorità, indirizzo MAC più basso) ha la porta designata, la porta di SW3 è bloccata. I frame tra SW2 e SW3 passano da SW1; il link diretto viene attivato solo se si guasta SW1--SW2 o SW1--SW3."
 
 #. type: remark[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "Costs, states and timers"
-msgstr ""
+msgstr "Costi, stati e timer"
 
 #. type: remark
 #: chapters/02_network/05_vlan.tex
 msgid "Beyond the slides. The cost of a path is the sum of the costs of its links (the faster the link, the lower its cost); ties are broken by the lower Bridge ID, as on the SW2--SW3 link of \\cref{fig:net-stp}. The default priority is the same on every switch (32768), so unless the administrator lowers it on the intended root, the switch with the lowest MAC address wins, which may be the oldest and slowest one."
-msgstr ""
+msgstr "Oltre le slide. Il costo di un percorso è la somma dei costi dei suoi link (più il link è veloce, più il suo costo è basso); a parità di costo decide il Bridge ID più basso, come sul link SW2--SW3 della \\cref{fig:net-stp}. La priorità di default è la stessa su ogni switch (32768), quindi, se chi amministra la rete non la abbassa sullo switch che vuole come root bridge, vince quello con l'indirizzo MAC più basso, che può essere il più vecchio e il più lento."
 
 #. type: remark
 #: chapters/02_network/05_vlan.tex
 msgid "A port does not jump from blocked to forwarding, because even a short-lived loop starts a storm. In classic STP it first spends 15\\,s \\emph{listening} (it only exchanges BPDUs) and 15\\,s \\emph{learning} (it also fills the MAC table).\\index{STP!port states|idxmain} The root sends a BPDU every 2\\,s, and a switch that hears none for 20\\,s considers the path lost: after a failure, part of the LAN can stay cut off for 30 to 50 seconds. RSTP replaces the timers with a handshake between neighbouring switches and keeps a ready replacement for the root port (the \\emph{alternate} port), so it usually recovers within a second or two; ports declared as connected to hosts (\\emph{edge} ports) forward at once."
-msgstr ""
+msgstr "Una porta non passa di colpo dal blocco all'inoltro, perché anche un loop di breve durata scatena una tempesta. Nello STP classico resta prima 15\\,s in \\emph{listening} (scambia solo BPDU) e 15\\,s in \\emph{learning} (riempie anche la tabella MAC).\\index{STP!stati delle porte|idxmain} Il root bridge invia un BPDU ogni 2\\,s, e uno switch che non ne riceve nessuno per 20\\,s considera perso il percorso: dopo un guasto, una parte della LAN può restare isolata da 30 a 50 secondi. RSTP sostituisce i timer con un handshake tra switch vicini e tiene pronta una sostituta della porta root (la porta \\emph{alternate}), quindi di solito si riprende nel giro di un secondo o due; le porte dichiarate come collegate a host (porte \\emph{edge}) inoltrano subito."
 
 #. type: remark[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "STP is not authenticated"
-msgstr ""
+msgstr "STP non è autenticato"
 
 #. type: remark
 #: chapters/02_network/05_vlan.tex
 msgid "BPDUs are not authenticated: a rogue device can send BPDUs claiming to be the root (with a lower Bridge ID) and pull traffic through itself, or force continuous recomputations. The countermeasures named in the slides are \\term{BPDU guard} and \\term{root guard}. Beyond the slides: BPDU guard shuts down an access port (where only hosts should be) as soon as it receives a BPDU; root guard lets a port take part in STP but never accepts a root bridge through it."
-msgstr ""
+msgstr "I BPDU non sono autenticati: un dispositivo non autorizzato può inviare BPDU in cui dichiara di essere il root bridge (con un Bridge ID più basso) e attirare il traffico su di sé, oppure costringere gli switch a ricalcoli continui. Le contromisure citate nelle slide sono \\term{BPDU guard} e \\term{root guard}. Oltre le slide: BPDU guard spegne una porta di accesso (dove dovrebbero esserci solo host) appena riceve un BPDU; root guard lascia che una porta partecipi a STP ma non accetta mai un root bridge attraverso di essa."
 
 #. type: subsection{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "The broadcast domain problem"
-msgstr ""
+msgstr "Il problema del dominio di broadcast"
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "With a single broadcast domain, a broadcast sent by one computer reaches all the others, even those on different IP networks. This is a twofold problem:"
-msgstr ""
+msgstr "Con un unico dominio di broadcast, un broadcast inviato da un computer raggiunge tutti gli altri, anche quelli su reti IP diverse. Il problema è duplice:"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\textbf{performance}: broadcasts consume capacity, leaving less for the rest of the traffic;"
-msgstr ""
+msgstr "\\textbf{prestazioni}: i broadcast consumano capacità e ne lasciano meno al resto del traffico;"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\textbf{security}: broadcasts can be used to discover the network topology and to attack the network itself (\\cref{sec:net-lan})."
-msgstr ""
+msgstr "\\textbf{sicurezza}: i broadcast si possono usare per scoprire la topologia della rete e per attaccare la rete stessa (\\cref{sec:net-lan})."
 
 #. type: paragraph{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "The floors example."
-msgstr ""
+msgstr "L'esempio dei piani."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "An example from the lab makes the problem concrete (\\cref{fig:net-floors}). A building has three floors, each with a switch collecting the cables of all its wall sockets (the racks with all the cables), and the three switches are connected together and to a router with a firewall. This is one broadcast domain, typically one IP network (say a /22): any host reaches any other directly, without a router, and if somebody plugs a laptop with malware into the conference room, it can spread everywhere. Connecting each switch to a different port of the router instead keeps the three floors as three LANs, because a router does not extend the broadcast domain (if routers did, a broadcast could flood the whole Internet). The /22 must then be split into three networks, say two /24 and one /23, and the hosts renumbered; in exchange the router's firewall can separate, for instance, the research and development floor, with the company's secrets, from the conference room that everybody can access. The problem is that this separation is physical: if some offices must change group, people must move floor, or new cables must be laid between floors, which is expensive and not always possible. Mobility is limited, and that is why VLANs are used."
-msgstr ""
+msgstr "Un esempio fatto in laboratorio rende concreto il problema (\\cref{fig:net-floors}). Un edificio ha tre piani, ognuno con uno switch che raccoglie i cavi di tutte le sue prese a muro (gli armadi con tutti i cavi), e i tre switch sono collegati tra loro e a un router con firewall. Questo è un unico dominio di broadcast, di solito un'unica rete IP (per esempio una /22): qualsiasi host raggiunge qualsiasi altro direttamente, senza un router, e se qualcuno collega un portatile con un malware nella sala riunioni, il malware può diffondersi ovunque. Se invece si collega ogni switch a una porta diversa del router, i tre piani restano tre LAN, perché un router non estende il dominio di broadcast (se i router lo facessero, un broadcast potrebbe inondare tutta Internet). La /22 va allora divisa in tre reti, per esempio due /24 e una /23, e gli host vanno rinumerati; in cambio il firewall del router può separare, per esempio, il piano di ricerca e sviluppo, con i segreti dell'azienda, dalla sala riunioni a cui tutti possono accedere. Il problema è che questa separazione è fisica: se alcuni uffici devono cambiare gruppo, le persone devono cambiare piano, oppure bisogna posare nuovi cavi tra i piani, cosa costosa e non sempre possibile. La mobilità è limitata, ed è per questo che si usano le VLAN."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -251,86 +283,117 @@ msgid ""
 "    \\node[nt] at (0.2,-2.6) {one broadcast domain, one IP network (a /22)};\n"
 "    \\node[nt] at (7.8,-2.6) {three broadcast domains: two /24 and one /23};"
 msgstr ""
+"[\n"
+"    pc/.style={host, minimum width=7mm, minimum height=4.5mm},\n"
+"    fl/.style={switch, minimum width=15mm},\n"
+"    hd/.style={heading, anchor=base},\n"
+"    nt/.style={note, anchor=base}]\n"
+"    \\foreach \\dx/\\p in {0/a, 7.6/b} {\n"
+"        \\begin{scope}[xshift=\\dx cm]\n"
+"            \\foreach \\f/\\y in {1/-1.5, 2/0, 3/1.5} {\n"
+"                \\node[fl] (\\p sw\\f) at (0,\\y) {piano \\f};\n"
+"                \\node[pc] (\\p h\\f a) at (-2.1,\\y+0.3) {};\n"
+"                \\node[pc] (\\p h\\f b) at (-2.1,\\y-0.3) {};\n"
+"                \\draw[link] (\\p h\\f a.east) -- (\\p sw\\f.west);\n"
+"                \\draw[link] (\\p h\\f b.east) -- (\\p sw\\f.west);\n"
+"            }\n"
+"            \\node[router] (\\p r) at (2.5,0) {R};\n"
+"            \\node[note, right=1pt of \\p r, align=left] {router\\\\con firewall};\n"
+"        \\end{scope}\n"
+"    }\n"
+"    % (a) the floor switches are connected together and to the router: one LAN\n"
+"    \\draw[link] (asw1) -- (asw2) -- (asw3);\n"
+"    \\draw[link] (asw2) -- (ar);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(ah1b) (ah3a) (asw1) (asw3)] {};\n"
+"        \\foreach \\f in {1,2,3} \\node[zone, inner sep=4pt, fit=(bh\\f a) (bh\\f b) (bsw\\f)] {};\n"
+"    \\end{scope}\n"
+"    % (b) each floor switch on its own router port: three LANs\n"
+"    \\foreach \\f in {1,2,3} \\draw[link] (bsw\\f) -- (br);\n"
+"    \\node[hd] at (0.2,2.4) {(a) Piani collegati tra loro};\n"
+"    \\node[hd] at (7.8,2.4) {(b) Una porta del router per piano};\n"
+"    \\node[nt] at (0.2,-2.6) {un dominio di broadcast, una rete IP (una /22)};\n"
+"    \\node[nt] at (7.8,-2.6) {tre domini di broadcast: due /24 e una /23};"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "The floors example. (a) Switches connected to each other form a single LAN: every host reaches every other directly, without crossing the router. (b) With each floor on its own router port the floors become three LANs, and traffic between them passes through the router and its firewall; but which host belongs to which LAN is fixed by the cables."
-msgstr ""
+msgstr "L'esempio dei piani. (a) Gli switch collegati tra loro formano un'unica LAN: ogni host raggiunge ogni altro direttamente, senza attraversare il router. (b) Con ogni piano sulla propria porta del router i piani diventano tre LAN, e il traffico tra di esse passa dal router e dal suo firewall; ma quale host appartenga a quale LAN lo stabiliscono i cavi."
 
 #. type: subsection{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "Virtual LANs"
-msgstr ""
+msgstr "LAN virtuali"
 
 #. type: definition[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "VLAN"
-msgstr ""
+msgstr "VLAN"
 
 #. type: definition
 #: chapters/02_network/05_vlan.tex
 msgid "A \\textbf{Virtual LAN}\\acro{VLAN}{Virtual LAN} lets a single switch implement several separate LANs: each VLAN is a different broadcast domain. If IP networks coincide with VLANs, the broadcasts of one network do not reach the hosts of another."
-msgstr ""
+msgstr "Una \\textbf{Virtual LAN}\\acro{VLAN}{Virtual LAN} permette a un solo switch di realizzare più LAN separate: ogni VLAN è un dominio di broadcast diverso. Se le reti IP coincidono con le VLAN, i broadcast di una rete non raggiungono gli host di un'altra."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "VLAN membership can be:"
-msgstr ""
+msgstr "L'appartenenza a una VLAN può essere:"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\term[VLAN!static]{static} or \\textbf{port-based}: each switch port is associated with a VLAN, and a host belongs to the VLAN of the port it is connected to. Moving a host to another VLAN means reconfiguring the VLAN of its port;"
-msgstr ""
+msgstr "\\term[VLAN!statica]{statica} o \\textbf{basata sulle porte} (port-based): ogni porta dello switch è associata a una VLAN, e un host appartiene alla VLAN della porta a cui è collegato. Spostare un host in un'altra VLAN significa riconfigurare la VLAN della sua porta;"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\term[VLAN!dynamic]{dynamic}: membership depends on the host's address (MAC-based or IP-based), regardless of the port. Moving a host means changing the VLAN associated with its address."
-msgstr ""
+msgstr "\\term[VLAN!dinamica]{dinamica}: l'appartenenza dipende dall'indirizzo dell'host (basata sul MAC o sull'IP), qualunque sia la porta. Spostare un host significa cambiare la VLAN associata al suo indirizzo."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "Static VLANs are the usual choice. As noted in the lab, dynamic VLANs are more flexible, since ports need not be configured one by one, but trust the owner of the device: with root access one can change the IP address, and even send frames with a different MAC address, so dynamic VLANs are acceptable only where the end devices are fully under control. Beyond the slides, a security note: dynamic VLANs based on MAC or IP addresses trust an address that the host itself chooses, which can be spoofed (\\cref{sec:net-lan})."
-msgstr ""
+msgstr "Le VLAN statiche sono la scelta abituale. Come si è osservato in laboratorio, le VLAN dinamiche sono più flessibili, perché non serve configurare le porte una per una, ma si fidano del proprietario del dispositivo: con l'accesso root si può cambiare l'indirizzo IP, e anche inviare frame con un indirizzo MAC diverso, quindi le VLAN dinamiche sono accettabili solo dove i dispositivi finali sono del tutto sotto controllo. Oltre le slide, una nota di sicurezza: le VLAN dinamiche basate su indirizzi MAC o IP si fidano di un indirizzo che è l'host stesso a scegliere, e che si può falsificare (\\cref{sec:net-lan})."
 
 #. type: paragraph{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "VLANs across switches."
-msgstr ""
+msgstr "Le VLAN su più switch."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "When a LAN is built with several switches, the same VLANs must exist on all of them, and a frame crossing the link between two switches must say which VLAN it belongs to."
-msgstr ""
+msgstr "Quando una LAN è costruita con più switch, le stesse VLAN devono esistere su tutti, e un frame che attraversa il link tra due switch deve dire a quale VLAN appartiene."
 
 #. type: definition[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "IEEE 802.1Q tag"
-msgstr ""
+msgstr "Tag IEEE 802.1Q"
 
 #. type: definition
 #: chapters/02_network/05_vlan.tex
 msgid "A 4-byte \\term[IEEE 802.1Q]{tag} inserted in the Ethernet header, between the source address and the type field (\\cref{fig:net-dot1q}), so that the same VLANs can be used on several interconnected switches:"
-msgstr ""
+msgstr "Un \\term[IEEE 802.1Q]{tag} di 4 byte inserito nell'intestazione Ethernet, tra l'indirizzo sorgente e il campo Type (\\cref{fig:net-dot1q}), così che le stesse VLAN si possano usare su più switch interconnessi:"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\textbf{TPID} (Tag Protocol Identifier),\\acro{TPID}{Tag Protocol Identifier} 16 bits, usually \\texttt{0x8100}: it sits where the type field would be, so a receiver recognises a tagged frame;"
-msgstr ""
+msgstr "\\textbf{TPID} (Tag Protocol Identifier),\\acro{TPID}{Tag Protocol Identifier} 16 bit, di solito \\texttt{0x8100}: sta dove ci sarebbe il campo Type, quindi chi riceve riconosce un frame con tag;"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\textbf{PCP} (Priority Code Point, IEEE 802.1p),\\acro{PCP}{Priority Code Point} 3 bits: the frame's priority;"
-msgstr ""
+msgstr "\\textbf{PCP} (Priority Code Point, IEEE 802.1p),\\acro{PCP}{Priority Code Point} 3 bit: la priorità del frame;"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\textbf{DEI} (Drop Eligible Indicator),\\acro{DEI}{Drop Eligible Indicator} 1 bit: the frame may be dropped first under congestion. Originally CFI (Canonical Format Indicator),\\acro{CFI}{Canonical Format Indicator} the MAC address format;"
-msgstr ""
+msgstr "\\textbf{DEI} (Drop Eligible Indicator),\\acro{DEI}{Drop Eligible Indicator} 1 bit: in caso di congestione il frame può essere scartato per primo. In origine CFI (Canonical Format Indicator),\\acro{CFI}{Canonical Format Indicator} il formato dell'indirizzo MAC;"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "\\textbf{VID} (VLAN Identifier),\\acro{VID}{VLAN Identifier} 12 bits: the VLAN number, 1 to 4094 (0 and 4095 are reserved)."
-msgstr ""
+msgstr "\\textbf{VID} (VLAN Identifier),\\acro{VID}{VLAN Identifier} 12 bit: il numero della VLAN, da 1 a 4094 (0 e 4095 sono riservati)."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -358,36 +421,57 @@ msgid ""
 "    \\draw[brace mirror] ($(tp.south west)+(0,-3pt)$) -- node[lbl, below=4pt] {802.1Q tag: 4 bytes, TPID = \\texttt{0x8100}} ($(vi.south east)+(0,-3pt)$);\n"
 "    \\node[note, below=3pt of c1] {recomputed};"
 msgstr ""
+"[f/.style={field=#1, minimum height=9mm, anchor=west}, f/.default=l2]\n"
+"    \\node[lbl, anchor=east] at (-0.2,0) {senza tag};\n"
+"    \\node[f, minimum width=1.9cm] (d0) at (0,0) {Destinazione\\\\6};\n"
+"    \\node[f, minimum width=1.9cm] (s0) at (d0.east) {Sorgente\\\\6};\n"
+"    \\node[f, minimum width=1.4cm] (t0) at (s0.east) {Type\\\\2};\n"
+"    \\node[f=plain, minimum width=2.8cm] (x0) at (t0.east) {Dati + padding\\\\46--1500};\n"
+"    \\node[f, minimum width=1.1cm] (c0) at (x0.east) {FCS\\\\4};\n"
+"    \\node[lbl, anchor=east] at (-0.2,-1.9) {con tag};\n"
+"    \\node[f, minimum width=1.9cm] (d1) at (0,-1.9) {Destinazione\\\\6};\n"
+"    \\node[f, minimum width=1.9cm] (s1) at (d1.east) {Sorgente\\\\6};\n"
+"    \\node[f=strong, minimum width=1.6cm] (tp) at (s1.east) {TPID\\\\16 bit};\n"
+"    \\node[f=strong, minimum width=0.9cm] (pc) at (tp.east) {PCP\\\\3};\n"
+"    \\node[f=strong, minimum width=0.9cm] (de) at (pc.east) {DEI\\\\1};\n"
+"    \\node[f=strong, minimum width=1.5cm] (vi) at (de.east) {VID\\\\12 bit};\n"
+"    \\node[f, minimum width=1.4cm] (t1) at (vi.east) {Type\\\\2};\n"
+"    \\node[f=plain, minimum width=2.8cm] (x1) at (t1.east) {Dati + padding\\\\46--1500};\n"
+"    \\node[f, minimum width=1.1cm] (c1) at (x1.east) {FCS\\\\4};\n"
+"    \\draw[lifeline] (s0.south east) -- (tp.north west);\n"
+"    \\draw[lifeline] (s0.south east) -- (vi.north east);\n"
+"    \\draw[brace mirror] ($(tp.south west)+(0,-3pt)$) -- node[lbl, below=4pt] {tag 802.1Q: 4 byte, TPID = \\texttt{0x8100}} ($(vi.south east)+(0,-3pt)$);\n"
+"    \\node[note, below=3pt of c1] {ricalcolato};"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "An Ethernet frame without and with the 802.1Q tag (sizes in bytes, in bits inside the tag). The tag takes the place of the type field, which moves 4 bytes to the right."
-msgstr ""
+msgstr "Un frame Ethernet senza e con il tag 802.1Q (dimensioni in byte, in bit dentro il tag). Il tag prende il posto del campo Type, che si sposta di 4 byte a destra."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "Beyond the slides: the tag makes the largest frame 4 bytes longer, 1522 bytes instead of 1518, while the MTU stays 1500. Since the header changes, a switch that adds or removes the tag recomputes the FCS."
-msgstr ""
+msgstr "Oltre le slide: con il tag il frame più grande è 4 byte più lungo, 1522 byte invece di 1518, mentre la MTU resta 1500. Poiché l'intestazione cambia, uno switch che aggiunge o toglie il tag ricalcola l'FCS."
 
 #. type: definition[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "Access and trunk ports"
-msgstr ""
+msgstr "Porte di accesso e porte trunk"
 
 #. type: definition
 #: chapters/02_network/05_vlan.tex
 msgid "An \\term[access port]{access} port belongs to a single VLAN and needs no tagging: the typical mode for ports connected to hosts, which are unaware of VLANs. A \\term[trunk port]{trunk} port carries multiple VLANs, so 802.1Q tagging tells the VLAN of each frame: the typical mode for ports connected to other switches and to routers. A trunk can carry one \\emph{untagged} VLAN (the \\term[VLAN!native]{native VLAN}) and several tagged ones at the same time."
-msgstr ""
+msgstr "Una \\term{porta di accesso} (access port) appartiene a una sola VLAN e non ha bisogno di tag: è la modalità tipica delle porte collegate agli host, che non sanno nulla delle VLAN. Una \\term{porta trunk} (trunk port) trasporta più VLAN, quindi il tag 802.1Q indica la VLAN di ogni frame: è la modalità tipica delle porte collegate ad altri switch e ai router. Un trunk può trasportare una VLAN \\emph{senza tag} (la \\term[VLAN!nativa]{VLAN nativa}, native VLAN) e più VLAN con tag allo stesso tempo."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "VLANs must not be confused with tagging (a point stressed in the lab): a VLAN separates broadcast domains inside a switch; tagging identifies the VLAN of a frame where this is needed, that is, where frames of several VLANs share a link. A host port carries one VLAN only, so it needs no tag. A host could be configured to tag (any recent operating system can), but then every host would have to be configured, a useless burden for the administrator. Conversely, with one cable per VLAN between two switches no tagging is needed anywhere, VLANs or not; tagging only saves cables. Where it is used, the configuration must be consistent at both ends of the cable: a tagged frame reaching a device that does not expect the tag is lost. The native VLAN is the one all ports belong to when a switch is unboxed and switched on."
-msgstr ""
+msgstr "Le VLAN non vanno confuse con il tagging (un punto su cui si è insistito in laboratorio): una VLAN separa i domini di broadcast dentro uno switch; il tagging identifica la VLAN di un frame dove ce n'è bisogno, cioè dove frame di più VLAN condividono un link. La porta di un host trasporta una sola VLAN, quindi non ha bisogno di tag. Si potrebbe configurare un host in modo che aggiunga il tag (qualsiasi sistema operativo recente può farlo), ma allora andrebbero configurati tutti gli host, un onere inutile per chi amministra la rete. Viceversa, con un cavo per VLAN tra due switch il tagging non serve da nessuna parte, VLAN o no; il tagging fa solo risparmiare cavi. Dove lo si usa, la configurazione deve essere coerente alle due estremità del cavo: un frame con tag che arriva a un dispositivo che non si aspetta il tag va perso. La VLAN nativa è quella a cui appartengono tutte le porte quando uno switch viene tolto dalla scatola e acceso."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "In \\cref{fig:net-vlan-trunk} a frame from A to C enters SW1 untagged on an access port of VLAN 10, crosses the trunk with a tag carrying VID 10, and leaves SW2 untagged on C's access port: the hosts never see the tag. A broadcast from A reaches C and R, not B or D."
-msgstr ""
+msgstr "Nella \\cref{fig:net-vlan-trunk} un frame da A a C entra in SW1 senza tag su una porta di accesso della VLAN 10, attraversa il trunk con un tag che porta il VID 10 ed esce da SW2 senza tag sulla porta di accesso di C: gli host non vedono mai il tag. Un broadcast di A raggiunge C e R, non B o D."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -415,21 +499,42 @@ msgid ""
 "    \\node[note] at (0,1.7) {access links:\\\\untagged};\n"
 "    \\node[note] at (6.2,1.7) {access links:\\\\untagged};"
 msgstr ""
+"[trunk/.style={link, line width=1.8pt}, ip/.style={lbl, font=\\scriptsize\\ttfamily}]\n"
+"    \\node[switch] (s1) at (0,0) {SW1};\n"
+"    \\node[switch] (s2) at (6.2,0) {SW2};\n"
+"    \\node[router] (r) at (11.2,0) {R};\n"
+"    \\node[host=blue] (a) at (-1.7,1.7) {A};\n"
+"    \\node[host=violet] (b) at (1.7,1.7) {B};\n"
+"    \\node[host=blue] (c) at (4.5,1.7) {C};\n"
+"    \\node[host=violet] (d) at (7.9,1.7) {D};\n"
+"    \\node[ip, above=0pt of a] {192.168.10.1};\n"
+"    \\node[ip, above=0pt of b] {192.168.20.1};\n"
+"    \\node[ip, above=0pt of c] {192.168.10.2};\n"
+"    \\node[ip, above=0pt of d] {192.168.20.2};\n"
+"    \\draw[link] (a) -- node[lbl on] {10} (s1);\n"
+"    \\draw[link] (b) -- node[lbl on] {20} (s1);\n"
+"    \\draw[link] (c) -- node[lbl on] {10} (s2);\n"
+"    \\draw[link] (d) -- node[lbl on] {20} (s2);\n"
+"    \\draw[trunk] (s1) -- node[lbl, above] {trunk} node[note, below] {con tag: VID 10, VID 20} (s2);\n"
+"    \\draw[trunk] (s2) -- node[lbl, above] {trunk} node[note, below] {con tag: VID 10, VID 20} (r);\n"
+"    \\node[ip, above=1pt of r, align=left] {eth0.10: 192.168.10.254\\\\eth0.20: 192.168.20.254};\n"
+"    \\node[note] at (0,1.7) {link di\\\\accesso:\\\\senza tag};\n"
+"    \\node[note] at (6.2,1.7) {link di\\\\accesso:\\\\senza tag};"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "Two VLANs on two switches: VLAN 10 (A, C) and VLAN 20 (B, D), with the number on each access link giving the VLAN of the port. On the trunks every frame carries the tag of its VLAN. Router R has one sub-interface per VLAN on a single physical port."
-msgstr ""
+msgstr "Due VLAN su due switch: VLAN 10 (A, C) e VLAN 20 (B, D); il numero su ogni link di accesso indica la VLAN della porta. Sui trunk ogni frame porta il tag della sua VLAN. Il router R ha una sottointerfaccia per VLAN su un'unica porta fisica."
 
 #. type: warning[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "VLAN hopping"
-msgstr ""
+msgstr "VLAN hopping"
 
 #. type: warning
 #: chapters/02_network/05_vlan.tex
 msgid "From the slides: a misconfigured native VLAN enables \\term{VLAN hopping} by \\emph{double tagging}.\\index{double tagging|idxmain} Beyond the slides, the mechanism (\\cref{fig:net-double-tagging}): an attacker on an access port of the native VLAN sends a frame with two tags, the outer one with the native VLAN's ID and the inner one with the victim VLAN's ID. The first switch removes the outer tag (frames of the native VLAN leave the trunk untagged) and forwards the frame on the trunk; the next switch sees only the inner tag and delivers the frame into the victim VLAN. It works in one direction only, since replies do not come back, but that is enough for some attacks. Defences: never put hosts in the native VLAN (use an unused VLAN as native), or tag the native VLAN too. A second VLAN-hopping technique, \\emph{switch spoofing},\\index{switch spoofing|idxmain} has the attacker's port negotiate itself into a trunk (Cisco's DTP);\\acro{DTP}{Dynamic Trunking Protocol} against it, disable trunk negotiation on access ports."
-msgstr ""
+msgstr "Dalle slide: una VLAN nativa configurata male rende possibile il \\term{VLAN hopping} tramite \\emph{double tagging}.\\index{double tagging|idxmain} Oltre le slide, il meccanismo (\\cref{fig:net-double-tagging}): un attaccante su una porta di accesso della VLAN nativa invia un frame con due tag, quello esterno con l'ID della VLAN nativa e quello interno con l'ID della VLAN della vittima. Il primo switch toglie il tag esterno (i frame della VLAN nativa escono sul trunk senza tag) e inoltra il frame sul trunk; lo switch successivo vede solo il tag interno e consegna il frame nella VLAN della vittima. Funziona in una sola direzione, perché le risposte non tornano indietro, ma per alcuni attacchi basta. Difese: non mettere mai host nella VLAN nativa (usare come nativa una VLAN inutilizzata), oppure usare il tag anche per la VLAN nativa. In una seconda tecnica di VLAN hopping, lo \\emph{switch spoofing},\\index{switch spoofing|idxmain} l'attaccante fa in modo che la propria porta negozi il passaggio a trunk (con il DTP di Cisco);\\acro{DTP}{Dynamic Trunking Protocol} per impedirlo, disabilitare la negoziazione del trunk sulle porte di accesso."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -463,56 +568,83 @@ msgid ""
 "    \\node[field, minimum width=1.4cm, anchor=west] (d3) at (y3.east) {data};\n"
 "    \\node[note, anchor=west] at (d3.east) {delivered into VLAN 20};"
 msgstr ""
+"[\n"
+"    trunk/.style={link, line width=1.8pt}]\n"
+"    \\node[host=red] (m) at (0,0) {Attaccante};\n"
+"    \\node[switch] (s1) at (4.6,0) {SW1};\n"
+"    \\node[switch] (s2) at (9.4,0) {SW2};\n"
+"    \\node[host] (v) at (14,0) {Vittima};\n"
+"    \\draw[link] (m) -- node[stepno] {1} node[note, below=4pt] {porta di accesso,\\\\VLAN 1} (s1);\n"
+"    \\draw[trunk] (s1) -- node[stepno] {2} node[note, below=4pt] {trunk,\\\\VLAN nativa 1} (s2);\n"
+"    \\draw[link] (s2) -- node[stepno] {3} node[note, below=4pt] {porta di accesso,\\\\VLAN 20} (v);\n"
+"    \\foreach \\k/\\y/\\what in {\n"
+"        1/-1.75/{inviato dall'attaccante, con due tag},\n"
+"        2/-2.5/{SW1 toglie il tag della VLAN nativa},\n"
+"        3/-3.25/{SW2 toglie il tag della VLAN 20}} {\n"
+"        \\node[stepno] at (-0.5,\\y) {\\k};\n"
+"        \\node[lbl, anchor=west] at (-0.2,\\y) {\\what};\n"
+"        \\node[field=l2, minimum width=1.7cm, anchor=west] (h\\k) at (6.4,\\y) {dst, src};\n"
+"    }\n"
+"    \\node[field=red, minimum width=1.9cm, anchor=west] (t1) at (h1.east) {tag: VID 1};\n"
+"    \\node[field=red, minimum width=1.9cm, anchor=west] (u1) at (t1.east) {tag: VID 20};\n"
+"    \\node[field=l2, minimum width=1.1cm, anchor=west] (y1) at (u1.east) {type};\n"
+"    \\node[field, minimum width=1.4cm, anchor=west] at (y1.east) {dati};\n"
+"    \\node[field=red, minimum width=1.9cm, anchor=west] (u2) at (h2.east) {tag: VID 20};\n"
+"    \\node[field=l2, minimum width=1.1cm, anchor=west] (y2) at (u2.east) {type};\n"
+"    \\node[field, minimum width=1.4cm, anchor=west] at (y2.east) {dati};\n"
+"    \\node[field=l2, minimum width=1.1cm, anchor=west] (y3) at (h3.east) {type};\n"
+"    \\node[field, minimum width=1.4cm, anchor=west] (d3) at (y3.east) {dati};\n"
+"    \\node[note, anchor=west] at (d3.east) {consegnato nella VLAN 20};"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "VLAN hopping by double tagging, with VLAN 1 as the native VLAN. The outer tag matches the native VLAN of the trunk, so SW1 removes it and sends the frame on; SW2 finds only the inner tag and delivers the frame into the victim's VLAN. It works in one direction only: the replies do not come back."
-msgstr ""
+msgstr "VLAN hopping tramite double tagging, con la VLAN 1 come VLAN nativa. Il tag esterno corrisponde alla VLAN nativa del trunk, quindi SW1 lo toglie e manda avanti il frame; SW2 trova solo il tag interno e consegna il frame nella VLAN della vittima. Funziona in una sola direzione: le risposte non tornano indietro."
 
 #. type: subsection{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "Inter-VLAN routing"
-msgstr ""
+msgstr "Routing tra VLAN"
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "Different VLANs are different IP networks, so traffic between them must go through a router.\\index{inter-VLAN routing|idxmain}"
-msgstr ""
+msgstr "VLAN diverse sono reti IP diverse, quindi il traffico tra di esse deve passare da un router.\\index{routing tra VLAN|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "In principle the router has one interface dedicated to each VLAN, connected to an access port of that VLAN. This is inefficient and does not scale: $n$ VLANs need $n$ router interfaces and $n$ switch ports."
-msgstr ""
+msgstr "In linea di principio il router ha un'interfaccia dedicata a ogni VLAN, collegata a una porta di accesso di quella VLAN. È una soluzione inefficiente e che non scala: $n$ VLAN richiedono $n$ interfacce del router e $n$ porte dello switch."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "More efficient and scalable: \\term[sub-interface]{virtual interfaces} (sub-interfaces). A single physical interface supporting 802.1Q is connected to a trunk port, and $n$ virtual interfaces are configured on it, each using the VLAN ID of its VLAN and an IP address in that VLAN's network, which the hosts of the VLAN use as default gateway (R in \\cref{fig:net-vlan-trunk}). The logical topology is the same as with $n$ physical interfaces. As discussed in the lab, the sub-interfaces work independently, separated by their tags, but they depend on the physical interface (shut it down and they all go down) and share its capacity. (Beyond the slides, this set-up is often called \\enquote{router on a stick};\\index{router on a stick} on Linux the sub-interfaces are by convention named after the VLAN ID, as in \\texttt{eth0.10}.)"
-msgstr ""
+msgstr "Più efficienti e scalabili: le \\term[sottointerfaccia]{interfacce virtuali} (sottointerfacce, sub-interface). Una sola interfaccia fisica che supporta 802.1Q viene collegata a una porta trunk, e su di essa si configurano $n$ interfacce virtuali, ognuna con il VLAN ID della propria VLAN e un indirizzo IP nella rete di quella VLAN, che gli host della VLAN usano come default gateway (R nella \\cref{fig:net-vlan-trunk}). La topologia logica è la stessa che si avrebbe con $n$ interfacce fisiche. Come si è discusso in laboratorio, le sottointerfacce funzionano in modo indipendente, separate dai loro tag, ma dipendono dall'interfaccia fisica (se si spegne quella, cadono tutte) e ne condividono la capacità. (Oltre le slide: questa configurazione è spesso chiamata \\enquote{router on a stick};\\index{router on a stick} su Linux le sottointerfacce prendono per convenzione il nome dal VLAN ID, come in \\texttt{eth0.10}.)"
 
 #. type: paragraph{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "Managing switches."
-msgstr ""
+msgstr "La gestione degli switch."
 
 #. type: Plain text
 #: chapters/02_network/05_vlan.tex
 msgid "From the lab deck: VLANs and tagging are standard, but configuring a switch is not. A \\emph{managed} switch\\index{managed switch|idxmain} offers an interface to enable and disable ports, run the spanning tree, configure VLANs and tagging, mirror the traffic of a port to another one\\index{port mirroring|idxmain} (for a capture tool or an intrusion detection system), and more; it is reached through a command line over SSH or a serial port, a web interface, or management protocols such as SNMP,\\acro{SNMP}{Simple Network Management Protocol} and syntax and procedures depend on the vendor. Some switches are also \\emph{layer-3} switches: a router on top of the switch, able to route between VLANs. Virtual machines and containers are connected by software switches, such as the Linux bridge built into the kernel and Open vSwitch,\\index{Open vSwitch} used in the lab (\\cref{sec:net-lab-vlan})."
-msgstr ""
+msgstr "Dal blocco di slide del laboratorio: le VLAN e il tagging sono standard, la configurazione di uno switch no. Uno switch \\emph{gestito} (managed switch)\\index{switch gestito|idxmain} offre un'interfaccia per abilitare e disabilitare le porte, far girare lo spanning tree, configurare VLAN e tagging, copiare il traffico di una porta su un'altra\\index{port mirroring|idxmain} (per uno strumento di cattura o un sistema di rilevamento delle intrusioni) e altro ancora; vi si accede dalla riga di comando via SSH o porta seriale, da un'interfaccia web o con protocolli di gestione come SNMP,\\acro{SNMP}{Simple Network Management Protocol} e sintassi e procedure dipendono dal produttore. Alcuni switch sono anche switch \\emph{di livello 3}: un router sopra lo switch, capace di instradare tra le VLAN. Le macchine virtuali e i container sono collegati da switch software, come il bridge Linux integrato nel kernel e Open vSwitch,\\index{Open vSwitch} usato in laboratorio (\\cref{sec:net-lab-vlan})."
 
 #. type: example[#1]
 #: chapters/02_network/05_vlan.tex
 msgid "Two switches, three networks"
-msgstr ""
+msgstr "Due switch, tre reti"
 
 #. type: example
 #: chapters/02_network/05_vlan.tex
 msgid "Physical topology: SW1 with hosts H1 and H2, SW2 with H3 and H4, and a router (also doing NAT). Wanted logical topology: H1 and H2 in network \\texttt{10.0.1.0/24}, H3 alone in \\texttt{172.16.30.0/24}, H4 alone in \\texttt{172.16.20.0/24}, all three networks attached to the router."
-msgstr ""
+msgstr "Topologia fisica: SW1 con gli host H1 e H2, SW2 con H3 e H4, e un router (che fa anche NAT). Topologia logica voluta: H1 e H2 nella rete \\texttt{10.0.1.0/24}, H3 da solo in \\texttt{172.16.30.0/24}, H4 da solo in \\texttt{172.16.20.0/24}, tutte e tre le reti collegate al router."
 
 #. type: example
 #: chapters/02_network/05_vlan.tex
 msgid "Solution in the slides (\\cref{fig:net-vlan-example}): SW1 needs no VLAN separation, all its ports (H1, H2, and the port to the router) are in the same VLAN. On SW2, H3's port and one port to the router are in one VLAN, H4's port and another port to the router in a second VLAN: the router uses one physical interface per network, and every switch port is an access port."
-msgstr ""
+msgstr "La soluzione delle slide (\\cref{fig:net-vlan-example}): SW1 non ha bisogno di separare VLAN, tutte le sue porte (H1, H2 e la porta verso il router) sono nella stessa VLAN. Su SW2, la porta di H3 e una porta verso il router sono in una VLAN, la porta di H4 e un'altra porta verso il router in una seconda VLAN: il router usa un'interfaccia fisica per rete, e ogni porta degli switch è una porta di accesso."
 
 #. type: tikzpicture
 #: chapters/02_network/05_vlan.tex
@@ -542,78 +674,101 @@ msgid ""
 "    \\node[net, anchor=north] at (4.8,-2.12) {172.16.20.0/24};\n"
 "    \\node[note, anchor=west] at (5.5,0) {two VLANs};"
 msgstr ""
+"[net/.style={lbl, font=\\scriptsize\\ttfamily}]\n"
+"    \\node[router] (r) at (0.9,2.1) {R};\n"
+"    \\node[note, right=2pt of r, align=left] {router\\\\(anche NAT)};\n"
+"    \\node[switch] (s1) at (-2.4,0) {SW1};\n"
+"    \\node[switch, minimum width=34mm] (s2) at (3.6,0) {};\n"
+"    \\draw[wire, dashed] (s2.north) -- (s2.south);\n"
+"    \\node[lbl, below=1pt of s2] {SW2};\n"
+"    \\node[host] (h1) at (-3.3,-1.5) {H1};\n"
+"    \\node[host] (h2) at (-1.5,-1.5) {H2};\n"
+"    \\node[host] (h3) at (2.4,-1.5) {H3};\n"
+"    \\node[host] (h4) at (4.8,-1.5) {H4};\n"
+"    \\draw[link] (h1) -- (s1);\n"
+"    \\draw[link] (h2) -- (s1);\n"
+"    \\draw[link] (h3) -- (2.75,-0.3);\n"
+"    \\draw[link] (h4) -- (4.45,-0.3);\n"
+"    \\draw[link] (s1) -- (r);\n"
+"    \\draw[link] (2.75,0.3) -- (r);\n"
+"    \\draw[link] (4.45,0.3) -- (r);\n"
+"    \\draw[brace mirror] (-3.95,-1.95) -- (-0.85,-1.95);\n"
+"    \\node[net, anchor=north] at (-2.4,-2.12) {10.0.1.0/24};\n"
+"    \\node[net, anchor=north] at (2.4,-2.12) {172.16.30.0/24};\n"
+"    \\node[net, anchor=north] at (4.8,-2.12) {172.16.20.0/24};\n"
+"    \\node[note, anchor=west] at (5.5,0) {due VLAN};"
 
 #. type: caption{#2}
 #: chapters/02_network/05_vlan.tex
 msgid "The slides' solution to the example. SW1 is a single LAN; SW2 is split into two VLANs (the two halves of the box), each with one host and one port to the router. Every switch port is an access port, and the router has one physical interface per network."
-msgstr ""
+msgstr "La soluzione dell'esempio secondo le slide. SW1 è un'unica LAN; SW2 è diviso in due VLAN (le due metà del riquadro), ognuna con un host e una porta verso il router. Ogni porta degli switch è una porta di accesso, e il router ha un'interfaccia fisica per rete."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "Loops between switches cause broadcast storms, MAC flapping, duplicated frames (Ethernet has no TTL)."
-msgstr ""
+msgstr "I loop tra switch causano tempeste di broadcast, MAC flapping, frame duplicati (Ethernet non ha un TTL)."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "STP: elect root (lowest Bridge ID), keep root ports and one designated port per link, block the rest; unauthenticated BPDUs need BPDU guard and root guard."
-msgstr ""
+msgstr "STP: eleggere il root bridge (Bridge ID più basso), tenere le porte root e una porta designata per link, bloccare il resto; i BPDU, non autenticati, richiedono BPDU guard e root guard."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "One broadcast domain is a performance and security problem. VLANs split a switched LAN into several broadcast domains, ideally one per IP network."
-msgstr ""
+msgstr "Un unico dominio di broadcast è un problema di prestazioni e di sicurezza. Le VLAN dividono una LAN commutata in più domini di broadcast, idealmente uno per rete IP."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "Static (port-based) VLANs are the norm. 802.1Q adds a 4-byte tag with a 12-bit VID (1--4094)."
-msgstr ""
+msgstr "Le VLAN statiche (basate sulle porte) sono la norma. 802.1Q aggiunge un tag di 4 byte con un VID di 12 bit (1--4094)."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "Access ports: one VLAN, untagged (hosts). Trunk ports: many VLANs, tagged, plus an untagged native VLAN; a misconfigured native VLAN allows VLAN hopping."
-msgstr ""
+msgstr "Porte di accesso: una VLAN, senza tag (host). Porte trunk: molte VLAN, con tag, più una VLAN nativa senza tag; una VLAN nativa configurata male permette il VLAN hopping."
 
 #. type: itemize
 #: chapters/02_network/05_vlan.tex
 msgid "Inter-VLAN traffic needs a router: one interface per VLAN, or sub-interfaces on one trunk."
-msgstr ""
+msgstr "Il traffico tra VLAN ha bisogno di un router: un'interfaccia per VLAN, oppure sottointerfacce su un solo trunk."
 
 #. type: exercise
 #: chapters/02_network/05_vlan.tex
 msgid "Why does a loop between switches saturate a LAN, while a loop between IP routers only wastes a limited amount of capacity?"
-msgstr ""
+msgstr "Perché un loop tra switch satura una LAN, mentre un loop tra router IP spreca solo una quantità limitata di capacità?"
 
 #. type: solution
 #: chapters/02_network/05_vlan.tex
 msgid "Switches flood broadcasts (and unknown unicasts) on every port except the input one, and an Ethernet frame has no field limiting its lifetime, so every copy circulates forever and is multiplied at every switch: a broadcast storm. An IP datagram carries a TTL decremented by every router (\\cref{sec:net-ipv4}), so a datagram caught in a routing loop is discarded after at most 255 hops; and routers do not flood."
-msgstr ""
+msgstr "Gli switch inviano in flooding i broadcast (e gli unicast sconosciuti) su ogni porta tranne quella di ingresso, e un frame Ethernet non ha nessun campo che ne limiti il tempo di vita, quindi ogni copia circola all'infinito e si moltiplica a ogni switch: una tempesta di broadcast. Un datagramma IP porta un TTL che ogni router decrementa (\\cref{sec:net-ipv4}), quindi un datagramma finito in un loop di routing viene scartato dopo al massimo 255 hop; e i router non fanno flooding."
 
 #. type: exercise
 #: chapters/02_network/05_vlan.tex
 msgid "Three switches SW1--SW3 are connected in a line (SW1--SW2--SW3) and a router R is connected to SW3. Hosts: H1 and H2 on SW1, H3 and H4 on SW2, H5 and H6 on SW3. Wanted: H1, H3, H5 in \\texttt{172.16.10.0/24}; H2, H4 in \\texttt{172.16.20.0/24}; H6 in \\texttt{172.16.30.0/24}; R routes between the three networks with a single physical interface. Configure the ports."
-msgstr ""
+msgstr "Tre switch SW1--SW3 sono collegati in linea (SW1--SW2--SW3) e un router R è collegato a SW3. Host: H1 e H2 su SW1, H3 e H4 su SW2, H5 e H6 su SW3. Si vuole: H1, H3, H5 in \\texttt{172.16.10.0/24}; H2, H4 in \\texttt{172.16.20.0/24}; H6 in \\texttt{172.16.30.0/24}; R instrada tra le tre reti con una sola interfaccia fisica. Configurare le porte."
 
 #. type: solution
 #: chapters/02_network/05_vlan.tex
 msgid "Define three VLANs, say 10, 20, 30, one per network. Access ports: H1, H3, H5 in VLAN 10; H2, H4 in VLAN 20; H6 in VLAN 30. Trunks: SW1--SW2 and SW2--SW3 must carry VLANs 10 and 20 (VLAN 30 exists only on SW3, so it need not cross them); SW3--R must carry VLANs 10, 20 and 30. On R, configure three 802.1Q sub-interfaces on the physical interface, with VLAN IDs 10, 20, 30 and an address in each network (e.g.\\ \\texttt{172.16.10.254}, \\texttt{172.16.20.254}, \\texttt{172.16.30.254}), used by the hosts as default gateway. This is the slides' second VLAN example."
-msgstr ""
+msgstr "Definire tre VLAN, per esempio 10, 20, 30, una per rete. Porte di accesso: H1, H3, H5 nella VLAN 10; H2, H4 nella VLAN 20; H6 nella VLAN 30. Trunk: SW1--SW2 e SW2--SW3 devono trasportare le VLAN 10 e 20 (la VLAN 30 esiste solo su SW3, quindi non serve che li attraversi); SW3--R deve trasportare le VLAN 10, 20 e 30. Su R, configurare tre sottointerfacce 802.1Q sull'interfaccia fisica, con VLAN ID 10, 20, 30 e un indirizzo in ogni rete (per esempio \\texttt{172.16.10.254}, \\texttt{172.16.20.254}, \\texttt{172.16.30.254}), usato dagli host come default gateway. È il secondo esempio sulle VLAN delle slide."
 
 #. type: exercise
 #: chapters/02_network/05_vlan.tex
 msgid "Compare the two ways of routing between $n$ VLANs. Which resource limits each?"
-msgstr ""
+msgstr "Confrontare i due modi di instradare tra $n$ VLAN. Quale risorsa limita ciascuno dei due?"
 
 #. type: solution
 #: chapters/02_network/05_vlan.tex
 msgid "One router interface per VLAN needs $n$ physical interfaces on the router and $n$ access ports on the switch: it does not scale, and adding a VLAN means adding cabling. Sub-interfaces on a single trunk need one physical interface and one switch port whatever $n$ is (up to 4094 VLAN IDs); adding a VLAN is a configuration change. The limit becomes the capacity of the single link and interface, which all inter-VLAN traffic crosses twice (in and out)."
-msgstr ""
+msgstr "Un'interfaccia del router per VLAN richiede $n$ interfacce fisiche sul router e $n$ porte di accesso sullo switch: non scala, e aggiungere una VLAN significa aggiungere cavi. Le sottointerfacce su un solo trunk richiedono un'interfaccia fisica e una porta dello switch qualunque sia $n$ (fino a 4094 VLAN ID); aggiungere una VLAN è una modifica della configurazione. Il limite diventa la capacità dell'unico link e dell'unica interfaccia, che tutto il traffico tra VLAN attraversa due volte (in entrata e in uscita)."
 
 #. type: exercise
 #: chapters/02_network/05_vlan.tex
 msgid "A host is connected to an access port in VLAN 1, which is also the native VLAN of the trunks. Explain how it could inject frames into VLAN 20, and how to prevent it."
-msgstr ""
+msgstr "Un host è collegato a una porta di accesso nella VLAN 1, che è anche la VLAN nativa dei trunk. Spiegare come potrebbe iniettare frame nella VLAN 20 e come impedirlo."
 
 #. type: solution
 #: chapters/02_network/05_vlan.tex
 msgid "Double tagging: it sends a frame tagged with VLAN 1 outside and VLAN 20 inside. The first switch strips the native-VLAN tag before sending it on the trunk; the next switch reads the remaining VLAN 20 tag and delivers the frame into VLAN 20. Prevention: assign hosts to a VLAN different from the native VLAN of the trunks (e.g.\\ make an unused VLAN native) or configure trunks to tag the native VLAN as well."
-msgstr ""
+msgstr "Double tagging: l'host invia un frame con il tag della VLAN 1 all'esterno e quello della VLAN 20 all'interno. Il primo switch toglie il tag della VLAN nativa prima di inviare il frame sul trunk; lo switch successivo legge il tag rimasto, quello della VLAN 20, e consegna il frame nella VLAN 20. Prevenzione: assegnare gli host a una VLAN diversa dalla VLAN nativa dei trunk (per esempio rendere nativa una VLAN inutilizzata) oppure configurare i trunk in modo che usino il tag anche per la VLAN nativa."
