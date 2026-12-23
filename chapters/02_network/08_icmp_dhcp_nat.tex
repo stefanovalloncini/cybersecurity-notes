@@ -27,7 +27,7 @@ ICMP is a sort of network application: it belongs to the control plane, on top o
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[cell/.style={field=#1, anchor=west, minimum height=10mm}, cell/.default=plain,
+\begin{tikzpicture}[cell/.style={field=#1, anchor=west, minimum height=12.5mm}, cell/.default=plain,
     sz/.style={note, anchor=north}]
     \node[cell=l2, minimum width=1.6cm] (l2) at (0,0) {L2\\header};
     \node[cell=l3, minimum width=2.8cm] (ip) at (l2.east) {IP header, to the\\original source};
@@ -167,7 +167,7 @@ A detailed analysis, with examples and traffic captures, is on the course's Virt
     \node[note, below] at (4.2,-1.1) {from {\upshape\ttfamily 0.0.0.0:68} to {\upshape\ttfamily 255.255.255.255:67}};
     \node[dot] at (8.4,-1.1) {};
     \draw[msg] (8.4,-2.3) -- node[lbl, above] {(2) DHCPOFFER: \texttt{192.168.10.50}} (0,-2.3);
-    \draw[msg] (13.4,-3.0) -- node[lbl, above, pos=0.2] {(2) DHCPOFFER: \texttt{192.168.10.77}} (0,-3.0);
+    \draw[msg] (13.4,-3.0) -- node[lbl, above, pos=0.687] {(2) DHCPOFFER: \texttt{192.168.10.77}} (0,-3.0);
     \draw[msg] (0,-4.0) -- node[lbl, above, pos=0.313] {(3) DHCPREQUEST, broadcast: \texttt{.50} from server A} (13.4,-4.0);
     \node[dot] at (8.4,-4.0) {};
     \node[note, anchor=north east, align=right] at (13.3,-4.1) {not chosen: {\upshape\ttfamily .77} returns to the pool};

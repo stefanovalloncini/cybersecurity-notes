@@ -179,7 +179,7 @@ Beyond the slides, typical routes: a resolver is hijacked by a rogue DHCP server
 \enquote{DNS hijacking} is sometimes described as unauthorised changes to the replies you get from your DNS, made by someone in between, which can leave the DNS server itself safe but point you to the wrong services; and DNS also gives, for instance, the mail server of a domain. The first part is an on-path manipulation of the replies, close to what a hijacked resolver does (slide 13); the mail example belongs to slide 14, where the data are changed at the source, and the authoritative DNS is precisely \emph{not} safe. (The same name is sometimes misapplied to something else again, DNS tunnelling: \cref{sec:net-addressing}.)
 \end{remark}
 
-\paragraph{DNSSEC and encrypted DNS.} Slide 15 separates protections that act in different places:
+\paragraph{DNSSEC and encrypted DNS.} Slide 15 separates protections that act in different places (\cref{fig:net-dns-protections}):
 \begin{itemize}
     \item \textbf{DNSSEC} validates the origin and integrity of signed DNS data;
     \item \textbf{DNS over TLS} or \textbf{over HTTPS} protects the transport to the chosen resolver, when that endpoint is authenticated;
@@ -190,6 +190,28 @@ Secure DNS is sometimes presented simply as \enquote{a proposal to have DNS secu
 \begin{remark}[What DNSSEC is]
 That description merges two rows of the slide. DNSSEC (RFC 4033--4035, 2005; the root zone has been signed since 2010)\index{DNSSEC} is a standard rather than a proposal, and it does not certify servers: the owner of a zone signs its records, and a validating resolver checks the signatures through a chain of keys starting from the root, so forged or altered data are detected whichever server delivered them. It provides no confidentiality. Authenticating the resolver with a certificate, as HTTPS does for web servers, is what DNS over TLS (RFC 7858)\index{DNS over TLS} and DNS over HTTPS (RFC 8484)\index{DNS over HTTPS} do; they protect the client--resolver leg, but cannot detect a resolver that is itself poisoned or malicious. HTTPS is the last line: even when a lookup is falsified, a client that validates certificates refuses a server that cannot prove it owns the name. The warning about deployment is fair, though: many zones are still unsigned, and many resolvers do not validate.
 \end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[pr/.style={block=green, font=\footnotesize, minimum width=30mm}]
+    \node[host, minimum height=9mm, minimum width=18mm] (c) at (0,0) {Client};
+    \node[block] (r) at (6.2,0) {Recursive resolver\\[-2pt]{\scriptsize checks the signatures}};
+    \node[block] (a) at (12.4,0) {Authoritative servers\\[-2pt]{\scriptsize records signed by the owner}};
+    \node[host, minimum height=9mm, minimum width=24mm] (w) at (6.2,-1.6) {Web server};
+    \draw[flow, <->] (c) -- (r);
+    \draw[flow, <->] (r) -- (a);
+    \draw[flow, <->] (c.south) |- (w.west);
+    % each protection on the part of the path it covers
+    \draw[brace] ([yshift=17pt]c.east) -- node[pr, above=6pt] (p1) {DNS over TLS or HTTPS} ([yshift=17pt]r.west);
+    \draw[brace] ([yshift=17pt]r.east) -- node[pr, above=6pt] (p2) {DNSSEC} ([yshift=17pt]a.west);
+    \node[pr] (p3) at (2.6,-1.6) {HTTPS};
+    \node[note, above=0pt of p1] {the channel to the resolver};
+    \node[note, above=0pt of p2] {origin and integrity of the data};
+    \node[note, below=0pt of w] {proves that it owns the name};
+\end{tikzpicture}
+\caption{Where each protection acts. DNSSEC follows the data from the owner of the zone to the resolver that validates them, whichever server delivers them; DNS over TLS or HTTPS covers only the leg between client and resolver; HTTPS checks the server that the client reaches in the end, whatever the lookup answered.}
+\label{fig:net-dns-protections}
+\end{figure}
 
 \subsection{Source spoofing and amplification}
 
@@ -212,10 +234,10 @@ The two effects multiply (\cref{fig:net-amplification}). Reflection hides the at
 \begin{tikzpicture}[pk/.style={field=#1, minimum width=21mm, minimum height=5.2mm}, pk/.default=plain]
     \node[host=red] (a) at (0,0) {Attacker};
     \foreach \y/\n in {1.25/1, 0/2, -1.25/3} \node[host] (r\n) at (6.4,\y) {Open resolver};
-    \node[host] (v) at (12.8,0) {Victim V};
-    \foreach \n in {1,2,3} {
+    \node[host, minimum height=15mm] (v) at (12.8,0) {Victim V};
+    \foreach \n/\s in {1/4.5, 2/0, 3/-4.5} {
         \draw[flow bad] (a.east) -- (r\n.west);
-        \draw[flow, line width=1.8pt, -{Stealth[length=8pt, width=7pt]}] (r\n.east) -- (v.west);
+        \draw[flow, line width=1.8pt, -{Stealth[length=8pt, width=7pt]}] (r\n.east) -- ([yshift=\s mm]v.west);
     }
     \node[lbl] at (2.9,1.55) {queries of 60 bytes};
     \node[lbl] at (9.9,1.55) {responses of 3000 bytes};

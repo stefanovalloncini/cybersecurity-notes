@@ -113,7 +113,7 @@ The network is a living object: nodes appear and disappear, links fail. Making s
         \draw[tree] (3) -- node[w] {3} (4);
         \draw[tree, dashed] (6) -- node[w] {1} (4);
         \draw[tree] (4) -- node[w] {5} (5);
-        \node[dist, above=1.5pt of 1] {1};
+        \node[dist, anchor=south east] at (1.140) {1};
         \node[dist, left=1.5pt of 7] {3};
         \node[dist, right=1.5pt of 3] {3};
         \node[dist, left=1.5pt of 6] {5};
@@ -320,7 +320,7 @@ The process repeats until the metric reaches infinity or the loop is broken.
     \draw[msg] (5,-5.75) -- node[lbl, above] {$D(B,C) = 5$} (0,-5.75);
     \node[sta] at (-0.2,-5.75) {$D(A,C) = 1 + 5 = 6$, via B};
     \node[lbl] at (2.5,-6.45) {\dots\ and so on, up to 16};
-    \node[note, text width=2.3cm, anchor=north] at (9.9,-3.9) {packets for C go from A to B and back, until their TTL expires};
+    \node[note] at (8.1,-3.75) {packets for C go from A to B and back,\\until their TTL expires};
 \end{tikzpicture}
 \caption{Count to infinity. A's periodic update, sent before A hears of the failure, makes B believe that C is reachable through A. From then on (shaded) each update raises the other router's estimate by one, and the next hops never change.}
 \label{fig:net-count-inf}

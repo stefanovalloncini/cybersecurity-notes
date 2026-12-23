@@ -140,10 +140,10 @@ Every OVS switch also has an internal port with its own name, through which the 
     \node[netcloud] (inet) at (5.4,-2.5) {Internet};
     \draw[link] (n31) -- (s3); \draw[link] (n11) -- (s1); \draw[link] (n12) -- (s1); \draw[link] (n21) -- (s2);
     \draw[link] (s3) -- node[if, above, pos=0.75] {veth3} (r);
-    \draw[link] (r) -- node[if, above, pos=0.25] {veth1} (s1);
+    \draw[link] (r) -- node[if, above, pos=0.2] {veth1} (s1);
     \draw[link] (s1) -- node[if, below] {v-s1s2 / v-s2s1} (s2);
-    \draw[link] (r) -- node[if, left, pos=0.3] {veth-ext: .13} node[if, left, pos=0.8] {v-r13-ext: .254} (k);
-    \draw[link] (k) -- node[if, right, pos=0.3] {veth0} node[if, right, pos=0.8] {v-kali} (s2);
+    \draw[link] (r) -- node[if, left=8pt, pos=0.25] {veth-ext: .13} node[if, left=8pt, pos=0.52] {192.168.100.0/24} node[if, left=8pt, pos=0.79] {v-r13-ext: .254} (k);
+    \draw[link] (k) -- node[if, right=10pt, pos=0.25] {veth0} node[if, right=10pt, pos=0.6] {v-kali} (s2);
     \draw[link] (k) -- node[if, below] {eth0} (inet);
     \node[ip, above=0pt of n31] {10.10.10.31};
     \node[ip, above=0pt of n11] {10.0.0.11};
@@ -151,7 +151,6 @@ Every OVS switch also has an internal port with its own name, through which the 
     \node[ip, above=0pt of n21] {10.0.0.21};
     \node[ip, above=1pt of r] {.254 on both LANs};
     \node[ip, below=0pt of k] {veth0: 10.0.0.200};
-    \node[note, font=\scriptsize\ttfamily] at (-3.0,-1.35) {192.168.100.0/24};
     \begin{scope}[on background layer]
         \node[zone=green, fit=(s1)(s2)(n11)(n21), inner sep=12pt, label={[heading]above:10.0.0.0/24, one broadcast domain}] {};
         \node[zone=blue, fit=(s3)(n31), inner sep=12pt, label={[heading]above:10.10.10.0/24}] {};
