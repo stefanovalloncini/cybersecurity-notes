@@ -44,18 +44,18 @@ The manual page explains when \texttt{shred} does \emph{not} work: it assumes th
     cl/.style={field=#1, font=\footnotesize, minimum width=17mm, minimum height=6.5mm, anchor=west},
     cl/.default=plain,
     rl/.style={lbl, anchor=east},
-    ttl/.style={lbl, anchor=west}]
+    ttl/.style={heading, anchor=west}]
     \node[rl] at (-0.2,0)    {file system};
     \node[rl] at (-0.2,-1.5) {SSD cells};
     % (a) before
-    \node[ttl] at (0,0.85) {(a)\enspace before};
+    \node[ttl] at (0,0.85) {(a)\enspace Before};
     \node[cl] (a1) at (0,-1.5) {data};
     \node[cl=muted] (a2) at (a1.east) {free};
     \node[cl=muted] (a3) at (a2.east) {free};
     \node[fb] (fa) at (a2 |- 0,0) {block of the file};
     \draw[flow] (fa.south) -- ++(0,-0.35) -| (a1.north);
     % (b) after the overwrite
-    \node[ttl] at (6.6,0.85) {(b)\enspace after overwriting the file};
+    \node[ttl] at (6.6,0.85) {(b)\enspace After overwriting the file};
     \node[cl=orange] (b1) at (6.6,-1.5) {old data};
     \node[cl] (b2) at (b1.east) {new data};
     \node[cl=muted] (b3) at (b2.east) {free};

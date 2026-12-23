@@ -154,7 +154,7 @@ Port & Transport & Protocol & Service \\
 \end{table}
 
 \begin{warning}[A non-standard port hides nothing]
-Beyond the slides. On an unusual port a server is out of the way of ordinary clients, not of attackers. A port scan\index{port scan} tries all 65536 ports of a host in a few minutes at most, and Internet-wide scanners probe the whole IPv4 address space all the time. Moving a service to an unusual port (SSH away from 22, say) reduces the noise in the logs; it does not protect the service.
+Beyond the slides. On an unusual port a server is out of the way of ordinary clients, not of attackers. A port scan\index{port scan} tries all 65536 ports of a host, usually in a few minutes, and Internet-wide scanners probe the whole IPv4 address space all the time. Moving a service to an unusual port (SSH away from 22, say) reduces the noise in the logs; it does not protect the service.
 \end{warning}
 
 \begin{figure}[H]
@@ -188,7 +188,7 @@ For host names a static list is impossible. The port number is a local address, 
 The \textbf{Domain Name System}\acro{DNS}{Domain Name System} is a hierarchical, distributed directory service. The name space is divided into non-overlapping zones called \term[domain]{domains}; each domain has a primary name server (and some back-ups) that knows the names and numbers of the hosts in that domain, a small subset of the whole Internet.
 \end{definition}
 
-Names form a tree under the root (\cref{fig:net-dns-tree}): top-level domains\index{top-level domain|idxmain} (\texttt{edu}, \texttt{com}, \texttt{net}, \texttt{it}, \texttt{uk}, \dots), then second-level domains (\texttt{unibo} under \texttt{it}), then departments or sites, down to single computers. A host's name lists the labels from the leaf to the root, separated by dots: \texttt{deis174.deis.unibo.it} is host \texttt{deis174} in domain \texttt{deis} (the former Department of Electronics, since split into two departments) of \texttt{unibo} under \texttt{it}.
+Names form a tree under the root (\cref{fig:net-dns-tree}): top-level domains\index{top-level domain|idxmain} (\texttt{edu}, \texttt{com}, \texttt{net}, \texttt{it}, \texttt{uk}, \dots), then second-level domains (\texttt{unibo} under \texttt{it}), then departments or sites, down to single computers. A host's name lists the labels from the leaf to the root, separated by dots: \texttt{deis174.deis.unibo.it} is host \texttt{deis174} in domain \texttt{deis} (the former Department of Electronics, Computer Science and Systems, since split into two departments) of \texttt{unibo} under \texttt{it}.
 
 \begin{figure}[H]
 \centering

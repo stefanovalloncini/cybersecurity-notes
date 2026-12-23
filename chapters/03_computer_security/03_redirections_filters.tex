@@ -65,7 +65,7 @@ The last two differ only in the order, and are easy to confuse (one might even e
 \begin{tikzpicture}[
     fd/.style={field=#1, font=\footnotesize\ttfamily, minimum width=6mm}, fd/.default=blue,
     tgt/.style={data=#1, font=\footnotesize, minimum width=14mm, minimum height=5.5mm}, tgt/.default=plain,
-    ttl/.style={lbl, anchor=west},
+    ttl/.style={heading, anchor=west},
     redir/.style={lbl, above, font=\footnotesize\ttfamily}]
     % (a) and (b): the two descriptors after each redirection; orange marks the one that was just set
     \foreach \n/\x/\y/\a/\b/\ta/\tb in {
@@ -90,13 +90,13 @@ The last two differ only in the order, and are easy to confuse (one might even e
     % (c): a pipeline
     \node[ttl] at (-0.4,-4.5) {(c)\enspace\texttt{command1 | command2}};
     \node[tgt=muted] (kb) at (0.45,-5.4) {keyboard};
-    \node[block] (c1) at (3.7,-5.4) {\texttt{command1}};
-    \node[tgt=muted] (pp) at (6.95,-5.4) {pipe (kernel buffer)};
-    \node[block] (c2) at (10.2,-5.4) {\texttt{command2}};
+    \node[block] (c1) at (3.5,-5.4) {\texttt{command1}};
+    \node[tgt=muted] (pp) at (6.75,-5.4) {pipe (kernel buffer)};
+    \node[block] (c2) at (10.4,-5.4) {\texttt{command2}};
     \node[tgt=muted] (tm) at (13.6,-5.4) {terminal};
     \draw[flow] (kb) -- node[lbl on, pos=0.72] {0} (c1);
     \draw[flow] (c1) -- node[lbl on, pos=0.28] {1} (pp);
-    \draw[flow] (pp) -- node[lbl on, pos=0.72] {0} (c2);
+    \draw[flow] (pp) -- node[lbl on, pos=0.45] {0} (c2);
     \draw[flow] (c2) -- node[lbl on, pos=0.28] {1} (tm);
     \draw[flow] (c1.south) -- node[lbl on] {2} ++(0,-0.75) -| (tm.south);
     \draw[wire] (c2.south) -- node[lbl on] {2} ++(0,-0.75) node[dot] {};
