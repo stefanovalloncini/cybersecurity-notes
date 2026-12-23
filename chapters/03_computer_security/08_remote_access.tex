@@ -23,13 +23,12 @@ ssh alice@server               # from now on, authenticated with the key
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[m/.style={lbl, above, fill=themegray!7, inner sep=1.5pt},
-        kf/.style={data=#1, font=\footnotesize, minimum height=5.5mm}, kf/.default=plain]
+\begin{tikzpicture}[kf/.style={data=#1, font=\footnotesize, minimum height=5.5mm}, kf/.default=plain]
     \node[party, minimum width=30mm] (C) at (0,0)  {Client};
     \node[party, minimum width=30mm] (S) at (9,0)  {Server};
     \begin{scope}[on background layer]
         \foreach \top/\bot/\when in {-0.5/-2.85/once, -3.15/-5.45/at each login} {
-            \fill[themegray!7, rounded corners=3pt] (-2.4,\top) rectangle (12.9,\bot);
+            \fill[band] (-2.4,\top) rectangle (12.9,\bot);
             \node[note, anchor=east] at (12.8,{(\top+\bot)/2}) {\when};
         }
     \end{scope}
@@ -37,11 +36,11 @@ ssh alice@server               # from now on, authenticated with the key
     \node[kf=orange, anchor=east] at (-0.1,-0.9) {\texttt{id\_ed25519}};
     \node[kf, anchor=west] at (0.1,-0.9) {\texttt{id\_ed25519.pub}};
     \node[lbl, fill=themegray!7, inner sep=1.5pt] at (0,-1.4) {key pair from \texttt{ssh-keygen}};
-    \draw[msg] (0,-2.15) -- node[m] {\texttt{ssh-copy-id}: login with the password, then the public key} (9,-2.15);
+    \draw[msg] (0,-2.15) -- node[msg lbl] {\texttt{ssh-copy-id}: login with the password, then the public key} (9,-2.15);
     \node[kf, anchor=west] at (9.1,-2.5) {\texttt{authorized\_keys}};
-    \draw[msg] (0,-3.6) -- node[m] {\texttt{ssh alice@server}} (9,-3.6);
-    \draw[msg] (9,-4.3) -- node[m] {challenge} (0,-4.3);
-    \draw[msg] (0,-5.0) -- node[m] {challenge signed with the private key} (9,-5.0);
+    \draw[msg] (0,-3.6) -- node[msg lbl] {\texttt{ssh alice@server}} (9,-3.6);
+    \draw[msg] (9,-4.3) -- node[msg lbl] {challenge} (0,-4.3);
+    \draw[msg] (0,-5.0) -- node[msg lbl] {challenge signed with the private key} (9,-5.0);
     \node[kf=green, anchor=west] at (9.1,-5.0) {verified};
 \end{tikzpicture}
 \caption{Passwordless SSH login. The key pair is generated on the client, and \texttt{ssh-copy-id} appends the public key to \texttt{\textasciitilde alice/.ssh/authorized\_keys} on the server. At each login the client proves that it holds the private key, in orange, by signing a challenge; the private key never leaves the client.}
