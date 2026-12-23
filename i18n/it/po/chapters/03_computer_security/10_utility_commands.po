@@ -25,37 +25,37 @@ msgstr ""
 #. type: section{#2}
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Main Utility Commands"
-msgstr ""
+msgstr "Principali comandi di utilità"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "The slides go through a set of everyday commands, each with examples and an invitation to read its manual page together. That is the way to work: try the commands on your own Kali, and look in the manual for what the slides do not say. These commands complement those of \\cref{sec:shell-redirections}."
-msgstr ""
+msgstr "Le slide passano in rassegna una serie di comandi di uso quotidiano, ognuno con degli esempi e con l'invito a leggere insieme la sua pagina di manuale. È così che si lavora: provare i comandi sulla propria Kali, e cercare nel manuale ciò che le slide non dicono. Questi comandi completano quelli della \\cref{sec:shell-redirections}."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Disk usage: \\texttt{du} and \\texttt{df}"
-msgstr ""
+msgstr "Uso del disco: \\texttt{du} e \\texttt{df}"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{du}}\\idxcmd{du} (disk usage) reports the space used by files and directories, which makes it the tool for finding what fills a disk (slides 63--70):"
-msgstr ""
+msgstr "\\textbf{\\texttt{du}}\\idxcmd{du} (disk usage) riporta lo spazio occupato da file e directory, ed è quindi lo strumento per scoprire che cosa riempie un disco (slide 63--70):"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Two precisions. \\texttt{-b} is short for \\texttt{-{}-apparent-size -{}-block-size=1}: it reports the sizes of the files in bytes, which differ from the space they occupy on disk (a file of one byte still takes a whole block; a sparse file takes less than its size). And \\texttt{-c} is useful with several arguments, since with a single directory its total is the same as the last line. Slide 68 warns that \\texttt{du -ch /} is not accurate, and asks why (\\cref{ex:du-root}). Beyond the slides, the option most often needed is \\texttt{-x}, which stays on one file system, and the usual way to find what fills a disk is \\texttt{du -xh /var | sort -h | tail} (\\cref{sec:shell-redirections})."
-msgstr ""
+msgstr "Due precisazioni. \\texttt{-b} è l'abbreviazione di \\texttt{-{}-apparent-size -{}-block-size=1}: riporta le dimensioni dei file in byte, che sono diverse dallo spazio che occupano sul disco (un file di un byte occupa comunque un blocco intero; uno sparse file occupa meno della sua dimensione). E \\texttt{-c} è utile con più argomenti, perché con una sola directory il suo totale coincide con l'ultima riga. La slide 68 avverte che \\texttt{du -ch /} non è accurato, e chiede perché (\\cref{ex:du-root}). Oltre le slide, l'opzione che serve più spesso è \\texttt{-x}, che resta su un solo file system, e il modo abituale di scoprire che cosa riempie un disco è \\texttt{du -xh /var | sort -h | tail} (\\cref{sec:shell-redirections})."
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{df}}\\idxcmd{df} (disk free) shows, for each mounted file system, the device, its size, the used and available space, the percentage used, and the mount point (slides 71--76):"
-msgstr ""
+msgstr "\\textbf{\\texttt{df}}\\idxcmd{df} (disk free) mostra, per ogni file system montato, il dispositivo, la dimensione, lo spazio usato e quello disponibile, la percentuale usata e il punto di mount (slide 71--76):"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\texttt{du} adds up the files it can see, while \\texttt{df} asks the file system how many blocks are in use, so the two often disagree. Beyond the slides, a classic cause is a large file that has been deleted while a process still has it open, typically a log: its space is freed only when the process closes it, so \\texttt{df} counts it and \\texttt{du} cannot find it (\\cref{fig:du-df-deleted}). \\texttt{df -i} reports inodes, which can run out before the space does."
-msgstr ""
+msgstr "\\texttt{du} somma i file che riesce a vedere, mentre \\texttt{df} chiede al file system quanti blocchi sono in uso, quindi i due spesso non concordano. Oltre le slide, una causa classica è un file grande che è stato cancellato mentre un processo lo tiene ancora aperto, tipicamente un log: il suo spazio viene liberato solo quando il processo lo chiude, quindi \\texttt{df} lo conta e \\texttt{du} non riesce a trovarlo (\\cref{fig:du-df-deleted}). \\texttt{df -i} riporta gli inode, che possono esaurirsi prima dello spazio."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/10_utility_commands.tex
@@ -80,123 +80,141 @@ msgid ""
 "    \\draw[brace] ([xshift=3mm]b4.east |- a3.north) -- node[lbl, right=5pt] {\\texttt{du} counts} ([xshift=3mm]b4.east |- a3.south);\n"
 "    \\draw[brace] ([xshift=23mm]b4.east |- a3.north) -- node[lbl, right=5pt] {\\texttt{df} counts} ([xshift=23mm]b4.south east);"
 msgstr ""
+"[\n"
+"    ino/.style={block, font=\\footnotesize, minimum width=15mm, minimum height=6.5mm},\n"
+"    bk/.style={field=#1, minimum width=7mm, minimum height=6.5mm, anchor=west},\n"
+"    bk/.default=plain]\n"
+"    \\node[data, font=\\footnotesize, minimum width=37mm, minimum height=6.5mm] (n) at (0,0) {nome in una directory};\n"
+"    \\node[block=strong, font=\\footnotesize, minimum width=37mm, minimum height=6.5mm] (p) at (0,-1.3) {processo che scrive un log};\n"
+"    \\node[ino] (i1) at (3.9,0) {inode};\n"
+"    \\node[ino] (i2) at (3.9,-1.3) {inode};\n"
+"    \\node[bk] (a1) at (5.6,0) {}; \\node[bk] (a2) at (a1.east) {}; \\node[bk] (a3) at (a2.east) {};\n"
+"    \\node[bk=orange] (b1) at (5.6,-1.3) {}; \\node[bk=orange] (b2) at (b1.east) {};\n"
+"    \\node[bk=orange] (b3) at (b2.east) {}; \\node[bk=orange] (b4) at (b3.east) {};\n"
+"    \\draw[flow] (n) -- (i1);\n"
+"    \\draw[flow] (p) -- node[lbl, above] {aperto} (i2);\n"
+"    \\draw[flow] (i1) -- (a1);\n"
+"    \\draw[flow] (i2) -- (b1);\n"
+"    \\node[note, anchor=north] at (i2.south) {cancellato: nessun nome};\n"
+"    \\draw[brace] ([xshift=3mm]b4.east |- a3.north) -- node[lbl, right=5pt] {\\texttt{du} conta} ([xshift=3mm]b4.east |- a3.south);\n"
+"    \\draw[brace] ([xshift=23mm]b4.east |- a3.north) -- node[lbl, right=5pt] {\\texttt{df} conta} ([xshift=23mm]b4.south east);"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Why \\texttt{du} and \\texttt{df} disagree. \\texttt{du} adds up the files it reaches through their names; a log deleted while a process still has it open has no name, but its blocks stay in use until the process closes it, and \\texttt{df}, which asks the file system, counts them."
-msgstr ""
+msgstr "Perché \\texttt{du} e \\texttt{df} non concordano. \\texttt{du} somma i file che raggiunge attraverso i loro nomi; un log cancellato mentre un processo lo tiene ancora aperto non ha un nome, ma i suoi blocchi restano in uso finché il processo non lo chiude, e \\texttt{df}, che chiede al file system, li conta."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Compression and archives"
-msgstr ""
+msgstr "Compressione e archivi"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{gzip}}\\idxcmd{gzip} compresses a single file or stream, without loss (slides 77--80):"
-msgstr ""
+msgstr "\\textbf{\\texttt{gzip}}\\idxcmd{gzip} comprime un singolo file o flusso, senza perdita (slide 77--80):"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Slide 79 asks what you expected \\texttt{gzip -r} to do (\\cref{ex:gzip-r}). As seen in \\cref{sec:shell-redirections}, Unix compressors work on one file at a time: \\texttt{-r} replaces every file of the tree with its own \\texttt{.gz}, in place, and does not create an archive. Run on the wrong directory, a configuration tree for example, it breaks every program that reads those files."
-msgstr ""
+msgstr "La slide 79 chiede che cosa ci si aspettava che facesse \\texttt{gzip -r} (\\cref{ex:gzip-r}). Come si è visto nella \\cref{sec:shell-redirections}, i compressori di Unix lavorano su un file alla volta: \\texttt{-r} sostituisce ogni file dell'albero con il proprio \\texttt{.gz}, sul posto, e non crea un archivio. Eseguito sulla directory sbagliata, per esempio un albero di configurazione, mette fuori uso tutti i programmi che leggono quei file."
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{bzip2}}\\idxcmd{bzip2} is used mostly the same way as \\texttt{gzip}; it is usually slower, with a better compression ratio (slides 81--82). Both are single-threaded; parallel implementations exist (\\texttt{pigz}, \\texttt{pbzip2}) but are not widely used. \\textbf{\\texttt{xz}}\\idxcmd{xz} is again used like \\texttt{gzip} (slides 83--85), and supports parallel compression and decompression (\\texttt{-T}). In 2024 a backdoor was found in xz and its library liblzma (CVE-2024-3094):\\index{xz backdoor} a supply-chain attack that targeted \\texttt{sshd}, which on some distributions loads liblzma indirectly (\\cref{sec:security-basics}). \\textbf{\\texttt{zstd}}\\idxcmd{zstd} (slides 86--88) is fast, with a ratio close to that of \\texttt{xz}, and the slides call it usually the best trade-off between speed and ratio:"
-msgstr ""
+msgstr "\\textbf{\\texttt{bzip2}}\\idxcmd{bzip2} si usa più o meno allo stesso modo di \\texttt{gzip}; di solito è più lento, con un rapporto di compressione migliore (slide 81--82). Entrambi usano un solo thread; esistono implementazioni parallele (\\texttt{pigz}, \\texttt{pbzip2}), ma non sono molto diffuse. Anche \\textbf{\\texttt{xz}}\\idxcmd{xz} si usa come \\texttt{gzip} (slide 83--85), e supporta la compressione e la decompressione parallele (\\texttt{-T}). Nel 2024 è stata scoperta una backdoor in xz e nella sua libreria liblzma (CVE-2024-3094):\\index{backdoor di xz} un attacco alla supply chain che prendeva di mira \\texttt{sshd}, che su alcune distribuzioni carica liblzma indirettamente (\\cref{sec:security-basics}). \\textbf{\\texttt{zstd}}\\idxcmd{zstd} (slide 86--88) è veloce, con un rapporto vicino a quello di \\texttt{xz}, e secondo le slide è di solito il miglior compromesso tra velocità e rapporto di compressione:"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{tar}}\\idxcmd{tar} (tape archive) collects many files into one archive file, a \\emph{tarball} (slides 89--92):"
-msgstr ""
+msgstr "\\textbf{\\texttt{tar}}\\idxcmd{tar} (tape archive) raccoglie molti file in un unico file di archivio, un \\emph{tarball} (slide 89--92):"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "The options are those of \\cref{sec:shell-redirections}: \\texttt{c} create, \\texttt{x} extract, \\texttt{v} verbose, \\texttt{f} the archive file (last in the group), \\texttt{z}, \\texttt{j}, \\texttt{J} the compressor. With the appropriate switches extraction also works with compressed tarballs; beyond the slides, GNU \\texttt{tar} recognises the compression by itself when extracting, so \\texttt{tar -xvf mozilla.tar.xz} works without \\texttt{J}. Since \\texttt{.mozilla/} holds a browser profile, with its cookies and saved passwords, the resulting archive is exactly the kind of file that should not be left around unencrypted (\\cref{sec:secure-files})."
-msgstr ""
+msgstr "Le opzioni sono quelle della \\cref{sec:shell-redirections}: \\texttt{c} crea, \\texttt{x} estrae, \\texttt{v} modalità verbosa, \\texttt{f} il file di archivio (ultima del gruppo), \\texttt{z}, \\texttt{j}, \\texttt{J} il compressore. Con le opzioni appropriate l'estrazione funziona anche con i tarball compressi; oltre le slide, il \\texttt{tar} di GNU in estrazione riconosce da solo la compressione, quindi \\texttt{tar -xvf mozilla.tar.xz} funziona senza \\texttt{J}. Dato che \\texttt{.mozilla/} contiene un profilo del browser, con i suoi cookie e le password salvate, l'archivio che ne risulta è proprio il tipo di file che non va lasciato in giro senza cifratura (\\cref{sec:secure-files})."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Shell history"
-msgstr ""
+msgstr "Cronologia della shell"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{GNU history}\\idxcmd{history}\\index{shell history|idxmain} keeps the list of the commands run from a terminal session (slides 93--97):"
-msgstr ""
+msgstr "\\textbf{GNU history}\\idxcmd{history}\\index{cronologia della shell|idxmain} tiene l'elenco dei comandi eseguiti da una sessione di terminale (slide 93--97):"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "The slides add a security warning, for operational security: the history file is saved in clear in the user's home directory. \\texttt{history -d} \\emph{line} deletes one entry and \\texttt{history -c} clears the whole list, but the file is not securely erased (\\cref{sec:secure-files}). A command typed with a leading space is not added to the history, but only if \\texttt{HISTCONTROL} includes\\idxcmd{HISTCONTROL} \\texttt{ignorespace} (Debian's default \\texttt{.bashrc} sets \\texttt{ignoreboth}). The slides' solution is an encrypted file system, or an encrypted home directory: the point is not to keep secrets, such as a password typed by mistake on the command line, readable on disk."
-msgstr ""
+msgstr "Le slide aggiungono un avvertimento di sicurezza, che riguarda la sicurezza operativa (operational security): il file della cronologia è salvato in chiaro nella home dell'utente. \\texttt{history -d} \\emph{riga} cancella una voce e \\texttt{history -c} svuota l'intero elenco, ma il file non viene cancellato in modo sicuro (\\cref{sec:secure-files}). Un comando digitato con uno spazio iniziale non viene aggiunto alla cronologia, ma solo se \\texttt{HISTCONTROL} contiene\\idxcmd{HISTCONTROL} \\texttt{ignorespace} (il \\texttt{.bashrc} di default di Debian imposta \\texttt{ignoreboth}). La soluzione delle slide è un file system cifrato, o una home cifrata: lo scopo è non lasciare leggibili sul disco dei segreti, come una password digitata per errore sulla riga di comando."
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Beyond the slides, two details. The note on slide 93 (\\enquote{the bash session that is saved is the one for the terminal that is closed the latest}) describes the default: each bash keeps its own list in memory and \\emph{overwrites} the file when it exits, unless \\texttt{shopt -s histappend} is set, as in Debian's default \\texttt{.bashrc}, in which case each session appends to it. And Kali's default shell is zsh, whose history is in \\texttt{\\textasciitilde/.zsh\\_history}. For a defender, the history is a useful clue but not an audit log: its owner can edit it, and logging the commands of a system reliably needs the audit subsystem of the kernel."
-msgstr ""
+msgstr "Oltre le slide, due dettagli. La nota nella slide 93 (\\enquote{la sessione bash che viene salvata è quella del terminale chiuso per ultimo}) descrive il comportamento di default: ogni bash tiene il proprio elenco in memoria e quando termina \\emph{sovrascrive} il file, a meno che non sia impostato \\texttt{shopt -s histappend}, come nel \\texttt{.bashrc} di default di Debian, nel qual caso ogni sessione aggiunge il proprio elenco in coda al file. Inoltre la shell di default di Kali è zsh, la cui cronologia si trova in \\texttt{\\textasciitilde/.zsh\\_history}. Per chi si difende la cronologia è un indizio utile ma non un log di audit: il suo proprietario può modificarla, e per registrare in modo affidabile i comandi di un sistema serve il sottosistema di audit del kernel."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Comparing files, and identifying the system"
-msgstr ""
+msgstr "Confrontare file e identificare il sistema"
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{diff}}\\idxcmd{diff} computes and displays the differences between two files (slides 98--100; \\cref{sec:shell-redirections}); \\texttt{sdiff} shows\\idxcmd{sdiff} them side by side, \\texttt{vimdiff} in the Vim editor, and \\texttt{meld} in a graphical interface. Comparing a configuration file with a known good copy is a quick integrity check."
-msgstr ""
+msgstr "\\textbf{\\texttt{diff}}\\idxcmd{diff} calcola e mostra le differenze tra due file (slide 98--100; \\cref{sec:shell-redirections}); \\texttt{sdiff} li mostra\\idxcmd{sdiff} affiancati, \\texttt{vimdiff} nell'editor Vim e \\texttt{meld} in un'interfaccia grafica. Confrontare un file di configurazione con una copia che si sa essere buona è un controllo di integrità veloce."
 
 #. type: Plain text
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\textbf{\\texttt{uname}}\\idxcmd{uname} (Unix name) prints details about the machine and its operating system (slides 101--103): alone it is \\enquote{not very verbose} (just \\texttt{Linux}), while \\texttt{uname -a} adds the host name, kernel release and version, and architecture. The name and version of the distribution are in \\texttt{/etc/os-release},\\idxcmd[etc/os-release]{/etc/os-release} standard on modern systems, and often in \\texttt{/etc/issue},\\idxcmd[etc/issue]{/etc/issue} the message shown before login. Knowing the exact kernel release is the first step to know which published vulnerabilities apply to a machine."
-msgstr ""
+msgstr "\\textbf{\\texttt{uname}}\\idxcmd{uname} (Unix name) stampa informazioni sulla macchina e sul suo sistema operativo (slide 101--103): da solo è \\enquote{non molto prolisso} (soltanto \\texttt{Linux}), mentre \\texttt{uname -a} aggiunge il nome dell'host, la release e la versione del kernel e l'architettura. Il nome e la versione della distribuzione si trovano in \\texttt{/etc/os-release},\\idxcmd[etc/os-release]{/etc/os-release} standard sui sistemi moderni, e spesso in \\texttt{/etc/issue},\\idxcmd[etc/issue]{/etc/issue} il messaggio mostrato prima del login. Conoscere la release esatta del kernel è il primo passo per sapere quali vulnerabilità pubblicate riguardano una macchina."
 
 #. type: itemize
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\texttt{du} sums the space of files (\\texttt{-h}, \\texttt{-s}, \\texttt{-a}, \\texttt{-c}, \\texttt{-x}, \\texttt{-{}-exclude}); \\texttt{df} shows the space of each file system (\\texttt{-T}, \\texttt{-h}); they can disagree."
-msgstr ""
+msgstr "\\texttt{du} somma lo spazio dei file (\\texttt{-h}, \\texttt{-s}, \\texttt{-a}, \\texttt{-c}, \\texttt{-x}, \\texttt{-{}-exclude}); \\texttt{df} mostra lo spazio di ogni file system (\\texttt{-T}, \\texttt{-h}); possono non concordare."
 
 #. type: itemize
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\texttt{gzip}, \\texttt{bzip2}, \\texttt{xz}, \\texttt{zstd} compress single files (\\texttt{-k} keeps the original, \\texttt{-r} works file by file); \\texttt{tar} makes archives, compressed with \\texttt{z}, \\texttt{j}, \\texttt{J}. The xz backdoor of 2024 was a supply-chain attack."
-msgstr ""
+msgstr "\\texttt{gzip}, \\texttt{bzip2}, \\texttt{xz}, \\texttt{zstd} comprimono singoli file (\\texttt{-k} conserva l'originale, \\texttt{-r} lavora file per file); \\texttt{tar} crea archivi, compressi con \\texttt{z}, \\texttt{j}, \\texttt{J}. La backdoor di xz del 2024 era un attacco alla supply chain."
 
 #. type: itemize
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "The shell history is a clear-text file: avoid typing secrets, and encrypt the home directory."
-msgstr ""
+msgstr "La cronologia della shell è un file in chiaro: evitare di digitare segreti, e cifrare la home."
 
 #. type: itemize
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "\\texttt{diff}, \\texttt{sdiff}, \\texttt{vimdiff}, \\texttt{meld} compare files; \\texttt{uname -a} and \\texttt{/etc/os-release} identify the system."
-msgstr ""
+msgstr "\\texttt{diff}, \\texttt{sdiff}, \\texttt{vimdiff}, \\texttt{meld} confrontano file; \\texttt{uname -a} e \\texttt{/etc/os-release} identificano il sistema."
 
 #. type: exercise
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "(Slide 68.) Why is \\texttt{du -ch /} not accurate as a measure of the space used on the disk?"
-msgstr ""
+msgstr "(Slide 68.) Perché \\texttt{du -ch /} non è accurato come misura dello spazio usato sul disco?"
 
 #. type: solution
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "Several reasons. Run as an ordinary user, \\texttt{du} cannot enter many directories (\\enquote{Permission denied}) and silently skips them. Without \\texttt{-x} it also descends into every other mounted file system: other disks, network shares, and pseudo file systems like \\texttt{/proc} and \\texttt{/sys}, whose \\enquote{files} do not occupy disk space. It sums the blocks of the files it sees, not the space the file system uses for itself (metadata, journal, reserved blocks), and it cannot see deleted files still held open by a process. Hard links are counted once, and the file system keeps changing while \\texttt{du} walks it. For the space actually used on a disk, \\texttt{df} is the right tool; \\texttt{sudo du -xh /} gives a consistent sum for the root file system only."
-msgstr ""
+msgstr "Per diversi motivi. Eseguito da un utente normale, \\texttt{du} non può entrare in molte directory (\\enquote{Permission denied}) e le salta in silenzio. Senza \\texttt{-x} scende anche in tutti gli altri file system montati: altri dischi, condivisioni di rete e pseudo file system come \\texttt{/proc} e \\texttt{/sys}, i cui \\enquote{file} non occupano spazio sul disco. Somma i blocchi dei file che vede, non lo spazio che il file system usa per sé (metadati, journal, blocchi riservati), e non può vedere i file cancellati che un processo tiene ancora aperti. Gli hard link vengono contati una volta sola, e il file system continua a cambiare mentre \\texttt{du} lo percorre. Per lo spazio effettivamente usato su un disco lo strumento giusto è \\texttt{df}; \\texttt{sudo du -xh /} dà una somma coerente per il solo file system radice."
 
 #. type: exercise
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "(Slide 79.) What does \\texttt{gzip -r testdir/} do, and what did you probably expect? How do you obtain that?"
-msgstr ""
+msgstr "(Slide 79.) Che cosa fa \\texttt{gzip -r testdir/}, e che cosa ci si aspettava probabilmente? Come si ottiene quel risultato?"
 
 #. type: solution
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "It walks the tree and replaces every regular file with a compressed copy (\\texttt{a.txt} becomes \\texttt{a.txt.gz}), in place, one by one: no single archive is created, and the original files are gone. One probably expected a compressed archive of the directory, as with zip, which is \\texttt{tar -czf testdir.tar.gz testdir/}. \\texttt{gzip -dr testdir/} undoes the damage."
-msgstr ""
+msgstr "Percorre l'albero e sostituisce ogni file normale con una copia compressa (\\texttt{a.txt} diventa \\texttt{a.txt.gz}), sul posto, uno per uno: non viene creato un unico archivio, e i file originali non ci sono più. Probabilmente ci si aspettava un archivio compresso della directory, come con zip, cioè \\texttt{tar -czf testdir.tar.gz testdir/}. \\texttt{gzip -dr testdir/} rimedia al danno."
 
 #. type: exercise
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "A partition is 100\\% full according to \\texttt{df -h}, but \\texttt{du -xsh} on its mount point reports only half of its size. Give two possible explanations and the commands to check them."
-msgstr ""
+msgstr "Una partizione è piena al 100\\% secondo \\texttt{df -h}, ma \\texttt{du -xsh} sul suo punto di mount riporta solo metà della sua dimensione. Dare due possibili spiegazioni e i comandi per verificarle."
 
 #. type: solution
 #: chapters/03_computer_security/10_utility_commands.tex
 msgid "(1)~Deleted files still open: a process (often a logger or a service writing a log that was deleted or rotated badly) keeps the space allocated. \\texttt{sudo lsof +L1} lists open files with no links left; restarting the process frees the space. (2)~\\texttt{du} was run without root and skipped unreadable directories: run it with \\texttt{sudo}. Other causes: files hidden under a mount point (a directory that had content before another file system was mounted on it), and the blocks reserved for root on ext4, which make \\texttt{df} show the partition full for ordinary users before it really is."
-msgstr ""
+msgstr "(1)~File cancellati ma ancora aperti: un processo (spesso un logger, o un servizio che scrive un log cancellato o ruotato male) tiene allocato lo spazio. \\texttt{sudo lsof +L1} elenca i file aperti a cui non resta nessun link; riavviare il processo libera lo spazio. (2)~\\texttt{du} è stato eseguito senza i privilegi di root e ha saltato le directory non leggibili: eseguirlo con \\texttt{sudo}. Altre cause: file nascosti sotto un punto di mount (una directory che aveva già un contenuto prima che vi venisse montato un altro file system), e i blocchi riservati a root su ext4, per cui \\texttt{df} mostra la partizione piena agli utenti normali prima che lo sia davvero."
