@@ -84,7 +84,7 @@ By default a Linux installation is not encrypted, which hurts all three properti
 Once a file has been deleted in the standard way, the only way to make it likely that its content is overwritten is to fill \emph{all} the free space of the file system with new data (slide 55, \texttt{sfill}).\idxcmd{sfill} Prevention is better than repair, and design better than implementation: either erase sensitive data properly in the first place, by overwriting it (slide 54, \texttt{shred}),\idxcmd{shred} or, better, never store it in clear, using encryption or a RAM disk.
 
 \begin{remark}[Files of deleted users]
-Beyond the slides. On disk, a file records the numeric user ID of its owner, not the name. After \texttt{deluser} without \texttt{-{}-remove-home}, the old home directory belongs to a UID that no longer has a name, and a user created later may be given the same UID, and with it all the old files. \texttt{find / -xdev -nouser} lists the files whose owner does not exist, and they should be archived or removed when an account is closed.
+Beyond the slides. On disk, a file records the numeric user ID of its owner, not the name. After \texttt{deluser} without \texttt{-{}-remove-home}, the old home directory belongs to a UID that no longer has a name, and a user created later may be given the same UID, and with it all the old files. \texttt{find / -xdev -nouser} lists the files whose UID no longer belongs to any user, and they should be archived or removed when an account is closed.
 \end{remark}
 
 \subsection{The files behind access control}
@@ -159,7 +159,7 @@ Here \texttt{\%sudo} is the group, \texttt{ALL} the hosts, and \texttt{(root)} t
     \item their integrity must be guaranteed like that of \texttt{/etc/shadow}: whoever can modify them can grant themselves root.
 \end{itemize}
 
-\paragraph{At rest and at runtime (slide 27).} File-system integrity has to be guaranteed both \term[data at rest]{at rest}, when the machine is off and the disk can be modified from outside, which full disk encryption prevents, and \textbf{at runtime}. Once the disk has been decrypted at boot, its files can be modified like those of any unencrypted system, and full disk encryption does nothing. The same distinction drives forensics: a device before the first unlock is very different from one after it, when the decryption keys are in memory and can be extracted from it. This is why phones ask for the PIN again every given number of hours even when they are already unlocked, and why the extended security modes of Android and iOS shorten that time.
+\paragraph{At rest and at runtime (slide 27).} File-system integrity has to be guaranteed both \term[data at rest]{at rest}, when the machine is off and the disk can be modified from outside, which full disk encryption makes much harder, and \textbf{at runtime}. Once the disk has been decrypted at boot, its files can be modified like those of any unencrypted system, and full disk encryption does nothing. The same distinction drives forensics: a device before the first unlock is very different from one after it, when the decryption keys are in memory and can be extracted from it. This is why phones ask for the PIN again every given number of hours even when they are already unlocked, and why the extended security modes of Android and iOS shorten that time.
 
 \subsection{Permission bits}
 

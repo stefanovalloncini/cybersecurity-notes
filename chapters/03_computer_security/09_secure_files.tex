@@ -35,7 +35,7 @@ The secure deletion of files is complicated,\index{secure deletion} SSDs are bad
 \begin{minted}{bash}
 shred -u -z secret.txt           # overwrite 3 times with random data, then zeros, then remove
 \end{minted}
-The manual page explains when \texttt{shred} does \emph{not} work: it assumes that the file system overwrites data in place, which is false for journalling file systems in some modes, copy-on-write file systems (Btrfs, ZFS), RAID arrays, snapshots, network file systems and compressed file systems. On an SSD, the controller writes new data to fresh cells and keeps the old ones until it erases them on its own schedule (wear levelling)\index{wear levelling}, so overwriting a file through the file system gives no guarantee at all (\cref{fig:ssd-overwrite}). For a whole SSD, the slide points to \texttt{nvme-sanitize},\idxcmd{nvme-sanitize} the NVMe command that makes the drive itself erase all its cells.
+The manual page explains when \texttt{shred} does \emph{not} work: it assumes that the file system overwrites data in place, which is false for journalling file systems in some modes, copy-on-write file systems (Btrfs, ZFS), RAID arrays, snapshots, network file systems and compressed file systems. On an SSD, the controller writes new data to fresh cells and keeps the old ones until it erases them on its own schedule (wear levelling)\index{wear levelling}, so overwriting a file through the file system gives no guarantee at all (\cref{fig:ssd-overwrite}). For a whole SSD, the slide points to \texttt{nvme sanitize},\idxcmd{nvme sanitize} the NVMe command that makes the drive itself erase all its cells.
 
 \begin{figure}[H]
 \centering
@@ -139,7 +139,7 @@ LUKS keeps several \emph{key slots},\index{LUKS!key slot} each holding the same 
 (Slide 54.) Read \texttt{man shred}. On which systems is \texttt{shred} useless, and what would you do instead on a laptop with an SSD and an ext4 file system?
 \end{exercise}
 \begin{solution}
-\texttt{shred} relies on overwriting the file's blocks in place. It is useless, or at least gives no guarantee, on journalling file systems that journal data, on copy-on-write file systems (Btrfs, ZFS), with snapshots and backups, on RAID, network and compressed file systems, and on SSDs and flash memory, whose controllers remap writes to fresh cells. On a laptop with an SSD the answer is encryption from the start (full disk encryption with LUKS, or at least an encrypted home), so that the deleted data was never in clear; to dispose of the drive, the drive's own sanitize command (\texttt{nvme-sanitize}) or cryptographic erasure, destroying the encryption keys.
+\texttt{shred} relies on overwriting the file's blocks in place. It is useless, or at least gives no guarantee, on journalling file systems that journal data, on copy-on-write file systems (Btrfs, ZFS), with snapshots and backups, on RAID, network and compressed file systems, and on SSDs and flash memory, whose controllers remap writes to fresh cells. On a laptop with an SSD the answer is encryption from the start (full disk encryption with LUKS, or at least an encrypted home), so that the deleted data was never in clear; to dispose of the drive, the drive's own sanitize command (\texttt{nvme sanitize}) or cryptographic erasure, destroying the encryption keys.
 \end{solution}
 
 \begin{exercise}
