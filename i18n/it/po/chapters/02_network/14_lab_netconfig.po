@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 20:30+0100\n"
+"POT-Creation-Date: 2026-12-23 21:07+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -515,7 +515,7 @@ msgstr "Che cosa si può osservare:"
 
 #. type: itemize
 #: chapters/02_network/14_lab_netconfig.tex
-msgid "After the first ping, ns11's ARP cache holds ns12's MAC address, and so does ns12's (the request carried ns11's), while ns21's is still empty. A Wireshark capture on \\texttt{v-ns21} during a ping from ns11 shows the broadcast request (\\enquote{who has 10.0.0.21? tell 10.0.0.11}, with sender MAC and IP, target IP, and an unknown target MAC), the reply, the echo request and reply, and later unicast ARP requests that refresh the cache. An entry goes from \\texttt{REACHABLE} to \\texttt{STALE} after about a minute of silence, and back to \\texttt{REACHABLE} at the next exchange."
+msgid "After the first ping, ns11's ARP cache holds ns12's MAC address, and ns12's holds ns11's (the request carried it), while ns21's is still empty. A Wireshark capture on \\texttt{v-ns21} during a ping from ns11 shows the broadcast request (\\enquote{who has 10.0.0.21? tell 10.0.0.11}, with sender MAC and IP, target IP, and an unknown target MAC), the reply, the echo request and reply, and later unicast ARP requests that refresh the cache. An entry goes from \\texttt{REACHABLE} to \\texttt{STALE} after about a minute of silence, and back to \\texttt{REACHABLE} at the next exchange."
 msgstr "Dopo il primo ping la cache ARP di ns11 contiene l'indirizzo MAC di ns12, e quella di ns12 quello di ns11 (lo portava la richiesta), mentre quella di ns21 è ancora vuota. Una cattura con Wireshark su \\texttt{v-ns21} durante un ping da ns11 mostra la richiesta in broadcast (\\enquote{chi ha 10.0.0.21? dillo a 10.0.0.11}, con MAC e IP del mittente, IP cercato e un MAC cercato ancora ignoto), la risposta, l'echo request e l'echo reply, e in seguito delle ARP request in unicast che rinnovano la cache. Una voce passa da \\texttt{REACHABLE} a \\texttt{STALE} dopo circa un minuto di silenzio, e torna a \\texttt{REACHABLE} allo scambio successivo."
 
 #. type: itemize
@@ -525,8 +525,8 @@ msgstr "Il ping a ns31 arriva con TTL 63 invece di 64: c'è un router sul percor
 
 #. type: itemize
 #: chapters/02_network/14_lab_netconfig.tex
-msgid "Pinging the Kali machine's \\texttt{eth0} address from ns11: no line of ns11's table matches, so the packet goes to r13, which has no match either and uses its default, the Kali machine. Captures on \\texttt{veth11} and on r13's internal interface show the original addresses; on r13's external interface the source has become \\texttt{192.168.100.13}: the NAT at work."
-msgstr "Ping da ns11 all'indirizzo di \\texttt{eth0} della macchina Kali: nessuna riga della tabella di ns11 corrisponde, quindi il pacchetto va a r13, che a sua volta non trova corrispondenze e usa la propria rotta di default, la macchina Kali. Le catture su \\texttt{veth11} e sull'interfaccia interna di r13 mostrano gli indirizzi originali; sull'interfaccia esterna di r13 la sorgente è diventata \\texttt{192.168.100.13}: è il NAT al lavoro."
+msgid "Pinging the Kali machine's \\texttt{eth0} address from ns11: only the default line of ns11's table matches, so the packet goes to r13, which also uses its default, the Kali machine. Captures on \\texttt{veth11} and on r13's internal interface show the original addresses; on r13's external interface the source has become \\texttt{192.168.100.13}: the NAT at work."
+msgstr "Ping da ns11 all'indirizzo di \\texttt{eth0} della macchina Kali: corrisponde solo la riga di default della tabella di ns11, quindi il pacchetto va a r13, che usa anch'esso la propria rotta di default, la macchina Kali. Le catture su \\texttt{veth11} e sull'interfaccia interna di r13 mostrano gli indirizzi originali; sull'interfaccia esterna di r13 la sorgente è diventata \\texttt{192.168.100.13}: è il NAT al lavoro."
 
 #. type: itemize
 #: chapters/02_network/14_lab_netconfig.tex
@@ -590,8 +590,8 @@ msgstr "Un host che copia sia l'indirizzo IP sia l'indirizzo MAC di un altro non
 
 #. type: itemize
 #: chapters/02_network/14_lab_netconfig.tex
-msgid "Changing one's MAC address takes only root access, and is also done legitimately: modern systems use a random MAC address on public Wi-Fi networks, because the first three bytes identify the vendor of the device."
-msgstr "Per cambiare il proprio indirizzo MAC basta l'accesso di root, e lo si fa anche per scopi legittimi: i sistemi moderni usano un indirizzo MAC casuale sulle reti Wi-Fi pubbliche, perché i primi tre byte identificano il produttore del dispositivo."
+msgid "Changing one's MAC address takes only root access, and is also done legitimately: modern systems use a random MAC address on public Wi-Fi networks, because a fixed one would let the device be recognised everywhere, and its first three bytes identify the vendor."
+msgstr "Per cambiare il proprio indirizzo MAC basta l'accesso di root, e lo si fa anche per scopi legittimi: i sistemi moderni usano un indirizzo MAC casuale sulle reti Wi-Fi pubbliche, perché uno fisso renderebbe il dispositivo riconoscibile ovunque, e i suoi primi tre byte ne identificano il produttore."
 
 #. type: itemize
 #: chapters/02_network/14_lab_netconfig.tex
