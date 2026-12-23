@@ -24,17 +24,17 @@ msgstr ""
 #. type: section{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "The IPv4 Protocol"
-msgstr ""
+msgstr "Il protocollo IPv4"
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "This section opens the second big part of the module: the network layer, with IPv4 and its forwarding first. Much of it may sound familiar, but this topic is surrounded by a good deal of mythology, with little clear understanding of how the system actually works; and security issues depend precisely on that detailed behaviour."
-msgstr ""
+msgstr "Questa sezione apre la seconda grande parte del modulo: il livello di rete, a cominciare da IPv4 e dal suo inoltro. Molte cose potranno suonare familiari, ma intorno a questo argomento c'è parecchia mitologia e poca comprensione chiara di come il sistema funzioni davvero; e i problemi di sicurezza dipendono proprio dai dettagli di quel funzionamento."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "The Internet architecture puts \\textbf{IP} at the network layer (layer 3), with \\textbf{ICMP} beside it for control and \\textbf{ARP} between it and the link layer; above it, the transport protocols \\textbf{TCP} and \\textbf{UDP} (layer 4) and the applications (e-mail, FTP, Telnet, web, \\dots). The link and physical layers are not specified by the Internet architecture: IP runs over Ethernet, Wi-Fi, and anything else (\\cref{fig:net-ip-arch})."
-msgstr ""
+msgstr "L'architettura di Internet colloca \\textbf{IP} al livello di rete (livello 3), con \\textbf{ICMP} accanto per il controllo e \\textbf{ARP} tra IP e il livello di collegamento; sopra ci sono i protocolli di trasporto \\textbf{TCP} e \\textbf{UDP} (livello 4) e le applicazioni (e-mail, FTP, Telnet, web, \\dots). I livelli di collegamento e fisico non sono specificati dall'architettura di Internet: IP gira su Ethernet, Wi-Fi e qualsiasi altra cosa (\\cref{fig:net-ip-arch})."
 
 #. type: tikzpicture
 #: chapters/02_network/06_ipv4.tex
@@ -56,71 +56,86 @@ msgid ""
 "    \\node[row] at (-0.15,0.28) {link and physical};\n"
 "    \\node[note, anchor=west, align=left] at (8.15,0.28) {not specified by the\\\\Internet architecture};"
 msgstr ""
+"[\n"
+"    pr/.style={field=#1, minimum height=5.6mm, font=\\footnotesize, anchor=south west},\n"
+"    row/.style={lbl, anchor=east}]\n"
+"    \\foreach \\x/\\t in {0/e-mail, 1.6/FTP, 3.2/Telnet, 4.8/web, 6.4/\\dots} \\node[pr=l7, minimum width=1.6cm] at (\\x,2.24) {\\t};\n"
+"    \\node[pr=l4, minimum width=4cm] at (0,1.68) {TCP};\n"
+"    \\node[pr=l4, minimum width=4cm] at (4,1.68) {UDP};\n"
+"    \\node[pr=l3, minimum width=6cm] at (0,1.12) {IP};\n"
+"    \\node[pr=l3, minimum width=2cm] at (6,1.12) {ICMP};\n"
+"    \\node[pr=l3, minimum width=2cm] at (4,0.56) {ARP};\n"
+"    \\foreach \\x/\\t in {0/Ethernet, 2.6667/Wi-Fi, 5.3333/\\dots} \\node[pr=l2, minimum width=2.6667cm] at (\\x,0) {\\t};\n"
+"    \\node[row] at (-0.15,2.52) {applicazioni};\n"
+"    \\node[row] at (-0.15,1.96) {trasporto (livello 4)};\n"
+"    \\node[row] at (-0.15,1.4) {rete (livello 3)};\n"
+"    \\node[row] at (-0.15,0.28) {collegamento e fisico};\n"
+"    \\node[note, anchor=west, align=left] at (8.15,0.28) {non specificati\\\\dall'architettura\\\\di Internet};"
 
 #. type: caption{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "The protocols of the Internet architecture. The link technologies below IP are not part of it."
-msgstr ""
+msgstr "I protocolli dell'architettura di Internet. Le tecnologie di collegamento sotto IP non ne fanno parte."
 
 #. type: definition[#1]
 #: chapters/02_network/06_ipv4.tex
 msgid "IPv4, RFC 791"
-msgstr ""
+msgstr "IPv4, RFC 791"
 
 #. type: definition
 #: chapters/02_network/06_ipv4.tex
 msgid "The Internet Protocol, version 4:\\acro[IP (protocol)]{IP}{Internet Protocol}\\index{IPv4|idxmain}"
-msgstr ""
+msgstr "L'Internet Protocol, versione 4:\\acro[IP (protocollo)]{IP}{Internet Protocol}\\index{IPv4|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "operates over packet switching in \\term{connectionless} mode;"
-msgstr ""
+msgstr "opera sulla commutazione di pacchetto in modalità \\term{senza connessione} (connectionless);"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "transmits packets, called \\term[datagram]{datagrams}, from source to destination across heterogeneous networks;"
-msgstr ""
+msgstr "trasmette pacchetti, chiamati \\term[datagramma]{datagrammi} (datagram), dalla sorgente alla destinazione attraverso reti eterogenee;"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "identifies hosts and routers with fixed-length addresses, grouped into IP networks (\\cref{sec:net-forwarding});"
-msgstr ""
+msgstr "identifica host e router con indirizzi di lunghezza fissa, raggruppati in reti IP (\\cref{sec:net-forwarding});"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "fragments and reassembles datagrams when needed;"
-msgstr ""
+msgstr "frammenta e riassembla i datagrammi quando serve;"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "provides a \\term[best-effort service]{best-effort} service: no mechanism increases the reliability of the end-to-end path, and there is no flow control or sequence control (no ARQ, automatic repeat request).\\acro{ARQ}{Automatic Repeat Request} Reliability, if needed, is left to higher layers (TCP)."
-msgstr ""
+msgstr "fornisce un servizio \\term[servizio best effort]{best effort}: nessun meccanismo aumenta l'affidabilità del percorso end-to-end, e non c'è controllo di flusso né di sequenza (niente ARQ, automatic repeat request).\\acro{ARQ}{Automatic Repeat Request} L'affidabilità, se serve, è lasciata ai livelli superiori (TCP)."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "The name \\emph{datagram} was built after \\emph{telegram}: the service is meant to behave like the old telegraph system, each message sent on its own, with no control of its delivery. On the way from one end host to the other, IP must solve two problems: find the end-to-end path (\\cref{sec:net-forwarding}) and manage to use it, which is where fragmentation comes in."
-msgstr ""
+msgstr "Il nome \\emph{datagramma} è stato costruito sul modello di \\emph{telegramma}: il servizio è pensato per comportarsi come il vecchio telegrafo, con ogni messaggio inviato per conto proprio e nessun controllo sulla consegna. Nel tragitto da un host finale all'altro, IP deve risolvere due problemi: trovare il percorso end-to-end (\\cref{sec:net-forwarding}) e riuscire a usarlo, ed è qui che entra in gioco la frammentazione."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "IPv4 addresses are 32 bits, written in dotted decimal notation (\\cref{sec:net-addressing}). The theoretical maximum is $2^{32} = 4{,}294{,}967{,}296$ addresses, but the usable number is much lower. They are allocated by IANA to the Regional Internet Registries (RIRs).\\acro{RIR}{Regional Internet Registry}"
-msgstr ""
+msgstr "Gli indirizzi IPv4 sono di 32 bit, scritti in notazione decimale puntata (\\cref{sec:net-addressing}). Il massimo teorico è $2^{32} = 4{.}294{.}967{.}296$ indirizzi, ma il numero utilizzabile è molto più basso. La IANA li assegna ai Regional Internet Registry (RIR).\\acro{RIR}{Regional Internet Registry}"
 
 #. type: subsection{#2}
 #: chapters/02_network/06_ipv4.tex chapters/02_network/09_ipv6.tex
 msgid "The header"
-msgstr ""
+msgstr "L'intestazione"
 
 #. type: paragraph{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "Reading a header."
-msgstr ""
+msgstr "Leggere un'intestazione."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "On the wire a packet is just a stream of bits, with nothing that shows where it starts, where it ends, or where one part of the header gives way to the next: a receiver needs a parser that knows the structure.\\index{IPv4!header|idxmain} Headers are printed as rows of 32 bits (\\cref{fig:net-ipv4-header}) only because that is easier for humans to read; the bit after the end of one row is the first of the next. The \\textbf{Version} comes first, as in most protocols with several versions in use at the same time: from the first few bits the receiver learns which version the packet follows, and therefore how to parse the rest, since header formats differ from one version to the next (compare IPv6, \\cref{sec:net-ipv6}). Options are rare and were not discussed in class; without them the header is five 32-bit words, 20 bytes."
-msgstr ""
+msgstr "Sul cavo un pacchetto è soltanto un flusso di bit, senza nulla che mostri dove comincia, dove finisce o dove una parte dell'intestazione lascia il posto alla successiva: al destinatario serve un parser che ne conosca la struttura.\\index{IPv4!intestazione|idxmain} Le intestazioni si stampano in righe di 32 bit (\\cref{fig:net-ipv4-header}) solo perché così sono più facili da leggere per le persone; il bit dopo la fine di una riga è il primo della successiva. Il campo \\textbf{Version} viene per primo, come nella maggior parte dei protocolli con più versioni in uso allo stesso tempo: dai primissimi bit il destinatario scopre quale versione segue il pacchetto, e quindi come interpretare il resto, perché il formato dell'intestazione cambia da una versione all'altra (si confronti IPv6, \\cref{sec:net-ipv6}). Le opzioni sono rare e non sono state trattate a lezione; senza di esse l'intestazione è di cinque parole da 32 bit, 20 byte."
 
 #. type: tikzpicture
 #: chapters/02_network/06_ipv4.tex
@@ -143,176 +158,192 @@ msgid ""
 "    \\bitfield[muted]{24}{5}{8}{Padding}\n"
 "    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 bytes} ($(32\\bitunit,-5\\bitrowht)+(4pt,0)$);"
 msgstr ""
+"    \\bitruler\n"
+"    \\bitfield{0}{0}{4}{Version}\n"
+"    \\bitfield{4}{0}{4}{IHL}\n"
+"    \\bitfield{8}{0}{8}{Type of Service}\n"
+"    \\bitfield{16}{0}{16}{Total Length}\n"
+"    \\bitfield[orange]{0}{1}{16}{Identification}\n"
+"    \\bitfield[orange]{16}{1}{3}{Flags}\n"
+"    \\bitfield[orange]{19}{1}{13}{Fragment Offset}\n"
+"    \\bitfield{0}{2}{8}{TTL}\n"
+"    \\bitfield{8}{2}{8}{Protocol}\n"
+"    \\bitfield{16}{2}{16}{Header Checksum}\n"
+"    \\bitfield[strong]{0}{3}{32}{Source Address}\n"
+"    \\bitfield[strong]{0}{4}{32}{Destination Address}\n"
+"    \\bitfield[muted]{0}{5}{24}{Options (variabile)}\n"
+"    \\bitfield[muted]{24}{5}{8}{Padding}\n"
+"    \\draw[brace] ($(32\\bitunit,0)+(4pt,0)$) -- node[lbl, right=5pt] {20 byte} ($(32\\bitunit,-5\\bitrowht)+(4pt,0)$);"
 
 #. type: caption{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "The IPv4 header, 32 bits per row. The header is followed by the user data."
-msgstr ""
+msgstr "L'intestazione IPv4, 32 bit per riga. Dopo l'intestazione vengono i dati utente."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "The fields (the protocol control information, PCI):\\acro{PCI}{Protocol Control Information}"
-msgstr ""
+msgstr "I campi (le informazioni di controllo del protocollo, PCI):\\acro{PCI}{Protocol Control Information}"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!version]{Version}: the header format, 4 for IPv4."
-msgstr ""
+msgstr "\\term[IPv4!versione]{Version}: il formato dell'intestazione, 4 per IPv4."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\textbf{IHL} (Internet Header Length):\\acro{IHL}{Internet Header Length} header length in 32-bit words; minimum 5 (20 bytes)."
-msgstr ""
+msgstr "\\textbf{IHL} (Internet Header Length):\\acro{IHL}{Internet Header Length} lunghezza dell'intestazione in parole da 32 bit; minimo 5 (20 byte)."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!type of service]{Type of Service}: the requested type of service, also used as a sort of priority; today redefined as DSCP + ECN (RFC 2474, RFC 3168)."
-msgstr ""
+msgstr "\\term[IPv4!type of service]{Type of Service}: il tipo di servizio richiesto, usato anche come una sorta di priorità; oggi ridefinito come DSCP + ECN (RFC 2474, RFC 3168)."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!total length]{Total Length}: length of the whole datagram in bytes; at most 65535, though not every implementation handles that size."
-msgstr ""
+msgstr "\\term[IPv4!total length]{Total Length}: lunghezza dell'intero datagramma in byte; al massimo 65535, anche se non tutte le implementazioni gestiscono quella dimensione."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!identification]{Identification}: a value that associates the fragments of the same datagram. Its 16 bits are often chosen at random whenever a datagram is created: a sort of name of the datagram, copied into all its fragments (see the remark below)."
-msgstr ""
+msgstr "\\term[IPv4!identificazione]{Identification}: un valore che associa tra loro i frammenti dello stesso datagramma. I suoi 16 bit sono spesso scelti a caso ogni volta che si crea un datagramma: una sorta di nome del datagramma, copiato in tutti i suoi frammenti (si veda l'osservazione più avanti)."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!flags]{Flags}: bit 0 always 0; bit 1 \\textbf{DF} (Don't Fragment: 0 = fragmentation allowed, 1 = not allowed);\\acro{DF}{Don't Fragment} bit 2 \\textbf{MF} (More Fragments: 0 = last fragment, 1 = more follow).\\acro{MF}{More Fragments}"
-msgstr ""
+msgstr "\\term[IPv4!flag]{Flags}: bit 0 sempre 0; bit 1 \\textbf{DF} (Don't Fragment: 0 = frammentazione permessa, 1 = non permessa);\\acro{DF}{Don't Fragment} bit 2 \\textbf{MF} (More Fragments: 0 = ultimo frammento, 1 = ne seguono altri).\\acro{MF}{More Fragments}"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!fragment offset]{Fragment Offset}: position of this fragment in the original datagram, as a distance from the start in units of 64 bits (8 bytes)."
-msgstr ""
+msgstr "\\term[IPv4!fragment offset]{Fragment Offset}: posizione di questo frammento nel datagramma originale, come distanza dall'inizio in unità di 64 bit (8 byte)."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\textbf{TTL} (Time To Live):\\index{TTL} the maximum number of nodes the datagram can cross. The source sets it to a value greater than 0 (typically 64, at most 255); every node decrements it; the first node that sees TTL = 0 discards the datagram. An example: starting from 10, the TTL becomes 9 at the first node, then 8, 7, \\dots; a datagram that never reaches its destination, because of some error, is killed instead of travelling forever (and the node that kills it tells the source with an ICMP Time Exceeded message, \\cref{sec:net-icmp-dhcp-nat})."
-msgstr ""
+msgstr "\\textbf{TTL} (Time To Live):\\index{TTL} il numero massimo di nodi che il datagramma può attraversare. La sorgente lo imposta a un valore maggiore di 0 (di solito 64, al massimo 255); ogni nodo lo decrementa; il primo nodo che vede TTL = 0 scarta il datagramma. Un esempio: partendo da 10, il TTL diventa 9 al primo nodo, poi 8, 7, \\dots; un datagramma che non raggiunge mai la destinazione, a causa di qualche errore, viene eliminato invece di viaggiare per sempre (e il nodo che lo elimina avvisa la sorgente con un messaggio ICMP Time Exceeded, \\cref{sec:net-icmp-dhcp-nat})."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!protocol field]{Protocol}: the higher-layer protocol of the payload (beyond the slides: 1 = ICMP, 6 = TCP, 17 = UDP)."
-msgstr ""
+msgstr "\\term[IPv4!campo Protocol]{Protocol}: il protocollo di livello superiore del payload (oltre le slide: 1 = ICMP, 6 = TCP, 17 = UDP)."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!header checksum]{Header Checksum}: error check on the header only, recomputed by every node, since the TTL changes. The header is what must be correct: an error in the address bits would send the datagram where it is not supposed to go."
-msgstr ""
+msgstr "\\term[IPv4!header checksum]{Header Checksum}: controllo degli errori sulla sola intestazione, ricalcolato da ogni nodo, perché il TTL cambia. È l'intestazione che deve essere corretta: un errore nei bit dell'indirizzo manderebbe il datagramma dove non deve andare."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\textbf{Source} and \\textbf{Destination Address}."
-msgstr ""
+msgstr "\\textbf{Source} e \\textbf{Destination Address}."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "\\term[IPv4!options]{Options}: related to the transfer (route recording, security mechanisms), hence of variable length; \\textbf{Padding} makes the header length a multiple of 32 bits."
-msgstr ""
+msgstr "\\term[IPv4!opzioni]{Options}: legate al trasferimento (registrazione della rotta, meccanismi di sicurezza), quindi di lunghezza variabile; il \\textbf{Padding} rende la lunghezza dell'intestazione un multiplo di 32 bit."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "In summary, the IPv4 header provides three main functions: \\textbf{addressing} (source and destination), \\textbf{fragmentation} (adapting the datagram size along the path), and \\textbf{control} (the TTL removes packets that are not reaching their destination, mitigating malfunctions such as routing loops, and the header checksum detects errors in the header)."
-msgstr ""
+msgstr "In sintesi, l'intestazione IPv4 svolge tre funzioni principali: \\textbf{indirizzamento} (sorgente e destinazione), \\textbf{frammentazione} (adattare la dimensione del datagramma lungo il percorso) e \\textbf{controllo} (il TTL elimina i pacchetti che non stanno raggiungendo la destinazione, mitigando malfunzionamenti come i loop di routing, e l'header checksum rileva gli errori nell'intestazione)."
 
 #. type: subsection{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "Fragmentation"
-msgstr ""
+msgstr "Frammentazione"
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "The maximum payload a layer-2 frame can carry depends on the technology: the \\textbf{MTU} (Maximum Transmission Unit),\\acro{MTU}{Maximum Transmission Unit} in bytes (1500 for Ethernet). In other words, the MTU is the largest packet the layer-2 technology can carry, leaving aside its own header: the limit applies to the IP header plus the data. A datagram created on a network with a large MTU may have to cross one with a smaller MTU; in principle any node connected to different layer-2 technologies faces this problem. Link technologies are tailored to their links and stay independent of the layers above, so their MTUs vary a lot, and a source cannot know in advance whether its datagram will arrive intact: it must assume that fragmentation may happen.\\index{fragmentation|idxmain}"
-msgstr ""
+msgstr "Il payload massimo che un frame di livello 2 può portare dipende dalla tecnologia: è la \\textbf{MTU} (Maximum Transmission Unit),\\acro{MTU}{Maximum Transmission Unit} in byte (1500 per Ethernet). In altre parole, la MTU è il pacchetto più grande che la tecnologia di livello 2 può portare, senza contare la propria intestazione: il limite vale per l'intestazione IP più i dati. Un datagramma creato su una rete con una MTU grande può doverne attraversare una con una MTU più piccola; in linea di principio qualsiasi nodo collegato a tecnologie di livello 2 diverse incontra questo problema. Le tecnologie di collegamento sono fatte su misura per i propri link e restano indipendenti dai livelli superiori, quindi le loro MTU variano molto, e una sorgente non può sapere in anticipo se il suo datagramma arriverà intero: deve presumere che la frammentazione possa avvenire.\\index{frammentazione|idxmain}"
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "A first example: an Ethernet frame is at most 1514 bytes, 14 of header and 1500 of payload. At the home gateway, where the LAN meets the wide-area link to the Internet, the limit might be 800 bytes: the datagram must be split into two smaller ones, each with a copy of the header carrying the same source and destination address, so that both still travel to the same place and the destination can glue the data back together in the right order. (Precisely: 1514 bytes count the Ethernet header but not the 4-byte FCS; with it, the maximum is the 1518 bytes of \\cref{fig:net-eth-frame}. The MTU is 1500 either way.)"
-msgstr ""
+msgstr "Un primo esempio: un frame Ethernet è al massimo di 1514 byte, 14 di intestazione e 1500 di payload. Al gateway di casa, dove la LAN incontra il link a lunga distanza verso Internet, il limite potrebbe essere di 800 byte: il datagramma va diviso in due più piccoli, ognuno con una copia dell'intestazione che porta gli stessi indirizzi sorgente e di destinazione, così che entrambi viaggino comunque verso lo stesso posto e la destinazione possa ricomporre i dati nell'ordine giusto. (Per la precisione: i 1514 byte comprendono l'intestazione Ethernet ma non i 4 byte dell'FCS; contando anche questi, il massimo è dato dai 1518 byte della \\cref{fig:net-eth-frame}. La MTU è 1500 in entrambi i casi.)"
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "Therefore:"
-msgstr ""
+msgstr "Quindi:"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "any node running IP must be able to fragment a datagram, and may do so, unless the DF flag forbids it;"
-msgstr ""
+msgstr "qualsiasi nodo su cui gira IP deve essere in grado di frammentare un datagramma, e può farlo, a meno che il flag DF non lo vieti;"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "fragments may be fragmented again in later nodes; numbering by offset was designed to make renumbering the fragments of a fragment easy;"
-msgstr ""
+msgstr "i frammenti possono essere frammentati di nuovo nei nodi successivi; la numerazione per offset è stata pensata proprio per rendere facile rinumerare i frammenti di un frammento;"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "intermediate nodes do \\emph{not} reassemble: only the receiving end host does. In principle any node holding all the pieces could put them together, but the Internet agreed that only the final destination does: a datagram split in the network travels on as separate logical entities."
-msgstr ""
+msgstr "i nodi intermedi \\emph{non} riassemblano: lo fa solo l'host finale che riceve. In linea di principio qualsiasi nodo che abbia tutti i pezzi potrebbe rimetterli insieme, ma in Internet si è convenuto che lo faccia solo la destinazione finale: un datagramma diviso nella rete prosegue il viaggio come entità logiche separate."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "The datagram's data are virtually divided into 8-byte blocks, numbered from 0; each fragment carries a copy of the header (adjusted: Total Length, MF, offset and checksum change), with the number of its first block in Fragment Offset. Hence every fragment except the last carries a multiple of 8 data bytes. The offset answers the question \\enquote{how far is this block from the header?}: the block next to the header is 0 blocks away, the third block is 2 blocks away."
-msgstr ""
+msgstr "I dati del datagramma sono divisi virtualmente in blocchi di 8 byte, numerati a partire da 0; ogni frammento porta una copia dell'intestazione (adattata: cambiano Total Length, MF, offset e checksum), con il numero del suo primo blocco in Fragment Offset. Perciò ogni frammento tranne l'ultimo porta un numero di byte di dati multiplo di 8. L'offset risponde alla domanda \\enquote{quanto dista questo blocco dall'intestazione?}: il blocco accanto all'intestazione è a 0 blocchi di distanza, il terzo blocco a 2 blocchi di distanza."
 
 #. type: paragraph{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "Why offsets, not fragment numbers."
-msgstr ""
+msgstr "Perché offset e non numeri di frammento."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "Numbering the pieces 1, 2, \\dots\\ would work for a single split. But a fragment may be split again further along the path, and the pieces would then need a hierarchical numbering (1.1, 1.2, 1.3) that nobody can plan, since the source does not know what will happen to its datagram. An offset is always relative to the \\emph{original} datagram, so a fragment can be fragmented again at any depth and the destination still knows where each piece goes."
-msgstr ""
+msgstr "Numerare i pezzi 1, 2, \\dots\\ andrebbe bene per una sola divisione. Ma un frammento può essere diviso di nuovo più avanti lungo il percorso, e i pezzi avrebbero allora bisogno di una numerazione gerarchica (1.1, 1.2, 1.3) che nessuno può pianificare, perché la sorgente non sa che cosa succederà al suo datagramma. Un offset è sempre relativo al datagramma \\emph{originale}, quindi un frammento può essere frammentato di nuovo quante volte si vuole e la destinazione sa comunque dove va ogni pezzo."
 
 #. type: paragraph{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "Why 8 bytes."
-msgstr ""
+msgstr "Perché 8 byte."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "The block size follows from the header layout. The designers wanted the second row to stay one 32-bit word: 16 bits of Identification and 3 flags leave 13 bits for the offset. A datagram can be as large as $2^{16}$ bytes, which would need 16 bits to count byte by byte; with 13 bits one can count $2^{13}$ blocks, so a block must hold $2^{16} / 2^{13} = 2^3 = 8$ bytes. (Precisely: at most $2^{16} - 1$ bytes, which $2^{13}$ blocks of 8 bytes still cover.)"
-msgstr ""
+msgstr "La dimensione del blocco deriva dalla struttura dell'intestazione. I progettisti volevano che la seconda riga restasse una sola parola da 32 bit: 16 bit di Identification e 3 flag lasciano 13 bit per l'offset. Un datagramma può arrivare a $2^{16}$ byte, e per contarli uno per uno servirebbero 16 bit; con 13 bit si possono contare $2^{13}$ blocchi, quindi un blocco deve contenere $2^{16} / 2^{13} = 2^3 = 8$ byte. (Per la precisione: al massimo $2^{16} - 1$ byte, che $2^{13}$ blocchi da 8 byte coprono comunque.)"
 
 #. type: paragraph{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "The More Fragments flag."
-msgstr ""
+msgstr "Il flag More Fragments."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "In networking a flag is a one-bit message, true or false. MF = 1 means \\enquote{a piece of a fragmented datagram, not the last}. MF = 0 means either a datagram that was never fragmented (then the offset is 0) or, if the offset is not 0, the last piece of one. A receiver still missing the piece with MF = 0 knows that something has yet to arrive."
-msgstr ""
+msgstr "Nelle reti un flag è un messaggio di un bit, vero o falso. MF = 1 significa \\enquote{un pezzo di un datagramma frammentato, non l'ultimo}. MF = 0 indica un datagramma mai frammentato (allora l'offset è 0) oppure, se l'offset non è 0, l'ultimo pezzo di un datagramma frammentato. Un destinatario a cui manca ancora il pezzo con MF = 0 sa che qualcosa deve ancora arrivare."
 
 #. type: paragraph{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "Reassembly."
-msgstr ""
+msgstr "Riassemblaggio."
 
 #. type: Plain text
 #: chapters/02_network/06_ipv4.tex
 msgid "IP does not control the channel: fragments may arrive correct but out of order, at different times, or duplicated (the network may duplicate a datagram, and the copies may follow different paths with different fragmentation), so partially overlapping fragments may be received.\\index{reassembly|idxmain} Fragments of the same datagram share \\emph{source IP, destination IP, protocol, identification}; the offset places each fragment in the right position; when the last fragment (MF = 0) has arrived, the receiver checks that the sequence of offsets is complete. How does a receiver know it has everything? The identification says which pieces belong together, the offsets give their order, and MF says which piece is the last; with the Total Length of each piece the count is complete. (Precisely: a fragment's Total Length is the length of that fragment only. The size of the original data becomes known when the last fragment arrives: its offset times 8, plus its data length; add one header for the size of the original datagram.)"
-msgstr ""
+msgstr "IP non controlla il canale: i frammenti possono arrivare corretti ma fuori ordine, in momenti diversi o duplicati (la rete può duplicare un datagramma, e le copie possono seguire percorsi diversi con una frammentazione diversa), quindi si possono ricevere frammenti parzialmente sovrapposti.\\index{riassemblaggio|idxmain} I frammenti dello stesso datagramma hanno in comune \\emph{IP sorgente, IP di destinazione, protocollo, identificazione}; l'offset mette ogni frammento nella posizione giusta; quando è arrivato l'ultimo frammento (MF = 0), il destinatario controlla che la sequenza degli offset sia completa. Come fa un destinatario a sapere di avere tutto? L'identificazione dice quali pezzi vanno insieme, gli offset ne danno l'ordine e MF dice quale pezzo è l'ultimo; con la Total Length di ogni pezzo il conto è completo. (Per la precisione: la Total Length di un frammento è solo la lunghezza di quel frammento. La dimensione dei dati originali si conosce quando arriva l'ultimo frammento: il suo offset per 8, più la lunghezza dei suoi dati; per avere la dimensione del datagramma originale si aggiunge un'intestazione.)"
 
 #. type: example[#1]
 #: chapters/02_network/06_ipv4.tex
 msgid "Offset computation"
-msgstr ""
+msgstr "Calcolo degli offset"
 
 #. type: example
 #: chapters/02_network/06_ipv4.tex
 msgid "A datagram with a 20-byte header and 80 bytes of data (offset 0) reaches node X, whose outgoing link has an MTU of 64 bytes (512 bits). At most $64 - 20 = 44$ data bytes fit, rounded down to a multiple of 8: 40. Node X sends two fragments of $20 + 40 = 60$ bytes, with offsets 0 and $40/8 = 5$; the first has MF = 1, the second MF = 0 (\\cref{fig:net-frag-example})."
-msgstr ""
+msgstr "Un datagramma con un'intestazione di 20 byte e 80 byte di dati (offset 0) raggiunge il nodo X, il cui link di uscita ha una MTU di 64 byte (512 bit). Ci stanno al massimo $64 - 20 = 44$ byte di dati, arrotondati per difetto a un multiplo di 8: 40. Il nodo X invia due frammenti di $20 + 40 = 60$ byte, con offset 0 e $40/8 = 5$; il primo ha MF = 1, il secondo MF = 0 (\\cref{fig:net-frag-example})."
 
 #. type: example
 #: chapters/02_network/06_ipv4.tex
 msgid "The first fragment then reaches node Y, whose MTU is 38 bytes (304 bits): at most 18 data bytes, rounded down to 16. Its 40 data bytes become three fragments with 16, 16 and 8 data bytes (36, 36 and 28 bytes in total), with offsets 0, 2 and 4. The offsets remain relative to the \\emph{original} datagram, and all three pieces have MF = 1, because the data of the original datagram end in the fragment with offset 5, not here."
-msgstr ""
+msgstr "Il primo frammento raggiunge poi il nodo Y, la cui MTU è di 38 byte (304 bit): al massimo 18 byte di dati, arrotondati per difetto a 16. I suoi 40 byte di dati diventano tre frammenti con 16, 16 e 8 byte di dati (36, 36 e 28 byte in totale), con offset 0, 2 e 4. Gli offset restano relativi al datagramma \\emph{originale}, e tutti e tre i pezzi hanno MF = 1, perché i dati del datagramma originale finiscono nel frammento con offset 5, non qui."
 
 #. type: tikzpicture
 #: chapters/02_network/06_ipv4.tex
@@ -345,208 +376,234 @@ msgid ""
 "    \\node[info, align=center] at (4.56,-3.65) {36 bytes\\\\offset 2, MF = 1};\n"
 "    \\node[info, align=center] at (7.49,-3.65) {28 bytes\\\\offset 4, MF = 1};"
 msgstr ""
+"[\n"
+"    hd/.style={field=l3, minimum width=1.4cm, anchor=west},\n"
+"    bk/.style={field, minimum width=0.62cm, anchor=west},\n"
+"    row/.style={lbl, anchor=east, align=right},\n"
+"    info/.style={lbl, anchor=north}]\n"
+"    % \\fragrow{x}{y}{first block}{last block}: a header followed by the data blocks\n"
+"    \\newcommand{\\fragrow}[4]{%\n"
+"        \\node[hd] at (#1,#2) {intest. IP};\n"
+"        \\foreach \\b in {#3,...,#4} \\node[bk] at ({#1+1.4+(\\b-#3)*0.62},#2) {\\b};}\n"
+"    \\node[row] at (-0.3,0) {dalla sorgente};\n"
+"    \\fragrow{0}{0}{0}{9}\n"
+"    \\draw[brace] (0,0.4) -- node[lbl, above=4pt] {20 byte} (1.4,0.4);\n"
+"    \\draw[brace] (1.4,0.4) -- node[lbl, above=4pt] {80 byte di dati = 10 blocchi da 8 byte} (7.6,0.4);\n"
+"    \\node[lbl, anchor=west] at (7.8,0) {offset 0, MF = 0};\n"
+"    \\node[row] at (-0.3,-1.5) {dopo il nodo X\\\\(MTU 64)};\n"
+"    \\fragrow{0}{-1.5}{0}{4}\n"
+"    \\fragrow{5.3}{-1.5}{5}{9}\n"
+"    \\node[info] at (2.25,-1.85) {60 byte, offset 0, MF = 1};\n"
+"    \\node[info] at (7.55,-1.85) {60 byte, offset 5, MF = 0};\n"
+"    \\node[row] at (-0.3,-3.3) {primo frammento\\\\dopo il nodo Y\\\\(MTU 38)};\n"
+"    \\fragrow{0}{-3.3}{0}{1}\n"
+"    \\fragrow{3.24}{-3.3}{2}{3}\n"
+"    \\fragrow{6.48}{-3.3}{4}{4}\n"
+"    \\node[info, align=center] at (1.32,-3.65) {36 byte\\\\offset 0, MF = 1};\n"
+"    \\node[info, align=center] at (4.56,-3.65) {36 byte\\\\offset 2, MF = 1};\n"
+"    \\node[info, align=center] at (7.49,-3.65) {28 byte\\\\offset 4, MF = 1};"
 
 #. type: caption{#2}
 #: chapters/02_network/06_ipv4.tex
 msgid "The worked example, with the number of each 8-byte block written inside it. Every fragment gets a copy of the header, and its offset is the number of its first block, always counted on the original datagram. Only the fragment that carries the last block has MF = 0."
-msgstr ""
+msgstr "L'esempio svolto, con il numero di ogni blocco da 8 byte scritto al suo interno. Ogni frammento riceve una copia dell'intestazione, e il suo offset è il numero del suo primo blocco, contato sempre sul datagramma originale. Solo il frammento che porta l'ultimo blocco ha MF = 0."
 
 #. type: example[#1]
 #: chapters/02_network/06_ipv4.tex
 msgid "A more realistic case"
-msgstr ""
+msgstr "Un caso più realistico"
 
 #. type: example
 #: chapters/02_network/06_ipv4.tex
 msgid "A host on an open Wi-Fi network (MTU 2304 bytes) sends a datagram of $20 + 2284$ bytes, i.e.\\ 285.5 blocks of data: offset 0, MF = 0."
-msgstr ""
+msgstr "Un host su una rete Wi-Fi aperta (MTU 2304 byte) invia un datagramma di $20 + 2284$ byte, cioè 285,5 blocchi di dati: offset 0, MF = 0."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "Router X forwards it on Ethernet (MTU 1500): fragment 1 carries 1480 bytes (185 blocks), offset 0, MF = 1; fragment 2 carries the remaining 804 bytes (100.5 blocks), offset 185, MF = 0."
-msgstr ""
+msgstr "Il router X lo inoltra su Ethernet (MTU 1500): il frammento 1 porta 1480 byte (185 blocchi), offset 0, MF = 1; il frammento 2 porta i restanti 804 byte (100,5 blocchi), offset 185, MF = 0."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "In the slides' figure the two fragments then take different paths. Router Y sends fragment 1 into a VXLAN tunnel (MTU 1450): at most 1430 data bytes fit, rounded down to 1424 (178 blocks), offset 0, MF = 1; the remaining 56 bytes (7 blocks) follow with offset 178, MF = 1. Router Z forwards fragment 2 on another Ethernet link (MTU 1500), unchanged (offset 185, MF = 0)."
-msgstr ""
+msgstr "Nella figura delle slide i due frammenti prendono poi strade diverse. Il router Y manda il frammento 1 in un tunnel VXLAN (MTU 1450): ci stanno al massimo 1430 byte di dati, arrotondati per difetto a 1424 (178 blocchi), offset 0, MF = 1; i restanti 56 byte (7 blocchi) seguono con offset 178, MF = 1. Il router Z inoltra il frammento 2 su un altro link Ethernet (MTU 1500), invariato (offset 185, MF = 0)."
 
 #. type: example
 #: chapters/02_network/06_ipv4.tex
 msgid "Note that the 56-byte piece keeps MF = 1 even though it is the last piece of fragment 1: only the piece that ends the \\emph{original} datagram has MF = 0."
-msgstr ""
+msgstr "Si noti che il pezzo da 56 byte conserva MF = 1 anche se è l'ultimo pezzo del frammento 1: solo il pezzo con cui finisce il datagramma \\emph{originale} ha MF = 0."
 
 #. type: example
 #: chapters/02_network/06_ipv4.tex
 msgid "The captures in the slides follow a simpler path: three links in a row, of MTU 2304, 1500 and 1450, with the destination \\texttt{172.16.8.5} on the last one. Each datagram is listed as (Total Length, offset, MF):"
-msgstr ""
+msgstr "Le catture nelle slide seguono un percorso più semplice: tre link in fila, con MTU 2304, 1500 e 1450, e la destinazione \\texttt{172.16.8.5} sull'ultimo. Ogni datagramma è indicato come (Total Length, offset, MF):"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "\\toprule MTU of the link"
-msgstr ""
+msgstr "\\toprule MTU del link"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "Datagrams captured on it"
-msgstr ""
+msgstr "Datagrammi catturati sul link"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "Sum of the lengths \\\\ \\midrule 2304"
-msgstr ""
+msgstr "Somma delle lunghezze \\\\ \\midrule 2304"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "$(2304, 0, 0)$"
-msgstr ""
+msgstr "$(2304, 0, 0)$"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "2304 \\\\ 1500"
-msgstr ""
+msgstr "2304 \\\\ 1500"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "$(1500, 0, 1)$, $(824, 185, 0)$"
-msgstr ""
+msgstr "$(1500, 0, 1)$, $(824, 185, 0)$"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "$2324 = 2304 + 20$ \\\\ 1450"
-msgstr ""
+msgstr "$2324 = 2304 + 20$ \\\\ 1450"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "$(1444, 0, 1)$, $(76, 178, 1)$, $(824, 185, 0)$"
-msgstr ""
+msgstr "$(1444, 0, 1)$, $(76, 178, 1)$, $(824, 185, 0)$"
 
 #. type: tabular
 #: chapters/02_network/06_ipv4.tex
 msgid "$2344 = 2304 + 20 + 20$ \\\\ \\bottomrule"
-msgstr ""
+msgstr "$2344 = 2304 + 20 + 20$ \\\\ \\bottomrule"
 
 #. type: example
 #: chapters/02_network/06_ipv4.tex
 msgid "Every split costs one more 20-byte header, and the receiver reassembles 2284 bytes of data. The reply in the opposite direction is fragmented differently, because the MTUs are met in the opposite order: its source is on the 1450-byte link and fragments it at once into $(1444, 0, 1)$ and $(880, 178, 0)$, i.e.\\ 1424 and 860 data bytes, which then cross the 1500 and 2304 links unchanged, arriving with TTL 62 after two routers."
-msgstr ""
+msgstr "Ogni divisione costa un'intestazione di 20 byte in più, e il destinatario riassembla 2284 byte di dati. La risposta nella direzione opposta viene frammentata in modo diverso, perché le MTU si incontrano nell'ordine inverso: la sua sorgente è sul link da 1450 byte e la frammenta subito in $(1444, 0, 1)$ e $(880, 178, 0)$, cioè 1424 e 860 byte di dati, che poi attraversano invariati i link da 1500 e 2304 e arrivano con TTL 62 dopo due router."
 
 #. type: remark[#1]
 #: chapters/02_network/06_ipv4.tex
 msgid "Fragmentation and security"
-msgstr ""
+msgstr "Frammentazione e sicurezza"
 
 #. type: remark
 #: chapters/02_network/06_ipv4.tex
 msgid "Why fragmentation deserves this much attention: most \\emph{tunnelling} technologies add a header or other information to every packet, which changes its size and often requires fragmentation (the VXLAN link of the realistic example is one). That hurts performance, and so it is a subtle way to change the behaviour of a network; it comes back with the tunnels of \\cref{sec:net-firewalls-vpn}. What to remember is that the problem exists."
-msgstr ""
+msgstr "Perché la frammentazione merita tanta attenzione: la maggior parte delle tecnologie di \\emph{tunnelling} aggiunge a ogni pacchetto un'intestazione o altre informazioni, il che ne cambia la dimensione e spesso richiede la frammentazione (il link VXLAN dell'esempio realistico ne è un caso). Le prestazioni ne risentono, quindi è un modo sottile per cambiare il comportamento di una rete; se ne riparla con i tunnel della \\cref{sec:net-firewalls-vpn}. La cosa da ricordare è che il problema esiste."
 
 #. type: remark
 #: chapters/02_network/06_ipv4.tex
 msgid "Beyond the slides. Fragments are a classic tool for attacks and evasion:\\index{fragmentation attack|idxmain}"
-msgstr ""
+msgstr "Oltre le slide. I frammenti sono uno strumento classico per attaccare e per eludere i controlli:\\index{attacco di frammentazione|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "fragments with malformed overlapping offsets crashed old stacks, whose reassembly code computed a negative length (the 1997 \\emph{Teardrop} attack);\\index{Teardrop attack|idxmain}"
-msgstr ""
+msgstr "frammenti con offset malformati e sovrapposti mandavano in crash i vecchi stack, il cui codice di riassemblaggio calcolava una lunghezza negativa (l'attacco \\emph{Teardrop} del 1997);\\index{attacco Teardrop|idxmain}"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "overlapping fragments with inconsistent content are used to evade firewalls and intrusion detection systems, which may reassemble differently from the target host;"
-msgstr ""
+msgstr "frammenti sovrapposti con contenuto incoerente si usano per eludere firewall e sistemi di rilevamento delle intrusioni, che possono riassemblare in modo diverso dall'host bersaglio;"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "tiny fragments can split the TCP header across two fragments: the ports are always in the first one, but the flags (SYN, ACK) end up in the second, where a filter that inspects only the first fragment does not see them (RFC 1858);"
-msgstr ""
+msgstr "frammenti minuscoli possono dividere l'intestazione TCP tra due frammenti: le porte sono sempre nel primo, ma i flag (SYN, ACK) finiscono nel secondo, dove un filtro che esamina solo il primo frammento non li vede (RFC 1858);"
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "holding incomplete datagrams consumes the receiver's memory."
-msgstr ""
+msgstr "tenere in sospeso datagrammi incompleti consuma la memoria del destinatario."
 
 #. type: remark
 #: chapters/02_network/06_ipv4.tex
 msgid "Modern systems drop overlapping fragments, and IPv6 forbids them."
-msgstr ""
+msgstr "I sistemi moderni scartano i frammenti sovrapposti, e IPv6 li vieta."
 
 #. type: remark
 #: chapters/02_network/06_ipv4.tex
 msgid "The Identification field has a security history of its own. RFC 791 does not ask for randomness, only for a value unique to that source, destination and protocol while the datagram may still be in the network, and many older stacks simply incremented a global counter for every datagram they sent. Anyone could then probe a host twice and learn from the difference how many datagrams it had sent in between, the basis of the \\emph{idle scan},\\index{idle scan} a port scan bounced off an idle third host so that the target never sees the attacker's address (\\cref{subsec:net-idle-scan}). Modern stacks randomise the value or keep a separate counter per destination."
-msgstr ""
+msgstr "Il campo Identification ha una propria storia nella sicurezza. La RFC 791 non chiede che sia casuale, ma solo che il valore sia unico per quella sorgente, destinazione e protocollo finché il datagramma può trovarsi ancora nella rete, e molti stack più vecchi si limitavano a incrementare un contatore globale a ogni datagramma inviato. Chiunque poteva allora interrogare un host due volte e scoprire dalla differenza quanti datagrammi aveva inviato nel frattempo, che è la base dell'\\emph{idle scan},\\index{idle scan} un port scan fatto rimbalzare su un terzo host inattivo in modo che il bersaglio non veda mai l'indirizzo dell'attaccante (\\cref{subsec:net-idle-scan}). Gli stack moderni rendono casuale il valore o tengono un contatore separato per ogni destinazione."
 
 #. type: remark
 #: chapters/02_network/06_ipv4.tex
 msgid "Since fragmentation also costs performance, hosts usually set DF and discover the smallest MTU on the path instead (\\emph{path MTU discovery}),\\index{path MTU discovery|idxmain} relying on ICMP \\enquote{fragmentation needed} messages (\\cref{sec:net-icmp-dhcp-nat}); IPv6 routers never fragment (\\cref{sec:net-ipv6})."
-msgstr ""
+msgstr "Poiché la frammentazione ha anche un costo in termini di prestazioni, di solito gli host impostano DF e scoprono invece la MTU più piccola del percorso (\\emph{path MTU discovery}),\\index{path MTU discovery|idxmain} affidandosi ai messaggi ICMP \\enquote{fragmentation needed} (\\cref{sec:net-icmp-dhcp-nat}); i router IPv6 non frammentano mai (\\cref{sec:net-ipv6})."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "IPv4 (RFC 791): connectionless, best-effort datagram delivery across heterogeneous networks; 32-bit addresses."
-msgstr ""
+msgstr "IPv4 (RFC 791): consegna di datagrammi senza connessione e best effort attraverso reti eterogenee; indirizzi di 32 bit."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "Header: 20 bytes minimum (IHL = 5); key fields: Total Length, Identification, DF/MF, Fragment Offset (8-byte units), TTL, Protocol, header-only checksum, addresses."
-msgstr ""
+msgstr "Intestazione: almeno 20 byte (IHL = 5); campi chiave: Total Length, Identification, DF/MF, Fragment Offset (in unità di 8 byte), TTL, Protocol, checksum della sola intestazione, indirizzi."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "TTL: decremented at each hop, datagram discarded at 0; checksum recomputed at each hop."
-msgstr ""
+msgstr "TTL: decrementato a ogni hop, datagramma scartato a 0; checksum ricalcolato a ogni hop."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "Fragmentation when the MTU is too small (Ethernet: 1500): any node may fragment (unless DF), only the destination reassembles, using (source, destination, protocol, identification) and offsets; data in all fragments but the last are multiples of 8 bytes."
-msgstr ""
+msgstr "Frammentazione quando la MTU è troppo piccola (Ethernet: 1500): qualsiasi nodo può frammentare (salvo DF), solo la destinazione riassembla, usando (sorgente, destinazione, protocollo, identificazione) e gli offset; i dati in tutti i frammenti tranne l'ultimo sono multipli di 8 byte."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "Offsets, not sequence numbers, because a fragment may be fragmented again; 8-byte blocks because only 13 bits are left for the offset. MF = 0 marks the last piece, or a datagram never fragmented."
-msgstr ""
+msgstr "Offset e non numeri di sequenza, perché un frammento può essere frammentato di nuovo; blocchi da 8 byte perché per l'offset restano solo 13 bit. MF = 0 segna l'ultimo pezzo, o un datagramma mai frammentato."
 
 #. type: itemize
 #: chapters/02_network/06_ipv4.tex
 msgid "Tunnels add headers and so cause fragmentation: a subtle way to degrade a network."
-msgstr ""
+msgstr "I tunnel aggiungono intestazioni e provocano quindi frammentazione: un modo sottile per degradare una rete."
 
 #. type: exercise
 #: chapters/02_network/06_ipv4.tex
 msgid "A datagram of total length 4000 bytes (20-byte header, no options) must be sent on an Ethernet link with MTU 1500. Give, for each fragment, the total length, the Fragment Offset and the MF flag."
-msgstr ""
+msgstr "Un datagramma di lunghezza totale 4000 byte (intestazione di 20 byte, senza opzioni) va inviato su un link Ethernet con MTU 1500. Indicare, per ogni frammento, la lunghezza totale, il Fragment Offset e il flag MF."
 
 #. type: solution
 #: chapters/02_network/06_ipv4.tex
 msgid "Data: $4000 - 20 = 3980$ bytes. Each fragment can carry at most $1500 - 20 = 1480$ bytes, a multiple of 8 (185 blocks). Fragments: 1480 data bytes, total 1500, offset 0, MF = 1; 1480 bytes, total 1500, offset 185, MF = 1; $3980 - 2960 = 1020$ bytes, total 1040, offset 370, MF = 0."
-msgstr ""
+msgstr "Dati: $4000 - 20 = 3980$ byte. Ogni frammento può portare al massimo $1500 - 20 = 1480$ byte, un multiplo di 8 (185 blocchi). Frammenti: 1480 byte di dati, totale 1500, offset 0, MF = 1; 1480 byte, totale 1500, offset 185, MF = 1; $3980 - 2960 = 1020$ byte, totale 1040, offset 370, MF = 0."
 
 #. type: exercise
 #: chapters/02_network/06_ipv4.tex
 msgid "Why is the header checksum recomputed at every hop, while it covers only the header? Why is the offset expressed in 8-byte units?"
-msgstr ""
+msgstr "Perché l'header checksum viene ricalcolato a ogni hop, pur coprendo solo l'intestazione? Perché l'offset è espresso in unità di 8 byte?"
 
 #. type: solution
 #: chapters/02_network/06_ipv4.tex
 msgid "Each router decrements the TTL (and may change other fields, e.g.\\ when fragmenting), so the header changes at every hop and the checksum must follow. It covers only the header to keep processing cheap at every router; protecting the data is left to the end hosts (transport layer). The offset field has 13 bits, while the total length can reach $2^{16} - 1$ bytes: counting in 8-byte units ($2^{13} \\cdot 8 = 2^{16}$) lets 13 bits cover any position in the largest datagram, at the price of fragments (except the last) carrying multiples of 8 bytes."
-msgstr ""
+msgstr "Ogni router decrementa il TTL (e può cambiare altri campi, per esempio quando frammenta), quindi l'intestazione cambia a ogni hop e il checksum deve adeguarsi. Copre solo l'intestazione perché l'elaborazione in ogni router resti leggera; la protezione dei dati è lasciata agli host finali (livello di trasporto). Il campo dell'offset ha 13 bit, mentre la lunghezza totale può arrivare a $2^{16} - 1$ byte: contando in unità di 8 byte ($2^{13} \\cdot 8 = 2^{16}$) 13 bit bastano per indicare qualsiasi posizione nel datagramma più grande, al prezzo di avere frammenti (tranne l'ultimo) che portano multipli di 8 byte."
 
 #. type: exercise
 #: chapters/02_network/06_ipv4.tex
 msgid "A receiver holds three fragments with the same source, destination, protocol and identification, each with a 20-byte header: (offset 0, MF = 1, Total Length 1500), (offset 370, MF = 0, Total Length 1040), (offset 185, MF = 1, Total Length 1500). Is the datagram complete? How long was the original datagram?"
-msgstr ""
+msgstr "Un destinatario ha tre frammenti con sorgente, destinazione, protocollo e identificazione uguali, ciascuno con un'intestazione di 20 byte: (offset 0, MF = 1, Total Length 1500), (offset 370, MF = 0, Total Length 1040), (offset 185, MF = 1, Total Length 1500). Il datagramma è completo? Quanto era lungo il datagramma originale?"
 
 #. type: solution
 #: chapters/02_network/06_ipv4.tex
 msgid "The data lengths are 1480, 1020 and 1480 bytes. Sorted by offset: the first fragment covers blocks 0--184 ($1480/8 = 185$ blocks), the next starts at 185 and covers 185--369, the last starts at 370: no gaps, and the piece with MF = 0 is there, so the datagram is complete. The original data length is $370 \\cdot 8 + 1020 = 3980$ bytes; with one 20-byte header, the original datagram was 4000 bytes long (the one of the first exercise)."
-msgstr ""
+msgstr "Le lunghezze dei dati sono 1480, 1020 e 1480 byte. In ordine di offset: il primo frammento copre i blocchi 0--184 ($1480/8 = 185$ blocchi), il successivo parte da 185 e copre i blocchi 185--369, l'ultimo parte da 370: non ci sono buchi, e il pezzo con MF = 0 c'è, quindi il datagramma è completo. La lunghezza dei dati originali è $370 \\cdot 8 + 1020 = 3980$ byte; con un'intestazione di 20 byte, il datagramma originale era lungo 4000 byte (è quello del primo esercizio)."
 
 #. type: exercise
 #: chapters/02_network/06_ipv4.tex
 msgid "Why do routers not reassemble fragments?"
-msgstr ""
+msgstr "Perché i router non riassemblano i frammenti?"
 
 #. type: solution
 #: chapters/02_network/06_ipv4.tex
 msgid "Fragments of the same datagram may follow different paths, so an intermediate router may never see all of them; waiting for them would require buffers and timers in every router and slow down forwarding, and the next link might require fragmenting again anyway. Only the destination is certain to receive all the fragments, so it reassembles."
-msgstr ""
+msgstr "I frammenti dello stesso datagramma possono seguire percorsi diversi, quindi un router intermedio potrebbe non vederli mai tutti; aspettarli richiederebbe buffer e timer in ogni router e rallenterebbe l'inoltro, e il link successivo potrebbe comunque richiedere di frammentare di nuovo. Solo la destinazione è certa di ricevere tutti i frammenti, quindi è lei a riassemblare."
