@@ -28,82 +28,82 @@ msgstr "no \\\\ \\bottomrule"
 #. type: section{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Shell Expansions and Quoting"
-msgstr ""
+msgstr "Espansioni e quoting nella shell"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Before a command is executed, the shell transforms the tokenized command line through a series of \\term[expansion]{expansions}, performed in a fixed order: at each step a token is replaced by its expansion. Expansions are one of the main topics of the shell: they are what make one short line act on many files, and most surprises in shell scripts come from them. To see the command that actually runs after all expansions, run the script with \\texttt{bash -x script.sh}\\idxcmd{bash -x}: every command is printed, expanded, before it is executed."
-msgstr ""
+msgstr "Prima di eseguire un comando, la shell trasforma la riga di comando, già suddivisa in token, con una serie di \\term[espansione]{espansioni} svolte in un ordine fisso: a ogni passo un token viene sostituito dalla sua espansione. Le espansioni sono uno degli argomenti principali della shell: grazie a loro una sola riga breve agisce su molti file, e da loro nasce la maggior parte delle sorprese negli script. Per vedere il comando che viene davvero eseguito dopo tutte le espansioni si lancia lo script con \\texttt{bash -x script.sh}\\idxcmd{bash -x}: ogni comando viene stampato, già espanso, prima di essere eseguito."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "From the command line to the command"
-msgstr ""
+msgstr "Dalla riga di comando al comando"
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Lexical analysis and parsing."
-msgstr ""
+msgstr "Analisi lessicale e parsing."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The line is split into tokens at the metacharacters (space, tab, newline, \\texttt{;}, \\texttt{(}, \\texttt{)}, \\texttt{<}, \\texttt{>}, \\texttt{|}, \\texttt{\\&}). Tokens are words, keywords, I/O redirectors, and semicolons. Then:"
-msgstr ""
+msgstr "La riga viene suddivisa in token in corrispondenza dei metacaratteri (spazio, tabulazione, a capo, \\texttt{;}, \\texttt{(}, \\texttt{)}, \\texttt{<}, \\texttt{>}, \\texttt{|}, \\texttt{\\&}). I token sono parole, parole chiave, operatori di redirezione dell'I/O e punti e virgola. Poi:"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "if the first token is an \\emph{opening} keyword (\\texttt{if}, \\texttt{while}, \\texttt{for}, \\texttt{case}, \\dots), the command is a \\term{compound command}: the shell reads the following tokens until the matching closing keyword;"
-msgstr ""
+msgstr "se il primo token è una parola chiave \\emph{di apertura} (\\texttt{if}, \\texttt{while}, \\texttt{for}, \\texttt{case}, \\dots), il comando è un \\term{comando composto} (compound command): la shell legge i token successivi fino alla parola chiave di chiusura corrispondente;"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "if it is a keyword but not an opening one (\\texttt{then}, \\texttt{fi}, \\texttt{done}), it is a syntax error (\\mintinline{text}{syntax error near unexpected token `then'});"
-msgstr ""
+msgstr "se è una parola chiave ma non di apertura (\\texttt{then}, \\texttt{fi}, \\texttt{done}), è un errore di sintassi (\\mintinline{text}{syntax error near unexpected token `then'});"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "the first token is checked against the list of \\textbf{aliases}; if it matches, the alias definition is substituted and the process restarts."
-msgstr ""
+msgstr "il primo token viene cercato nell'elenco degli \\textbf{alias}; se c'è una corrispondenza, viene sostituito con la definizione dell'alias e il processo ricomincia."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The order of the expansions."
-msgstr ""
+msgstr "L'ordine delle espansioni."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The slides show the diagram of the Korn shell, but the structure is the same in bash.\\index{expansion!order} In bash the order is:"
-msgstr ""
+msgstr "Le slide mostrano lo schema della Korn shell, ma in bash la struttura è la stessa.\\index{espansione!ordine} In bash l'ordine è:"
 
 #. type: enumerate
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "brace expansion;"
-msgstr ""
+msgstr "espansione delle parentesi graffe (brace expansion);"
 
 #. type: enumerate
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "tilde expansion, parameter expansion, arithmetic expansion and command substitution, from left to right;"
-msgstr ""
+msgstr "espansione della tilde, espansione dei parametri, espansione aritmetica e sostituzione di comando, da sinistra a destra;"
 
 #. type: enumerate
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "word splitting;"
-msgstr ""
+msgstr "suddivisione in parole (word splitting);"
 
 #. type: enumerate
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "pathname expansion;"
-msgstr ""
+msgstr "espansione dei pathname;"
 
 #. type: enumerate
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "quote removal."
-msgstr ""
+msgstr "rimozione delle virgolette (quote removal)."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The command is then looked up and executed (\\cref{subsec:shell-lookup}). \\Cref{fig:shell-expansion-order} follows one line through the five steps."
-msgstr ""
+msgstr "A questo punto il comando viene cercato ed eseguito (\\cref{subsec:shell-lookup}). La \\Cref{fig:shell-expansion-order} segue una riga attraverso i cinque passi."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/02_shell_expansions.tex
@@ -132,261 +132,283 @@ msgid ""
 "    \\row{-4.4}  \\W{plain}{echo} \\W{plain}{docs/x} \\W{plain}{docs/y} \\W{plain}{two} \\W{plain}{words} \\W{plain}{\"two words\"} \\W{orange}{a.log} \\W{orange}{b.log}\n"
 "    \\row{-5.45} \\W{plain}{echo} \\W{plain}{docs/x} \\W{plain}{docs/y} \\W{plain}{two} \\W{plain}{words} \\W{orange}{two words} \\W{plain}{a.log} \\W{plain}{b.log}"
 msgstr ""
+"[\n"
+"    st/.style={block=#1, font=\\footnotesize, anchor=west, text width=41mm, minimum height=6.5mm},\n"
+"    st/.default=blue,\n"
+"    w/.style={data=#1, font=\\footnotesize\\ttfamily, minimum width=0pt, minimum height=5.5mm, inner xsep=3pt,\n"
+"        text height=7pt, text depth=2pt},\n"
+"    w/.default=plain]\n"
+"    \\def\\row#1{\\coordinate (last) at (5.1,#1);}\n"
+"    \\def\\W#1#2{\\node[w=#1, right=1mm of last] (last) {#2};}\n"
+"    \\node[st=muted] (s0) at (0.45,0)     {parole digitate};\n"
+"    \\node[st]       (s1) at (0.45,-1.05) {espansione delle graffe};\n"
+"    \\node[st]       (s2) at (0.45,-2.2)  {tilde, parametri, aritmetica,\\\\sostituzione di comando};\n"
+"    \\node[st]       (s3) at (0.45,-3.35) {suddivisione in parole};\n"
+"    \\node[st]       (s4) at (0.45,-4.4)  {espansione dei pathname};\n"
+"    \\node[st]       (s5) at (0.45,-5.45) {rimozione delle virgolette};\n"
+"    \\foreach \\i/\\y in {1/-1.05, 2/-2.2, 3/-3.35, 4/-4.4, 5/-5.45} \\node[stepno] at (0,\\y) {\\i};\n"
+"    \\foreach \\a/\\b in {s0/s1, s1/s2, s2/s3, s3/s4, s4/s5} \\draw[flow] (\\a) -- (\\b);\n"
+"    \\row{0}     \\W{plain}{echo} \\W{plain}{\\$D/\\{x,y\\}} \\W{plain}{\\$MSG} \\W{plain}{\"\\$MSG\"} \\W{plain}{*.log}\n"
+"    \\row{-1.05} \\W{plain}{echo} \\W{orange}{\\$D/x} \\W{orange}{\\$D/y} \\W{plain}{\\$MSG} \\W{plain}{\"\\$MSG\"} \\W{plain}{*.log}\n"
+"    \\row{-2.2}  \\W{plain}{echo} \\W{orange}{docs/x} \\W{orange}{docs/y} \\W{orange}{two words} \\W{orange}{\"two words\"} \\W{plain}{*.log}\n"
+"    \\row{-3.35} \\W{plain}{echo} \\W{plain}{docs/x} \\W{plain}{docs/y} \\W{orange}{two} \\W{orange}{words} \\W{plain}{\"two words\"} \\W{plain}{*.log}\n"
+"    \\row{-4.4}  \\W{plain}{echo} \\W{plain}{docs/x} \\W{plain}{docs/y} \\W{plain}{two} \\W{plain}{words} \\W{plain}{\"two words\"} \\W{orange}{a.log} \\W{orange}{b.log}\n"
+"    \\row{-5.45} \\W{plain}{echo} \\W{plain}{docs/x} \\W{plain}{docs/y} \\W{plain}{two} \\W{plain}{words} \\W{orange}{two words} \\W{plain}{a.log} \\W{plain}{b.log}"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The order of the expansions, followed on the line \\texttt{echo \\$D/\\{x,y\\} \\$MSG \"\\$MSG\" *.log}, with \\texttt{D=docs}, \\texttt{MSG=\"two words\"} and the files \\texttt{a.log} and \\texttt{b.log} in the current directory. Each box is one word; the orange ones are those the step has just produced. The unquoted value of \\texttt{MSG} is split into two words, while the quoted one stays a single argument and loses its quotes only at the end: \\texttt{echo} receives seven arguments."
-msgstr ""
+msgstr "L'ordine delle espansioni, seguito sulla riga \\texttt{echo \\$D/\\{x,y\\} \\$MSG \"\\$MSG\" *.log}, con \\texttt{D=docs}, \\texttt{MSG=\"two words\"} e i file \\texttt{a.log} e \\texttt{b.log} nella directory corrente. Ogni riquadro è una parola; quelli arancioni sono le parole appena prodotte da quel passo. Il valore di \\texttt{MSG} senza virgolette viene suddiviso in due parole, mentre quello tra virgolette resta un unico argomento e perde le virgolette solo alla fine: \\texttt{echo} riceve sette argomenti."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Beyond the slides: the order explains three common surprises."
-msgstr ""
+msgstr "Oltre le slide: l'ordine spiega tre sorprese frequenti."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "With \\texttt{N=3}, \\texttt{echo \\{1..\\$N\\}} prints \\texttt{\\{1..3\\}}: braces are expanded first, when \\texttt{\\$N} has not been replaced yet, and \\texttt{\\{1..\\$N\\}} is not a valid sequence."
-msgstr ""
+msgstr "Con \\texttt{N=3}, \\texttt{echo \\{1..\\$N\\}} stampa \\texttt{\\{1..3\\}}: le parentesi graffe vengono espanse per prime, quando \\texttt{\\$N} non è ancora stato sostituito, e \\texttt{\\{1..\\$N\\}} non è una sequenza valida."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The result of a parameter expansion is not scanned again for tildes, braces or \\texttt{\\$}: after \\mintinline{bash}{P=\"~/x\"}, \\texttt{ls \\$P} looks for a directory literally called \\texttt{\\textasciitilde}."
-msgstr ""
+msgstr "Nel risultato di un'espansione dei parametri non si cercano di nuovo tilde, parentesi graffe o \\texttt{\\$}: dopo \\mintinline{bash}{P=\"~/x\"}, \\texttt{ls \\$P} cerca una directory che si chiama proprio \\texttt{\\textasciitilde}."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The same result \\emph{is} split into words and matched against file names, because those two steps come later. This is why unquoted variables misbehave (see the warning in \\cref{subsec:shell-quoting-practice})."
-msgstr ""
+msgstr "Lo stesso risultato \\emph{viene} invece suddiviso in parole e confrontato con i nomi dei file, perché questi due passi vengono dopo. È per questo che le variabili senza virgolette danno problemi (si veda l'avvertenza nella \\cref{subsec:shell-quoting-practice})."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Escaping and quoting."
-msgstr ""
+msgstr "Escaping e quoting."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Some expansions can be suppressed by \\emph{quoting}:\\index{quoting|idxmain}"
-msgstr ""
+msgstr "Alcune espansioni si possono impedire con il \\emph{quoting}:\\index{quoting|idxmain}"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "a \\term[quoting!backslash]{backslash} \\texttt{\\textbackslash} removes the special meaning of the next character;"
-msgstr ""
+msgstr "un \\term[quoting!backslash]{backslash} \\texttt{\\textbackslash} toglie il significato speciale al carattere successivo;"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\term[quoting!single quotes]{single quotes} \\mintinline{bash}{'...'} preserve the literal value of every character: no expansion at all;"
-msgstr ""
+msgstr "gli \\term[quoting!apici singoli]{apici singoli} \\mintinline{bash}{'...'} conservano il valore letterale di ogni carattere: nessuna espansione;"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\term[quoting!double quotes]{double quotes} \\mintinline{bash}{\"...\"} preserve the literal value of every character except \\texttt{\\$}, \\mintinline{bash}{`} and \\texttt{\\textbackslash}: parameter expansion, command substitution, and arithmetic expansion still happen, the other expansions do not."
-msgstr ""
+msgstr "le \\term[quoting!virgolette doppie]{virgolette doppie} \\mintinline{bash}{\"...\"} conservano il valore letterale di ogni carattere tranne \\texttt{\\$}, \\mintinline{bash}{`} e \\texttt{\\textbackslash}: l'espansione dei parametri, la sostituzione di comando e l'espansione aritmetica avvengono comunque, le altre espansioni no."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Choosing between the two kinds of quotes chooses which expansions happen. \\Cref{tab:shell-expansions} summarises them."
-msgstr ""
+msgstr "Scegliere tra i due tipi di virgolette vuol dire scegliere quali espansioni avvengono. La \\Cref{tab:shell-expansions} le riassume."
 
 #. type: caption{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Bash expansions, in the order they are performed, and whether each happens inside double quotes. Nothing is expanded inside single quotes."
-msgstr ""
+msgstr "Le espansioni di bash, nell'ordine in cui vengono svolte, e se ciascuna avviene tra virgolette doppie. Tra apici singoli non viene espanso nulla."
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\toprule \\textbf{Expansion}"
-msgstr ""
+msgstr "\\toprule \\textbf{Espansione}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\textbf{Syntax}"
-msgstr ""
+msgstr "\\textbf{Sintassi}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\textbf{Example}"
-msgstr ""
+msgstr "\\textbf{Esempio}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\textbf{In \\texttt{\"\\dots\"}} \\\\ \\midrule Brace"
-msgstr ""
+msgstr "\\textbf{In \\texttt{\"\\dots\"}} \\\\ \\midrule Parentesi graffe"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{pre\\{x,y\\}post}, \\texttt{\\{x..y\\}}"
-msgstr ""
+msgstr "\\texttt{pre\\{x,y\\}post}, \\texttt{\\{x..y\\}}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{echo 1\\{a,b\\}} $\\to$ \\texttt{1a 1b}"
-msgstr ""
+msgstr "\\texttt{echo 1\\{a,b\\}} $\\to$ \\texttt{1a 1b}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "no \\\\ Tilde"
-msgstr ""
+msgstr "no \\\\ Tilde"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\textasciitilde}, \\texttt{\\textasciitilde user}"
-msgstr ""
+msgstr "\\texttt{\\textasciitilde}, \\texttt{\\textasciitilde user}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{echo \\textasciitilde} $\\to$ \\texttt{/home/tom}"
-msgstr ""
+msgstr "\\texttt{echo \\textasciitilde} $\\to$ \\texttt{/home/tom}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "no \\\\ Parameter"
-msgstr ""
+msgstr "no \\\\ Parametri"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$name}, \\texttt{\\$\\{name\\}}"
-msgstr ""
+msgstr "\\texttt{\\$name}, \\texttt{\\$\\{name\\}}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{echo \\$HOME}"
-msgstr ""
+msgstr "\\texttt{echo \\$HOME}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "yes \\\\ Command"
-msgstr ""
+msgstr "sì \\\\ Comando"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$(cmd)}, \\texttt{\\textasciigrave cmd\\textasciigrave}"
-msgstr ""
+msgstr "\\texttt{\\$(cmd)}, \\texttt{\\textasciigrave cmd\\textasciigrave}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{echo \\$(date +\\%Y)} $\\to$ \\texttt{2026}"
-msgstr ""
+msgstr "\\texttt{echo \\$(date +\\%Y)} $\\to$ \\texttt{2026}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "yes \\\\ Arithmetic"
-msgstr ""
+msgstr "sì \\\\ Aritmetica"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$((expr))}"
-msgstr ""
+msgstr "\\texttt{\\$((expr))}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{echo \\$((8+17))} $\\to$ \\texttt{25}"
-msgstr ""
+msgstr "\\texttt{echo \\$((8+17))} $\\to$ \\texttt{25}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "yes \\\\ Word splitting"
-msgstr ""
+msgstr "sì \\\\ Suddivisione in parole"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "on spaces, tabs, newlines"
-msgstr ""
+msgstr "su spazi, tabulazioni, a capo"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "unquoted results become separate words"
-msgstr ""
+msgstr "i risultati senza virgolette diventano parole separate"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "no \\\\ Pathname"
-msgstr ""
+msgstr "no \\\\ Pathname"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{*}, \\texttt{?}, \\texttt{[\\dots]}"
-msgstr ""
+msgstr "\\texttt{*}, \\texttt{?}, \\texttt{[\\dots]}"
 
 #. type: tabularx
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{ls *.txt}"
-msgstr ""
+msgstr "\\texttt{ls *.txt}"
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Brace and tilde expansion"
-msgstr ""
+msgstr "Espansione delle parentesi graffe e della tilde"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\term[expansion!brace]{Brace expansion} generates arbitrary strings. It resembles pathname expansion, but the generated names do not have to exist. The syntax is a preamble, a list of comma-separated strings or a sequence \\texttt{x..y} in braces, and a postscript; the preamble and the postscript are combined with every element. Brace expansions can be nested or combined, giving all combinations. It is \\emph{not} performed inside double quotes."
-msgstr ""
+msgstr "L'\\term[espansione!parentesi graffe]{espansione delle parentesi graffe} genera stringhe arbitrarie. Somiglia all'espansione dei pathname, ma i nomi generati non devono per forza esistere. La sintassi è composta da un prefisso, da un elenco di stringhe separate da virgole o da una sequenza \\texttt{x..y} tra parentesi graffe, e da un suffisso; il prefisso e il suffisso si combinano con ogni elemento. Le espansioni delle parentesi graffe si possono annidare o combinare, e danno tutte le combinazioni. Questa espansione \\emph{non} avviene tra virgolette doppie."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\{a-c\\}1} is not expanded, because a hyphen is not valid brace syntax (depending on the shell, it might also be a syntax error). In bash the braces without a comma or \\texttt{..} are not a brace expression, and the word is printed unchanged as \\texttt{\\{a-c\\}1}."
-msgstr ""
+msgstr "\\texttt{\\{a-c\\}1} non viene espanso, perché il trattino non fa parte della sintassi valida per le parentesi graffe (a seconda della shell potrebbe anche essere un errore di sintassi). In bash le graffe senza una virgola o \\texttt{..} non sono un'espressione da espandere, e la parola viene stampata invariata come \\texttt{\\{a-c\\}1}."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\term[expansion!tilde]{Tilde expansion} replaces \\texttt{\\textasciitilde} at the start of a word with the home directory of the current user (the value of \\texttt{\\$HOME})\\idxcmd[HOME]{\\$HOME}, and \\texttt{\\textasciitilde}\\emph{username} with the home directory of that user, if the user exists. It is not performed inside double quotes either. Note that an expansion only builds a piece of the final command: \\texttt{\\textasciitilde alice} is just a path, and listing the directory still needs \\texttt{ls \\textasciitilde alice}."
-msgstr ""
+msgstr "L'\\term[espansione!tilde]{espansione della tilde} sostituisce \\texttt{\\textasciitilde} all'inizio di una parola con la home dell'utente corrente (il valore di \\texttt{\\$HOME})\\idxcmd[HOME]{\\$HOME}, e \\texttt{\\textasciitilde}\\emph{utente} con la home di quell'utente, se esiste. Nemmeno questa avviene tra virgolette doppie. Un'espansione, però, costruisce solo un pezzo del comando finale: \\texttt{\\textasciitilde alice} è soltanto un percorso, e per elencare il contenuto della directory serve comunque \\texttt{ls \\textasciitilde alice}."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Exercise 1."
-msgstr ""
+msgstr "Esercizio 1."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The task (\\cref{ex:shell-docs-tree}) is to create a directory \\texttt{docs} with one subdirectory per year, 2030 and 2031, each containing one subdirectory per month. A method worth copying: first build the names with \\texttt{echo},\\idxcmd{echo} check them, and only then replace \\texttt{echo} with \\texttt{mkdir}. A first attempt fails with \\enquote{No such file or directory}, because \\texttt{mkdir} does not create\\idxcmd{mkdir} missing parent directories; the manual page gives the option \\texttt{-p}, which creates the intermediate directories (and does not complain about existing ones). The slides note that this is an over-simplification: a real script would also check the directories and set their permissions."
-msgstr ""
+msgstr "Il compito (\\cref{ex:shell-docs-tree}) è creare una directory \\texttt{docs} con una sottodirectory per ogni anno, 2030 e 2031, ciascuna con una sottodirectory per ogni mese. Un metodo da imitare: prima si costruiscono i nomi con \\texttt{echo},\\idxcmd{echo} li si controlla, e solo allora si sostituisce \\texttt{echo} con \\texttt{mkdir}. Un primo tentativo fallisce con \\enquote{No such file or directory}, perché \\texttt{mkdir} non crea\\idxcmd{mkdir} le directory superiori mancanti; la pagina di manuale indica l'opzione \\texttt{-p}, che crea le directory intermedie (e non protesta se esistono già). Le slide avvertono che si tratta di una semplificazione eccessiva: un vero script controllerebbe anche le directory e ne imposterebbe i permessi."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Parameter expansion"
-msgstr ""
+msgstr "Espansione dei parametri"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The character \\texttt{\\$} introduces parameter expansion, command substitution, and arithmetic expansion.\\index{expansion!parameter|idxmain} The basic forms are \\texttt{\\$\\{param\\}} and \\texttt{\\$param}, replaced by the value of \\texttt{param}. The braces are required when the name is followed by characters that could be part of it: \\texttt{\\$\\{MSG\\}2} is the value of \\texttt{MSG} followed by \\texttt{2}, while \\texttt{\\$MSG2} is the value of a different variable, \\texttt{MSG2}. Other useful forms:"
-msgstr ""
+msgstr "Il carattere \\texttt{\\$} introduce l'espansione dei parametri, la sostituzione di comando e l'espansione aritmetica.\\index{espansione!parametro|idxmain} Le forme di base sono \\texttt{\\$\\{param\\}} e \\texttt{\\$param}, sostituite dal valore di \\texttt{param}. Le parentesi graffe sono obbligatorie quando il nome è seguito da caratteri che potrebbero farne parte: \\texttt{\\$\\{MSG\\}2} è il valore di \\texttt{MSG} seguito da \\texttt{2}, mentre \\texttt{\\$MSG2} è il valore di un'altra variabile, \\texttt{MSG2}. Altre forme utili:"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$\\{param:offset:length\\}}: substring, starting at \\texttt{offset} (from 0), \\texttt{length} characters (to the end if omitted). Compared with Python's slicing, \\texttt{\\$\\{s:2:3\\}} is \\texttt{s[2:5]}, since the second number is a length, not an end position;"
-msgstr ""
+msgstr "\\texttt{\\$\\{param:offset:length\\}}: sottostringa che parte da \\texttt{offset} (contando da 0) ed è lunga \\texttt{length} caratteri (fino alla fine se manca). In confronto allo slicing di Python, \\texttt{\\$\\{s:2:3\\}} è \\texttt{s[2:5]}, perché il secondo numero è una lunghezza, non una posizione finale;"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$\\{param:-word\\}}: if \\texttt{param} is unset or empty, the expansion of \\texttt{word}; otherwise the value of \\texttt{param}. Used for \\term[default value (parameter expansion)]{default values};"
-msgstr ""
+msgstr "\\texttt{\\$\\{param:-word\\}}: se \\texttt{param} non è definito o è vuoto, l'espansione di \\texttt{word}; altrimenti il valore di \\texttt{param}. Si usa per i \\term[valore di default (espansione dei parametri)]{valori di default};"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$\\{param:=word\\}}: the same, but \\texttt{word} is also \\textbf{assigned} to \\texttt{param}, so the variable stays set for the rest of the script;"
-msgstr ""
+msgstr "\\texttt{\\$\\{param:=word\\}}: come sopra, ma \\texttt{word} viene anche \\textbf{assegnato} a \\texttt{param}, quindi la variabile resta definita per il resto dello script;"
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$\\{param:+word\\}}: if \\texttt{param} is set and not empty, the expansion of \\texttt{word} (an \\emph{alternative} value); otherwise nothing."
-msgstr ""
+msgstr "\\texttt{\\$\\{param:+word\\}}: se \\texttt{param} è definito e non vuoto, l'espansione di \\texttt{word} (un valore \\emph{alternativo}); altrimenti niente."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Parameter expansion \\emph{is} performed inside double quotes, which is how messages that contain the name of a file or a user are built: \\mintinline{bash}{echo \"Hello, $USER\"}."
-msgstr ""
+msgstr "L'espansione dei parametri \\emph{avviene} anche tra virgolette doppie, ed è così che si costruiscono i messaggi che contengono il nome di un file o di un utente: \\mintinline{bash}{echo \"Hello, $USER\"}."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The demo on the slides, with the output of each line:"
-msgstr ""
+msgstr "La demo delle slide, con l'output di ogni riga:"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Points worth noting: \\texttt{\\$MSG2} is not an error, just the empty value of an undefined variable; the shell prints an empty line. \\texttt{\\{\\$MSG\\}} keeps the braces because parameter expansion is \\texttt{\\$\\{} followed by the name: a brace \\emph{before} the \\texttt{\\$} is an ordinary character, and \\texttt{\\{\\$MSG\\}} is not a brace expression either, since it has no comma and no \\texttt{..}. The value of \\texttt{\\$\\{MSG:7\\}} starts with a space (\\cref{fig:shell-substring}), but the unquoted expansion is split into words, so \\texttt{echo} does not print it (\\texttt{echo \"[\\$\\{MSG:7\\}]\"} shows it)."
-msgstr ""
+msgstr "Alcune osservazioni: \\texttt{\\$MSG2} non è un errore, è solo il valore vuoto di una variabile non definita; la shell stampa una riga vuota. \\texttt{\\{\\$MSG\\}} mantiene le parentesi graffe perché l'espansione dei parametri è \\texttt{\\$\\{} seguito dal nome: una graffa \\emph{prima} del \\texttt{\\$} è un carattere ordinario, e \\texttt{\\{\\$MSG\\}} non è nemmeno un'espansione delle parentesi graffe, perché non contiene né una virgola né \\texttt{..}. Il valore di \\texttt{\\$\\{MSG:7\\}} inizia con uno spazio (\\cref{fig:shell-substring}), ma l'espansione senza virgolette viene suddivisa in parole, quindi \\texttt{echo} non lo stampa (\\texttt{echo \"[\\$\\{MSG:7\\}]\"} lo mostra)."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/02_shell_expansions.tex
@@ -411,131 +433,149 @@ msgid ""
 "        {\\texttt{\\$\\{MSG:7\\}} $\\to$ \\texttt{\\textvisiblespace to Bash.}\\\\[1pt]\\scriptsize\\itshape\\color{themegray} from offset 7 to the end}\n"
 "        ([yshift=-3pt]c15.south east);"
 msgstr ""
+"[\n"
+"    ch/.style={field=#1, font=\\footnotesize\\ttfamily, minimum width=6mm, minimum height=6mm,\n"
+"        text height=7pt, text depth=2pt},\n"
+"    ch/.default=plain,\n"
+"    ix/.style={font=\\scriptsize, text=themegray, inner sep=1.5pt, anchor=south},\n"
+"    ex/.style={lbl, below=5pt}]\n"
+"    \\foreach \\c [count=\\i from 0] in {W,e,l,c,o,m,e,\\textvisiblespace,t,o,\\textvisiblespace,B,a,s,h,.} {\n"
+"        \\node[ch] (c\\i) at (\\i*0.6,0) {\\c};\n"
+"        \\node[ix] at (c\\i.north) {\\i};\n"
+"    }\n"
+"    \\node[ch=orange] at (c7) {\\textvisiblespace};\n"
+"    \\node[lbl, anchor=east] at ([xshift=-2mm]c0.west) {\\texttt{MSG}};\n"
+"    \\draw[brace mirror] ([yshift=-3pt]c0.south west) -- node[ex]\n"
+"        {\\texttt{\\$\\{MSG:0:7\\}} $\\to$ \\texttt{Welcome}\\\\[1pt]\\scriptsize\\itshape\\color{themegray} dall'offset 0, 7 caratteri}\n"
+"        ([xshift=-1pt, yshift=-3pt]c6.south east);\n"
+"    \\draw[brace mirror] ([xshift=1pt, yshift=-3pt]c7.south west) -- node[ex]\n"
+"        {\\texttt{\\$\\{MSG:7\\}} $\\to$ \\texttt{\\textvisiblespace to Bash.}\\\\[1pt]\\scriptsize\\itshape\\color{themegray} dall'offset 7 alla fine}\n"
+"        ([yshift=-3pt]c15.south east);"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Substrings of \\texttt{MSG=\"Welcome to Bash.\"}, with the offset of each character above it. The first number is an offset counted from 0, the second a length; without it the substring runs to the end. \\texttt{\\$\\{MSG:7\\}} starts with the space at offset 7."
-msgstr ""
+msgstr "Sottostringhe di \\texttt{MSG=\"Welcome to Bash.\"}, con l'offset di ogni carattere scritto sopra. Il primo numero è un offset contato da 0, il secondo una lunghezza; se manca, la sottostringa arriva fino alla fine. \\texttt{\\$\\{MSG:7\\}} inizia con lo spazio all'offset 7."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{:+} never assigns"
-msgstr ""
+msgstr "\\texttt{:+} non assegna mai"
 
 #. type: remark
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "It is easy to think that the \\texttt{:+} form overwrites the variable. It never assigns: of the four forms only \\texttt{:=} changes the variable. \\texttt{:-} and \\texttt{:=} are used when the variable is \\emph{missing} (a default file name, say). \\texttt{:+} is used to produce something only when the variable \\emph{is} set, for example an option that appears only if a value was given: \\mintinline{bash}{grep ${IGNORE:+-i} \"$WORD\" file}. Beyond the slides, a fifth form is handy in scripts: \\texttt{\\$\\{param:?message\\}} stops the script with \\texttt{message} if \\texttt{param} is unset or empty."
-msgstr ""
+msgstr "È facile pensare che la forma \\texttt{:+} sovrascriva la variabile. Invece non assegna mai: delle quattro forme solo \\texttt{:=} modifica la variabile. \\texttt{:-} e \\texttt{:=} si usano quando la variabile \\emph{manca} (un nome di file predefinito, per esempio). \\texttt{:+} si usa per produrre qualcosa solo quando la variabile \\emph{è} definita, per esempio un'opzione che compare solo se è stato indicato un valore: \\mintinline{bash}{grep ${IGNORE:+-i} \"$WORD\" file}. Oltre le slide, negli script è comoda una quinta forma: \\texttt{\\$\\{param:?message\\}} ferma lo script con il messaggio \\texttt{message} se \\texttt{param} non è definito o è vuoto."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Command substitution"
-msgstr ""
+msgstr "Sostituzione di comando"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\term[command substitution]{Command substitution} replaces a command with its output. Bash runs the command in a \\emph{subshell} (a separate child environment)\\index{subshell} and substitutes its standard output, with trailing newlines removed. There are two syntaxes: \\texttt{\\$(command)} and the older \\mintinline{bash}{`command`}, still supported. Substitutions can be nested; with \\texttt{\\$(\\dots)} nesting needs no escaping. It is performed inside double quotes. Combined with an assignment, it stores the result of a check in a variable for later use: \\texttt{NOW=\\$(date +\\%H:\\%M)}."
-msgstr ""
+msgstr "La \\term{sostituzione di comando} (command substitution) sostituisce un comando con il suo output. Bash esegue il comando in una \\emph{subshell} (un ambiente figlio separato)\\index{subshell} e mette al suo posto lo standard output, senza gli a capo finali. Le sintassi sono due: \\texttt{\\$(command)} e la più vecchia \\mintinline{bash}{`command`}, ancora supportata. Le sostituzioni si possono annidare; con \\texttt{\\$(\\dots)} per annidarle non serve alcun escape. La sostituzione avviene anche tra virgolette doppie. Insieme a un'assegnazione, salva il risultato di un controllo in una variabile per usarlo più avanti: \\texttt{NOW=\\$(date +\\%H:\\%M)}."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Exercise 2."
-msgstr ""
+msgstr "Esercizio 2."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The script of \\cref{ex:shell-sysinfo} greets the user and prints the date, the week of the year, and information about the machine. A common first attempt, \\mintinline{bash}{echo \"Today is date\"}, prints the word \\texttt{date}: without \\texttt{\\$(\\dots)} a command name is just a string, an argument of \\texttt{echo}. With \\texttt{\\$(date)} the output of the command is printed instead. The option that gives the week number is in the manual page of \\texttt{date}.\\idxcmd{date}"
-msgstr ""
+msgstr "Lo script dell'\\cref{ex:shell-sysinfo} saluta l'utente e stampa la data, la settimana dell'anno e informazioni sulla macchina. Un primo tentativo frequente, \\mintinline{bash}{echo \"Today is date\"}, stampa la parola \\texttt{date}: senza \\texttt{\\$(\\dots)} il nome di un comando è solo una stringa, un argomento di \\texttt{echo}. Con \\texttt{\\$(date)} si stampa invece l'output del comando. L'opzione che dà il numero della settimana è nella pagina di manuale di \\texttt{date}.\\idxcmd{date}"
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Arithmetic expansion"
-msgstr ""
+msgstr "Espansione aritmetica"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$((expression))} evaluates an arithmetic expression and is replaced by the result.\\index{expansion!arithmetic|idxmain} The arithmetic is on integers only: \\texttt{\\$((7/2))} is \\texttt{3}. It must not be confused with command substitution, which has \\emph{one} pair of parentheses: \\texttt{\\$( 8 + 17 )} tries to run a command called \\texttt{8}. Inside the double parentheses variables can be written with or without \\texttt{\\$}. It is performed inside double quotes."
-msgstr ""
+msgstr "\\texttt{\\$((expression))} calcola un'espressione aritmetica e viene sostituito dal risultato.\\index{espansione!aritmetica|idxmain} L'aritmetica è solo sugli interi: \\texttt{\\$((7/2))} vale \\texttt{3}. Non va confusa con la sostituzione di comando, che ha \\emph{una} sola coppia di parentesi: \\texttt{\\$( 8 + 17 )} prova a eseguire un comando chiamato \\texttt{8}. Dentro le doppie parentesi le variabili si possono scrivere con o senza \\texttt{\\$}. L'espansione avviene anche tra virgolette doppie."
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Of the last two increments, only the first is correct. In the second, parameter expansion replaces \\texttt{\\$COUNTER} by its value before the arithmetic is evaluated, giving \\texttt{5++} with the slide's \\texttt{COUNTER=5} (\\texttt{6++} after the previous line), which tries to increment a number instead of a variable (bash reports \\texttt{syntax error: operand expected})."
-msgstr ""
+msgstr "Degli ultimi due incrementi solo il primo è corretto. Nel secondo l'espansione dei parametri sostituisce \\texttt{\\$COUNTER} con il suo valore prima che l'aritmetica venga calcolata, e si ottiene \\texttt{5++} con il \\texttt{COUNTER=5} della slide (\\texttt{6++} dopo la riga precedente), che prova a incrementare un numero invece di una variabile (bash segnala \\texttt{syntax error: operand expected})."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Word splitting and pathname expansion"
-msgstr ""
+msgstr "Suddivisione in parole ed espansione dei pathname"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The results of the unquoted parameter, command and arithmetic expansions are then \\term[word splitting]{split into words}, by default at spaces, tabs and newlines (the characters listed in the variable \\texttt{IFS}).\\idxcmd{IFS} Each word is then scanned for the characters \\texttt{*}, \\texttt{?} and \\texttt{[}. A word that contains one of them is a \\term[glob pattern]{pattern} and is replaced by the alphabetically sorted list of the existing file names that match it. If nothing matches, bash leaves the word as it is.\\index{expansion!pathname|idxmain} Neither step happens inside double quotes. Beyond the slides: a pattern does not match the names that start with a dot unless the dot is written explicitly, so \\texttt{*} skips the hidden files. For example, \\texttt{ls *.txt} lists all the \\texttt{.txt} files of the current directory, and \\texttt{mv [0-9]*.tgz ../bak/}\\idxcmd{mv} moves archives into \\texttt{../bak/}. The expansion happens first: \\texttt{mv} receives the names of the matching files, or the pattern itself if none matches, and then fails. This is how scripts select the files to move, archive or delete: the condition is written as a pattern."
-msgstr ""
+msgstr "I risultati delle espansioni dei parametri, delle sostituzioni di comando e delle espansioni aritmetiche senza virgolette vengono poi \\term[suddivisione in parole]{suddivisi in parole}, di default in corrispondenza di spazi, tabulazioni e a capo (i caratteri elencati nella variabile \\texttt{IFS}).\\idxcmd{IFS} In ogni parola si cercano quindi i caratteri \\texttt{*}, \\texttt{?} e \\texttt{[}. Una parola che ne contiene uno è un \\term[glob pattern]{pattern} e viene sostituita dall'elenco, in ordine alfabetico, dei nomi di file esistenti che vi corrispondono. Se non corrisponde nulla, bash lascia la parola com'è.\\index{espansione!pathname|idxmain} Nessuno dei due passi avviene tra virgolette doppie. Oltre le slide: un pattern non corrisponde ai nomi che iniziano con un punto, a meno che il punto non sia scritto in modo esplicito, quindi \\texttt{*} salta i file nascosti. Per esempio, \\texttt{ls *.txt} elenca tutti i file \\texttt{.txt} della directory corrente e \\texttt{mv [0-9]*.tgz ../bak/}\\idxcmd{mv} sposta degli archivi in \\texttt{../bak/}. L'espansione avviene prima: \\texttt{mv} riceve i nomi dei file che corrispondono, oppure il pattern stesso se non ce n'è nessuno, e in quel caso fallisce. È così che gli script selezionano i file da spostare, archiviare o cancellare: la condizione si scrive come pattern."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Patterns are not regular expressions"
-msgstr ""
+msgstr "I pattern non sono espressioni regolari"
 
 #. type: remark
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The slides call these patterns regular expressions. They are \\emph{glob patterns}, with a different syntax: \\texttt{*} matches any string (also empty), \\texttt{?} any single character, \\texttt{[0-9]} one character of the set. So \\texttt{[0-9]*.tgz} matches the \\texttt{.tgz} files whose name \\emph{starts} with a digit, whatever follows, e.g.\\ \\texttt{2026-backup.tgz}, and not, as one might think, only those whose name contains only digits. In the same way, a pattern starting with \\texttt{x} is easily misread as \\enquote{x, then a non-empty sequence of digits}: in a glob, \\texttt{[0-9]} is exactly one digit. In a regular expression (\\cref{sec:shell-redirections}) \\texttt{*} means instead \\enquote{zero or more of the previous item}, and \\texttt{[0-9]+} would be a sequence of digits."
-msgstr ""
+msgstr "Le slide chiamano questi pattern espressioni regolari. Sono invece \\emph{glob pattern}, con una sintassi diversa: \\texttt{*} corrisponde a qualsiasi stringa (anche vuota), \\texttt{?} a un singolo carattere qualsiasi, \\texttt{[0-9]} a un carattere dell'insieme. Quindi \\texttt{[0-9]*.tgz} corrisponde ai file \\texttt{.tgz} il cui nome \\emph{inizia} con una cifra, qualunque cosa segua, per esempio \\texttt{2026-backup.tgz}, e non, come si potrebbe pensare, solo a quelli il cui nome contiene soltanto cifre. Allo stesso modo, un pattern che inizia con \\texttt{x} si interpreta facilmente, per errore, come \\enquote{x, poi una sequenza non vuota di cifre}: in un glob \\texttt{[0-9]} è esattamente una cifra. In un'espressione regolare (\\cref{sec:shell-redirections}) \\texttt{*} significa invece \\enquote{zero o più ripetizioni dell'elemento precedente}, e \\texttt{[0-9]+} sarebbe una sequenza di cifre."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Quoting in practice"
-msgstr ""
+msgstr "Il quoting in pratica"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The quoting demo of the slides, checked in bash (\\texttt{\\$HOME} is \\texttt{/home/tom}); the last line, without quotes, is added for comparison:"
-msgstr ""
+msgstr "La demo delle slide sul quoting, verificata in bash (\\texttt{\\$HOME} è \\texttt{/home/tom}); l'ultima riga, senza virgolette, è aggiunta per confronto:"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Inside double quotes the backslash escapes only \\texttt{\\$}, \\texttt{\\textasciigrave}, \\texttt{\"}, \\texttt{\\textbackslash} and newline, so \\texttt{\\textbackslash\\$((} is no longer the start of an arithmetic expansion: it prints the literal text \\texttt{\\$((}. \\texttt{\\textasciitilde} and braces are not expanded in double quotes; \\texttt{\\$(\\dots)} and \\texttt{\\$((\\dots))} are."
-msgstr ""
+msgstr "Tra virgolette doppie il backslash fa da escape solo per \\texttt{\\$}, \\texttt{\\textasciigrave}, \\texttt{\"}, \\texttt{\\textbackslash} e a capo, quindi \\texttt{\\textbackslash\\$((} non è più l'inizio di un'espansione aritmetica: stampa il testo letterale \\texttt{\\$((}. Tra virgolette doppie \\texttt{\\textasciitilde} e le parentesi graffe non vengono espanse; \\texttt{\\$(\\dots)} e \\texttt{\\$((\\dots))} sì."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Who collapses the spaces"
-msgstr ""
+msgstr "Chi riduce gli spazi"
 
 #. type: remark
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "It is tempting to explain the difference between \\texttt{echo \\$HELLO} and \\texttt{echo \"\\$HELLO\"} as \\texttt{echo} collapsing the spaces. It is the shell that does it, through word splitting. Unquoted, the value is split into two words, \\texttt{Hello} and \\texttt{World}, so \\texttt{echo} receives two arguments and prints them separated by one space, as it always does. Quoted, the value stays one argument, spaces included. The difference is not about printing. \\mintinline{bash}{F=\"my file\"; ls $F} asks \\texttt{ls} for two files, \\texttt{my} and \\texttt{file}, neither of which exists."
-msgstr ""
+msgstr "Si è tentati di spiegare la differenza tra \\texttt{echo \\$HELLO} ed \\texttt{echo \"\\$HELLO\"} dicendo che \\texttt{echo} riduce gli spazi a uno solo. In realtà è la shell a farlo, con la suddivisione in parole. Senza virgolette il valore viene suddiviso in due parole, \\texttt{Hello} e \\texttt{World}, quindi \\texttt{echo} riceve due argomenti e li stampa separati da uno spazio, come fa sempre. Tra virgolette il valore resta un unico argomento, spazi compresi. La differenza non riguarda la stampa. \\mintinline{bash}{F=\"my file\"; ls $F} chiede a \\texttt{ls} due file, \\texttt{my} e \\texttt{file}, nessuno dei quali esiste."
 
 #. type: warning[#1]
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Always quote expansions"
-msgstr ""
+msgstr "Mettere sempre le espansioni tra virgolette"
 
 #. type: warning
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Beyond the slides. An unquoted \\texttt{\\$var} or \\texttt{\\$(command)} is split into words, and each word is then expanded as a pattern (steps 3 and 4 of \\cref{fig:shell-expansion-order}). A file name with a space becomes two arguments, a value containing \\texttt{*} becomes a list of files, and an empty value disappears altogether. A script that runs \\texttt{rm \\$FILE} on a name an attacker can choose deletes other files: with the name \\enquote{\\texttt{x *}} it removes \\texttt{x} and every other file of the current directory. The rule is to write \\texttt{\"\\$var\"} and \\texttt{\"\\$(command)\"} unless splitting is wanted.\\index{quoting} Quotes do not help against a file name that starts with \\texttt{-}, which the command takes for an option: \\texttt{rm -{}- \"\\$f\"} marks the end of the options."
-msgstr ""
+msgstr "Oltre le slide. Un \\texttt{\\$var} o un \\texttt{\\$(command)} senza virgolette viene suddiviso in parole, e ogni parola viene poi espansa come pattern (passi 3 e 4 della \\cref{fig:shell-expansion-order}). Un nome di file con uno spazio diventa due argomenti, un valore che contiene \\texttt{*} diventa un elenco di file e un valore vuoto sparisce del tutto. Uno script che esegue \\texttt{rm \\$FILE} su un nome che un attaccante può scegliere cancella altri file: con il nome \\enquote{\\texttt{x *}} rimuove \\texttt{x} e ogni altro file della directory corrente. La regola è scrivere \\texttt{\"\\$var\"} e \\texttt{\"\\$(command)\"}, a meno che la suddivisione non sia voluta.\\index{quoting} Le virgolette non servono contro un nome di file che inizia con \\texttt{-}, che il comando scambia per un'opzione: \\texttt{rm -{}- \"\\$f\"} segna la fine delle opzioni."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Command look-up and execution"
-msgstr ""
+msgstr "Ricerca ed esecuzione del comando"
 
 #. type: Plain text
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "After the expansions, the unquoted \\texttt{\\textbackslash}, \\texttt{\\textquotesingle} and \\texttt{\"} characters are removed (\\emph{quote removal}),\\index{quote removal|idxmain} the redirections are set up (\\cref{sec:shell-redirections}), and the command to execute is searched in this order: (1)~functions, (2)~built-ins, (3)~executables in the directories listed in \\texttt{\\$PATH}.\\idxcmd[PATH]{\\$PATH}\\index{command look-up|idxmain} Then it runs."
-msgstr ""
+msgstr "Dopo le espansioni vengono rimossi i caratteri \\texttt{\\textbackslash}, \\texttt{\\textquotesingle} e \\texttt{\"} che non sono a loro volta tra virgolette (\\emph{rimozione delle virgolette}),\\index{rimozione delle virgolette|idxmain} vengono predisposte le redirezioni (\\cref{sec:shell-redirections}) e il comando da eseguire viene cercato in quest'ordine: (1)~funzioni, (2)~built-in, (3)~eseguibili nelle directory elencate in \\texttt{\\$PATH}.\\idxcmd[PATH]{\\$PATH}\\index{ricerca dei comandi|idxmain} Poi viene eseguito."
 
 #. type: warning[#1]
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{PATH} and privileged scripts"
-msgstr ""
+msgstr "\\texttt{PATH} e script privilegiati"
 
 #. type: warning
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Beyond the slides. Because external commands are found through \\texttt{\\$PATH}, whoever controls a directory early in \\texttt{PATH} controls what \\texttt{ls} or \\texttt{cp} means.\\index{PATH hijacking} If a script run by root inherits a \\texttt{PATH} that contains \\texttt{.} or a directory writable by other users, an attacker can place a program called \\texttt{ls} there and have it run with root privileges (\\cref{fig:shell-path-lookup}). Scripts that run with privileges (from \\texttt{cron}, at boot, through \\texttt{sudo}) should set \\texttt{PATH} explicitly or call commands by absolute path."
-msgstr ""
+msgstr "Oltre le slide. Dato che i comandi esterni vengono trovati attraverso \\texttt{\\$PATH}, chi controlla una delle prime directory di \\texttt{PATH} controlla che cosa significano \\texttt{ls} o \\texttt{cp}.\\index{PATH hijacking} Se uno script eseguito da root eredita un \\texttt{PATH} che contiene \\texttt{.} o una directory scrivibile da altri utenti, un attaccante può metterci un programma chiamato \\texttt{ls} e farlo eseguire con i privilegi di root (\\cref{fig:shell-path-lookup}). Gli script eseguiti con privilegi (da \\texttt{cron}, all'avvio, tramite \\texttt{sudo}) dovrebbero impostare \\texttt{PATH} in modo esplicito o chiamare i comandi con il percorso assoluto."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/02_shell_expansions.tex
@@ -566,83 +606,107 @@ msgid ""
 "    \\draw[flow weak] (d2.south) -- (real.north);\n"
 "    \\node[note, anchor=north] at (real.south) {never reached};"
 msgstr ""
+"[\n"
+"    st/.style={op=#1, font=\\footnotesize, minimum height=7mm, inner xsep=5pt},\n"
+"    st/.default=strong,\n"
+"    dir/.style={field=#1, font=\\footnotesize\\ttfamily, minimum height=7mm, minimum width=25mm, anchor=west},\n"
+"    dir/.default=plain,\n"
+"    num/.style={stepno, anchor=south, yshift=1.5mm}]\n"
+"    \\node[data, font=\\footnotesize\\ttfamily, minimum height=7mm] (cmd) at (0,0) {ls};\n"
+"    \\node[st] (fn) at (2.3,0) {funzioni};\n"
+"    \\node[st] (bi) at (4.95,0) {built-in};\n"
+"    \\node[dir] (d1) at (7.1,0) {.};\n"
+"    \\node[dir] (d2) at (d1.east) {/usr/bin};\n"
+"    \\node[dir] (d3) at (d2.east) {/bin};\n"
+"    \\node[num] at (fn.north) {1};\n"
+"    \\node[num] at (bi.north) {2};\n"
+"    \\node[num] (n3) at (d1.north) {3};\n"
+"    \\node[lbl, anchor=west] at (n3.east) {\\texttt{PATH=.:/usr/bin:/bin}, da sinistra a destra};\n"
+"    \\draw[flow] (cmd) -- (fn);\n"
+"    \\draw[flow] (fn) -- (bi);\n"
+"    \\draw[flow] (bi) -- (d1);\n"
+"    \\node[block=red, font=\\footnotesize, anchor=north] (evil) at ([yshift=-10mm]d1.south) {\\texttt{ls}\\\\dell'attaccante};\n"
+"    \\node[block=muted, font=\\footnotesize, anchor=north, minimum height=9.4mm] (real) at ([yshift=-10mm]d2.south) {il vero \\texttt{ls}};\n"
+"    \\draw[flow bad] (d1.south) -- node[lbl, left=3pt, align=right] {primo trovato:\\\\eseguito come root} (evil.north);\n"
+"    \\draw[flow weak] (d2.south) -- (real.north);\n"
+"    \\node[note, anchor=north] at (real.south) {mai raggiunto};"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "How the command \\texttt{ls} is found, with a \\texttt{PATH} that starts with \\texttt{.} in a script run by root. Functions and built-ins are tried first; then the directories of \\texttt{PATH} are searched from left to right, and the first \\texttt{ls} found runs. A program placed in the current directory is found before the real one."
-msgstr ""
+msgstr "Come viene trovato il comando \\texttt{ls}, con un \\texttt{PATH} che inizia con \\texttt{.} in uno script eseguito da root. Prima si provano le funzioni e i built-in; poi si scorrono le directory di \\texttt{PATH} da sinistra a destra, e viene eseguito il primo \\texttt{ls} trovato. Un programma messo nella directory corrente viene trovato prima di quello vero."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Bash order (\\cref{fig:shell-expansion-order}): brace; tilde, parameter, arithmetic, command (left to right); word splitting; pathname; quote removal. \\texttt{bash -x} shows the result."
-msgstr ""
+msgstr "Ordine in bash (\\cref{fig:shell-expansion-order}): parentesi graffe; tilde, parametri, aritmetica, comando (da sinistra a destra); suddivisione in parole; pathname; rimozione delle virgolette. \\texttt{bash -x} mostra il risultato."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Single quotes: nothing is expanded. Double quotes: only \\texttt{\\$\\dots} and \\texttt{\\textasciigrave\\dots\\textasciigrave} (parameter, command, arithmetic) are expanded. Backslash: escapes one character."
-msgstr ""
+msgstr "Apici singoli: non viene espanso nulla. Virgolette doppie: vengono espansi solo \\texttt{\\$\\dots} e \\texttt{\\textasciigrave\\dots\\textasciigrave} (parametri, comando, aritmetica). Backslash: escape di un solo carattere."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Brace expansion generates strings, existing or not (\\texttt{\\{a,b\\}}, \\texttt{\\{1..12\\}}); tilde gives home directories."
-msgstr ""
+msgstr "L'espansione delle parentesi graffe genera stringhe, esistenti o no (\\texttt{\\{a,b\\}}, \\texttt{\\{1..12\\}}); la tilde dà le home."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$\\{p:-w\\}} default, \\texttt{\\$\\{p:=w\\}} default and assign, \\texttt{\\$\\{p:+w\\}} alternative if set, \\texttt{\\$\\{p:o:l\\}} substring."
-msgstr ""
+msgstr "\\texttt{\\$\\{p:-w\\}} default, \\texttt{\\$\\{p:=w\\}} default e assegnazione, \\texttt{\\$\\{p:+w\\}} alternativa se definito, \\texttt{\\$\\{p:o:l\\}} sottostringa."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$(cmd)} is replaced by the output of \\texttt{cmd}; \\texttt{\\$((expr))} by the value of the expression."
-msgstr ""
+msgstr "\\texttt{\\$(cmd)} viene sostituito dall'output di \\texttt{cmd}; \\texttt{\\$((expr))} dal valore dell'espressione."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Unquoted results are split into words and glob patterns (\\texttt{*}, \\texttt{?}, \\texttt{[\\dots]}) are replaced by matching file names. Quote expansions (\\texttt{\"\\$var\"}) unless splitting is wanted."
-msgstr ""
+msgstr "I risultati senza virgolette vengono suddivisi in parole, e i glob pattern (\\texttt{*}, \\texttt{?}, \\texttt{[\\dots]}) vengono sostituiti dai nomi di file corrispondenti. Mettere le espansioni tra virgolette (\\texttt{\"\\$var\"}), a meno che la suddivisione non sia voluta."
 
 #. type: itemize
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Look-up order: functions, built-ins, \\texttt{\\$PATH}."
-msgstr ""
+msgstr "Ordine di ricerca: funzioni, built-in, \\texttt{\\$PATH}."
 
 #. type: exercise
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "(Slides, Exercise 1.) With one command, create in the current directory the hierarchy \\texttt{docs/2030/01}, \\dots, \\texttt{docs/2030/12}, \\texttt{docs/2031/01}, \\dots, \\texttt{docs/2031/12}."
-msgstr ""
+msgstr "(Slide, esercizio 1.) Con un solo comando, creare nella directory corrente la gerarchia \\texttt{docs/2030/01}, \\dots, \\texttt{docs/2030/12}, \\texttt{docs/2031/01}, \\dots, \\texttt{docs/2031/12}."
 
 #. type: solution
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "The two brace expressions give all $2 \\times 12$ combinations, and \\texttt{\\{2030..2031\\}} works as well. Without \\texttt{-p}, \\texttt{mkdir} fails because \\texttt{docs} does not exist yet. Bash~4 and later keep the leading zero of \\texttt{\\{01..12\\}}; the old bash~3.2 of macOS produces \\texttt{1 2 \\dots\\ 12}, so there the months must be listed: \\texttt{\\{01,02,03,04,05,06,07,08,09,10,11,12\\}}."
-msgstr ""
+msgstr "Le due espressioni tra parentesi graffe danno tutte le $2 \\times 12$ combinazioni, e funziona anche \\texttt{\\{2030..2031\\}}. Senza \\texttt{-p}, \\texttt{mkdir} fallisce perché \\texttt{docs} non esiste ancora. Da bash~4 in poi lo zero iniziale di \\texttt{\\{01..12\\}} viene mantenuto; la vecchia bash~3.2 di macOS produce \\texttt{1 2 \\dots\\ 12}, quindi lì i mesi vanno elencati: \\texttt{\\{01,02,03,04,05,06,07,08,09,10,11,12\\}}."
 
 #. type: exercise
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "(Slides, Exercise 2.) Write a script that prints the name of the logged user, the current date and week of the year, and information about the system, in this form:"
-msgstr ""
+msgstr "(Slide, esercizio 2.) Scrivere uno script che stampa il nome dell'utente che ha fatto il login, la data corrente e la settimana dell'anno, e informazioni sul sistema, in questa forma:"
 
 #. type: solution
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{\\$USER} is a parameter expansion and \\texttt{\\$(\\dots)} command substitution, both performed inside double quotes. \\texttt{date +\\%V} is the ISO week number (\\texttt{\\%U} and \\texttt{\\%W} instead count the weeks that start on the first Sunday or the first Monday of the year, the days before it being week 0; ISO weeks start on Monday, and week 1 is the one that contains the first Thursday). \\texttt{uname -s}, \\texttt{-r} and \\texttt{-m} give the kernel name, its release, and the hardware type."
-msgstr ""
+msgstr "\\texttt{\\$USER} è un'espansione dei parametri e \\texttt{\\$(\\dots)} una sostituzione di comando, ed entrambe avvengono tra virgolette doppie. \\texttt{date +\\%V} è il numero di settimana ISO (\\texttt{\\%U} e \\texttt{\\%W} contano invece le settimane a partire dalla prima domenica o dal primo lunedì dell'anno, e i giorni precedenti sono la settimana 0; le settimane ISO iniziano di lunedì, e la settimana 1 è quella che contiene il primo giovedì). \\texttt{uname -s}, \\texttt{-r} e \\texttt{-m} danno il nome del kernel, la sua release e il tipo di hardware."
 
 #. type: exercise
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "A directory contains \\texttt{a.txt} and \\texttt{b.txt}. What do these lines print? \\texttt{X=\"*.txt\"}, then \\texttt{echo \\$X}, \\texttt{echo \"\\$X\"}, \\mintinline{bash}{echo '$X'}, \\texttt{echo \\$(echo \\$X | wc -w)}."
-msgstr ""
+msgstr "Una directory contiene \\texttt{a.txt} e \\texttt{b.txt}. Che cosa stampano queste righe? \\texttt{X=\"*.txt\"}, poi \\texttt{echo \\$X}, \\texttt{echo \"\\$X\"}, \\mintinline{bash}{echo '$X'}, \\texttt{echo \\$(echo \\$X | wc -w)}."
 
 #. type: solution
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{echo \\$X} prints \\texttt{a.txt b.txt}: the unquoted value is expanded as a pattern (the assignment itself does not expand it). \\texttt{echo \"\\$X\"} prints \\texttt{*.txt}: parameter expansion happens in double quotes, pathname expansion does not. \\mintinline{bash}{echo '$X'} prints \\texttt{\\$X}: nothing is expanded in single quotes. The last line prints \\texttt{2}: inside the substitution \\texttt{\\$X} becomes two file names, which \\texttt{wc -w} counts."
-msgstr ""
+msgstr "\\texttt{echo \\$X} stampa \\texttt{a.txt b.txt}: il valore senza virgolette viene espanso come pattern (l'assegnazione di per sé non lo espande). \\texttt{echo \"\\$X\"} stampa \\texttt{*.txt}: tra virgolette doppie l'espansione dei parametri avviene, quella dei pathname no. \\mintinline{bash}{echo '$X'} stampa \\texttt{\\$X}: tra apici singoli non viene espanso nulla. L'ultima riga stampa \\texttt{2}: dentro la sostituzione \\texttt{\\$X} diventa due nomi di file, che \\texttt{wc -w} conta."
 
 #. type: exercise
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "\\texttt{DIR=\"My Documents\"}. Why does \\texttt{ls \\$DIR} fail, and how do you fix it? What does \\texttt{ls \\textasciitilde/\"\\$DIR\"} do?"
-msgstr ""
+msgstr "\\texttt{DIR=\"My Documents\"}. Perché \\texttt{ls \\$DIR} fallisce, e come si corregge? Che cosa fa \\texttt{ls \\textasciitilde/\"\\$DIR\"}?"
 
 #. type: solution
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "Word splitting turns the unquoted value into two arguments, \\texttt{My} and \\texttt{Documents}, and \\texttt{ls} reports that neither exists. \\texttt{ls \"\\$DIR\"} passes one argument. In \\texttt{ls \\textasciitilde/\"\\$DIR\"} the tilde is outside the quotes, so it is expanded to the home directory, and the quoted part stays one word: the command lists \\texttt{\\$HOME/My Documents}."
-msgstr ""
+msgstr "La suddivisione in parole trasforma il valore senza virgolette in due argomenti, \\texttt{My} e \\texttt{Documents}, e \\texttt{ls} segnala che nessuno dei due esiste. \\texttt{ls \"\\$DIR\"} passa un solo argomento. In \\texttt{ls \\textasciitilde/\"\\$DIR\"} la tilde è fuori dalle virgolette, quindi viene espansa nella home, e la parte tra virgolette resta un'unica parola: il comando elenca \\texttt{\\$HOME/My Documents}."
