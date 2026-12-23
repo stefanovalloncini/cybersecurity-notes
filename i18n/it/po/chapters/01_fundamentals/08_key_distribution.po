@@ -29,205 +29,205 @@ msgstr ""
 #: chapters/01_fundamentals/13_user_authentication.tex
 #: chapters/02_network/01_networking_fundamentals.tex
 msgid "\\leavevmode"
-msgstr ""
+msgstr "\\leavevmode"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/03_crypto_intro.tex
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Number of keys."
-msgstr ""
+msgstr "Numero di chiavi."
 
 #.  Source: Romandini, 06_Key_Distribution slides and online lecture of 20 Nov 2026 (first hour);
 #.          ExMaster exercise slides (KDC and cross-realm KDC exercises).
 #. type: section{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Key Distribution"
-msgstr ""
+msgstr "Distribuzione delle chiavi"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Symmetric encryption only works if the two parties share the same key and nobody else knows it; public-key encryption only works if each party has the \\emph{right} public key of the other. Neither cipher solves this by itself. A \\emph{key distribution model} is the means of delivering a key to two parties who wish to exchange data, without letting anybody else see it.\\index{key distribution|idxmain} Keys should also be \\textbf{changed frequently}: the less data a key protects, the less is lost when an attacker learns it."
-msgstr ""
+msgstr "La cifratura simmetrica funziona solo se le due parti condividono la stessa chiave e nessun altro la conosce; la cifratura a chiave pubblica funziona solo se ciascuna parte possiede la chiave pubblica \\emph{giusta} dell'altra. Nessuno dei due cifrari risolve da solo questo problema. Un \\emph{modello di distribuzione delle chiavi} (key distribution model) è il mezzo con cui si consegna una chiave a due parti che vogliono scambiarsi dati, senza che nessun altro la veda.\\index{distribuzione delle chiavi|idxmain} Le chiavi vanno inoltre \\textbf{cambiate spesso}: meno dati protegge una chiave, meno si perde quando un attaccante la scopre."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "This section covers three problems in turn: distributing symmetric keys with a trusted third party, distributing symmetric keys with public-key techniques (including Diffie--Hellman), and distributing public keys, which leads to certificates."
-msgstr ""
+msgstr "Questa sezione affronta tre problemi, nell'ordine: la distribuzione di chiavi simmetriche tramite una terza parte fidata, la distribuzione di chiavi simmetriche con tecniche a chiave pubblica (compreso Diffie--Hellman) e la distribuzione di chiavi pubbliche, che porta ai certificati."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Distributing symmetric keys"
-msgstr ""
+msgstr "Distribuzione di chiavi simmetriche"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "For two parties $A$ and $B$ there are four ways to obtain a shared key:"
-msgstr ""
+msgstr "Due parti $A$ e $B$ possono ottenere una chiave condivisa in quattro modi:"
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$A$ selects a key and \\textbf{physically delivers} it to $B$."
-msgstr ""
+msgstr "$A$ sceglie una chiave e la \\textbf{consegna fisicamente} a $B$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A \\textbf{third party} selects the key and physically delivers it to $A$ and $B$."
-msgstr ""
+msgstr "Una \\textbf{terza parte} sceglie la chiave e la consegna fisicamente ad $A$ e a $B$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "If $A$ and $B$ have recently used a key, one of them sends the new key to the other \\textbf{encrypted with the old one}."
-msgstr ""
+msgstr "Se $A$ e $B$ hanno usato di recente una chiave, uno dei due invia all'altro la nuova chiave \\textbf{cifrata con quella vecchia}."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "If $A$ and $B$ each have an encrypted connection to a third party $C$, then $C$ delivers a key to both over those \\textbf{encrypted links}."
-msgstr ""
+msgstr "Se $A$ e $B$ hanno ciascuno una connessione cifrata con una terza parte $C$, è $C$ a consegnare una chiave a entrambi su quei \\textbf{collegamenti cifrati}."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Options 1 and 2 are manual. They are reasonable between two devices that are physically connected (link encryption), but impossible end to end between thousands of users who have never met. Option 3 is a chain: if an attacker ever learns one key, every following key is revealed, since each one travels encrypted under its predecessor. Option 4 is the practical one, and the third party is called a \\emph{key distribution centre}."
-msgstr ""
+msgstr "Le opzioni 1 e 2 sono manuali. Sono ragionevoli tra due dispositivi collegati fisicamente (link encryption), ma impossibili da un capo all'altro della rete (end-to-end) tra migliaia di utenti che non si sono mai incontrati. L'opzione 3 è una catena: se un attaccante scopre anche una sola chiave, vengono rivelate tutte quelle successive, perché ciascuna viaggia cifrata con la precedente. L'opzione 4 è quella praticabile, e la terza parte si chiama \\emph{centro di distribuzione delle chiavi}."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "If every pair of $N$ endpoints needs its own key, the total is $N(N-1)/2$ (\\cref{sec:crypto-intro}).\\index{symmetric cryptography!number of keys} The slide plots it on a log scale; it grows quadratically, while a KDC needs one key per endpoint (\\cref{tab:key-count})."
-msgstr ""
+msgstr "Se ogni coppia di $N$ endpoint ha bisogno di una propria chiave, il totale è $N(N-1)/2$ (\\cref{sec:crypto-intro}).\\index{crittografia simmetrica!numero di chiavi} La slide ne mostra il grafico in scala logaritmica; la crescita è quadratica, mentre con un KDC basta una chiave per endpoint (\\cref{tab:key-count})."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Keys to distribute by hand for $N$ endpoints: one per pair without a KDC, one per endpoint with it."
-msgstr ""
+msgstr "Chiavi da distribuire a mano per $N$ endpoint: una per coppia senza KDC, una per endpoint con il KDC."
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\toprule Endpoints $N$"
-msgstr ""
+msgstr "\\toprule Endpoint $N$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Pairwise keys $N(N-1)/2$"
-msgstr ""
+msgstr "Chiavi a coppie $N(N-1)/2$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Master keys with a KDC \\\\ \\midrule $1{,}000$"
-msgstr ""
+msgstr "Chiavi master con un KDC \\\\ \\midrule $1{,}000$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$\\approx 5 \\times 10^{5}$"
-msgstr ""
+msgstr "$\\approx 5 \\times 10^{5}$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$1{,}000$ \\\\ $10{,}000$"
-msgstr ""
+msgstr "$1{,}000$ \\\\ $10{,}000$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$\\approx 5 \\times 10^{7}$"
-msgstr ""
+msgstr "$\\approx 5 \\times 10^{7}$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$10{,}000$ \\\\ $100{,}000$"
-msgstr ""
+msgstr "$10{,}000$ \\\\ $100{,}000$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$\\approx 5 \\times 10^{9}$"
-msgstr ""
+msgstr "$\\approx 5 \\times 10^{9}$"
 
 #. type: tabular
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$100{,}000$ \\\\ \\bottomrule"
-msgstr ""
+msgstr "$100{,}000$ \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The count matters most when encryption is done end to end at the application level: a network with hundreds of hosts may have thousands of users and processes, each pair needing a key."
-msgstr ""
+msgstr "Questo numero pesa soprattutto quando la cifratura è end-to-end a livello applicativo: una rete con centinaia di host può avere migliaia di utenti e di processi, e ogni coppia ha bisogno di una chiave."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The key distribution centre"
-msgstr ""
+msgstr "Il centro di distribuzione delle chiavi"
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Key distribution centre, master key, session key"
-msgstr ""
+msgstr "Centro di distribuzione delle chiavi, chiave master, chiave di sessione"
 
 #. type: definition
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A \\textbf{key distribution centre} (KDC)\\acro{KDC}{Key Distribution Centre} is a trusted server that distributes keys to the entities of its domain. It relies on a \\emph{hierarchy of keys}:"
-msgstr ""
+msgstr "Un \\textbf{centro di distribuzione delle chiavi} (key distribution centre, KDC)\\acro{KDC}{Key Distribution Centre} è un server fidato che distribuisce chiavi alle entità del proprio dominio. Si basa su una \\emph{gerarchia di chiavi}:"
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "each entity shares a long-term \\term{master key} with the KDC, distributed once by some out-of-band means;"
-msgstr ""
+msgstr "ogni entità condivide con il KDC una \\term{chiave master} (master key) a lungo termine, distribuita una sola volta con un mezzo fuori banda;"
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "for each conversation the KDC generates a temporary \\term{session key}, sends it to the two parties encrypted under their master keys, and the parties discard it at the end."
-msgstr ""
+msgstr "per ogni conversazione il KDC genera una \\term{chiave di sessione} (session key) temporanea e la invia alle due parti cifrata con le rispettive chiavi master; alla fine le parti la eliminano."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Master keys still have to be distributed somehow, but the scale of the problem drops from $N(N-1)/2$ pairs to $N$ keys, and they are used only to protect short session keys, so they leak very little ciphertext."
-msgstr ""
+msgstr "Le chiavi master vanno comunque distribuite in qualche modo, ma la dimensione del problema scende da $N(N-1)/2$ coppie a $N$ chiavi; inoltre si usano solo per proteggere le chiavi di sessione, che sono corte, quindi espongono pochissimo testo cifrato."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Where a KDC fits."
-msgstr ""
+msgstr "Dove è adatto un KDC."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A typical example is a company network: when your laptop is enrolled, it receives a master key that is also installed on the company's KDC, physically and out of band, and both are trusted by everybody inside. A KDC cannot work on the open web, because your browser and an arbitrary server share no trusted third party with which both already have a key. The web still uses session keys (every time you reopen the browser and reconnect to a site, a new one is agreed), but it agrees on them with the public-key methods below."
-msgstr ""
+msgstr "Un esempio tipico è una rete aziendale: quando un portatile viene registrato, riceve una chiave master che viene installata anche sul KDC dell'azienda, fisicamente e fuori banda, e tutti all'interno si fidano di entrambi. Un KDC non può funzionare sul web aperto, perché il browser e un server qualsiasi non hanno in comune una terza parte fidata con cui ciascuno dei due abbia già una chiave. Anche il web usa chiavi di sessione (ogni volta che si riapre il browser e ci si ricollega a un sito se ne concorda una nuova), ma le concorda con i metodi a chiave pubblica descritti più avanti."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The protocol, step by step"
-msgstr ""
+msgstr "Il protocollo, passo per passo"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "(\\cref{fig:kdc})."
-msgstr ""
+msgstr "(\\cref{fig:kdc})."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$A$ asks the KDC for a session key to talk to $B$, and includes a \\textbf{nonce} $N_1$: a fresh random value never used before (a timestamp, a counter, or a random number)."
-msgstr ""
+msgstr "$A$ chiede al KDC una chiave di sessione per parlare con $B$ e include un \\textbf{nonce} $N_1$: un nuovo valore casuale mai usato prima (un timestamp, un contatore o un numero casuale)."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The KDC answers with two parts. The first is encrypted under $A$'s master key, so only $A$ can read it: the session key $K_s$, plus a copy of the request, so that $A$ can check that the request was not altered on its way to the KDC (e.g.\\ $ID_B$ replaced by the attacker's identity), and $N_1$, so that $A$ knows the answer is fresh and not the replay of an old reply. The second part, encrypted under $B$'s master key, is meant for $B$; $A$ cannot read it and simply forwards it."
-msgstr ""
+msgstr "Il KDC risponde con due parti. La prima è cifrata con la chiave master di $A$, quindi solo $A$ può leggerla: contiene la chiave di sessione $K_s$, più una copia della richiesta, così che $A$ possa controllare che la richiesta non sia stata alterata nel tragitto verso il KDC (per esempio con $ID_B$ sostituito dall'identità dell'attaccante), e $N_1$, così che $A$ sappia che la risposta è nuova e non il replay di una vecchia risposta. La seconda parte, cifrata con la chiave master di $B$, è destinata a $B$; $A$ non può leggerla e si limita a inoltrarla."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$A$ sends $B$ that second part, sometimes called a \\emph{ticket}. $B$ learns $K_s$ and that it is meant for a conversation with $A$; since only the KDC knows $K_b$, the ticket must come from the KDC."
-msgstr ""
+msgstr "$A$ invia a $B$ questa seconda parte, detta a volte \\emph{ticket}. $B$ viene a conoscere $K_s$ e sa che serve per una conversazione con $A$; poiché solo il KDC conosce $K_b$, il ticket deve provenire dal KDC."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$B$ sends a nonce $N_2$ encrypted with the new session key."
-msgstr ""
+msgstr "$B$ invia un nonce $N_2$ cifrato con la nuova chiave di sessione."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$A$ replies with $f(N_2)$, a simple transformation such as $N_2 + 1$, encrypted with $K_s$."
-msgstr ""
+msgstr "$A$ risponde con $f(N_2)$, una trasformazione semplice come $N_2 + 1$, cifrata con $K_s$."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Steps 4 and 5 are an \\emph{authentication} handshake: they convince $B$ that the party at the other end really holds $K_s$, and that step 3 is not an old message being replayed by somebody else. Echoing $N_2$ unchanged would not do, since anyone could resend the ciphertext of step 4 without decrypting it; applying $f$ forces $A$ to decrypt, transform, and re-encrypt."
-msgstr ""
+msgstr "I passi 4 e 5 sono un handshake di \\emph{autenticazione}: convincono $B$ che la parte all'altro capo possiede davvero $K_s$ e che il passo 3 non è un vecchio messaggio inviato di nuovo da qualcun altro. Rimandare indietro $N_2$ immutato non basterebbe, perché chiunque potrebbe rispedire il testo cifrato del passo 4 senza decifrarlo; applicare $f$ costringe $A$ a decifrare, trasformare e cifrare di nuovo."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/08_key_distribution.tex
@@ -255,61 +255,82 @@ msgid ""
 "    \\draw[msg] (11.4,-5.55) -- node[lbl, above] {(4) $\\Enc_{K_s}(N_2)$} (5.7,-5.55);\n"
 "    \\draw[msg] (5.7,-6.75) -- node[lbl, above] {(5) $\\Enc_{K_s}(f(N_2))$} (11.4,-6.75);"
 msgstr ""
+"    \\def\\ticket{\\textcolor{themeviolet}{\\Enc_{K_b}(K_s \\concat ID_A)}}\n"
+"    \\node[party] (K) at (0,0)    {KDC};\n"
+"    \\node[party] (A) at (5.7,0)  {$A$ (chi inizia)};\n"
+"    \\node[party] (B) at (11.4,0) {$B$ (chi risponde)};\n"
+"    \\node[note, above=0pt of K] {conosce $K_a$ e $K_b$};\n"
+"    \\node[note, above=0pt of A] {conosce $K_a$};\n"
+"    \\node[note, above=0pt of B] {conosce $K_b$};\n"
+"    % one shaded band per phase\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\top/\\bot/\\what in {-0.6/-4.5/distribuzione\\\\delle chiavi, -4.8/-7.15/autenticazione} {\n"
+"            \\fill[band] (-1.2,\\top) rectangle (14.7,\\bot);\n"
+"            \\node[note, anchor=east] at (14.6,{(\\top+\\bot)/2}) {\\what};\n"
+"        }\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {K, A, B} \\draw[lifeline] (\\n.south) -- ++(0,-6.9);\n"
+"    \\draw[msg] (5.7,-1.25) -- node[lbl, above] {(1) $ID_A \\concat ID_B \\concat N_1$} (0,-1.25);\n"
+"    \\draw[msg] (0,-2.85) -- node[lbl, above]\n"
+"        {(2) $\\Enc_{K_a}(K_s \\concat ID_A \\concat ID_B \\concat N_1)$\\\\$\\concat\\ \\ticket$} (5.7,-2.85);\n"
+"    \\draw[msg] (5.7,-4.1) -- node[lbl, above] {(3) $\\ticket$} (11.4,-4.1);\n"
+"    \\draw[msg] (11.4,-5.55) -- node[lbl, above] {(4) $\\Enc_{K_s}(N_2)$} (5.7,-5.55);\n"
+"    \\draw[msg] (5.7,-6.75) -- node[lbl, above] {(5) $\\Enc_{K_s}(f(N_2))$} (11.4,-6.75);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Key distribution with a KDC. $K_a$ and $K_b$ are the master keys of $A$ and $B$, $K_s$ the session key, $N_1$ and $N_2$ nonces. The ticket (violet) is built by the KDC and forwarded by $A$, who cannot read it."
-msgstr ""
+msgstr "Distribuzione delle chiavi con un KDC. $K_a$ e $K_b$ sono le chiavi master di $A$ e $B$, $K_s$ è la chiave di sessione, $N_1$ e $N_2$ sono nonce. Il ticket (in viola) è costruito dal KDC e inoltrato da $A$, che non può leggerlo."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Common questions"
-msgstr ""
+msgstr "Domande frequenti"
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\emph{What does $N_1$ stop?} Consider this scenario: an attacker records an old reply of the KDC and spends a month brute-forcing the session key inside it. Then he makes the KDC unreachable for Alice (he sits in the middle), and answers her next request with the old reply. Without $N_1$ Alice cannot tell it from a fresh one, so she and Bob end up using a key the attacker knows. With $N_1$ the old reply contains the wrong nonce, and Alice rejects it. Other defences: refuse session keys already used, and change them often, so that a key broken after a month is long out of use. Recorded traffic can still be decrypted later (\\emph{harvest now, decrypt later}, \\cref{sec:asymmetric}), but the more often the key changes, the less traffic each broken key exposes."
-msgstr ""
+msgstr "\\emph{Che cosa impedisce $N_1$?} Si consideri questo scenario: un attaccante registra una vecchia risposta del KDC e passa un mese a cercare con la forza bruta la chiave di sessione che contiene. Poi rende il KDC irraggiungibile per Alice (si trova nel mezzo) e, alla richiesta successiva, le manda la vecchia risposta. Senza $N_1$ Alice non può distinguerla da una nuova, quindi lei e Bob finiscono per usare una chiave che l'attaccante conosce. Con $N_1$ la vecchia risposta contiene il nonce sbagliato, e Alice la rifiuta. Altre difese: rifiutare le chiavi di sessione già usate e cambiarle spesso, così che una chiave violata dopo un mese sia fuori uso da tempo. Il traffico registrato si può comunque decifrare in seguito (\\emph{harvest now, decrypt later}, \\cref{sec:asymmetric}), ma più spesso cambia la chiave, meno traffico viene esposto da ogni chiave violata."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\emph{Can an attacker between Alice and the KDC put his own $K_s$ in the reply?} No. The part for Alice must be encrypted under $K_a$, which only Alice and the KDC know. A forged reply would not decrypt to a well-formed message containing $ID_B$ and her $N_1$ (and with authenticated encryption it would not decrypt at all)."
-msgstr ""
+msgstr "\\emph{Un attaccante tra Alice e il KDC può inserire nella risposta una propria $K_s$?} No. La parte per Alice deve essere cifrata con $K_a$, che solo Alice e il KDC conoscono. Una risposta falsificata, una volta decifrata, non darebbe un messaggio ben formato contenente $ID_B$ e l'$N_1$ di Alice (e con la cifratura autenticata non si decifrerebbe affatto)."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\emph{Is $K_a$ Alice's public key?} No: there is no public-key cryptography in this scheme. $K_a$ and $K_b$ are symmetric master keys, shared only with the KDC and installed out of band; they are used only to talk to the KDC, while $K_s$ is used between $A$ and $B$."
-msgstr ""
+msgstr "\\emph{$K_a$ è la chiave pubblica di Alice?} No: in questo schema non c'è crittografia a chiave pubblica. $K_a$ e $K_b$ sono chiavi master simmetriche, condivise solo con il KDC e installate fuori banda; si usano solo per parlare con il KDC, mentre $K_s$ si usa tra $A$ e $B$."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A known weakness: replaying old tickets"
-msgstr ""
+msgstr "Una debolezza nota: il replay di vecchi ticket"
 
 #. type: remark
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Beyond the slides. This is essentially the Needham--Schroeder protocol of 1978 \\cite{needham1978}.\\index{Needham--Schroeder protocol|idxmain} In 1981 Denning and Sacco \\cite{denning1981} pointed out a gap: $N_1$ protects $A$, but nothing tells $B$ that the ticket of step 3 is fresh. An attacker who recorded an old run and, much later, learns that run's session key $K_s$ (e.g.\\ from a compromised machine) can replay the old step 3, decrypt $B$'s challenge with the old $K_s$, answer it, and be accepted by $B$ as $A$.\\index{Denning--Sacco attack|idxmain} The fix is to put a \\textbf{timestamp} (or a nonce chosen by $B$) inside the ticket and to give session keys a short lifetime. Kerberos (\\cref{sec:kerberos}) takes exactly this route."
-msgstr ""
+msgstr "Oltre le slide. È in sostanza il protocollo di Needham--Schroeder del 1978 \\cite{needham1978}.\\index{protocollo di Needham--Schroeder|idxmain} Nel 1981 Denning e Sacco \\cite{denning1981} segnalarono una lacuna: $N_1$ protegge $A$, ma nulla dice a $B$ che il ticket del passo 3 è recente. Un attaccante che ha registrato una vecchia esecuzione del protocollo e, molto più tardi, ne scopre la chiave di sessione $K_s$ (per esempio da una macchina compromessa) può ripetere il vecchio passo 3, decifrare la sfida di $B$ con la vecchia $K_s$, rispondere ed essere accettato da $B$ come se fosse $A$.\\index{attacco di Denning--Sacco|idxmain} La correzione consiste nel mettere un \\textbf{timestamp} (o un nonce scelto da $B$) dentro il ticket e nel dare alle chiavi di sessione una durata breve. Kerberos (\\cref{sec:kerberos}) segue esattamente questa strada."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The KDC is a single point of trust"
-msgstr ""
+msgstr "Il KDC è un unico punto di fiducia"
 
 #. type: remark
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The KDC generates every session key, so it can read every conversation, and whoever compromises it can do the same and impersonate any user. It is also a single point of failure: if it is down, nobody can start a new session. It must be protected, monitored, and usually replicated."
-msgstr ""
+msgstr "Il KDC genera tutte le chiavi di sessione, quindi può leggere ogni conversazione, e chi lo compromette può fare lo stesso e spacciarsi per qualsiasi utente. È anche un single point of failure: se è fuori servizio, nessuno può avviare una nuova sessione. Va protetto, monitorato e di solito replicato."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Hierarchical key control."
-msgstr ""
+msgstr "Controllo gerarchico delle chiavi."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A single KDC for a whole internetwork does not scale.\\index{KDC!hierarchy|idxmain} Instead there are \\term[KDC!local]{local KDCs}, each responsible for a small domain (a LAN, a building), and a \\term[KDC!global]{global KDC} above them (\\cref{fig:kdc-hierarchy}). Two entities in the same domain use their local KDC; if they are in different domains, the two local KDCs agree on a key through the global KDC. The hierarchy can have three or more levels. It has two advantages: most master keys are shared between a local KDC and its own entities, which makes them easy to distribute, and a faulty or subverted KDC only damages its own local area."
-msgstr ""
+msgstr "Un solo KDC per un'intera internetwork non è scalabile.\\index{KDC!gerarchia|idxmain} Si usano invece dei \\term[KDC!locale]{KDC locali}, ciascuno responsabile di un piccolo dominio (una LAN, un edificio), e sopra di loro un \\term[KDC!globale]{KDC globale} (\\cref{fig:kdc-hierarchy}). Due entità dello stesso dominio usano il loro KDC locale; se si trovano in domini diversi, i due KDC locali concordano una chiave tramite il KDC globale. La gerarchia può avere tre o più livelli. I vantaggi sono due: la maggior parte delle chiavi master è condivisa tra un KDC locale e le sue entità, quindi è facile da distribuire, e un KDC guasto o compromesso danneggia solo la propria area locale."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/08_key_distribution.tex
@@ -331,76 +352,91 @@ msgid ""
 "    \\node[note, below=1pt of z1] {domain 1};\n"
 "    \\node[note, below=1pt of z2] {domain 2};"
 msgstr ""
+"    \\node[block] (g) at (0,0) {KDC globale};\n"
+"    \\node[block] (l1) at (-3.6,-1.45) {KDC locale 1};\n"
+"    \\node[block] (l2) at (3.6,-1.45) {KDC locale 2};\n"
+"    \\foreach \\n/\\x/\\l in {a/-4.7/1, b/-2.5/1, c/2.5/2, d/4.7/2} {\n"
+"        \\node[host] (\\n) at (\\x,-2.9) {$\\MakeUppercase{\\n}$};\n"
+"        \\draw[wire] (\\n) -- (l\\l);\n"
+"    }\n"
+"    \\draw[wire] (l1) -- (g);\n"
+"    \\draw[wire] (l2) -- (g);\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\node[zone, fit=(l1)(a)(b)] (z1) {};\n"
+"        \\node[zone, fit=(l2)(c)(d)] (z2) {};\n"
+"    \\end{scope}\n"
+"    \\node[note, below=1pt of z1] {dominio 1};\n"
+"    \\node[note, below=1pt of z2] {dominio 2};"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Hierarchical key control. Each line is a master key shared by the two ends. $A$ and $B$ get their session key from local KDC~1 alone; for $A$ and $C$ the two local KDCs agree on the key through the global KDC."
-msgstr ""
+msgstr "Controllo gerarchico delle chiavi. Ogni linea è una chiave master condivisa dai due estremi. $A$ e $B$ ottengono la chiave di sessione dal solo KDC locale~1; per $A$ e $C$ i due KDC locali concordano la chiave tramite il KDC globale."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Session key lifetime."
-msgstr ""
+msgstr "Durata delle chiavi di sessione."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The more often session keys change, the more secure they are, since the attacker has less ciphertext per key to work with.\\index{session key!lifetime|idxmain} But each distribution delays the start of the exchange and adds load on the network. A balance:"
-msgstr ""
+msgstr "Più spesso cambiano le chiavi di sessione, più sono sicure, perché l'attaccante ha meno testo cifrato per chiave su cui lavorare.\\index{chiave di sessione!durata|idxmain} Ogni distribuzione, però, ritarda l'inizio dello scambio e aggiunge carico alla rete. Un compromesso:"
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\textbf{connection-oriented} protocols (e.g.\\ TCP): one session key for as long as the connection stays open, a new one for each new connection (very long connections can be re-keyed periodically);"
-msgstr ""
+msgstr "protocolli \\textbf{orientati alla connessione} (per esempio TCP): una sola chiave di sessione finché la connessione resta aperta, una nuova per ogni nuova connessione (se la connessione è molto lunga, la chiave si può rinnovare periodicamente);"
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\textbf{connectionless} protocols (e.g.\\ UDP-based transactions): there is no natural session, so a key is used for a fixed period or a fixed number of transactions."
-msgstr ""
+msgstr "protocolli \\textbf{senza connessione} (per esempio transazioni basate su UDP): non esiste una sessione naturale, quindi una chiave si usa per un periodo fisso o per un numero fisso di transazioni."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A toy KDC in Python."
-msgstr ""
+msgstr "Un KDC giocattolo in Python."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The first exercise of the lab slides implements the KDC with Fernet\\index{Fernet} (\\cref{sec:crypto-lab}). The dictionary \\texttt{kdc\\_db} is the KDC's database; Alice and Bob each know only their own entry."
-msgstr ""
+msgstr "Il primo esercizio delle slide di laboratorio realizza il KDC con Fernet\\index{Fernet} (\\cref{sec:crypto-lab}). Il dizionario \\texttt{kdc\\_db} è il database del KDC; Alice e Bob conoscono ciascuno solo la propria voce."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The code follows \\cref{fig:kdc} line by line: Alice checks her identity, Bob's identity and $N_1$ in the KDC's answer; Bob reads the session key and the sender's name from the ticket; the two \\texttt{assert}s are the checks of steps 2 and 5. It prints \\texttt{b'Alice' b'PAY 100 EUR TO B'}. Fernet also authenticates every message, so a tampered ticket would raise \\texttt{InvalidToken} instead of producing a wrong key."
-msgstr ""
+msgstr "Il codice segue la \\cref{fig:kdc} riga per riga: nella risposta del KDC Alice controlla la propria identità, quella di Bob e $N_1$; Bob legge dal ticket la chiave di sessione e il nome del mittente; i due \\texttt{assert} sono i controlli dei passi 2 e 5. Il programma stampa \\texttt{b'Alice' b'PAY 100 EUR TO B'}. Fernet inoltre autentica ogni messaggio, quindi un ticket manomesso solleverebbe \\texttt{InvalidToken} invece di produrre una chiave sbagliata."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Distributing symmetric keys with public-key cryptography"
-msgstr ""
+msgstr "Distribuzione di chiavi simmetriche con la crittografia a chiave pubblica"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public-key encryption is slow and works on small blocks, so one of its most important uses is to \\term[key distribution!public-key]{encrypt secret keys for distribution} (hybrid encryption, \\cref{sec:rsa-practice}). The simplest scheme, proposed by Merkle\\index{Merkle's scheme|idxmain} and drawn on the slide, needs no KDC and no keys set up in advance:"
-msgstr ""
+msgstr "La cifratura a chiave pubblica è lenta e lavora su blocchi piccoli, quindi uno dei suoi usi più importanti è \\term[distribuzione delle chiavi!a chiave pubblica]{cifrare chiavi segrete per distribuirle} (cifratura ibrida, \\cref{sec:rsa-practice}). Lo schema più semplice, proposto da Merkle\\index{schema di Merkle|idxmain} e disegnato sulla slide, non richiede né un KDC né chiavi predisposte in anticipo:"
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$A$ generates a fresh key pair, public key $PU_a$ and private key $PR_a$, and sends $B$ the public key and its identity: $PU_a \\concat ID_A$."
-msgstr ""
+msgstr "$A$ genera una nuova coppia di chiavi, con chiave pubblica $PU_a$ e chiave privata $PR_a$, e invia a $B$ la chiave pubblica e la propria identità: $PU_a \\concat ID_A$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$B$ generates a session key $K_s$ and sends it back encrypted: $\\Enc_{PU_a}(K_s)$."
-msgstr ""
+msgstr "$B$ genera una chiave di sessione $K_s$ e la rimanda cifrata: $\\Enc_{PU_a}(K_s)$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "$A$ decrypts with $PR_a$. Both now share $K_s$, and $A$ discards the key pair."
-msgstr ""
+msgstr "$A$ decifra con $PR_a$. Ora entrambi condividono $K_s$, e $A$ elimina la coppia di chiavi."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "No key exists before the exchange and none survives it, and an eavesdropper only sees $PU_a$ and a ciphertext it cannot open. Against an \\emph{active} attacker, however, the scheme fails (\\cref{fig:merkle-mitm}). Darth intercepts message 1 and sends $B$ his own public key in $A$'s name, $PU_d \\concat ID_A$; $B$ replies with $\\Enc_{PU_d}(K_s)$; Darth decrypts it, learns $K_s$, re-encrypts it under $PU_a$, and forwards it to $A$. Both parties believe they share a private key, and Darth reads everything. The scheme only resists passive attacks.\\index{MITM!on Merkle's scheme}"
-msgstr ""
+msgstr "Nessuna chiave esiste prima dello scambio e nessuna gli sopravvive, e chi intercetta vede solo $PU_a$ e un testo cifrato che non può aprire. Contro un attaccante \\emph{attivo}, però, lo schema fallisce (\\cref{fig:merkle-mitm}). Darth intercetta il messaggio 1 e invia a $B$ la propria chiave pubblica a nome di $A$, $PU_d \\concat ID_A$; $B$ risponde con $\\Enc_{PU_d}(K_s)$; Darth lo decifra, scopre $K_s$, la cifra di nuovo con $PU_a$ e la inoltra ad $A$. Entrambe le parti credono di condividere una chiave segreta, e Darth legge tutto. Lo schema resiste solo agli attacchi passivi.\\index{MITM!sullo schema di Merkle}"
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/08_key_distribution.tex
@@ -416,46 +452,55 @@ msgid ""
 "    \\node[data=red, font=\\footnotesize] at (5.5,-3.6) {decrypts with $PR_d$: knows $K_s$};\n"
 "    \\draw[flow bad] (5.5,-4.6) -- node[lbl, above] {$\\Enc_{PU_a}(K_s)$} (0,-4.6);"
 msgstr ""
+"    \\node[party] (A) at (0,0)   {$A$};\n"
+"    \\node[party=red] (D) at (5.5,0) {Darth};\n"
+"    \\node[party] (B) at (11,0)  {$B$};\n"
+"    \\foreach \\n in {A, D, B} \\draw[lifeline] (\\n.south) -- ++(0,-4.75);\n"
+"    \\draw[msg] (0,-1.1) -- node[lbl, above] {(1) $PU_a \\concat ID_A$, destinato a $B$} (5.5,-1.1);\n"
+"    \\draw[flow bad] (5.5,-2.0) -- node[lbl, above] {$PU_d \\concat ID_A$} (11,-2.0);\n"
+"    \\draw[msg] (11,-2.9) -- node[lbl, above] {(2) $\\Enc_{PU_d}(K_s)$} (5.5,-2.9);\n"
+"    \\node[data=red, font=\\footnotesize] at (5.5,-3.6) {decifra con $PR_d$: conosce $K_s$};\n"
+"    \\draw[flow bad] (5.5,-4.6) -- node[lbl, above] {$\\Enc_{PU_a}(K_s)$} (0,-4.6);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Man in the middle on Merkle's scheme. Darth replaces $A$'s public key with his own (red arrows are his messages), so $B$ encrypts the session key for Darth; $A$ and $B$ notice nothing."
-msgstr ""
+msgstr "Man-in-the-middle sullo schema di Merkle. Darth sostituisce la chiave pubblica di $A$ con la propria (le frecce rosse sono i suoi messaggi), quindi $B$ cifra la chiave di sessione per Darth; $A$ e $B$ non si accorgono di nulla."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Diffie--Hellman key exchange"
-msgstr ""
+msgstr "Scambio di chiavi Diffie--Hellman"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Diffie--Hellman (DH),\\acro{DH}{Diffie--Hellman} published by Diffie and Hellman in 1976 \\cite{diffie1976}\\index{Diffie, Whitfield}\\index{Hellman, Martin} together with the very idea of public-key cryptography, was the first public-key scheme. It is not a cipher: it cannot transport an arbitrary message. It lets two parties \\textbf{establish a common secret} over a public channel, known only to them, because it depends on secret values that each of them chose. That secret is then used as (or turned into) a symmetric session key. DH and its elliptic-curve variant are used in TLS, SSH, IPsec, Signal, and WPA3."
-msgstr ""
+msgstr "Diffie--Hellman (DH),\\acro{DH}{Diffie--Hellman} pubblicato da Diffie e Hellman nel 1976 \\cite{diffie1976}\\index{Diffie, Whitfield}\\index{Hellman, Martin} insieme all'idea stessa di crittografia a chiave pubblica, fu il primo schema a chiave pubblica. Non è un cifrario: non può trasportare un messaggio arbitrario. Permette a due parti di \\textbf{stabilire un segreto comune} su un canale pubblico; solo loro lo conoscono, perché dipende da valori segreti scelti da ciascuna. Quel segreto si usa poi come chiave di sessione simmetrica (o si trasforma in una). DH e la sua variante su curve ellittiche si usano in TLS, SSH, IPsec, Signal e WPA3."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Discrete logarithm problem"
-msgstr ""
+msgstr "Problema del logaritmo discreto"
 
 #. type: definition
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Let $q$ be a large prime and $a$ a \\term{primitive root} modulo $q$, i.e.\\ a number whose powers $a^1, a^2, \\dots, a^{q-1} \\bmod q$ produce all the integers $1, \\dots, q-1$. Given $y = a^x \\bmod q$, computing $y$ from $x$ is fast (square-and-multiply), but finding $x$ from $y$, the \\emph{discrete logarithm} of $y$, is believed infeasible for large $q$.\\index{discrete logarithm problem|idxmain}"
-msgstr ""
+msgstr "Siano $q$ un numero primo grande e $a$ una \\term{radice primitiva} (primitive root) modulo $q$, cioè un numero le cui potenze $a^1, a^2, \\dots, a^{q-1} \\bmod q$ producono tutti gli interi $1, \\dots, q-1$. Dato $y = a^x \\bmod q$, calcolare $y$ da $x$ è veloce (square-and-multiply), ma trovare $x$ da $y$, cioè il \\emph{logaritmo discreto} di $y$, si ritiene impraticabile per $q$ grande.\\index{problema del logaritmo discreto|idxmain}"
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\emph{Global public parameters}: a large prime $q$ and a primitive root $a$ modulo $q$, agreed by all users.\\index{DH!public parameters}"
-msgstr ""
+msgstr "\\emph{Parametri pubblici globali}: un numero primo grande $q$ e una radice primitiva $a$ modulo $q$, concordati da tutti gli utenti.\\index{DH!parametri pubblici}"
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Alice picks a secret $x_A < q$ and publishes $y_A = a^{x_A} \\bmod q$. Bob picks a secret $x_B < q$ and publishes $y_B = a^{x_B} \\bmod q$."
-msgstr ""
+msgstr "Alice sceglie un segreto $x_A < q$ e pubblica $y_A = a^{x_A} \\bmod q$. Bob sceglie un segreto $x_B < q$ e pubblica $y_B = a^{x_B} \\bmod q$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Both compute the shared key: \\[ K_{AB} = y_B^{\\,x_A} \\bmod q = y_A^{\\,x_B} \\bmod q = a^{x_A x_B} \\bmod q.  \\] Alice can compute the first expression, Bob the second, and they are equal because $(a^{x_B})^{x_A} = (a^{x_A})^{x_B}$."
-msgstr ""
+msgstr "Entrambi calcolano la chiave condivisa: \\[ K_{AB} = y_B^{\\,x_A} \\bmod q = y_A^{\\,x_B} \\bmod q = a^{x_A x_B} \\bmod q. \\] Alice può calcolare la prima espressione, Bob la seconda, e le due sono uguali perché $(a^{x_B})^{x_A} = (a^{x_A})^{x_B}$."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/08_key_distribution.tex
@@ -474,56 +519,68 @@ msgid ""
 "    \\node[secret] at (9,-4.0) {$K = y_A^{\\,x_B} \\bmod q$};\n"
 "    \\node[note] at (4.5,-4.0) {the same value, $a^{x_A x_B} \\bmod q$};"
 msgstr ""
+"[secret/.style={data=orange, font=\\footnotesize}]\n"
+"    \\node[party] (A) at (0,0) {Alice};\n"
+"    \\node[party] (B) at (9,0) {Bob};\n"
+"    \\node[data=muted, font=\\footnotesize] at (4.5,0) {pubblici: primo $q$, radice primitiva $a$};\n"
+"    \\foreach \\n in {A, B} \\draw[lifeline] (\\n.south) -- ++(0,-4.3);\n"
+"    \\node[secret] at (0,-1.05) {sceglie il segreto $x_A$};\n"
+"    \\node[secret] at (9,-1.05) {sceglie il segreto $x_B$};\n"
+"    \\draw[msg] (0,-2.1) -- node[lbl, above] {$y_A = a^{x_A} \\bmod q$} (9,-2.1);\n"
+"    \\draw[msg] (9,-3.0) -- node[lbl, above] {$y_B = a^{x_B} \\bmod q$} (0,-3.0);\n"
+"    \\node[secret] at (0,-4.0) {$K = y_B^{\\,x_A} \\bmod q$};\n"
+"    \\node[secret] at (9,-4.0) {$K = y_A^{\\,x_B} \\bmod q$};\n"
+"    \\node[note] at (4.5,-4.0) {lo stesso valore, $a^{x_A x_B} \\bmod q$};"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Diffie--Hellman key exchange. Only $y_A$ and $y_B$ cross the channel: an eavesdropper sees $q$, $a$, $y_A$ and $y_B$, but none of the values in orange."
-msgstr ""
+msgstr "Scambio di chiavi Diffie--Hellman. Sul canale passano solo $y_A$ e $y_B$: chi intercetta vede $q$, $a$, $y_A$ e $y_B$, ma nessuno dei valori in arancione."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Diffie--Hellman with small numbers, from the slides"
-msgstr ""
+msgstr "Diffie--Hellman con numeri piccoli, dalle slide"
 
 #. type: example
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Alice and Bob agree on $q = 353$ and $a = 3$ (3 is a primitive root modulo 353)."
-msgstr ""
+msgstr "Alice e Bob concordano $q = 353$ e $a = 3$ (3 è una radice primitiva modulo 353)."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Secrets: $x_A = 97$, $x_B = 233$."
-msgstr ""
+msgstr "Segreti: $x_A = 97$, $x_B = 233$."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public values: $y_A = 3^{97} \\bmod 353 = 40$, $y_B = 3^{233} \\bmod 353 = 248$."
-msgstr ""
+msgstr "Valori pubblici: $y_A = 3^{97} \\bmod 353 = 40$, $y_B = 3^{233} \\bmod 353 = 248$."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Alice computes $K = 248^{97} \\bmod 353 = 160$; Bob computes $K = 40^{233} \\bmod 353 = 160$."
-msgstr ""
+msgstr "Alice calcola $K = 248^{97} \\bmod 353 = 160$; Bob calcola $K = 40^{233} \\bmod 353 = 160$."
 
 #. type: example
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "An eavesdropper sees 353, 3, 40 and 248. To get the key it must find $x_A$ with $3^{x_A} \\equiv 40$ (or $x_B$): trivial by trying all exponents here, infeasible when $q$ has 2048 bits."
-msgstr ""
+msgstr "Chi intercetta vede 353, 3, 40 e 248. Per ottenere la chiave deve trovare $x_A$ tale che $3^{x_A} \\equiv 40$ (oppure $x_B$): qui è banale, basta provare tutti gli esponenti; quando $q$ ha 2048 bit è impraticabile."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Why a primitive root"
-msgstr ""
+msgstr "Perché una radice primitiva"
 
 #. type: remark
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "If $a$ is not a primitive root, its powers cycle through only a subset of the values, and the key is confined to that subset.\\index{primitive root} For instance $2^k \\bmod 23$ takes only 11 of the 22 possible values, while $5^k \\bmod 23$ takes all of them. A smaller set of possible keys is easier to search. Beyond the slides: real deployments use standardised groups (RFC 3526, RFC 7919) whose prime has the form $q = 2r + 1$ with $r$ also prime, so that the powers of any $a$ other than $1$ and $q-1$ take at least half of the values."
-msgstr ""
+msgstr "Se $a$ non è una radice primitiva, le sue potenze percorrono ciclicamente solo un sottoinsieme dei valori, e la chiave è confinata in quel sottoinsieme.\\index{radice primitiva} Per esempio $2^k \\bmod 23$ assume solo 11 dei 22 valori possibili, mentre $5^k \\bmod 23$ li assume tutti. Un insieme più piccolo di chiavi possibili è più facile da esplorare. Oltre le slide: nelle applicazioni reali si usano gruppi standardizzati (RFC 3526, RFC 7919) il cui numero primo ha la forma $q = 2r + 1$ con $r$ anch'esso primo, così che le potenze di qualsiasi $a$ diverso da $1$ e $q-1$ assumano almeno metà dei valori."
 
 #. type: remark
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A worked example, with $q = 7$ (\\cref{fig:primitive-root}): the powers of 2 are $2, 4, 1, 2, 4, 1, \\dots$ (since $2^3 = 8 \\equiv 1$), so 3, 5 and 6 are never reached and every key $K = 2^{m} \\bmod 7$ is one of only three values. The powers of 3 are $3, 2, 6, 4, 5, 1$: all of $1, \\dots, 6$, so 3 is a primitive root modulo 7. The same periodicity explains why the secrets are taken smaller than $q$: $a^{x}$ and $a^{x + (q-1)}$ are equal, so a larger exponent adds no new keys."
-msgstr ""
+msgstr "Un esempio svolto, con $q = 7$ (\\cref{fig:primitive-root}): le potenze di 2 sono $2, 4, 1, 2, 4, 1, \\dots$ (poiché $2^3 = 8 \\equiv 1$), quindi 3, 5 e 6 non vengono mai raggiunti e ogni chiave $K = 2^{m} \\bmod 7$ è uno di soli tre valori. Le potenze di 3 sono $3, 2, 6, 4, 5, 1$: tutti i numeri $1, \\dots, 6$, quindi 3 è una radice primitiva modulo 7. La stessa periodicità spiega perché i segreti si scelgono minori di $q$: $a^{x}$ e $a^{x + (q-1)}$ sono uguali, quindi un esponente più grande non aggiunge nuove chiavi."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/08_key_distribution.tex
@@ -550,81 +607,101 @@ msgid ""
 "        \\node[lbl] at (0,0) {$\\times 3$};\n"
 "    \\end{scope}"
 msgstr ""
+"[num/.style={vertex=#1, font=\\footnotesize}]\n"
+"    % (a) the powers of 2 modulo 7\n"
+"    \\node[heading] at (0.6,1.78) {(a) potenze di 2 modulo 7};\n"
+"    \\foreach \\v/\\ang in {2/90, 4/-30, 1/210}\n"
+"        \\node[num] (a\\v) at ({1.4*cos(\\ang)},{1.05*sin(\\ang)}) {\\v};\n"
+"    \\foreach \\u/\\v in {2/4, 4/1, 1/2}\n"
+"        \\draw[flow] (a\\u) to[bend left=28] (a\\v);\n"
+"    \\node[lbl] at (0,0) {$\\times 2$};\n"
+"    \\foreach \\v/\\y in {3/0.6, 5/0, 6/-0.6}\n"
+"        \\node[num=muted] at (2.6,\\y) {\\v};\n"
+"    \\node[note, anchor=west] at (2.95,0) {mai\\\\raggiunti};\n"
+"    % (b) the powers of 3 modulo 7\n"
+"    \\begin{scope}[xshift=8cm]\n"
+"        \\node[heading] at (0,1.78) {(b) potenze di 3 modulo 7};\n"
+"        \\foreach \\v/\\ang in {3/90, 2/30, 6/-30, 4/-90, 5/-150, 1/150}\n"
+"            \\node[num] (b\\v) at ({1.75*cos(\\ang)},{1.05*sin(\\ang)}) {\\v};\n"
+"        \\foreach \\u/\\v in {3/2, 2/6, 6/4, 4/5, 5/1, 1/3}\n"
+"            \\draw[flow] (b\\u) to[bend left=18] (b\\v);\n"
+"        \\node[lbl] at (0,0) {$\\times 3$};\n"
+"    \\end{scope}"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The powers of 2 and of 3 modulo 7; each arrow multiplies by the base. The powers of 2 cycle through three values and never reach 3, 5 and 6; the powers of 3 pass through all six, so 3 is a primitive root modulo 7."
-msgstr ""
+msgstr "Le potenze di 2 e di 3 modulo 7; ogni freccia moltiplica per la base. Le potenze di 2 percorrono ciclicamente tre valori e non raggiungono mai 3, 5 e 6; le potenze di 3 passano per tutti e sei, quindi 3 è una radice primitiva modulo 7."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The security of DH rests on the discrete logarithm: an attacker who could compute $x_A$ from $y_A$ would compute $K$ as Alice does. (Strictly, what is needed is the \\emph{Diffie--Hellman problem},\\index{Diffie--Hellman problem} computing $a^{x_A x_B}$ from $a^{x_A}$ and $a^{x_B}$, which is believed to be as hard.) Like factoring, the discrete logarithm has no proven lower bound, and \\textbf{Shor's algorithm} solves it on a large quantum computer (\\cref{sec:asymmetric}), so DH is not quantum-safe either."
-msgstr ""
+msgstr "La sicurezza di DH si basa sul logaritmo discreto: un attaccante in grado di calcolare $x_A$ da $y_A$ calcolerebbe $K$ come fa Alice. (A rigore, ciò che bisogna risolvere è il \\emph{problema di Diffie--Hellman},\\index{problema di Diffie--Hellman} cioè calcolare $a^{x_A x_B}$ a partire da $a^{x_A}$ e $a^{x_B}$, che si ritiene altrettanto difficile.) Come per la fattorizzazione, per il logaritmo discreto non è dimostrato alcun limite inferiore, e l'\\textbf{algoritmo di Shor} lo risolve su un grande computer quantistico (\\cref{sec:asymmetric}), quindi nemmeno DH resiste ai computer quantistici."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Static or ephemeral keys."
-msgstr ""
+msgstr "Chiavi statiche o effimere."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The slides note two ways of using DH: users can create a new key pair $(x, y)$ for every communication, or publish a long-term $y$ in a directory for others to use.\\index{DH!static|idxmain} With long-term values, Alice and Bob get the \\emph{same} key every time they talk, unless one of them changes key pair."
-msgstr ""
+msgstr "Le slide indicano due modi di usare DH: gli utenti possono creare una nuova coppia di chiavi $(x, y)$ per ogni comunicazione, oppure pubblicare in una directory un $y$ a lungo termine, a disposizione degli altri.\\index{DH!statico|idxmain} Con valori a lungo termine Alice e Bob ottengono la \\emph{stessa} chiave ogni volta che comunicano, a meno che uno dei due non cambi coppia di chiavi."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Forward secrecy"
-msgstr ""
+msgstr "Forward secrecy"
 
 #. type: definition
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A key exchange has \\term{forward secrecy} (or perfect forward secrecy)\\index{perfect forward secrecy|see{forward secrecy}} if the compromise of long-term keys does not compromise past session keys."
-msgstr ""
+msgstr "Uno scambio di chiavi ha \\term{forward secrecy} (o perfect forward secrecy)\\index{perfect forward secrecy|see{forward secrecy}} se la compromissione delle chiavi a lungo termine non compromette le chiavi di sessione passate."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\emph{Ephemeral} DH,\\index{DH!ephemeral|idxmain} with fresh secrets for every session that are erased afterwards, gives forward secrecy: an attacker who records today's traffic and steals a server's long-term key next year still cannot recompute old session keys, because the secrets $x_A, x_B$ no longer exist. Transporting a session key encrypted with a long-term RSA key (as in older TLS versions) does not: the stolen private key decrypts every recorded session. This is why TLS~1.3 dropped RSA key transport and static DH (its certificate-based handshake always uses ephemeral (EC)DH), and it is the property missing in the personal mode of WPA and WPA2, where whoever learns the pre-shared key can decrypt recorded traffic (\\cref{tab:wifi})."
-msgstr ""
+msgstr "DH \\emph{effimero} (ephemeral),\\index{DH!effimero|idxmain} con segreti nuovi per ogni sessione, cancellati subito dopo, dà forward secrecy: un attaccante che registra il traffico di oggi e l'anno prossimo ruba la chiave a lungo termine di un server non può comunque ricalcolare le vecchie chiavi di sessione, perché i segreti $x_A, x_B$ non esistono più. Trasportare una chiave di sessione cifrata con una chiave RSA a lungo termine (come nelle versioni più vecchie di TLS) non la dà: la chiave privata rubata decifra ogni sessione registrata. Per questo TLS~1.3 ha eliminato il trasporto della chiave con RSA e il DH statico (il suo handshake basato su certificati usa sempre (EC)DH effimero). È anche la proprietà che manca alla modalità Personal di WPA e WPA2, dove chi scopre la chiave precondivisa può decifrare il traffico registrato (\\cref{tab:wifi})."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "DH in practice."
-msgstr ""
+msgstr "DH in pratica."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Today DH is mostly used on elliptic curves (ECDH),\\acro{ECDH}{Elliptic Curve Diffie--Hellman} typically X25519,\\index{X25519} with 32-byte keys. The raw shared secret is not used directly as a key: it goes through a key derivation function\\index{key derivation function} such as HKDF,\\acro{HKDF}{HMAC-Based Key Derivation Function} which turns it into uniformly random keys of the required length."
-msgstr ""
+msgstr "Oggi DH si usa soprattutto su curve ellittiche (ECDH),\\acro{ECDH}{Elliptic Curve Diffie--Hellman} in genere X25519,\\index{X25519} con chiavi di 32 byte. Il segreto condiviso grezzo non si usa direttamente come chiave: passa prima per una funzione di derivazione della chiave\\index{funzione di derivazione della chiave} come HKDF,\\acro{HKDF}{HMAC-Based Key Derivation Function} che lo trasforma in chiavi casuali uniformi della lunghezza richiesta."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Both lines print \\texttt{True} (the shared secret is 32 bytes). Because of the quantum threat, major browsers and TLS servers already negotiate a \\emph{hybrid}\\index{PQC!hybrid scheme} key exchange that combines X25519 with the post-quantum ML-KEM-768\\index{ML-KEM} (\\cref{sec:asymmetric}): the session key stays safe as long as either of the two is unbroken."
-msgstr ""
+msgstr "Entrambe le righe stampano \\texttt{True} (il segreto condiviso è di 32 byte). A causa della minaccia quantistica, i principali browser e server TLS negoziano già uno scambio di chiavi \\emph{ibrido}\\index{PQC!schema ibrido} che combina X25519 con l'algoritmo post-quantistico ML-KEM-768\\index{ML-KEM} (\\cref{sec:asymmetric}): la chiave di sessione resta sicura finché almeno uno dei due non viene violato."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The man-in-the-middle attack"
-msgstr ""
+msgstr "L'attacco man-in-the-middle"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Diffie--Hellman as described resists eavesdropping, but not an active attacker who can intercept and replace messages (\\cref{fig:dh-mitm}).\\index{MITM!on Diffie--Hellman} Darth picks his own secret $x_D$ and computes $y_D = a^{x_D} \\bmod q$."
-msgstr ""
+msgstr "Diffie--Hellman, così come è stato descritto, resiste all'intercettazione, ma non a un attaccante attivo che può intercettare e sostituire i messaggi (\\cref{fig:dh-mitm}).\\index{MITM!su Diffie--Hellman} Darth sceglie un proprio segreto $x_D$ e calcola $y_D = a^{x_D} \\bmod q$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "He intercepts $y_A$ and sends $y_D$ to Bob in Alice's name; he intercepts $y_B$ and sends $y_D$ to Alice in Bob's name."
-msgstr ""
+msgstr "Intercetta $y_A$ e invia $y_D$ a Bob a nome di Alice; intercetta $y_B$ e invia $y_D$ ad Alice a nome di Bob."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Alice computes $K_1 = y_D^{\\,x_A}$, believing it is shared with Bob; Darth computes the same $K_1 = y_A^{\\,x_D}$. Bob computes $K_2 = y_D^{\\,x_B}$, and Darth the same $K_2 = y_B^{\\,x_D}$."
-msgstr ""
+msgstr "Alice calcola $K_1 = y_D^{\\,x_A}$, credendo di condividerla con Bob; Darth calcola la stessa $K_1 = y_A^{\\,x_D}$. Bob calcola $K_2 = y_D^{\\,x_B}$, e Darth la stessa $K_2 = y_B^{\\,x_D}$."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "From now on, Darth decrypts each message from Alice with $K_1$, reads or modifies it, re-encrypts it with $K_2$, and forwards it to Bob, and vice versa. Neither party notices anything."
-msgstr ""
+msgstr "Da quel momento Darth decifra ogni messaggio di Alice con $K_1$, lo legge o lo modifica, lo cifra di nuovo con $K_2$ e lo inoltra a Bob, e viceversa. Nessuna delle due parti si accorge di nulla."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/08_key_distribution.tex
@@ -652,314 +729,335 @@ msgid ""
 "    \\node[secret=red] at (5.5,-7.1) {reads or alters $m$};\n"
 "    \\draw[flow bad] (5.5,-6.4) -- node[lbl, above] {$\\Enc_{K_2}(m')$} (11,-6.4);"
 msgstr ""
+"[secret/.style={data=#1, font=\\footnotesize}, secret/.default=orange]\n"
+"    \\node[party] (A) at (0,0)   {Alice};\n"
+"    \\node[party=red] (D) at (5.5,0) {Darth};\n"
+"    \\node[party] (B) at (11,0)  {Bob};\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\top/\\bot/\\what in {-0.6/-5.45/scambio\\\\di chiavi, -5.75/-7.75/ogni messaggio\\\\successivo} {\n"
+"            \\fill[band] (-1.3,\\top) rectangle (14.2,\\bot);\n"
+"            \\node[note, anchor=east] at (14.1,{(\\top+\\bot)/2}) {\\what};\n"
+"        }\n"
+"    \\end{scope}\n"
+"    \\foreach \\n in {A, D, B} \\draw[lifeline] (\\n.south) -- ++(0,-7.3);\n"
+"    \\draw[msg] (0,-1.15) -- node[lbl, above] {$y_A$, destinato a Bob} (5.5,-1.15);\n"
+"    \\draw[flow bad] (5.5,-2.0) -- node[lbl, above] {$y_D$, a nome di Alice} (11,-2.0);\n"
+"    \\draw[msg] (11,-2.85) -- node[lbl, above] {$y_B$, destinato ad Alice} (5.5,-2.85);\n"
+"    \\draw[flow bad] (5.5,-3.7) -- node[lbl, above] {$y_D$, a nome di Bob} (0,-3.7);\n"
+"    \\node[secret] at (0,-4.8) {$K_1 = y_D^{\\,x_A}$};\n"
+"    \\node[secret=red] at (5.5,-4.8) {$K_1 = y_A^{\\,x_D}$,\\quad $K_2 = y_B^{\\,x_D}$};\n"
+"    \\node[secret] at (11,-4.8) {$K_2 = y_D^{\\,x_B}$};\n"
+"    \\draw[msg] (0,-6.4) -- node[lbl, above] {$\\Enc_{K_1}(m)$} (5.5,-6.4);\n"
+"    \\node[secret=red] at (5.5,-7.1) {legge o altera $m$};\n"
+"    \\draw[flow bad] (5.5,-6.4) -- node[lbl, above] {$\\Enc_{K_2}(m')$} (11,-6.4);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Man in the middle on Diffie--Hellman. Darth (red) answers each side with his own $y_D$ and ends up sharing $K_1$ with Alice and $K_2$ with Bob, so every later message passes through him in the clear."
-msgstr ""
+msgstr "Man-in-the-middle su Diffie--Hellman. Darth (in rosso) risponde a ciascun lato con il proprio $y_D$ e finisce per condividere $K_1$ con Alice e $K_2$ con Bob, quindi ogni messaggio successivo passa da lui in chiaro."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The attack on the slides' numbers"
-msgstr ""
+msgstr "L'attacco con i numeri delle slide"
 
 #. type: example
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "With $q = 353$, $a = 3$, $x_A = 97$, $x_B = 233$ (\\cref{ex:dh}), Darth chooses $x_D = 59$, so $y_D = 3^{59} \\bmod 353 = 239$. Alice computes $239^{97} \\bmod 353 = 278$, Darth computes $40^{59} \\bmod 353 = 278$: that is $K_1$. Bob computes $239^{233} \\bmod 353 = 142$, Darth computes $248^{59} \\bmod 353 = 142$: that is $K_2$. Alice and Bob end up with different keys (278 and 142) and both are known to Darth."
-msgstr ""
+msgstr "Con $q = 353$, $a = 3$, $x_A = 97$, $x_B = 233$ (\\cref{ex:dh}), Darth sceglie $x_D = 59$, quindi $y_D = 3^{59} \\bmod 353 = 239$. Alice calcola $239^{97} \\bmod 353 = 278$, Darth calcola $40^{59} \\bmod 353 = 278$: questa è $K_1$. Bob calcola $239^{233} \\bmod 353 = 142$, Darth calcola $248^{59} \\bmod 353 = 142$: questa è $K_2$. Alice e Bob si ritrovano con chiavi diverse (278 e 142), entrambe note a Darth."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The common problem: authentication"
-msgstr ""
+msgstr "Il problema comune: l'autenticazione"
 
 #. type: remark
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Merkle's scheme and Diffie--Hellman fail in the same way. The mathematics is sound; the attack works only because \\textbf{nothing proves who sent the public value}. The same holds whether keys are generated fresh for each communication or published in a directory, if access to the directory is not authenticated. The fix is to authenticate the public values: Alice and Bob sign their DH values with long-term signature keys, and verify each other's signature with a public key they trust. That moves the problem to distributing \\emph{public} keys reliably, which is the job of a trusted authority and, ultimately, of certificates."
-msgstr ""
+msgstr "Lo schema di Merkle e Diffie--Hellman falliscono allo stesso modo. La matematica è solida; l'attacco funziona solo perché \\textbf{nulla dimostra chi ha inviato il valore pubblico}. Lo stesso vale sia per chiavi generate da capo a ogni comunicazione sia per chiavi pubblicate in una directory, se l'accesso alla directory non è autenticato. La soluzione è autenticare i valori pubblici: Alice e Bob firmano i propri valori DH con chiavi di firma a lungo termine, e ciascuno verifica la firma dell'altro con una chiave pubblica di cui si fida. Il problema diventa così distribuire in modo affidabile le chiavi \\emph{pubbliche}, e questo è il compito di un'autorità fidata e, in ultima analisi, dei certificati."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The three methods compared"
-msgstr ""
+msgstr "I tre metodi a confronto"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "(\\cref{tab:kd-methods}). Note that a public key carries no information about its owner: it is just a number, and whoever sends it can claim to be Bob. All three methods should renew session keys frequently."
-msgstr ""
+msgstr "(\\cref{tab:kd-methods}). Si noti che una chiave pubblica non contiene alcuna informazione sul suo proprietario: è solo un numero, e chiunque la invii può dichiarare di essere Bob. Con tutti e tre i metodi le chiavi di sessione andrebbero rinnovate spesso."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Three ways of agreeing on a session key."
-msgstr ""
+msgstr "Tre modi di concordare una chiave di sessione."
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "\\toprule Method"
-msgstr ""
+msgstr "\\toprule Metodo"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Needed in advance"
-msgstr ""
+msgstr "Che cosa serve in anticipo"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Man in the middle \\\\ \\midrule KDC"
-msgstr ""
+msgstr "Man-in-the-middle \\\\ \\midrule KDC"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A trusted third party, and a master key shared with it by every entity"
-msgstr ""
+msgstr "Una terza parte fidata e una chiave master condivisa con essa da ogni entità"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Fails: he cannot forge messages encrypted under the master keys \\\\ Public-key transport"
-msgstr ""
+msgstr "Fallisce: l'attaccante non può falsificare messaggi cifrati con le chiavi master \\\\ Trasporto a chiave pubblica"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Nothing"
-msgstr ""
+msgstr "Nulla"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Succeeds, unless the public key is authenticated \\\\ Diffie--Hellman"
-msgstr ""
+msgstr "Riesce, a meno che la chiave pubblica non sia autenticata \\\\ Diffie--Hellman"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Nothing secret (only the public $q$ and $a$)"
-msgstr ""
+msgstr "Nulla di segreto (solo i valori pubblici $q$ e $a$)"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Succeeds, unless the public values are authenticated \\\\ \\bottomrule"
-msgstr ""
+msgstr "Riesce, a meno che i valori pubblici non siano autenticati \\\\ \\bottomrule"
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Distributing public keys"
-msgstr ""
+msgstr "Distribuzione delle chiavi pubbliche"
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public keys are not secret, but they must be \\emph{authentic}: using a forged public key is exactly the man-in-the-middle attack above.\\index{public key!distribution|idxmain} Virtually all proposed techniques fall into four schemes (compared in \\cref{tab:pk-distribution})."
-msgstr ""
+msgstr "Le chiavi pubbliche non sono segrete, ma devono essere \\emph{autentiche}: usare una chiave pubblica falsificata è esattamente l'attacco man-in-the-middle visto sopra.\\index{chiave pubblica!distribuzione|idxmain} Praticamente tutte le tecniche proposte rientrano in quattro schemi (confrontati nella \\cref{tab:pk-distribution})."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public announcement."
-msgstr ""
+msgstr "Annuncio pubblico."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Any participant sends its public key to the others or broadcasts it to the community (appended to e-mails, posted on a website or a mailing list).\\index{public key!announcement|idxmain} Convenient, but anyone can forge such an announcement: a user can pretend to be $A$ and publish a key in $A$'s name. Until $A$ notices and warns everybody, the forger reads all messages encrypted for $A$ and can sign in $A$'s name."
-msgstr ""
+msgstr "Ogni partecipante invia la propria chiave pubblica agli altri o la diffonde alla comunità (in calce alle e-mail, su un sito web o in una mailing list).\\index{chiave pubblica!annuncio|idxmain} È comodo, ma chiunque può falsificare un annuncio del genere: un utente può fingere di essere $A$ e pubblicare una chiave a nome di $A$. Finché $A$ non se ne accorge e non avvisa tutti, il falsario legge tutti i messaggi cifrati per $A$ e può firmare a nome di $A$."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Publicly available directory."
-msgstr ""
+msgstr "Directory accessibile al pubblico."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A trusted authority maintains a directory with a $\\{\\text{name}, \\text{public key}\\}$ entry for each participant.\\index{public key!directory|idxmain}"
-msgstr ""
+msgstr "Un'autorità fidata mantiene una directory con una voce $\\{\\text{nome}, \\text{chiave pubblica}\\}$ per ogni partecipante.\\index{chiave pubblica!directory|idxmain}"
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Each participant registers its public key \\emph{in person} or through some secure, authenticated communication."
-msgstr ""
+msgstr "Ogni partecipante registra la propria chiave pubblica \\emph{di persona} o tramite una comunicazione sicura e autenticata."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A participant can replace its key at any time, e.g.\\ because it has been used for long or the private key may be compromised."
-msgstr ""
+msgstr "Un partecipante può sostituire la propria chiave in qualsiasi momento, per esempio perché è stata usata a lungo o perché la chiave privata potrebbe essere compromessa."
 
 #. type: enumerate
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Participants can consult the directory electronically."
-msgstr ""
+msgstr "I partecipanti possono consultare la directory per via elettronica."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "This is more secure than announcements, but the directory becomes a target: an attacker who compromises it (or the authority's keys), or who tampers with the unauthenticated answers it sends, can hand out fake keys."
-msgstr ""
+msgstr "È un metodo più sicuro degli annunci, ma la directory diventa un bersaglio: un attaccante che la compromette (o che compromette le chiavi dell'autorità), o che manomette le risposte non autenticate che essa invia, può distribuire chiavi false."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public-key authority."
-msgstr ""
+msgstr "Autorità per le chiavi pubbliche."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Beyond the slides' detail: a stricter variant in which the authority is online and answers every request for a public key with a reply \\emph{signed with its own private key}, including the original request and a timestamp, so that the answer cannot be forged or replayed.\\index{public key!authority|idxmain} Every user only needs to know the authority's public key. The drawback is that the authority must be contacted for every new correspondent: it is a performance bottleneck and a single point of failure."
-msgstr ""
+msgstr "Oltre le slide, più in dettaglio: una variante più rigida, in cui l'autorità è online e risponde a ogni richiesta di una chiave pubblica con un messaggio \\emph{firmato con la propria chiave privata}, che comprende la richiesta originale e un timestamp, così che la risposta non si possa né falsificare né inviare di nuovo in seguito.\\index{chiave pubblica!autorità|idxmain} A ogni utente basta conoscere la chiave pubblica dell'autorità. Lo svantaggio è che l'autorità va contattata per ogni nuovo corrispondente: è un collo di bottiglia per le prestazioni e un single point of failure."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public-key certificates."
-msgstr ""
+msgstr "Certificati a chiave pubblica."
 
 #. type: Plain text
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The authority signs, once, a document that binds a name to a public key (a \\emph{certificate}). Participants exchange certificates directly and verify them offline with the authority's public key, with no need to contact the authority each time. Certificates are covered in \\cref{sec:pki}."
-msgstr ""
+msgstr "L'autorità firma, una volta sola, un documento che lega un nome a una chiave pubblica (un \\emph{certificato}). I partecipanti si scambiano direttamente i certificati e li verificano offline con la chiave pubblica dell'autorità, senza doverla contattare ogni volta. I certificati sono trattati nella \\cref{sec:pki}."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Schemes for distributing public keys."
-msgstr ""
+msgstr "Schemi per distribuire chiavi pubbliche."
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 #: chapters/01_fundamentals/09_digital_signatures.tex
 msgid "\\toprule Scheme"
-msgstr ""
+msgstr "\\toprule Schema"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "How the key is obtained"
-msgstr ""
+msgstr "Come si ottiene la chiave"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Weakness \\\\ \\midrule Public announcement"
-msgstr ""
+msgstr "Debolezza \\\\ \\midrule Annuncio pubblico"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Directly from its claimed owner"
-msgstr ""
+msgstr "Direttamente da chi dichiara di esserne il proprietario"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Anyone can forge an announcement \\\\ Public directory"
-msgstr ""
+msgstr "Chiunque può falsificare un annuncio \\\\ Directory pubblica"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "From a directory kept by an authority"
-msgstr ""
+msgstr "Da una directory tenuta da un'autorità"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The directory and access to it must be protected \\\\ Public-key authority"
-msgstr ""
+msgstr "La directory e l'accesso a essa vanno protetti \\\\ Autorità per le chiavi pubbliche"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "On request, in a reply signed by the authority"
-msgstr ""
+msgstr "Su richiesta, in una risposta firmata dall'autorità"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Authority online for every request: bottleneck \\\\ Certificates"
-msgstr ""
+msgstr "Autorità online per ogni richiesta: collo di bottiglia \\\\ Certificati"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "From anyone, signed once by the authority"
-msgstr ""
+msgstr "Da chiunque, firmata una volta sola dall'autorità"
 
 #. type: tabularx
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Trust in the authority; revocation (\\cref{sec:pki}) \\\\ \\bottomrule"
-msgstr ""
+msgstr "Fiducia nell'autorità; revoca (\\cref{sec:pki}) \\\\ \\bottomrule"
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Two parties obtain a shared key by physical delivery, by encrypting a new key under an old one (a leak compromises the whole chain), or through a trusted third party with encrypted links to both (a KDC)."
-msgstr ""
+msgstr "Due parti ottengono una chiave condivisa con la consegna fisica, cifrando una nuova chiave con una vecchia (basta una fuga per compromettere l'intera catena) o tramite una terza parte fidata che ha collegamenti cifrati con entrambe (un KDC)."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Pairwise keys grow as $N(N-1)/2$; with a KDC each entity has one master key, and the KDC hands out short-lived session keys encrypted under the master keys."
-msgstr ""
+msgstr "Le chiavi a coppie crescono come $N(N-1)/2$; con un KDC ogni entità ha una sola chiave master, e il KDC distribuisce chiavi di sessione di breve durata cifrate con le chiavi master."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "KDC protocol: request with nonce $N_1$; reply readable only by $A$ with $K_s$, the request and $N_1$, plus a ticket for $B$; handshake with $N_2$ and $f(N_2)$. Without a timestamp in the ticket, old tickets can be replayed (Denning--Sacco); Kerberos adds timestamps."
-msgstr ""
+msgstr "Protocollo del KDC: richiesta con il nonce $N_1$; risposta leggibile solo da $A$, con $K_s$, la richiesta e $N_1$, più un ticket per $B$; handshake con $N_2$ e $f(N_2)$. Senza un timestamp nel ticket è possibile il replay di vecchi ticket (Denning--Sacco); Kerberos aggiunge i timestamp."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Hierarchical KDCs (local and global) limit master-key distribution and the damage of a compromised KDC. Session keys: per connection, or per period or number of transactions."
-msgstr ""
+msgstr "I KDC gerarchici (locali e globali) limitano la distribuzione delle chiavi master e i danni di un KDC compromesso. Chiavi di sessione: una per connessione, oppure per periodo o per numero di transazioni."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Public-key encryption distributes symmetric keys (hybrid encryption), and Diffie--Hellman establishes one: $K = a^{x_A x_B} \\bmod q$, secure as long as discrete logarithms are hard (not against quantum computers)."
-msgstr ""
+msgstr "La cifratura a chiave pubblica distribuisce chiavi simmetriche (cifratura ibrida), Diffie--Hellman ne stabilisce una: $K = a^{x_A x_B} \\bmod q$, sicura finché i logaritmi discreti sono difficili (non contro i computer quantistici)."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Ephemeral DH gives forward secrecy; TLS~1.3 uses only ephemeral (EC)DH, now often hybrid with ML-KEM."
-msgstr ""
+msgstr "DH effimero dà forward secrecy; TLS~1.3 usa solo (EC)DH effimero, oggi spesso in forma ibrida con ML-KEM."
 
 #. type: itemize
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Without authentication of the exchanged public values, both Merkle's scheme and DH fall to a man in the middle; a KDC resists it but needs a trusted third party and master keys. Public keys can be announced, kept in a directory, served by an authority, or bound to names by certificates."
-msgstr ""
+msgstr "Se i valori pubblici scambiati non sono autenticati, sia lo schema di Merkle sia DH cedono a un man-in-the-middle; un KDC vi resiste, ma richiede una terza parte fidata e chiavi master. Le chiavi pubbliche si possono annunciare, tenere in una directory, chiedere a un'autorità che le fornisce o legare a dei nomi con i certificati."
 
 #. type: exercise
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "A company has 5000 employees who must be able to communicate pairwise in confidence. How many keys are needed with pairwise symmetric keys, and how many master keys with a KDC? What new risk does the KDC introduce?"
-msgstr ""
+msgstr "Un'azienda ha 5000 dipendenti che devono poter comunicare a due a due in modo riservato. Quante chiavi servono con chiavi simmetriche a coppie, e quante chiavi master con un KDC? Quale nuovo rischio introduce il KDC?"
 
 #. type: solution
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Pairwise: $5000 \\cdot 4999 / 2 = 12{,}497{,}500$ keys. With a KDC: 5000 master keys, one per employee, plus session keys generated on demand and discarded. The KDC knows every session key: whoever compromises it can read all traffic and impersonate anyone, and if it is down no new session can start. It must be protected and replicated; a hierarchy of KDCs limits the damage to one domain."
-msgstr ""
+msgstr "A coppie: $5000 \\cdot 4999 / 2 = 12{,}497{,}500$ chiavi. Con un KDC: 5000 chiavi master, una per dipendente, più le chiavi di sessione, generate su richiesta e poi eliminate. Il KDC conosce ogni chiave di sessione: chi lo compromette può leggere tutto il traffico e spacciarsi per chiunque, e se è fuori servizio non può iniziare alcuna nuova sessione. Va protetto e replicato; una gerarchia di KDC limita i danni a un solo dominio."
 
 #. type: exercise
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "In step 2 of the KDC protocol (\\cref{fig:kdc}), the part encrypted for $A$ repeats $ID_B$ and $N_1$. Describe an attack that would work if (a) $N_1$ were missing, (b) $ID_B$ were missing."
-msgstr ""
+msgstr "Nel passo 2 del protocollo del KDC (\\cref{fig:kdc}), la parte cifrata per $A$ ripete $ID_B$ e $N_1$. Descrivere un attacco che funzionerebbe se (a) mancasse $N_1$, (b) mancasse $ID_B$."
 
 #. type: solution
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "(a) Without $N_1$, $A$ cannot tell a fresh reply from an old one. An attacker who has recorded an old reply and later learned its session key (e.g.\\ from a compromised machine) replays it: $A$ starts using a key the attacker already knows. (b) Without $ID_B$, the attacker can change the request in step 1 from \\enquote{$A$ wants to talk to $B$} to \\enquote{$A$ wants to talk to $D$}. The KDC then issues a ticket for $D$, the attacker, who intercepts step 3 and reads $K_s$ from it. Seeing $ID_B$ in the encrypted reply, $A$ detects the substitution."
-msgstr ""
+msgstr "(a) Senza $N_1$, $A$ non può distinguere una risposta nuova da una vecchia. Un attaccante che ha registrato una vecchia risposta e in seguito ne ha scoperto la chiave di sessione (per esempio da una macchina compromessa) la invia di nuovo: $A$ comincia a usare una chiave che l'attaccante già conosce. (b) Senza $ID_B$, l'attaccante può cambiare la richiesta del passo 1 da \\enquote{$A$ vuole parlare con $B$} a \\enquote{$A$ vuole parlare con $D$}. Il KDC emette allora un ticket per $D$, l'attaccante, che intercetta il passo 3 e ne ricava $K_s$. Con $ID_B$ nella risposta cifrata, $A$ si accorge della sostituzione."
 
 #. type: exercise
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Alice and Bob use Diffie--Hellman with $q = 23$ and $a = 5$, with secrets $x_A = 6$ and $x_B = 15$. (a) Compute the public values and the shared key. (b) Darth performs a man-in-the-middle attack with $x_D = 3$. Which keys do Alice and Bob end up with, and how does Darth compute them?"
-msgstr ""
+msgstr "Alice e Bob usano Diffie--Hellman con $q = 23$ e $a = 5$, con i segreti $x_A = 6$ e $x_B = 15$. (a) Calcolare i valori pubblici e la chiave condivisa. (b) Darth esegue un attacco man-in-the-middle con $x_D = 3$. Con quali chiavi si ritrovano Alice e Bob, e come le calcola Darth?"
 
 #. type: solution
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "(a) $y_A = 5^6 \\bmod 23 = 8$, $y_B = 5^{15} \\bmod 23 = 19$. Alice: $19^6 \\bmod 23 = 2$; Bob: $8^{15} \\bmod 23 = 2$. The shared key is 2.  (b) $y_D = 5^3 \\bmod 23 = 10$, sent to both. Alice computes $10^6 \\bmod 23 = 6$, and Darth gets the same value as $y_A^{x_D} = 8^3 \\bmod 23 = 6$. Bob computes $10^{15} \\bmod 23 = 5$, and Darth gets it as $y_B^{x_D} = 19^3 \\bmod 23 = 5$. Alice uses 6, Bob uses 5, and Darth knows both, so he can decrypt, read or alter, and re-encrypt every message."
-msgstr ""
+msgstr "(a) $y_A = 5^6 \\bmod 23 = 8$, $y_B = 5^{15} \\bmod 23 = 19$. Alice: $19^6 \\bmod 23 = 2$; Bob: $8^{15} \\bmod 23 = 2$. La chiave condivisa è 2. (b) $y_D = 5^3 \\bmod 23 = 10$, inviato a entrambi. Alice calcola $10^6 \\bmod 23 = 6$, e Darth ottiene lo stesso valore come $y_A^{x_D} = 8^3 \\bmod 23 = 6$. Bob calcola $10^{15} \\bmod 23 = 5$, e Darth lo ottiene come $y_B^{x_D} = 19^3 \\bmod 23 = 5$. Alice usa 6, Bob usa 5, e Darth conosce entrambe le chiavi, quindi può decifrare, leggere o alterare e cifrare di nuovo ogni messaggio."
 
 #. type: exercise
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "An attacker records all the TLS traffic of a web server for a year, then steals the server's long-term private key. Which recorded sessions can be decrypted if the session keys were (a) transported encrypted with the server's RSA key, (b) established with ephemeral Diffie--Hellman signed with that RSA key?"
-msgstr ""
+msgstr "Un attaccante registra per un anno tutto il traffico TLS di un server web, poi ruba la chiave privata a lungo termine del server. Quali sessioni registrate si possono decifrare se le chiavi di sessione erano state (a) trasportate cifrate con la chiave RSA del server, (b) stabilite con Diffie--Hellman effimero firmato con quella chiave RSA?"
 
 #. type: solution
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "(a) All of them: each recorded session contains the session key encrypted under the server's RSA public key, and the stolen private key decrypts it. (b) None: the RSA key only \\emph{signed} the DH values, to prevent a man in the middle at the time; the session keys depend on ephemeral secrets $x_A$, $x_B$ that were erased after each session and cannot be recomputed from the recorded $y_A$, $y_B$ without solving discrete logarithms. This is forward secrecy. (The stolen key does let the attacker impersonate the server \\emph{in the future}, until it is revoked.)"
-msgstr ""
+msgstr "(a) Tutte: ogni sessione registrata contiene la chiave di sessione cifrata con la chiave pubblica RSA del server, e la chiave privata rubata la decifra. (b) Nessuna: la chiave RSA ha solo \\emph{firmato} i valori DH, per impedire in quel momento un man-in-the-middle; le chiavi di sessione dipendono dai segreti effimeri $x_A$, $x_B$, cancellati dopo ogni sessione, e non si possono ricalcolare dai valori registrati $y_A$, $y_B$ senza risolvere logaritmi discreti. È la forward secrecy. (La chiave rubata permette però all'attaccante di spacciarsi per il server \\emph{in futuro}, finché non viene revocata.)"
 
 #. type: exercise
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Explain the Denning--Sacco replay attack on the KDC protocol of \\cref{fig:kdc}. What must the attacker have obtained, and how is it prevented?"
-msgstr ""
+msgstr "Spiegare l'attacco di replay di Denning--Sacco contro il protocollo del KDC della \\cref{fig:kdc}. Che cosa deve aver ottenuto l'attaccante, e come si previene l'attacco?"
 
 #. type: solution
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "The attacker needs a recording of an old step 3, $\\Enc_{K_b}(K_s \\concat ID_A)$, and the old session key $K_s$ of that run (e.g.\\ leaked from a compromised client). It replays the ticket to $B$, which accepts it because the ticket contains nothing that shows its age. $B$ sends $\\Enc_{K_s}(N_2)$; the attacker decrypts it with the old $K_s$ and answers $\\Enc_{K_s}(N_2 + 1)$, so $B$ believes it is talking to $A$. Prevention: include a timestamp (or a nonce chosen by $B$) in the ticket and reject old tickets, and keep session keys short-lived, as Kerberos does."
-msgstr ""
+msgstr "All'attaccante servono la registrazione di un vecchio passo 3, $\\Enc_{K_b}(K_s \\concat ID_A)$, e la vecchia chiave di sessione $K_s$ di quell'esecuzione (per esempio trapelata da un client compromesso). Invia di nuovo il ticket a $B$, che lo accetta perché il ticket non contiene nulla che ne riveli l'età. $B$ invia $\\Enc_{K_s}(N_2)$; l'attaccante lo decifra con la vecchia $K_s$ e risponde $\\Enc_{K_s}(N_2 + 1)$, quindi $B$ crede di parlare con $A$. Prevenzione: includere nel ticket un timestamp (o un nonce scelto da $B$) e rifiutare i vecchi ticket, e dare alle chiavi di sessione una durata breve, come fa Kerberos."
 
 #. type: exercise
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "Extend the toy KDC to two domains, as in the cross-realm exercise of the lab slides: Alice is registered with KDC1 (key $K_{A,1}$), Bob with KDC2 (key $K_{B,2}$), and the two KDCs share $K_{1,2}$. Describe the messages, saying who can read each one."
-msgstr ""
+msgstr "Estendere il KDC giocattolo a due domini, come nell'esercizio cross-realm delle slide di laboratorio: Alice è registrata presso KDC1 (chiave $K_{A,1}$), Bob presso KDC2 (chiave $K_{B,2}$), e i due KDC condividono $K_{1,2}$. Descrivere i messaggi, indicando chi può leggere ciascuno di essi."
 
 #. type: solution
 #: chapters/01_fundamentals/08_key_distribution.tex
 msgid "(1) Alice asks KDC1 for a session key $R$ to talk to Bob. (2) KDC1 replies with $\\Enc_{K_{A,1}}(R \\concat \\Enc_{K_{1,2}}(ID_A \\concat R))$: only Alice can open the outer layer, and only KDC2 can open the inner one. (3) Alice keeps $R$ and sends the inner part to Bob, who cannot read it and forwards it to KDC2. (4) KDC2 decrypts it with $K_{1,2}$ and re-encrypts the content for Bob: $\\Enc_{K_{B,2}}(ID_A \\concat R)$. (5) Bob reads $R$ and the identity of the requester, and the two talk under $R$. In code: a second dictionary for KDC2's database, a key shared by the two KDCs, and one more decrypt/encrypt step at KDC2. Each domain only distributes master keys to its own users, which is the point of hierarchical key control."
-msgstr ""
+msgstr "(1) Alice chiede a KDC1 una chiave di sessione $R$ per parlare con Bob. (2) KDC1 risponde con $\\Enc_{K_{A,1}}(R \\concat \\Enc_{K_{1,2}}(ID_A \\concat R))$: solo Alice può aprire lo strato esterno, e solo KDC2 può aprire quello interno. (3) Alice conserva $R$ e invia la parte interna a Bob, che non può leggerla e la inoltra a KDC2. (4) KDC2 la decifra con $K_{1,2}$ e ne cifra di nuovo il contenuto per Bob: $\\Enc_{K_{B,2}}(ID_A \\concat R)$. (5) Bob legge $R$ e l'identità di chi ha fatto la richiesta, e i due comunicano usando $R$. Nel codice: un secondo dizionario per il database di KDC2, una chiave condivisa dai due KDC e, in KDC2, un passo in più in cui si decifra e si cifra di nuovo. Ogni dominio distribuisce chiavi master solo ai propri utenti, ed è questo lo scopo del controllo gerarchico delle chiavi."
