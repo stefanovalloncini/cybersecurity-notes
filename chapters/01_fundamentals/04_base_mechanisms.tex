@@ -221,7 +221,7 @@ The square root in the last row is the \term{birthday paradox}. Among $k$ digest
 It is tempting to put the cost of finding a collision for a 256-bit hash at $2^{256}$, i.e.\ \enquote{computing all possible hashes}. That is the cost of a preimage. Because of the birthday paradox a collision costs only $\approx 2^{n/2} = 2^{128}$: still infeasible, but this square-root effect is why hash outputs must be twice as long as the security level you want.
 \end{remark}
 
-From a benign user's point of view, collision resistance is what lets a hash act as a unique name. For example, every Git commit is identified by its hash; two different commits with the same identifier would be a collision.
+From a benign user's point of view, collision resistance is what lets a hash act as a unique name. For example, every Git commit is identified by its hash; two different commits with the same identifier would be a collision. Beyond the slides. By default that hash is still SHA-1, which is broken (\cref{tab:hash-state}). Git therefore uses a variant of SHA-1 that detects the known collision attacks, and a new repository can be created with SHA-256 instead, the planned default of Git~3.0.
 
 \begin{remark}[Non-cryptographic hashes]
 Not every \enquote{hash} is cryptographic.\index{non-cryptographic hash} Python's built-in \texttt{hash()},\idxcmd{hash()} used for dictionaries, is fast but not designed to resist attacks. Its values for strings are also randomised by a per-process seed (\texttt{PYTHONHASHSEED}),\idxcmd{PYTHONHASHSEED} so the same string gets different values in different runs, though the same value within one run. For security, use \texttt{hashlib}\idxcmd{hashlib} (SHA-256, SHA-3).

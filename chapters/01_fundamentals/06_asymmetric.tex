@@ -345,7 +345,9 @@ ECC\acro{ECC}{Elliptic Curve Cryptography} follows the same recipe as RSA, a one
     \item ECC: the points of an elliptic curve\index{elliptic curve|idxmain} (a curve of equation $y^2 = x^3 + ax + b$) can be \enquote{added}, and the sum is again a point of the curve. Adding a point to itself $k$ times is easy; finding $k$ from the result is hard.
 \end{itemize}
 
-\paragraph{Point addition.} The line through two points $A$ and $B$ of the curve meets it in exactly one more point; reflecting that point over the $x$ axis gives $A + B$ (\cref{fig:ecc-add}, left).\index{elliptic curve!point addition|idxmain} Adding a point to itself uses the tangent line instead (right). This operation has nothing to do with adding coordinates, but it behaves like an addition: the order of the points does not matter, and it can be undone, since subtracting a point is adding its mirror image.
+\paragraph{Point addition.} In general, the line through two points $A$ and $B$ of the curve meets it in one more point; reflecting that point over the $x$ axis gives $A + B$ (\cref{fig:ecc-add}, left).\index{elliptic curve!point addition|idxmain} Adding a point to itself uses the tangent line instead (right). This operation has nothing to do with adding coordinates, but it behaves like an addition: the order of the points does not matter, and it can be undone, since subtracting a point is adding its mirror image.
+
+Beyond the slides. The exception is the line through a point $P$ and its mirror image $-P$: it is vertical and meets the curve nowhere else. Their sum is defined to be an extra point $\mathcal{O}$, the \term{point at infinity}, which plays the role of zero: $P + (-P) = \mathcal{O}$ and $P + \mathcal{O} = P$.
 
 \begin{figure}[H]
 \centering
