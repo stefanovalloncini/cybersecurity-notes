@@ -29,7 +29,7 @@ msgstr ""
 #: chapters/01_fundamentals/13_user_authentication.tex
 #: chapters/02_network/01_networking_fundamentals.tex
 msgid "\\leavevmode"
-msgstr ""
+msgstr "\\leavevmode"
 
 #.  Sources: Prandini, "Introduction" slides 46-132 and lecture of 13 Nov 2026;
 #.           Romandini, 01_Introduction slides 11-20 and lecture of 14 Nov 2026 (morning, first part).
@@ -37,462 +37,462 @@ msgstr ""
 #. type: section{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vulnerabilities and Defence"
-msgstr ""
+msgstr "Vulnerabilità e difesa"
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attack surface"
-msgstr ""
+msgstr "Superficie di attacco"
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attack vector, attack surface"
-msgstr ""
+msgstr "Vettore di attacco, superficie di attacco"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Every possible way of interacting with a system, whether intended by design or purely incidental, is also available to an attacker: it is an \\term{attack vector}. The set of all vectors is the \\term{attack surface}."
-msgstr ""
+msgstr "Ogni modo possibile di interagire con un sistema, previsto dal progetto o puramente accidentale, è a disposizione anche di un attaccante: è un \\term{vettore di attacco} (attack vector). L'insieme di tutti i vettori è la \\term{superficie di attacco} (attack surface)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A totally isolated computer is of no interest, so every useful system has \\emph{legitimate} interaction paths. The attacker's idea is to use them in ways the designer did not have in mind, to stimulate the system into reacting in unforeseen ways."
-msgstr ""
+msgstr "Un computer del tutto isolato non interessa a nessuno, quindi ogni sistema utile ha vie di interazione \\emph{legittime}. L'idea dell'attaccante è usarle in modi a cui chi ha progettato il sistema non aveva pensato, per stimolarlo a reagire in modo imprevisto."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Each vector combines one or more \\emph{access channels}:\\index{access channel|idxmain} \\textbf{physical}, \\textbf{cyber} (remote access via cable or wireless), and \\textbf{human}. The attacker's most common goal is to use some vector to trigger \\emph{unexpected behaviour} in the victim system, either by exploiting existing software or by injecting software built for the purpose (malware: worms, spyware, ransomware, trojan horses)."
-msgstr ""
+msgstr "Ogni vettore combina uno o più \\emph{canali di accesso}:\\index{canale di accesso|idxmain} \\textbf{fisico}, \\textbf{cyber} (accesso remoto via cavo o wireless) e \\textbf{umano}. L'obiettivo più comune dell'attaccante è usare un vettore per provocare un \\emph{comportamento inatteso} nel sistema vittima, sfruttando il software esistente oppure iniettando software costruito apposta (malware: worm, spyware, ransomware, trojan)."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vulnerabilities and exploits"
-msgstr ""
+msgstr "Vulnerabilità ed exploit"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A \\enquote{perfect} system (i)~is designed to do only what the legitimate user needs and (ii)~does only what it was designed to do. In such a system threats could not materialise; attacks succeed only because of errors:"
-msgstr ""
+msgstr "Un sistema \\enquote{perfetto} (i)~è progettato per fare solo ciò che serve all'utente legittimo e (ii)~fa solo ciò per cui è stato progettato. In un sistema così le minacce non potrebbero concretizzarsi; gli attacchi riescono solo a causa di errori:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "errors in identifying the attack surface: \\term{porosity}, i.e.\\ a vector exists where it should not (e.g.\\ a machine that only needs to be a web server, left with USB ports enabled and the screen unlocked);"
-msgstr ""
+msgstr "errori nell'individuare la superficie di attacco: \\term{porosità} (porosity), cioè esiste un vettore dove non dovrebbe (per esempio una macchina che deve fare solo da server web, lasciata con le porte USB abilitate e lo schermo sbloccato);"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "errors in defining a policy or implementing a mechanism on a vector that must exist: \\term{vulnerability}."
-msgstr ""
+msgstr "errori nel definire una policy o nel realizzare un meccanismo su un vettore che deve esistere: \\term{vulnerabilità} (vulnerability)."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vulnerability"
-msgstr ""
+msgstr "Vulnerabilità"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A weakness or flaw of a system, of its controls, of a process, or of an architecture that can be exploited by a threat to compromise security.\\index{vulnerability|idxmain} It can be \\emph{structural} (in hardware or software), depend on the \\emph{configuration} (perfectly written software configured to accept an empty password), or depend on \\emph{incorrect use} (overfilling a system beyond the amount of data it can handle)."
-msgstr ""
+msgstr "Una debolezza o un difetto di un sistema, dei suoi controlli, di un processo o di un'architettura, che una minaccia può sfruttare per compromettere la sicurezza.\\index{vulnerabilità|idxmain} Può essere \\emph{strutturale} (nell'hardware o nel software), dipendere dalla \\emph{configurazione} (un software scritto alla perfezione ma configurato per accettare una password vuota) o dipendere da un \\emph{uso scorretto} (riempire un sistema oltre la quantità di dati che può gestire)."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Exploit, proof of concept"
-msgstr ""
+msgstr "Exploit, proof of concept"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "An \\term{exploit} is a tool (code or technique) that takes advantage of a vulnerability to make a threat materialise: the concrete instrument used to compromise the system. It can be \\emph{technical} (cracking) or \\emph{human} (social engineering).\\index{social engineering} A \\textbf{proof of concept} (PoC)\\acro{PoC}{Proof of Concept} is a demonstration that makes the problem verifiable (code, steps, or evidence)."
-msgstr ""
+msgstr "Un \\term{exploit} è uno strumento (codice o tecnica) che sfrutta una vulnerabilità per far concretizzare una minaccia: il mezzo concreto usato per compromettere il sistema. Può essere \\emph{tecnico} (cracking) o \\emph{umano} (ingegneria sociale).\\index{ingegneria sociale} Un \\textbf{proof of concept} (PoC)\\acro{PoC}{Proof of Concept} è una dimostrazione che rende verificabile il problema (codice, passaggi o prove)."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vulnerable does not mean exploitable"
-msgstr ""
+msgstr "Vulnerabile non vuol dire sfruttabile"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A vulnerability can be known \\emph{in theory} for years before anyone manages to build the piece of software, hardware, or procedure that actually triggers it; that piece is the exploit. Conversely, some vulnerabilities can never be exploited, e.g.\\ a flaw in a library function that no code path ever calls (unreachable code)."
-msgstr ""
+msgstr "Una vulnerabilità può essere nota \\emph{in teoria} per anni prima che qualcuno riesca a costruire il software, l'hardware o la procedura che la innesca davvero; quel pezzo è l'exploit. Al contrario, alcune vulnerabilità non si potranno mai sfruttare, per esempio un difetto in una funzione di libreria che nessun percorso del codice chiama mai (codice irraggiungibile)."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The house"
-msgstr ""
+msgstr "La casa"
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A running example maps the whole vocabulary onto a house."
-msgstr ""
+msgstr "Un esempio ricorrente trasporta tutto il vocabolario su una casa."
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\toprule Term"
-msgstr ""
+msgstr "\\toprule Termine"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "In the example \\\\ \\midrule System"
-msgstr ""
+msgstr "Nell'esempio \\\\ \\midrule Sistema"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The house \\\\ Threat"
-msgstr ""
+msgstr "La casa \\\\ Minaccia"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The burglar (and a thunderstorm, which is a threat too, but accidental: a safety concern) \\\\ Vulnerability"
-msgstr ""
+msgstr "Il ladro (e un temporale, anch'esso una minaccia, ma accidentale: una questione di safety) \\\\ Vulnerabilità"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A hole in the window \\\\ Exploit"
-msgstr ""
+msgstr "Un buco nella finestra \\\\ Exploit"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A ladder that reaches the window. On the 18th floor of a skyscraper the hole is still a vulnerability, but there is no practical exploit \\\\ Attack"
-msgstr ""
+msgstr "Una scala che arriva alla finestra. Al 18° piano di un grattacielo il buco è ancora una vulnerabilità, ma non c'è un exploit praticabile \\\\ Attacco"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The burglar climbs the ladder and steals \\\\ Countermeasure"
-msgstr ""
+msgstr "Il ladro sale sulla scala e ruba \\\\ Contromisura"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Repairing the window (a \\emph{patch}, which removes this vulnerability) and installing a camera (a \\emph{preventive/detective} measure that also helps against vulnerabilities not yet known) \\\\ \\bottomrule"
-msgstr ""
+msgstr "Riparare la finestra (una \\emph{patch}, che elimina questa vulnerabilità) e installare una telecamera (una misura \\emph{preventiva/di rilevamento}, utile anche contro le vulnerabilità non ancora note) \\\\ \\bottomrule"
 
 #. type: example[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Kinds of vulnerabilities"
-msgstr ""
+msgstr "Tipi di vulnerabilità"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A switch forwards packets to unintended recipients when its table is full: \\emph{hardware constraint}."
-msgstr ""
+msgstr "Uno switch inoltra pacchetti a destinatari sbagliati quando la sua tabella è piena: \\emph{limite dell'hardware}."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A router accepts any topology announcement it receives: \\emph{intrinsic feature of the protocol}."
-msgstr ""
+msgstr "Un router accetta qualsiasi annuncio di topologia riceva: \\emph{caratteristica intrinseca del protocollo}."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A user clicks a link without checking the source: \\emph{human error in applying a procedure}."
-msgstr ""
+msgstr "Un utente clicca su un link senza controllarne la provenienza: \\emph{errore umano nell'applicare una procedura}."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A process overwrites memory that does not belong to it: \\emph{software implementation error}."
-msgstr ""
+msgstr "Un processo sovrascrive memoria che non gli appartiene: \\emph{errore di implementazione del software}."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A process interprets data bytes as commands: \\emph{software design error}. Command and SQL injection\\index{command injection}\\index{SQL injection} belong here, and so does the bug in Mozilla's PDF renderer, itself written in JavaScript, where a crafted PDF made Firefox and Thunderbird \\emph{execute} embedded JavaScript instead of rendering a page (CVE-2024-4367)."
-msgstr ""
+msgstr "Un processo interpreta come comandi dei byte di dati: \\emph{errore di progettazione del software}. Rientrano qui la command injection\\index{command injection} e la SQL injection,\\index{SQL injection} e anche il bug nel visualizzatore di PDF di Mozilla, a sua volta scritto in JavaScript, per cui un PDF confezionato ad arte faceva sì che Firefox e Thunderbird \\emph{eseguissero} il JavaScript incorporato invece di mostrare una pagina (CVE-2024-4367)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A machine handling confidential data has its USB ports enabled: \\emph{error in the security policy}."
-msgstr ""
+msgstr "Una macchina che tratta dati riservati ha le porte USB abilitate: \\emph{errore nella policy di sicurezza}."
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Some of these cannot be avoided (real components have finite memory); others are errors of behaviour, implementation, or design."
-msgstr ""
+msgstr "Alcune di queste non si possono evitare (i componenti reali hanno memoria finita); altre sono errori di comportamento, di implementazione o di progettazione."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The most useful vulnerabilities for an attacker are those that allow \\textbf{installing malware}, because code running on the victim gives almost unlimited freedom. Malware\\index{malware} can be classified by its main goal: \\emph{spreading} (worms,\\index{worm|idxmain} e.g.\\ Stuxnet in its first phase), \\emph{stealing data} (spyware), \\emph{extortion} (ransomware), \\emph{remote control} (trojan horses,\\index{trojan horse} RATs, botnet agents)."
-msgstr ""
+msgstr "Le vulnerabilità più utili per un attaccante sono quelle che permettono di \\textbf{installare malware}, perché il codice in esecuzione sulla macchina della vittima dà una libertà quasi illimitata. Il malware\\index{malware} si può classificare in base all'obiettivo principale: \\emph{diffondersi} (worm,\\index{worm|idxmain} per esempio Stuxnet nella sua prima fase), \\emph{rubare dati} (spyware), \\emph{estorcere denaro} (ransomware), \\emph{controllare a distanza} (trojan,\\index{trojan} RAT, agenti di una botnet)."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Non-technological factors."
-msgstr ""
+msgstr "Fattori non tecnologici."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Process definition}: listing every element and every possible interaction, deciding which are allowed and under which conditions, and enabling everyone to enforce and check the rules, all under real-world constraints (cost, time, regulations, social factors)."
-msgstr ""
+msgstr "\\emph{Definizione dei processi}: elencare ogni elemento e ogni possibile interazione, decidere quali sono permesse e a quali condizioni, e mettere tutti in grado di applicare e controllare le regole, il tutto con i vincoli del mondo reale (costi, tempi, normativa, fattori sociali)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{People's behaviour}: rules broken \\emph{involuntarily} (ignorance, inability, laziness) or \\emph{deliberately} (hostility, corruption, coercion, idealism)."
-msgstr ""
+msgstr "\\emph{Comportamento delle persone}: regole violate \\emph{involontariamente} (ignoranza, incapacità, pigrizia) o \\emph{deliberatamente} (ostilità, corruzione, coercizione, idealismo)."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vulnerable elements"
-msgstr ""
+msgstr "Elementi vulnerabili"
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Environment and availability"
-msgstr ""
+msgstr "Ambiente e disponibilità"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A service must be powered and connected to be available. Reliable infrastructure is expensive, so it is shared in \\term[data centre]{data centres}:"
-msgstr ""
+msgstr "Per essere disponibile, un servizio deve essere alimentato e connesso. Un'infrastruttura affidabile costa molto, quindi la si condivide nei \\term{data center}:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{housing / co-location}:\\index{housing|idxmain}\\index{co-location|idxmain} space and connectivity for the customer's own systems;"
-msgstr ""
+msgstr "\\emph{housing / co-location}:\\index{housing|idxmain}\\index{co-location|idxmain} spazio e connettività per i sistemi di proprietà del cliente;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{managed housing}:\\index{managed housing|idxmain} dedicated hardware also administered by the provider;"
-msgstr ""
+msgstr "\\emph{managed housing}:\\index{managed housing|idxmain} hardware dedicato, amministrato anch'esso dal fornitore;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{hosting}:\\index{hosting|idxmain} specific services (storage, web, mail) on shared hardware. The \\emph{cloud}\\index{cloud} is a special case of hosting."
-msgstr ""
+msgstr "\\emph{hosting}:\\index{hosting|idxmain} servizi specifici (archiviazione, web, posta) su hardware condiviso. Il \\emph{cloud}\\index{cloud} è un caso particolare di hosting."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A high-availability\\index{high availability} data centre must guarantee:"
-msgstr ""
+msgstr "Un data center ad alta disponibilità\\index{alta disponibilità} (high availability) deve garantire:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{resilience of the structure} against natural causes (earthquakes, floods), man-made ones (accidents, terrorism), and internal ones such as fire; safety systems can themselves cause damage (a fire-suppression system, for instance);"
-msgstr ""
+msgstr "la \\emph{resilienza della struttura} rispetto a cause naturali (terremoti, alluvioni), umane (incidenti, terrorismo) e interne, come gli incendi; gli stessi sistemi di protezione possono causare danni (un impianto antincendio, per esempio);"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{physical access control}:\\index{physical access control} perimeter, guards, sectors with separate access lists, multi-factor entry, video surveillance recorded off-site;"
-msgstr ""
+msgstr "il \\emph{controllo degli accessi fisici}:\\index{controllo degli accessi fisici} perimetro, guardie, settori con liste di accesso separate, ingresso con più fattori, videosorveglianza registrata in un'altra sede;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{reliable infrastructure services}: power, cooling, network connectivity."
-msgstr ""
+msgstr "\\emph{servizi infrastrutturali affidabili}: alimentazione elettrica, raffreddamento, connettività di rete."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Data centres are the new critical infrastructures: some even have external concrete panels as protection against explosive attacks."
-msgstr ""
+msgstr "I data center sono le nuove infrastrutture critiche: alcuni hanno persino pannelli esterni di cemento come protezione contro attacchi con esplosivi."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Eggs in one basket"
-msgstr ""
+msgstr "Tutte le uova in un paniere"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "On average, cloud services are more available than on-premises ones: large providers can afford the best professionals and manage many machines in one place far more efficiently than one server in every company's basement. But concentrating everything on a few providers means that a single outage takes down a large share of services at once."
-msgstr ""
+msgstr "In media i servizi cloud sono più disponibili di quelli on-premises: i grandi fornitori possono permettersi i migliori professionisti e gestiscono molte macchine in un solo posto, in modo molto più efficiente di un server nello scantinato di ogni azienda. Ma concentrare tutto su pochi fornitori significa che un solo guasto mette fuori uso insieme una larga fetta dei servizi."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Physical security"
-msgstr ""
+msgstr "Sicurezza fisica"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Defences usually focus on network attacks against software, but \\textbf{physical access bypasses them}.\\index{physical security|idxmain} Main threats: theft of storage or of the whole machine, connection of data-collection devices, and booting an arbitrary operating system. Examples:"
-msgstr ""
+msgstr "Le difese si concentrano di solito sugli attacchi al software che arrivano dalla rete, ma \\textbf{l'accesso fisico le aggira}.\\index{sicurezza fisica|idxmain} Minacce principali: furto dei supporti di memoria o dell'intera macchina, collegamento di dispositivi che raccolgono dati, avvio di un sistema operativo qualsiasi. Esempi:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{on-site attacks}: BadUSB, Thunderspy, hardware keyloggers, keystroke injection, disk un/plugging, air-gap jumping;"
-msgstr ""
+msgstr "\\emph{attacchi sul posto}: BadUSB, Thunderspy, keylogger hardware, keystroke injection, scollegamento e collegamento di dischi, superamento dell'air gap;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{physical side channels}:\\index{side channel|idxmain} power analysis,\\index{power analysis} timing analysis\\index{timing attack} (naively coded programs leak secrets through execution time), electromagnetic emissions (TEMPEST), optical/acoustic eavesdropping (Lamphone, smartphone gyroscopes), voice commands injected with a laser."
-msgstr ""
+msgstr "\\emph{canali laterali fisici} (side channel):\\index{canale laterale|idxmain} power analysis,\\index{power analysis} timing analysis\\index{timing attack} (i programmi scritti in modo ingenuo rivelano segreti attraverso il tempo di esecuzione), emissioni elettromagnetiche (TEMPEST), intercettazione ottica o acustica (Lamphone, giroscopi degli smartphone), comandi vocali iniettati con un laser."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Physical attacks in practice"
-msgstr ""
+msgstr "Gli attacchi fisici in pratica"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Boot from USB}: a drive plugged into the back of a server waits for the next reboot; if the machine boots from it, the attacker's OS runs and all the access control configured by the administrator is gone."
-msgstr ""
+msgstr "\\emph{Avvio da USB}: una chiavetta inserita sul retro di un server aspetta il riavvio successivo; se la macchina si avvia da lì, gira il sistema operativo dell'attaccante e tutto il controllo degli accessi configurato da chi amministra il sistema sparisce."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Hardware keyloggers}\\index{hardware keylogger|idxmain} sit between keyboard and USB port and record every keystroke, either storing it (to be recovered later) or sending it out over Wi-Fi in real time; the same can be done on the video path with a device between the HDMI port and the monitor."
-msgstr ""
+msgstr "I \\emph{keylogger hardware}\\index{keylogger hardware|idxmain} si mettono tra la tastiera e la porta USB e registrano ogni tasto premuto, conservandolo in memoria (da recuperare in seguito) o trasmettendolo in tempo reale via Wi-Fi; lo stesso si può fare sul percorso video, con un dispositivo tra la porta HDMI e il monitor."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Keystroke injection}:\\index{keystroke injection|idxmain} a device that looks like a USB drive but declares itself as a keyboard and types commands (e.g.\\ opens a terminal and runs a script)."
-msgstr ""
+msgstr "\\emph{Keystroke injection}:\\index{keystroke injection|idxmain} un dispositivo che sembra una chiavetta USB ma si dichiara come tastiera e digita comandi (per esempio apre un terminale ed esegue uno script)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Disk unplugging}: a self-encrypting disk asks for the password at power-on and then stays unlocked as long as it is powered. Moving only the data cable while keeping the disk powered lets the attacker connect it to their own machine while it is still unlocked."
-msgstr ""
+msgstr "\\emph{Scollegamento del disco}: un disco con cifratura automatica chiede la password all'accensione e poi resta sbloccato finché è alimentato. Spostando solo il cavo dati e lasciando il disco alimentato, l'attaccante può collegarlo alla propria macchina mentre è ancora sbloccato."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Laser microphones}:\\index{laser microphone|idxmain} the vibrations of a window pane can be read from a distance with a laser. Conversely, the MEMS microphones of voice assistants also react to light, so a modulated laser fired from more than a hundred metres away can \\enquote{speak} silent commands (e.g.\\ \\enquote{open the garage door})."
-msgstr ""
+msgstr "\\emph{Microfoni laser}:\\index{microfono laser|idxmain} le vibrazioni del vetro di una finestra si possono leggere a distanza con un laser. Viceversa, i microfoni MEMS degli assistenti vocali reagiscono anche alla luce, quindi un laser modulato puntato da più di cento metri di distanza può \\enquote{pronunciare} comandi silenziosi (per esempio \\enquote{apri la porta del garage})."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Side channels for exfiltration}: on an air-gapped system\\index{air gap} with perfect network filtering, data can still leak through power consumption (e.g.\\ of a smart-card reader). TEMPEST\\index{TEMPEST|idxmain} is a decades-old military programme for shielding equipment, since cathode-ray-tube monitors acted as antennas broadcasting the screen contents."
-msgstr ""
+msgstr "\\emph{Canali laterali per l'esfiltrazione}: anche su un sistema isolato da un air gap\\index{air gap} e con un filtraggio di rete perfetto, i dati possono trapelare attraverso il consumo elettrico (per esempio quello di un lettore di smart card). TEMPEST\\index{TEMPEST|idxmain} è un programma militare vecchio di decenni per schermare le apparecchiature, perché i monitor a tubo catodico si comportavano come antenne che trasmettevano il contenuto dello schermo."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Devices"
-msgstr ""
+msgstr "Dispositivi"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term{Meltdown} (2018): lets a process read the protected memory of the operating system (practically all Intel CPUs)."
-msgstr ""
+msgstr "\\term{Meltdown} (2018): permette a un processo di leggere la memoria protetta del sistema operativo (praticamente tutte le CPU Intel)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term{Spectre} (2018): lets a process read the memory of other processes (practically all modern CPUs, in computers and smartphones)."
-msgstr ""
+msgstr "\\term{Spectre} (2018): permette a un processo di leggere la memoria di altri processi (praticamente tutte le CPU moderne, nei computer e negli smartphone)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term{Rowhammer}: repeatedly accessing memory rows flips bits in physically adjacent rows owned by another process."
-msgstr ""
+msgstr "\\term{Rowhammer}: accedere ripetutamente a righe di memoria inverte dei bit in righe fisicamente adiacenti che appartengono a un altro processo."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[power glitching]{Power glitching}: manipulating the supply voltage induces illicit behaviour in a component."
-msgstr ""
+msgstr "\\term[power glitching]{Power glitching}: manipolare la tensione di alimentazione induce un comportamento illecito in un componente."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Meltdown and Spectre both abuse \\emph{speculative execution}:\\index{speculative execution|idxmain} to save time the CPU runs instructions ahead, before knowing whether they are needed or even allowed, and discards the results of wrong guesses; the discarded work, however, leaves traces in the cache that a program can measure."
-msgstr ""
+msgstr "Meltdown e Spectre abusano entrambi dell'\\emph{esecuzione speculativa} (speculative execution):\\index{esecuzione speculativa|idxmain} per risparmiare tempo la CPU esegue istruzioni in anticipo, prima di sapere se servono o se sono permesse, e scarta i risultati delle previsioni sbagliate; il lavoro scartato, però, lascia nella cache tracce che un programma può misurare."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Hardware vulnerabilities are among the most worrying because devices cannot be replaced easily: designing a new CPU takes years, and nobody throws away expensive server CPUs at 20\\% of their expected lifetime. After Spectre and Meltdown, data centres had to patch operating systems and microcode to isolate the kernel's memory and to restrict speculation, losing performance."
-msgstr ""
+msgstr "Le vulnerabilità hardware sono tra le più preoccupanti perché i dispositivi non si sostituiscono facilmente: progettare una nuova CPU richiede anni, e nessuno butta via costose CPU per server al 20\\% della loro vita prevista. Dopo Spectre e Meltdown i data center dovettero aggiornare sistemi operativi e microcodice per isolare la memoria del kernel e limitare la speculazione, perdendo prestazioni."
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The patch is sometimes described as switching the vulnerable function off, leaving the processor at \\enquote{half the speed}. Speculation is restricted, not switched off, and the measured overhead depends heavily on the workload: from a few percent up to around 30\\% for system-call-intensive tasks. The slide lists AMD and ARM as possibly affected by Meltdown: AMD processors turned out not to be, a few ARM cores were."
-msgstr ""
+msgstr "La patch viene a volte descritta come se spegnesse la funzione vulnerabile, lasciando il processore a \\enquote{metà della velocità}. La speculazione viene limitata, non spenta, e il rallentamento misurato dipende molto dal carico di lavoro: da pochi punti percentuali fino a circa il 30\\% per i programmi che fanno molte chiamate di sistema. La slide indica AMD e ARM come forse colpiti da Meltdown: i processori AMD sono risultati immuni, alcuni core ARM no."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Networks"
-msgstr ""
+msgstr "Reti"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Wi-Fi."
-msgstr ""
+msgstr "Wi-Fi."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Impersonating an internal user requires breaking the wireless protection. \\emph{War driving}\\index{war driving|idxmain} (driving around scanning for open or weakly protected networks) gave attackers an internal position in countless company networks.\\acro{WPA}{Wi-Fi Protected Access}\\acro{PSK}{Pre-Shared Key}\\acro{TKIP}{Temporal Key Integrity Protocol}\\acro{KRACK}{Key Reinstallation Attack}\\acro{WPS}{Wi-Fi Protected Setup}\\acro{SAE}{Simultaneous Authentication of Equals}"
-msgstr ""
+msgstr "Per spacciarsi per un utente interno bisogna violare la protezione della rete wireless. Il \\emph{war driving}\\index{war driving|idxmain} (girare in auto cercando reti aperte o poco protette) ha dato agli attaccanti una posizione interna in innumerevoli reti aziendali.\\acro{WPA}{Wi-Fi Protected Access}\\acro{PSK}{Pre-Shared Key}\\acro{TKIP}{Temporal Key Integrity Protocol}\\acro{KRACK}{Key Reinstallation Attack}\\acro{WPS}{Wi-Fi Protected Setup}\\acro{SAE}{Simultaneous Authentication of Equals}"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Generations of Wi-Fi protection. Each one fixed the flaws of the previous one and was later found to have its own."
-msgstr ""
+msgstr "Generazioni della protezione Wi-Fi. Ognuna ha corretto i difetti della precedente e in seguito ha rivelato i propri."
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\toprule Standard"
-msgstr ""
+msgstr "\\toprule Standard"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Key facts and weaknesses \\\\ \\midrule WEP (1997)\\index{WEP}"
-msgstr ""
+msgstr "Fatti principali e debolezze \\\\ \\midrule WEP (1997)\\index{WEP}"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Pre-shared key; RC4 stream cipher keyed with a 24-bit IV followed by the shared key (the slide says XOR, but the two are concatenated). Two design flaws: with enough traffic the IV repeats, so the keystream is reused; and RC4 is weak with keys built this way, so the key itself can be recovered from enough captured packets (\\cref{sec:symmetric}). \\\\ WPA (2003)"
-msgstr ""
+msgstr "Chiave precondivisa; cifrario a flusso RC4 con una chiave formata da un IV di 24 bit seguito dalla chiave condivisa (la slide dice XOR, ma i due sono concatenati). Due difetti di progetto: con abbastanza traffico l'IV si ripete, quindi il keystream viene riusato; e RC4 è debole con chiavi costruite così, quindi con abbastanza pacchetti catturati si ricava la chiave stessa (\\cref{sec:symmetric}). \\\\ WPA (2003)"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Interim fix for existing hardware: still RC4, but TKIP derives a fresh 128-bit key for every packet. Personal mode (pre-shared key, PSK) has no forward secrecy:\\index{forward secrecy} anyone who knows the key can decrypt all the traffic, recorded traffic included. Enterprise mode authenticates each user over a protected channel. \\\\ WPA2 (2004)\\index{WPA2}"
-msgstr ""
+msgstr "Soluzione provvisoria per l'hardware esistente: ancora RC4, ma TKIP deriva una nuova chiave di 128 bit per ogni pacchetto. La modalità Personal (chiave precondivisa, PSK) non ha forward secrecy:\\index{forward secrecy} chi conosce la chiave può decifrare tutto il traffico, compreso quello registrato in passato. La modalità Enterprise autentica ogni utente su un canale protetto. \\\\ WPA2 (2004)\\index{WPA2}"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "AES instead of RC4; long considered secure. KRACK (2017): \\emph{key reinstallation attacks} make a client install again a key already in use (Linux and Android even an all-zero key), so packets can be decrypted. With WPS enabled, the 8-digit setup PIN is checked in two halves, so at most 11{,}000 guesses reveal it and, with it, the PSK. \\\\ WPA3 (2018)\\index{WPA3}"
-msgstr ""
+msgstr "AES al posto di RC4; a lungo considerato sicuro. KRACK (2017): gli attacchi di \\emph{reinstallazione della chiave} fanno installare di nuovo a un client una chiave già in uso (su Linux e Android persino una chiave di soli zeri), per cui i pacchetti si possono decifrare. Con WPS attivo, il PIN di configurazione di 8 cifre viene verificato in due metà, quindi bastano al massimo 11{.}000 tentativi per scoprirlo e, con esso, la PSK. \\\\ WPA3 (2018)\\index{WPA3}"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Robust ciphers only; the PSK handshake is replaced by SAE (Simultaneous Authentication of Equals, the Dragonfly handshake), which gives forward secrecy. Dragonblood\\index{Dragonblood} (2019): a MITM can force a downgrade to WPA2 on networks that accept both, and implementation flaws allow \\emph{password partitioning} (ruling out candidate passwords offline). \\\\ \\bottomrule"
-msgstr ""
+msgstr "Solo cifrari robusti; l'handshake con PSK è sostituito da SAE (Simultaneous Authentication of Equals, l'handshake Dragonfly), che dà forward secrecy. Dragonblood\\index{Dragonblood} (2019): un MITM può forzare il ritorno a WPA2 (downgrade) sulle reti che accettano entrambi, e difetti di implementazione permettono il \\emph{password partitioning} (scartare offline le password candidate). \\\\ \\bottomrule"
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Sniffing."
-msgstr ""
+msgstr "Sniffing."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A switch should send each frame only to the recipient's port, but if the destination MAC is not in its CAM table\\index{CAM table} it sends the frame out of every port.\\index{sniffing} \\term{MAC flooding} fills the table with fake addresses, so the switch behaves like a hub and the attacker sees all traffic. This follows from a hardware limitation (finite table size), so it cannot be designed away entirely; it must be limited by configuration (e.g.\\ port security)\\index{port security} and detected (details in \\cref{sec:net-lan})."
-msgstr ""
+msgstr "Uno switch dovrebbe inviare ogni frame solo sulla porta del destinatario, ma se il MAC di destinazione non è nella sua tabella CAM\\index{tabella CAM} invia il frame su tutte le porte.\\index{sniffing} Il \\term{MAC flooding} riempie la tabella di indirizzi falsi, così lo switch si comporta come un hub e l'attaccante vede tutto il traffico. È la conseguenza di un limite dell'hardware (la dimensione finita della tabella), quindi non si può eliminare del tutto in fase di progetto; va limitata con la configurazione (per esempio la port security)\\index{port security} e rilevata (dettagli nella \\cref{sec:net-lan})."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Hijacking."
-msgstr ""
+msgstr "Hijacking."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Routing and naming protocols are \\enquote{gullible}:"
-msgstr ""
+msgstr "I protocolli di instradamento e di risoluzione dei nomi sono \\enquote{creduloni}:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term{ARP poisoning} (local): convince hosts that the attacker has the victim's IP address;"
-msgstr ""
+msgstr "\\term{ARP poisoning} (locale): convincere gli host che l'indirizzo IP della vittima è dell'attaccante;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term{BGP poisoning} (global, also called BGP hijacking):\\index{BGP hijacking|idxmain} announce that the best route to a network goes through the attacker;"
-msgstr ""
+msgstr "\\term{BGP poisoning} (globale, detto anche BGP hijacking):\\index{BGP hijacking|idxmain} annunciare che la strada migliore verso una rete passa dall'attaccante;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term{pharming}: make the victim resolve a domain name to the attacker's address."
-msgstr ""
+msgstr "\\term{pharming}: far sì che la vittima risolva un nome di dominio nell'indirizzo dell'attaccante."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The Internet protocols (IP, BGP, \\dots) were designed by a small cooperative community that wanted things to work quickly, with no security built in: a router simply believed an announcement that a network was reachable through a neighbour. In February 2008 Pakistan Telecom, ordered to block YouTube inside the country, announced a route for part of YouTube's addresses; the announcement leaked to the rest of the Internet, and for about two hours much of the world's YouTube traffic went to Pakistan, where it was discarded."
-msgstr ""
+msgstr "I protocolli di Internet (IP, BGP, \\dots) furono progettati da una piccola comunità collaborativa che voleva far funzionare le cose in fretta, senza sicurezza integrata: un router credeva e basta all'annuncio che una rete fosse raggiungibile attraverso un vicino. Nel febbraio 2008 Pakistan Telecom, a cui era stato ordinato di bloccare YouTube nel Paese, annunciò una rotta per una parte degli indirizzi di YouTube; l'annuncio si propagò al resto di Internet, e per circa due ore gran parte del traffico mondiale di YouTube finì in Pakistan, dove veniva scartato."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "All of them enable a \\textbf{man-in-the-middle} (MITM)\\acro{MITM}{Man-in-the-Middle} attack: the attacker receives the traffic between two parties and can read and modify it before (possibly) forwarding it."
-msgstr ""
+msgstr "Tutti questi attacchi rendono possibile un attacco \\textbf{man-in-the-middle} (MITM):\\acro{MITM}{Man-in-the-Middle} l'attaccante riceve il traffico tra due parti e può leggerlo e modificarlo prima di inoltrarlo (se lo inoltra)."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Software"
-msgstr ""
+msgstr "Software"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Once physical security is ensured, we must guarantee that the software is exactly what we want (the boot chain, from power-on to the running applications, is protected by \\emph{Secure Boot}\\index{Secure Boot}) and that it works correctly. Programming errors are practically inevitable, so keeping software \\textbf{up to date} is essential. However, updates themselves are a risk: where do they come from (supply chain attacks, repository poisoning) and have they been tested (CrowdStrike)?"
-msgstr ""
+msgstr "Una volta garantita la sicurezza fisica, bisogna assicurarsi che il software sia esattamente quello voluto (la catena di avvio, dall'accensione alle applicazioni in esecuzione, è protetta dal \\emph{Secure Boot})\\index{Secure Boot} e che funzioni correttamente. Gli errori di programmazione sono praticamente inevitabili, quindi tenere il software \\textbf{aggiornato} è essenziale. Gli aggiornamenti, però, sono a loro volta un rischio: da dove arrivano (attacchi alla supply chain, avvelenamento dei repository), e sono stati provati (CrowdStrike)?"
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The vulnerability life cycle"
-msgstr ""
+msgstr "Il ciclo di vita di una vulnerabilità"
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
@@ -529,466 +529,496 @@ msgid ""
 "        \\node[lbl] at ({(\\a+\\b)/2},\\y) {\\l};\n"
 "    }"
 msgstr ""
+"[x=2.1cm]\n"
+"    \\begin{scope}[on background layer]\n"
+"        \\foreach \\x in {0,1,3,6} \\draw[lifeline] (\\x,0) -- (\\x,-2.65);\n"
+"    \\end{scope}\n"
+"    \\draw[flow] (-0.4,0) -- (6.65,0);\n"
+"    \\node[note, anchor=north east] at (6.65,-0.05) {tempo};\n"
+"    % position / index / label / height of the label (staggered so that neighbours never touch)\n"
+"    \\foreach \\x/\\t/\\l/\\h in {\n"
+"        0/v/{Vulnerabilità\\\\introdotta}/0.4,\n"
+"        1/e/{Exploit in\\\\circolazione}/1.4,\n"
+"        2/d/{Scoperta dal\\\\produttore}/0.4,\n"
+"        3/0/{Divulgazione\\\\pubblica}/1.4,\n"
+"        4/s/{Firme antivirus\\\\rilasciate}/0.4,\n"
+"        5/p/{Patch\\\\rilasciata}/1.4,\n"
+"        6/a/{Distribuzione della\\\\patch completata}/0.4} {\n"
+"        \\draw[wire, draw=themegray, line width=0.4pt] (\\x,0) -- (\\x,\\h);\n"
+"        \\node[dot] at (\\x,0) {};\n"
+"        \\node[lbl, anchor=south] at (\\x,\\h) {\\l};\n"
+"        \\node[lbl on, anchor=north] at (\\x,-0.1) {$t_{\\t}$};\n"
+"    }\n"
+"    % from / to / height / tone / label\n"
+"    \\foreach \\a/\\b/\\y/\\c/\\l in {\n"
+"        1/3/-0.95/red/attacchi zero-day,\n"
+"        3/6/-0.95/red/attacchi follow-on,\n"
+"        1/6/-1.65/muted/finestra di opportunità,\n"
+"        0/6/-2.35/blue/finestra di esposizione} {\n"
+"        \\path[tone=\\c, line width=0.5pt, rounded corners=2pt]\n"
+"            ([xshift=1.5pt]\\a,\\y+0.26) rectangle ([xshift=-1.5pt]\\b,\\y-0.26);\n"
+"        \\node[lbl] at ({(\\a+\\b)/2},\\y) {\\l};\n"
+"    }"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Life cycle of a software vulnerability \\cite{bilge2012}, with the window of opportunity of the slides added. Attacks before public disclosure ($t_0$) are zero-day attacks. The events do not always occur in this order: in particular the vendor may learn of the flaw ($t_d$) before or after the first exploit appears ($t_e$)."
-msgstr ""
+msgstr "Ciclo di vita di una vulnerabilità software \\cite{bilge2012}, con l'aggiunta della finestra di opportunità delle slide. Gli attacchi prima della divulgazione pubblica ($t_0$) sono attacchi zero-day. Gli eventi non avvengono sempre in quest'ordine: in particolare il produttore può venire a sapere del difetto ($t_d$) prima o dopo la comparsa del primo exploit ($t_e$)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Reading the timeline: the vulnerability is introduced unknowingly ($t_v$) and sits harmlessly as long as no exploit exists.\\index{vulnerability!life cycle|idxmain} When an exploit is released in the wild ($t_e$), the zero-day window opens: the exploit works, but nobody knows and nobody can design a countermeasure. At some point the vendor or a researcher discovers the flaw ($t_d$) and works on a fix; then it is disclosed publicly ($t_0$) and is no longer a zero-day, so everyone can think of countermeasures, but also every attacker, including the unskilled ones, now knows it. Antivirus vendors release signatures ($t_s$), the vendor releases the patch ($t_p$), and the problem is solved only when every vulnerable system is patched ($t_a$), which in practice is an asymptote rather than an endpoint."
-msgstr ""
+msgstr "Come leggere la linea del tempo: la vulnerabilità viene introdotta senza saperlo ($t_v$) e resta innocua finché non esiste un exploit.\\index{vulnerabilità!ciclo di vita|idxmain} Quando un exploit entra in circolazione ($t_e$) si apre la finestra zero-day: l'exploit funziona, ma nessuno lo sa e nessuno può progettare una contromisura. A un certo punto il produttore o un ricercatore scopre il difetto ($t_d$) e lavora a una correzione; poi il difetto viene divulgato pubblicamente ($t_0$) e non è più uno zero-day, quindi tutti possono pensare a delle contromisure, ma ora lo conoscono anche tutti gli attaccanti, compresi quelli inesperti. I produttori di antivirus rilasciano le firme ($t_s$), il produttore rilascia la patch ($t_p$), e il problema è risolto solo quando tutti i sistemi vulnerabili sono aggiornati ($t_a$), che in pratica è un asintoto più che un punto di arrivo."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Zero-day"
-msgstr ""
+msgstr "Zero-day"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A \\term{zero-day vulnerability} is unknown to those who should be interested in mitigating it, first of all the vendor, so no patch exists and it is highly exploitable. A \\term{zero-day attack} exploits it before public disclosure ($t_e$ to $t_0$)."
-msgstr ""
+msgstr "Una \\term{vulnerabilità zero-day} è sconosciuta a chi dovrebbe avere interesse a mitigarla, prima di tutto al produttore, quindi non esiste una patch ed è molto facile da sfruttare. Un \\term{attacco zero-day} la sfrutta prima della divulgazione pubblica (da $t_e$ a $t_0$)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A researcher who finds a vulnerability reports it; an attacker who finds it keeps it secret and builds an exploit, which is why zero-days are so valuable. AI agents that can scan enormous code bases for vulnerabilities make this race faster on both sides."
-msgstr ""
+msgstr "Un ricercatore che trova una vulnerabilità la segnala; un attaccante che la trova la tiene segreta e costruisce un exploit, ed è per questo che gli zero-day valgono tanto. Gli agenti IA capaci di cercare vulnerabilità in enormi basi di codice rendono questa corsa più veloce per entrambe le parti."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Window of exposure, window of opportunity"
-msgstr ""
+msgstr "Finestra di esposizione, finestra di opportunità"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The \\term{window of exposure} (\\cref{fig:vuln-lifecycle}) runs from the introduction of the vulnerability ($t_v$) to the completion of patch deployment ($t_a$): the whole time the system is vulnerable. The \\term{window of opportunity} (as the course defines it) is the part of it in which attackers can actually strike: from the first active exploit ($t_e$) to the moment the patch has been released \\emph{and applied} ($t_a$)."
-msgstr ""
+msgstr "La \\term{finestra di esposizione} (window of exposure, \\cref{fig:vuln-lifecycle}) va dall'introduzione della vulnerabilità ($t_v$) al completamento della distribuzione della patch ($t_a$): tutto il tempo in cui il sistema è vulnerabile. La \\term{finestra di opportunità} (window of opportunity, secondo la definizione del corso) è la parte in cui gli attaccanti possono davvero colpire: dal primo exploit attivo ($t_e$) al momento in cui la patch è stata rilasciata \\emph{e applicata} ($t_a$)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "According to the slides, the window of opportunity grew from 54 days on average in 2005 to almost 12 months in 2014. The paper behind the figure gives a comparable measure: the zero-day attacks it identified lasted 312 days on average before disclosure."
-msgstr ""
+msgstr "Secondo le slide, la finestra di opportunità è passata da 54 giorni in media nel 2005 a quasi 12 mesi nel 2014. L'articolo da cui viene la figura dà una misura paragonabile: gli attacchi zero-day che ha individuato erano durati in media 312 giorni prima della divulgazione."
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The slide calls any attack inside the window of opportunity a zero-day attack. The figure, following Bilge and Dumitraș, reserves the term for attacks before public disclosure ($t_e$ to $t_0$) and calls the later ones follow-on attacks;\\index{follow-on attack|idxmain} these notes use the latter convention."
-msgstr ""
+msgstr "La slide chiama attacco zero-day qualsiasi attacco dentro la finestra di opportunità. La figura, seguendo Bilge e Dumitraș, riserva il termine agli attacchi prima della divulgazione pubblica (da $t_e$ a $t_0$) e chiama follow-on (successivi) quelli che vengono dopo;\\index{attacco follow-on|idxmain} queste note usano la seconda convenzione."
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attacks \\emph{intensify} after disclosure, because everyone learns of the vulnerability: mass scans typically start about 15 minutes after a CVE is published (slides), and Bilge and Dumitraș measured the volume of attacks growing by up to five orders of magnitude. Patching late is therefore very dangerous."
-msgstr ""
+msgstr "Dopo la divulgazione gli attacchi si \\emph{intensificano}, perché tutti vengono a conoscenza della vulnerabilità: le scansioni di massa cominciano di solito circa 15 minuti dopo la pubblicazione di una CVE (slide), e Bilge e Dumitraș hanno misurato un volume di attacchi cresciuto fino a cinque ordini di grandezza. Applicare le patch in ritardo è quindi molto pericoloso."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vulnerabilities are actively hunted by research teams (e.g.\\ Google Project Zero), through bug bounty programmes,\\index{bug bounty} and by brokers that buy exploits to resell them (Zerodium, which the slide lists among the bounty programmes). Ready-made exploits are collected in public archives (Exploit-DB,\\index{Exploit-DB} Packet Storm), and sites such as CVE Details index the known vulnerabilities."
-msgstr ""
+msgstr "Le vulnerabilità sono cercate attivamente da gruppi di ricerca (per esempio Google Project Zero), attraverso programmi di bug bounty\\index{bug bounty} e da intermediari che comprano exploit per rivenderli (Zerodium, che la slide elenca tra i programmi di bug bounty). Gli exploit già pronti sono raccolti in archivi pubblici (Exploit-DB,\\index{Exploit-DB} Packet Storm), e siti come CVE Details catalogano le vulnerabilità note."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Coordinated Vulnerability Disclosure"
-msgstr ""
+msgstr "Divulgazione coordinata delle vulnerabilità"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Why publish vulnerabilities at all, if attackers read the announcements too? Disclosure is done \\emph{for the defenders}:"
-msgstr ""
+msgstr "Perché pubblicare le vulnerabilità, se gli annunci li leggono anche gli attaccanti? La divulgazione (disclosure) si fa \\emph{per chi si difende}:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "potential victims learn that they are vulnerable and can protect themselves even without a patch: a filter in front of a vulnerable web server that drops the malicious packets, or simply switching off a non-critical service until it is safe;"
-msgstr ""
+msgstr "le potenziali vittime vengono a sapere di essere vulnerabili e possono proteggersi anche senza una patch: un filtro davanti a un server web vulnerabile che scarti i pacchetti malevoli, o semplicemente lo spegnimento di un servizio non critico finché non è di nuovo sicuro;"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "it puts \\emph{pressure on the vendor}. When non-disclosure was common, many vendors ignored reported problems, because acknowledging them hurts reputation and fixing them is unpaid work."
-msgstr ""
+msgstr "mette \\emph{pressione sul produttore}. Quando era normale non divulgare, molti produttori ignoravano i problemi segnalati, perché ammetterli danneggia la reputazione e correggerli è lavoro non pagato."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Disclosing \\emph{too early} (before the vendor had time to prepare a fix) prolongs the period of follow-on attacks; \\emph{never} disclosing leaves victims unaware. Coordination balances the two."
-msgstr ""
+msgstr "Divulgare \\emph{troppo presto} (prima che il produttore abbia avuto il tempo di preparare una correzione) allunga il periodo degli attacchi follow-on; non divulgare \\emph{mai} lascia le vittime all'oscuro. Il coordinamento bilancia le due cose."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Coordinated Vulnerability Disclosure, CVD"
-msgstr ""
+msgstr "Coordinated Vulnerability Disclosure, CVD"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Whoever discovers a vulnerability reports it confidentially to the vendor or operator, with the information needed to verify it, and allows reasonable time to prepare fixes or mitigations before any details are published.\\acro{CVD}{Coordinated Vulnerability Disclosure} Goal: reduce the risk for users and give them the information they need to protect themselves."
-msgstr ""
+msgstr "Chi scopre una vulnerabilità la segnala in modo riservato al produttore o al gestore, con le informazioni necessarie per verificarla, e lascia un tempo ragionevole per preparare correzioni o mitigazioni prima che venga pubblicato qualsiasi dettaglio.\\acro{CVD}{Coordinated Vulnerability Disclosure} Obiettivo: ridurre il rischio per gli utenti e dare loro le informazioni di cui hanno bisogno per proteggersi."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Phases of CVD. A \\emph{coordinator} (e.g.\\ a CERT) can facilitate the exchanges, especially with multiple vendors."
-msgstr ""
+msgstr "Fasi della CVD. Un \\emph{coordinatore} (per esempio un CERT) può facilitare gli scambi, soprattutto quando i produttori sono più di uno."
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\toprule Phase"
-msgstr ""
+msgstr "\\toprule Fase"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Main participant"
-msgstr ""
+msgstr "Partecipante principale"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Outcome \\\\ \\midrule 1. Discovery"
-msgstr ""
+msgstr "Risultato \\\\ \\midrule 1. Scoperta"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Researcher"
-msgstr ""
+msgstr "Ricercatore"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Documents the problem \\\\ 2. Reporting"
-msgstr ""
+msgstr "Documenta il problema \\\\ 2. Segnalazione"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Reporter"
-msgstr ""
+msgstr "Segnalante"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Sends a confidential report \\\\ 3. Triage"
-msgstr ""
+msgstr "Invia una segnalazione riservata \\\\ 3. Triage"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Vendor or operator"
-msgstr ""
+msgstr "Produttore o gestore"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Verifies the flaw, assigns a priority \\\\ 4. Remediation"
-msgstr ""
+msgstr "Verifica il difetto, assegna una priorità \\\\ 4. Remediation"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Prepares and verifies fixes or mitigations \\\\ 5. Communication"
-msgstr ""
+msgstr "Prepara e verifica correzioni o mitigazioni \\\\ 5. Comunicazione"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Parties involved"
-msgstr ""
+msgstr "Parti coinvolte"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Informs those concerned, possibly the public \\\\ 6. Deployment"
-msgstr ""
+msgstr "Informano gli interessati, eventualmente il pubblico \\\\ 6. Distribuzione"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Administrators and users"
-msgstr ""
+msgstr "Amministratori e utenti"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Apply the remedies \\\\ \\bottomrule"
-msgstr ""
+msgstr "Applicano i rimedi \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A disclosure\\index{vulnerability!disclosure} is characterised by \\emph{recipients} (vendor, selected parties, or the public), \\emph{timing} (relative to the remedies and the deadline), and \\emph{level of detail} (essential information or full technical description)."
-msgstr ""
+msgstr "Una divulgazione\\index{vulnerabilità!divulgazione} è caratterizzata da \\emph{destinatari} (il produttore, alcune parti scelte o il pubblico), \\emph{tempi} (rispetto ai rimedi e alla scadenza) e \\emph{livello di dettaglio} (informazioni essenziali o descrizione tecnica completa)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Private} disclosure: to selected recipients. \\textbf{Public}: publicly accessible. \\textbf{Partial}: only part of the information. \\term[non-disclosure]{Non-disclosure}: never published."
-msgstr ""
+msgstr "Divulgazione \\textbf{privata}: a destinatari scelti. \\textbf{Pubblica}: accessibile a tutti. \\textbf{Parziale}: solo una parte delle informazioni. \\term[non divulgazione]{Non divulgazione} (non-disclosure): nessuna pubblicazione, mai."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[full disclosure]{Full disclosure}: complete technical details, often with a PoC. Historically, it meant publishing \\emph{without waiting} for the patch."
-msgstr ""
+msgstr "\\term[full disclosure]{Full disclosure}: dettagli tecnici completi, spesso con un PoC. Storicamente significava pubblicare \\emph{senza aspettare} la patch."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[embargo]{Embargo}: period of confidentiality before publication. \\term[disclosure deadline]{Disclosure deadline}: planned publication date (e.g.\\ 90 days in the CERT-EU policy). It can be brought forward (active exploitation, uncooperative vendor) or extended (concrete progress on the fix)."
-msgstr ""
+msgstr "\\term[embargo]{Embargo}: periodo di riservatezza prima della pubblicazione. \\term[scadenza per la divulgazione]{Scadenza per la divulgazione} (disclosure deadline): data di pubblicazione prevista (per esempio 90 giorni nella policy del CERT-EU). Si può anticipare (sfruttamento attivo, produttore che non collabora) o prorogare (progressi concreti nella correzione)."
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Remediation vs mitigation"
-msgstr ""
+msgstr "Remediation e mitigazione"
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[remediation]{Remediation} (fix) \\emph{eliminates} the vulnerability, e.g.\\ a patch\\index{patch} that corrects the code. \\term[mitigation]{Mitigation} (workaround) \\emph{reduces} the risk or its effects without necessarily eliminating the vulnerability, e.g.\\ disabling a feature or restricting access."
-msgstr ""
+msgstr "La \\term{remediation} (correzione, fix) \\emph{elimina} la vulnerabilità, per esempio una patch\\index{patch} che corregge il codice. La \\term{mitigazione} (mitigation, workaround) \\emph{riduce} il rischio o i suoi effetti senza per forza eliminare la vulnerabilità, per esempio disattivando una funzionalità o limitando l'accesso."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Supporting artefacts."
-msgstr ""
+msgstr "Documenti e strumenti di supporto."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Vulnerability report}: problem, affected systems, reproduction, impact. \\emph{Triage}: validity check and priority. \\emph{Security advisory}:\\index{security advisory|idxmain} information on the flaw, updates, and mitigations for users."
-msgstr ""
+msgstr "\\emph{Segnalazione di vulnerabilità} (vulnerability report): problema, sistemi colpiti, come riprodurlo, impatto. \\emph{Triage}: controllo della validità e priorità. \\emph{Avviso di sicurezza} (security advisory):\\index{avviso di sicurezza|idxmain} informazioni per gli utenti su difetto, aggiornamenti e mitigazioni."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{VDP} (Vulnerability Disclosure Policy/Program):\\acro{VDP}{Vulnerability Disclosure Policy} the policy document (scope, rules, expected responses) and the people and procedures that handle reports. \\texttt{security.txt}\\idxcmd{security.txt} (RFC 9116), served at \\texttt{/.well-known/security.txt}, makes contacts and policy easy to find."
-msgstr ""
+msgstr "\\emph{VDP} (Vulnerability Disclosure Policy/Program):\\acro{VDP}{Vulnerability Disclosure Policy} il documento che contiene la policy (ambito, regole, risposte da aspettarsi) e le persone e le procedure che gestiscono le segnalazioni. \\texttt{security.txt}\\idxcmd{security.txt} (RFC 9116), servito all'indirizzo \\texttt{/.well-known/security.txt}, rende facili da trovare i contatti e la policy."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Bug bounty}:\\index{bug bounty|idxmain} reward for valid reports (optional). \\emph{Safe harbor}:\\index{safe harbour|idxmain} declared protection for good-faith research within the policy."
-msgstr ""
+msgstr "\\emph{Bug bounty}:\\index{bug bounty|idxmain} ricompensa per le segnalazioni valide (facoltativa). \\emph{Safe harbor}:\\index{safe harbor|idxmain} protezione dichiarata per la ricerca in buona fede che rispetta la policy."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Standards: ISO/IEC 29147 (disclosure),\\index{ISO/IEC 29147} ISO/IEC 30111 (handling).\\index{ISO/IEC 30111}"
-msgstr ""
+msgstr "Standard: ISO/IEC 29147 (divulgazione),\\index{ISO/IEC 29147} ISO/IEC 30111 (gestione).\\index{ISO/IEC 30111}"
 
 #. type: definition[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "CVE, CWE, CVSS"
-msgstr ""
+msgstr "CVE, CWE, CVSS"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{CVE} (Common Vulnerabilities and Exposures):\\acro{CVE}{Common Vulnerabilities and Exposures} unique identifier of a \\emph{specific} known vulnerability in software or hardware, e.g.\\ CVE-2026-109618; the entry says which products are affected and describes the flaw. Managed by MITRE, with bodies such as the US National Vulnerability Database (NVD)\\acro{NVD}{National Vulnerability Database} enriching the entries. \\enquote{Which vulnerability?}"
-msgstr ""
+msgstr "\\textbf{CVE} (Common Vulnerabilities and Exposures):\\acro{CVE}{Common Vulnerabilities and Exposures} identificatore univoco di una vulnerabilità nota \\emph{specifica}, nel software o nell'hardware, per esempio CVE-2026-109618; la voce dice quali prodotti sono colpiti e descrive il difetto. È gestito da MITRE, e organismi come il National Vulnerability Database (NVD)\\acro{NVD}{National Vulnerability Database} statunitense arricchiscono le voci. \\enquote{Quale vulnerabilità?}"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{CWE} (Common Weakness Enumeration):\\acro{CWE}{Common Weakness Enumeration} \\emph{category} of the type of weakness, e.g.\\ CWE-89, SQL injection. \\enquote{What kind of problem?}"
-msgstr ""
+msgstr "\\textbf{CWE} (Common Weakness Enumeration):\\acro{CWE}{Common Weakness Enumeration} \\emph{categoria} del tipo di debolezza, per esempio CWE-89, SQL injection. \\enquote{Che tipo di problema?}"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{CVSS} (Common Vulnerability Scoring System):\\acro{CVSS}{Common Vulnerability Scoring System} characteristics and technical \\emph{severity score}. \\enquote{How severe, technically?} It is summarised as a score from 0 to 10, or expressed as a vector string detailing the sub-aspects: how the vulnerability is reached (local or across the planet), how easy it is to trigger, which preconditions or privileges are needed, and what the attacker can do (take the system down, make it execute arbitrary actions, \\dots)."
-msgstr ""
+msgstr "\\textbf{CVSS} (Common Vulnerability Scoring System):\\acro{CVSS}{Common Vulnerability Scoring System} caratteristiche e \\emph{punteggio di gravità} tecnica. \\enquote{Quanto è grave, tecnicamente?} Si riassume in un punteggio da 0 a 10, oppure si esprime con una stringa (il vettore) che ne dettaglia gli aspetti: come si raggiunge la vulnerabilità (in locale o dall'altra parte del pianeta), quanto è facile innescarla, quali precondizioni o privilegi servono, e che cosa può fare l'attaccante (mettere fuori uso il sistema, fargli eseguire azioni arbitrarie, \\dots)."
 
 #. type: definition
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Operational priority also depends on the context of the affected system, not only on the CVSS score."
-msgstr ""
+msgstr "La priorità operativa dipende anche dal contesto del sistema colpito, non solo dal punteggio CVSS."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Reading a CVSS vector"
-msgstr ""
+msgstr "Leggere un vettore CVSS"
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Beyond the slides. Take the vector\\index{CVSS!vector}"
-msgstr ""
+msgstr "Oltre le slide. Si prenda il vettore\\index{CVSS!vettore}"
 
 #. type: center
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H}"
-msgstr ""
+msgstr "\\texttt{CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H}"
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "It describes a flaw reachable over the network (\\texttt{AV:N}), easy to trigger (\\texttt{AC:L}), with no privileges (\\texttt{PR:N}) and no user interaction (\\texttt{UI:N}) required, whose effects stay within the vulnerable component (\\texttt{S:U}) and are high on confidentiality, integrity, and availability. It is the typical unauthenticated remote code execution, and it scores 9.8. Scores from 9.0 are \\emph{critical}, from 7.0 \\emph{high}, from 4.0 \\emph{medium}, below that \\emph{low}."
-msgstr ""
+msgstr "Descrive un difetto raggiungibile dalla rete (\\texttt{AV:N}), facile da innescare (\\texttt{AC:L}), che non richiede privilegi (\\texttt{PR:N}) né interazione dell'utente (\\texttt{UI:N}), i cui effetti restano dentro il componente vulnerabile (\\texttt{S:U}) e sono alti su riservatezza, integrità e disponibilità. È la tipica esecuzione di codice da remoto senza autenticazione, e ha punteggio 9.8. I punteggi da 9.0 in su sono \\emph{critici}, da 7.0 \\emph{alti}, da 4.0 \\emph{medi}, sotto \\emph{bassi}."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attackers monitor the public CVE feeds and start mass scans for a new vulnerability within minutes of its publication, often before knowing whether it is really exploitable. A CVE can be published even when no exploit exists. The number of CVEs published per year has been growing roughly exponentially: about 50{,}000 in 2025 on the chart in the slides, almost eight times as many as in 2016."
-msgstr ""
+msgstr "Gli attaccanti sorvegliano i feed pubblici delle CVE e cominciano le scansioni di massa per una nuova vulnerabilità entro pochi minuti dalla pubblicazione, spesso prima di sapere se sia davvero sfruttabile. Una CVE può essere pubblicata anche quando non esiste alcun exploit. Il numero di CVE pubblicate ogni anno cresce in modo più o meno esponenziale: circa 50{.}000 nel 2025 nel grafico delle slide, quasi otto volte quelle del 2016."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Terminology"
-msgstr ""
+msgstr "Terminologia"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The community norm of publishing every vulnerability is often called \\enquote{full disclosure},\\index{full disclosure} but the process usually meant (private report to the developers, about 90 days to prepare a patch, then publication) is \\emph{coordinated} disclosure. In the strict sense, full disclosure means publishing all details, historically without waiting for the patch."
-msgstr ""
+msgstr "La consuetudine della comunità di pubblicare ogni vulnerabilità viene spesso chiamata \\enquote{full disclosure},\\index{full disclosure} ma il processo che di solito si intende (segnalazione privata agli sviluppatori, circa 90 giorni per preparare una patch, poi la pubblicazione) è la divulgazione \\emph{coordinata}. In senso stretto, full disclosure significa pubblicare tutti i dettagli, storicamente senza aspettare la patch."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "An evolving scenario"
-msgstr ""
+msgstr "Uno scenario in evoluzione"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Respecting an embargo is a matter of courtesy, not law. Generative AI makes it easier to build an exploit from a mere rumour, and large AI companies compete to be credited with discoveries, so follow-up attacks can appear even \\emph{before} publication."
-msgstr ""
+msgstr "Rispettare un embargo è una questione di cortesia, non di legge. L'IA generativa rende più facile costruire un exploit partendo da una semplice voce, e le grandi aziende di IA fanno a gara per vedersi attribuire le scoperte, quindi gli attacchi possono comparire persino \\emph{prima} della pubblicazione."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "PHP2Shell, October 2026"
-msgstr ""
+msgstr "PHP2Shell, ottobre 2026"
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A real vulnerability life cycle, summarised in \\cref{tab:php2shell}.\\index{PHP2Shell|idxmain} Why it was an earthquake: PHP powers about 69\\% of the world's websites (slides), and the flaws allow \\emph{unauthenticated remote code execution}:\\index{remote code execution|idxmain} any server can be made to run code chosen by the attacker without any credentials. With no antivirus signature and no patch, the only mitigation was to make the services unreachable, by attackers \\emph{and by everyone}: Unibo deliberately sacrificed \\emph{availability} to protect integrity and confidentiality. A departmental application running on a PHP version too old to receive a patch was still offline weeks later."
-msgstr ""
+msgstr "Il ciclo di vita di una vulnerabilità reale, riassunto nella \\cref{tab:php2shell}.\\index{PHP2Shell|idxmain} Perché è stato un terremoto: PHP fa funzionare circa il 69\\% dei siti web del mondo (slide), e i difetti permettono l'\\emph{esecuzione di codice da remoto senza autenticazione} (unauthenticated remote code execution):\\index{esecuzione di codice da remoto|idxmain} si può far eseguire a qualsiasi server codice scelto dall'attaccante, senza alcuna credenziale. Senza firme antivirus e senza patch, l'unica mitigazione era rendere i servizi irraggiungibili, per gli attaccanti \\emph{e per tutti}: Unibo ha sacrificato deliberatamente la \\emph{disponibilità} per proteggere integrità e riservatezza. Un'applicazione dipartimentale basata su una versione di PHP troppo vecchia per ricevere una patch era ancora offline settimane dopo."
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The case also shows zero-day and follow-on attacks in numbers. According to Cloudflare's CEO (the post is on the slides), its network saw thousands of exploitation attempts in the 10 hours \\emph{before} the announcement, tens of thousands in the 45 minutes after it, hundreds of thousands within two hours, and millions a day later."
-msgstr ""
+msgstr "Il caso mostra anche i numeri degli attacchi zero-day e follow-on. Secondo il CEO di Cloudflare (il post è nelle slide), la sua rete ha visto migliaia di tentativi di sfruttamento nelle 10 ore \\emph{prima} dell'annuncio, decine di migliaia nei 45 minuti successivi, centinaia di migliaia entro due ore e milioni il giorno dopo."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "PHP2Shell mapped onto the vulnerability life cycle (\\cref{fig:vuln-lifecycle}). Times are local to Bologna (UTC+2) unless marked UTC."
-msgstr ""
+msgstr "PHP2Shell sul ciclo di vita di una vulnerabilità (\\cref{fig:vuln-lifecycle}). Gli orari sono quelli locali di Bologna (UTC+2), salvo dove è indicato UTC."
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Date"
-msgstr ""
+msgstr "Data"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Event \\\\ \\midrule $t_v$"
-msgstr ""
+msgstr "Evento \\\\ \\midrule $t_v$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "2012--2025"
-msgstr ""
+msgstr "2012--2025"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Flaws introduced in PHP 5.4.0 (session state handling, 2012), 7.3.0 (hashtable corruption on a failed allocation, 2018), and 8.5.0 (backtrace of fatal errors, 2025). They sat in the code for up to 14 years. \\\\"
-msgstr ""
+msgstr "Difetti introdotti in PHP 5.4.0 (gestione dello stato di sessione, 2012), 7.3.0 (corruzione di una hashtable dopo un'allocazione fallita, 2018) e 8.5.0 (backtrace degli errori fatali, 2025). Sono rimasti nel codice fino a 14 anni. \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "2024"
-msgstr ""
+msgstr "2024"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Existence of the flaws theorised by the PHP Foundation, but no working exploit known. \\\\ $t_d$"
-msgstr ""
+msgstr "La PHP Foundation ipotizza l'esistenza dei difetti, ma non si conosce alcun exploit funzionante. \\\\ $t_d$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "11 Aug 2026"
-msgstr ""
+msgstr "11 ago 2026"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Researchers (Calif, OpenAI) report the flaws: from now on the PHP team knows. \\\\"
-msgstr ""
+msgstr "Alcuni ricercatori (Calif, OpenAI) segnalano i difetti: da ora il team di PHP sa. \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Aug--Oct 2026"
-msgstr ""
+msgstr "ago--ott 2026"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Two months of careful study to build a robust fix. \\\\ $t_e$"
-msgstr ""
+msgstr "Due mesi di studio attento per costruire una correzione robusta. \\\\ $t_e$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "by 17 Oct 2026"
-msgstr ""
+msgstr "entro il 17 ott 2026"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attacks clearly traceable to the vulnerabilities: an exploit is in the wild before disclosure (zero-day attacks), so moving on becomes urgent. \\\\ $t_0$"
-msgstr ""
+msgstr "Attacchi chiaramente riconducibili alle vulnerabilità: un exploit è in circolazione prima della divulgazione (attacchi zero-day), quindi diventa urgente procedere. \\\\ $t_0$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "20 Oct 2026"
-msgstr ""
+msgstr "20 ott 2026"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Advance notice, without details, of a security release for 21 October 14:00 UTC fixing two critical bugs (CVSS v4.0 9.2). Detailed CVEs and a CERT-EU advisory follow on the 21st. \\\\"
-msgstr ""
+msgstr "Preavviso, senza dettagli, di una release di sicurezza per il 21 ottobre alle 14:00 UTC che corregge due bug critici (CVSS v4.0 9.2). Le CVE dettagliate e un avviso del CERT-EU seguono il 21. \\\\"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "21 Oct, 11:00"
-msgstr ""
+msgstr "21 ott, 11:00"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "No patch yet: the University of Bologna announces that affected applications must be stopped. At 12:00 Virtuale, EOL, remote working, attendance tracking, and others go offline. \\\\ $t_p$"
-msgstr ""
+msgstr "Ancora nessuna patch: l'Università di Bologna annuncia che le applicazioni colpite vanno fermate. Alle 12:00 vanno offline Virtuale, EOL, lavoro da remoto, rilevazione delle presenze e altre. \\\\ $t_p$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "21 Oct, 15:30"
-msgstr ""
+msgstr "21 ott, 15:30"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Fixes released (13:30 UTC) for the supported branches (8.2 to 8.5). Older branches may be patched by redistributors (e.g.\\ Linux distributions), or never. \\\\ $t_a$"
-msgstr ""
+msgstr "Rilasciate le correzioni (13:30 UTC) per i rami supportati (da 8.2 a 8.5). I rami più vecchi possono riceverle da chi ridistribuisce PHP (per esempio le distribuzioni Linux), oppure mai. \\\\ $t_a$"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "21 Oct 19:00 -- 22 Oct 11:30"
-msgstr ""
+msgstr "21 ott 19:00 -- 22 ott 11:30"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Unibo restores the most critical applications the same evening and the rest the next morning. \\\\ \\bottomrule"
-msgstr ""
+msgstr "Unibo ripristina le applicazioni più critiche la sera stessa e le altre la mattina dopo. \\\\ \\bottomrule"
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Where $t_e$ and $t_d$ fall"
-msgstr ""
+msgstr "Dove cadono $t_e$ e $t_d$"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\Cref{tab:php2shell} applies the definitions of \\cref{fig:vuln-lifecycle} to the dates on the slides: the vendor knows from the report of 11 August ($t_d$), and 17 October is the first evidence of an exploit in use, so $t_e$ is that day \\emph{at the latest}. The two events can also be labelled the other way round: the August report as the sign that an exploit was probably already in the wild ($t_e$, as a hypothesis), and 17 October as the moment the vendor was convinced ($t_d$). Both readings agree on what matters: exploitation began before disclosure, so these were zero-day attacks, and more than two months passed between the first report and the patch."
-msgstr ""
+msgstr "La \\Cref{tab:php2shell} applica le definizioni della \\cref{fig:vuln-lifecycle} alle date delle slide: il produttore sa dalla segnalazione dell'11 agosto ($t_d$), e il 17 ottobre è la prima prova di un exploit in uso, quindi $t_e$ è quel giorno \\emph{al più tardi}. I due eventi si possono anche etichettare al contrario: la segnalazione di agosto come segno che un exploit era probabilmente già in circolazione ($t_e$, come ipotesi), e il 17 ottobre come il momento in cui il produttore si è convinto ($t_d$). Le due letture concordano su ciò che conta: lo sfruttamento è cominciato prima della divulgazione, quindi questi erano attacchi zero-day, e tra la prima segnalazione e la patch sono passati più di due mesi."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Why 9.2 and not 10"
-msgstr ""
+msgstr "Perché 9.2 e non 10"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "It is tempting to think that what keeps the score below 10 is that the code runs with the privileges of the web server, which (hopefully) is not root. Beyond the slides: CVSS does not work quite like that.\\index{CVSS} In version 4.0 a score of 10 requires a high impact on \\emph{other} systems too, beyond the vulnerable one; an unauthenticated remote code execution confined to the vulnerable server scores 9.3, and 9.2 when exploitation depends on some condition the attacker does not control. Running the web server as an unprivileged user remains essential, because it limits what the injected code can do."
-msgstr ""
+msgstr "Viene da pensare che a tenere il punteggio sotto 10 sia il fatto che il codice gira con i privilegi del server web, che (si spera) non è root. Oltre le slide: il CVSS non funziona proprio così.\\index{CVSS} Nella versione 4.0 un punteggio di 10 richiede un impatto alto anche su \\emph{altri} sistemi, oltre a quello vulnerabile; un'esecuzione di codice da remoto senza autenticazione confinata nel server vulnerabile ha punteggio 9.3, e 9.2 quando lo sfruttamento dipende da qualche condizione che l'attaccante non controlla. Eseguire il server web con un utente non privilegiato resta essenziale, perché limita ciò che il codice iniettato può fare."
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The disclosure is sometimes described as coming \\enquote{roughly 90 days} after the August report; the dates give about 70 days. Publication was brought forward with respect to a standard deadline because of active exploitation, exactly the case foreseen by CVD policies."
-msgstr ""
+msgstr "La divulgazione viene a volte descritta come arrivata \\enquote{circa 90 giorni} dopo la segnalazione di agosto; le date danno circa 70 giorni. La pubblicazione è stata anticipata rispetto a una scadenza standard per via dello sfruttamento attivo, proprio il caso previsto dalle policy di CVD."
 
 #. type: subsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Securing a system: the NIST Cybersecurity Framework"
-msgstr ""
+msgstr "Mettere in sicurezza un sistema: il NIST Cybersecurity Framework"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The \\textbf{NIST CSF 2.0}\\acro{NIST}{National Institute of Standards and Technology}\\acro[NIST CSF]{CSF}{Cybersecurity Framework} \\cite{nistcsf2024} describes high-level cybersecurity \\emph{outcomes} (what to achieve, not how) for organisations of any sector and size."
-msgstr ""
+msgstr "Il \\textbf{NIST CSF 2.0}\\acro{NIST}{National Institute of Standards and Technology}\\acro[NIST CSF]{CSF}{Cybersecurity Framework} \\cite{nistcsf2024} descrive \\emph{risultati} di cybersecurity ad alto livello (che cosa ottenere, non come) per organizzazioni di qualsiasi settore e dimensione."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Structure of the Core: \\emph{Functions} $\\to$ \\emph{Categories} $\\to$ \\emph{Subcategories}, each with an identifier (e.g.\\ ID.RA-01: \\enquote{Vulnerabilities in assets are identified, validated, and recorded})."
-msgstr ""
+msgstr "Struttura del Core: \\emph{Funzioni} $\\to$ \\emph{Categorie} $\\to$ \\emph{Sottocategorie}, ciascuna con un identificatore (per esempio ID.RA-01: \\enquote{Le vulnerabilità delle risorse sono individuate, validate e registrate})."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Profiles}\\index{NIST CSF!profile} describe the current vs target state; \\emph{Tiers}\\index{NIST CSF!tier} describe how rigorous risk management is (four levels, from Partial to Adaptive)."
-msgstr ""
+msgstr "I \\emph{Profili}\\index{NIST CSF!profilo} descrivono lo stato attuale e quello desiderato; i \\emph{Tier}\\index{NIST CSF!tier} descrivono quanto è rigorosa la gestione del rischio (quattro livelli, da Partial ad Adaptive)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Six Functions, addressed concurrently (\\cref{fig:csf-functions}): \\term[NIST CSF!Govern]{Govern} at the centre (strategy, roles, policy, oversight, supply-chain risk), surrounded by \\term[NIST CSF!Identify]{Identify}, \\term[NIST CSF!Protect]{Protect}, \\term[NIST CSF!Detect]{Detect}, \\term[NIST CSF!Respond]{Respond}, \\term[NIST CSF!Recover]{Recover}. The path is circular: when you finish, you start again."
-msgstr ""
+msgstr "Sei Funzioni, affrontate in parallelo (\\cref{fig:csf-functions}): \\term[NIST CSF!Govern]{Govern} al centro (strategia, ruoli, policy, supervisione, rischio della supply chain), circondata da \\term[NIST CSF!Identify]{Identify}, \\term[NIST CSF!Protect]{Protect}, \\term[NIST CSF!Detect]{Detect}, \\term[NIST CSF!Respond]{Respond}, \\term[NIST CSF!Recover]{Recover}. Il percorso è circolare: quando si finisce, si ricomincia."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
@@ -1005,71 +1035,81 @@ msgid ""
 "    \\draw[brace mirror] ([yshift=-4pt]de.south west) -- node[lbl, below=5pt] {incident response} ([yshift=-4pt]rc.south east);\n"
 "    \\draw[flow weak] (rc.east) -- ++(0.5,0) |- (6.2,-1.8) node[lbl on] {lessons learned (Improvement, ID.IM)} -| ([xshift=-5mm]id.west) -- (id.west);"
 msgstr ""
+"[fn/.style={block, font=\\small\\bfseries, minimum width=25mm, minimum height=8mm}]\n"
+"    \\foreach \\n/\\x/\\t in {id/0/Identify, pr/3.1/Protect, de/6.2/Detect, rs/9.3/Respond, rc/12.4/Recover}\n"
+"        \\node[fn] (\\n) at (\\x,0) {\\t};\n"
+"    \\node[block=strong, minimum width=149mm, minimum height=8mm] (gv) at (6.2,1.3)\n"
+"        {\\textbf{Govern}: strategia, ruoli, policy, supervisione, rischio della supply chain};\n"
+"    \\foreach \\n in {id,pr,de,rs,rc} \\draw[wire, draw=themegray] (\\n.north) -- (\\n.north |- gv.south);\n"
+"    \\foreach \\a/\\b in {id/pr, pr/de, de/rs, rs/rc} \\draw[flow] (\\a) -- (\\b);\n"
+"    \\draw[brace mirror] ([yshift=-4pt]id.south west) -- node[lbl, below=5pt] {preparazione, con Govern} ([yshift=-4pt]pr.south east);\n"
+"    \\draw[brace mirror] ([yshift=-4pt]de.south west) -- node[lbl, below=5pt] {risposta agli incidenti} ([yshift=-4pt]rc.south east);\n"
+"    \\draw[flow weak] (rc.east) -- ++(0.5,0) |- (6.2,-1.8) node[lbl on] {lezioni apprese (Improvement, ID.IM)} -| ([xshift=-5mm]id.west) -- (id.west);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The six Functions of the CSF 2.0. Govern shapes the other five; the braces show how NIST SP 800-61r3 reads them as an incident response life cycle. The Functions run concurrently: the arrows follow one incident through them, and its lessons return to Identify."
-msgstr ""
+msgstr "Le sei Funzioni del CSF 2.0. Govern dà forma alle altre cinque; le parentesi graffe mostrano come NIST SP 800-61r3 le legge come ciclo di vita della risposta agli incidenti. Le Funzioni si svolgono in parallelo: le frecce seguono un singolo incidente attraverso di esse, e le sue lezioni tornano a Identify."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Outcomes vs checklist"
-msgstr ""
+msgstr "Risultati o checklist"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The CSF states \\emph{what} to achieve and leaves organisations free to choose \\emph{how}; in that sense it is \\enquote{outcomes, not a checklist}. It can nonetheless be called a \\enquote{glorified checklist}, meant as praise: checklists are extremely useful to avoid forgetting things under pressure, Profiles help set priorities by importance, and they let you measure improvement over time (e.g.\\ from the current to the target level of password complexity)."
-msgstr ""
+msgstr "Il CSF stabilisce \\emph{che cosa} ottenere e lascia le organizzazioni libere di scegliere \\emph{come}; in questo senso è fatto di \\enquote{risultati, non una checklist}. Lo si può comunque chiamare una \\enquote{checklist nobilitata}, e vuole essere un complimento: le checklist sono utilissime per non dimenticare qualcosa quando si è sotto pressione, i Profili aiutano a fissare le priorità in base all'importanza, e permettono di misurare i miglioramenti nel tempo (per esempio dal livello attuale a quello desiderato di complessità delle password)."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The Italian framework"
-msgstr ""
+msgstr "Il framework italiano"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The NIST CSF was designed for the US market, made of large companies. Italy is a constellation of micro, small, and medium enterprises, so the national cybersecurity lab of the academic community (CINI), together with the national authorities (today ACN, the National Cybersecurity Agency),\\acro{ACN}{Agenzia per la Cybersicurezza Nazionale} derived the \\emph{Framework Nazionale per la Cybersecurity e la Data Protection}.\\index{Framework Nazionale per la Cybersecurity e la Data Protection|idxmain} It keeps the NIST structure and adds \\term{contextualisation}: requirements are collected from sector associations (e.g.\\ of small woodworking or metalworking shops) instead of asking each micro-company, and each context receives only the relevant subset of subcategories, plus aspects that the NIST framework does not cover at all."
-msgstr ""
+msgstr "Il NIST CSF è stato pensato per il mercato statunitense, fatto di grandi aziende. L'Italia è una costellazione di micro, piccole e medie imprese, quindi il laboratorio nazionale di cybersecurity della comunità accademica (CINI), insieme alle autorità nazionali (oggi l'ACN, l'Agenzia per la Cybersicurezza Nazionale),\\acro{ACN}{Agenzia per la Cybersicurezza Nazionale} ne ha derivato il \\emph{Framework Nazionale per la Cybersecurity e la Data Protection}.\\index{Framework Nazionale per la Cybersecurity e la Data Protection|idxmain} Mantiene la struttura del NIST e aggiunge la \\term{contestualizzazione}: i requisiti si raccolgono dalle associazioni di categoria (per esempio delle piccole falegnamerie o officine metalmeccaniche) invece di chiederli a ogni microimpresa, e ogni contesto riceve solo il sottoinsieme di sottocategorie che lo riguarda, più alcuni aspetti che il framework del NIST non copre affatto."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Identify"
-msgstr ""
+msgstr "Identify"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\enquote{The organization's current cybersecurity risks are understood.}\\index{NIST CSF!Identify|idxmain} You cannot protect what you do not know (just as, in science and engineering, you cannot control what you cannot measure). It is one of the trickiest parts: it means knowing everything about the system (people, computers, appliances, connections, processes) and also the \\emph{external} threats, i.e.\\ which actors are likely to be interested in attacking you. Categories: Asset Management (ID.AM), Risk Assessment (ID.RA), Improvement (ID.IM)."
-msgstr ""
+msgstr "\\enquote{I rischi di cybersecurity attuali dell'organizzazione sono compresi.}\\index{NIST CSF!Identify|idxmain} Non si può proteggere ciò che non si conosce (proprio come, nella scienza e nell'ingegneria, non si può controllare ciò che non si può misurare). È una delle parti più insidiose: significa sapere tutto del sistema (persone, computer, apparati, connessioni, processi) e anche delle minacce \\emph{esterne}, cioè quali attori potrebbero avere interesse ad attaccare. Categorie: Asset Management (ID.AM), Risk Assessment (ID.RA), Improvement (ID.IM)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Assets}:\\index{asset inventory} inventories of hardware, software, services, data, and data flows, prioritised by criticality."
-msgstr ""
+msgstr "\\emph{Asset}:\\index{inventario degli asset} inventari di hardware, software, servizi, dati e flussi di dati, in ordine di criticità."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Threats} (internal and external, informed by threat intelligence)\\index{threat intelligence} and \\emph{vulnerabilities} (identified, validated, recorded)."
-msgstr ""
+msgstr "\\emph{Minacce} (interne ed esterne, con il contributo della threat intelligence)\\index{threat intelligence} e \\emph{vulnerabilità} (individuate, validate, registrate)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Risk}: likelihood and impact of threats exploiting vulnerabilities; responses chosen, prioritised, and tracked."
-msgstr ""
+msgstr "\\emph{Rischio}: probabilità e impatto delle minacce che sfruttano le vulnerabilità; risposte scelte, messe in ordine di priorità e seguite nel tempo."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Improvement}: lessons from tests, exercises, and operations."
-msgstr ""
+msgstr "\\emph{Miglioramento}: lezioni ricavate da test, esercitazioni e attività operative."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Risk model (NIST SP 800-30)."
-msgstr ""
+msgstr "Modello di rischio (NIST SP 800-30)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Risk is a function of the degree of harm and of its likelihood (\\cref{fig:risk-model}).\\index{risk model}\\index{NIST SP 800-30} The likelihood depends on the source's capability and intent and on the vulnerability's severity, mitigated by the effectiveness of the security controls in place; risk combines impact and likelihood, as in the formula of \\cref{sec:security-basics}."
-msgstr ""
+msgstr "Il rischio è funzione dell'entità del danno e della sua probabilità (\\cref{fig:risk-model}).\\index{modello di rischio}\\index{NIST SP 800-30} La probabilità dipende dalle capacità e dall'intento della fonte e dalla gravità della vulnerabilità, mitigata dall'efficacia dei controlli di sicurezza in atto; il rischio combina impatto e probabilità, come nella formula della \\cref{sec:security-basics}."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
@@ -1090,66 +1130,80 @@ msgid ""
 "    \\draw[brace mirror] ([yshift=-11mm]s.south west) -- node[lbl, below=5pt] {likelihood: will the event be initiated, and will it succeed?} ([yshift=-11mm]v.south east);\n"
 "    \\draw[brace mirror] ([yshift=-11mm]i.south west) -- node[lbl, below=5pt] {impact} ([yshift=-11mm]i.south east);"
 msgstr ""
+"[node distance=18mm, rm/.style={block=#1, minimum width=25mm, minimum height=11mm}, rm/.default=blue]\n"
+"    \\node[rm=red] (s) {Fonte di\\\\minaccia};\n"
+"    \\node[rm=red, right=of s] (e) {Evento di\\\\minaccia};\n"
+"    \\node[rm, right=of e] (v) {Vulnerabilità};\n"
+"    \\node[rm=orange, right=of v] (i) {Impatto\\\\avverso};\n"
+"    \\draw[flow bad] (s) -- node[lbl, above] {avvia} (e);\n"
+"    \\draw[flow bad] (e) -- node[lbl, above] {sfrutta} (v);\n"
+"    \\draw[flow] (v) -- node[lbl, above] {causa} (i);\n"
+"    \\node[note, below=1pt of s] {capacità, intento,\\\\scelta del bersaglio};\n"
+"    \\node[note, below=1pt of e] {una sequenza\\\\di azioni};\n"
+"    \\node[note, below=1pt of v] {gravità, ridotta dai controlli\\\\di sicurezza in atto};\n"
+"    \\node[note, below=1pt of i] {entità del danno};\n"
+"    \\draw[brace mirror] ([yshift=-11mm]s.south west) -- node[lbl, below=5pt] {probabilità: l'evento sarà avviato, e avrà successo?} ([yshift=-11mm]v.south east);\n"
+"    \\draw[brace mirror] ([yshift=-11mm]i.south west) -- node[lbl, below=5pt] {impatto} ([yshift=-11mm]i.south east);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The generic risk model of NIST SP 800-30, simplified. Risk combines the likelihood that a threat event occurs and succeeds with the impact it causes."
-msgstr ""
+msgstr "Il modello di rischio generico di NIST SP 800-30, semplificato. Il rischio combina la probabilità che un evento di minaccia si verifichi e abbia successo con l'impatto che provoca."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Offensive security."
-msgstr ""
+msgstr "Sicurezza offensiva."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Putting yourself in the attacker's shoes to check whether vulnerabilities exist, estimate the real impact of attacks, and test countermeasures.\\index{offensive security|idxmain}"
-msgstr ""
+msgstr "Mettersi nei panni dell'attaccante per verificare se esistono vulnerabilità, stimare l'impatto reale degli attacchi e provare le contromisure (offensive security).\\index{sicurezza offensiva|idxmain}"
 
 #. type: warning[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Permission first"
-msgstr ""
+msgstr "Prima il permesso"
 
 #. type: warning
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Never test resources that are not your own without explicit permission, and only within agreed \\emph{rules of engagement}:\\index{rules of engagement|idxmain} there can be legal consequences, unforeseen effects even in good faith, and effects on the networks crossed to reach the target. When a company hires a penetration tester, about a third of the time goes into drafting the contract: the perimeter, what is and is not allowed, and how to behave when something is discovered."
-msgstr ""
+msgstr "Mai mettere alla prova risorse altrui senza un permesso esplicito, e solo entro \\emph{regole di ingaggio} (rules of engagement) concordate:\\index{regole di ingaggio|idxmain} possono esserci conseguenze legali, effetti imprevisti anche in buona fede, ed effetti sulle reti attraversate per raggiungere il bersaglio. Quando un'azienda ingaggia un penetration tester, circa un terzo del tempo se ne va nella stesura del contratto: il perimetro, che cosa è permesso e che cosa no, e come comportarsi quando si scopre qualcosa."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "An escalation dilemma"
-msgstr ""
+msgstr "Un dilemma di escalation"
 
 #. type: example
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A bank asks for a stealthy test, to see whether its own defence team notices the attack. The tester discovers a vulnerability exposing millions of credit card numbers. Staying silent may let a real attacker exploit it first; speaking up spoils the test. The contract must define an \\emph{escalation process}\\index{escalation process} in advance: whom to contact, and how, without the tester being held liable if the company then decides to go on."
-msgstr ""
+msgstr "Una banca chiede un test furtivo, per vedere se la propria squadra di difesa si accorge dell'attacco. Il tester scopre una vulnerabilità che espone milioni di numeri di carte di credito. Se tace, un vero attaccante potrebbe sfruttarla per primo; se parla, rovina il test. Il contratto deve definire in anticipo un \\emph{processo di escalation}:\\index{processo di escalation} chi contattare, e come, senza che il tester debba rispondere delle conseguenze se poi l'azienda decide di andare avanti."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Testing has a conceptual limit: \\term[test coverage]{coverage}. The absence of problems cannot be proven; we can only stress the system as thoroughly as possible. Three levels of depth:"
-msgstr ""
+msgstr "I test hanno un limite concettuale: la \\term[copertura dei test]{copertura} (coverage). L'assenza di problemi non si può dimostrare; si può solo sollecitare il sistema nel modo più approfondito possibile. Tre livelli di profondità:"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Vulnerability Assessment} (VA):\\acro{VA}{Vulnerability Assessment} scanners and configuration/code reviews find \\emph{known} weaknesses. Typically you fingerprint the system as precisely as possible (e.g.\\ Linux kernel 6.8, Apache 2.4, PHP 7.3) and look up those versions in the CVE databases. It is almost harmless, but it does not go further: it cannot find zero-days, cannot tell the real impact without trying to exploit, and ignores the system's specifics, so false positives\\index{false positive} happen (e.g.\\ a service declares a vulnerable version but has been patched)."
-msgstr ""
+msgstr "\\textbf{Vulnerability Assessment} (VA):\\acro{VA}{Vulnerability Assessment} scanner e revisioni della configurazione e del codice trovano debolezze \\emph{note}. Di solito si ricava l'impronta del sistema nel modo più preciso possibile (per esempio kernel Linux 6.8, Apache 2.4, PHP 7.3) e si cercano quelle versioni nei database delle CVE. È quasi innocuo, ma non va oltre: non può trovare zero-day, non può dire l'impatto reale senza provare a sfruttare le vulnerabilità, e ignora le specificità del sistema, quindi capitano falsi positivi\\index{falso positivo} (per esempio un servizio dichiara una versione vulnerabile ma ha già ricevuto la patch)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Penetration Testing} (PT):\\acro{PT}{Penetration Testing} a human tester goes as far as possible by actually exploiting vulnerabilities. Exploitation confirms them and can reveal new, deeper ones. More realistic and detailed, but \\emph{risky}."
-msgstr ""
+msgstr "\\textbf{Penetration Testing} (PT):\\acro{PT}{Penetration Testing} una persona esperta si spinge il più avanti possibile sfruttando davvero le vulnerabilità. Lo sfruttamento le conferma e può rivelarne di nuove, più profonde. È più realistico e dettagliato, ma \\emph{rischioso}."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[red team]{Red Team operations}: realistic attack simulations that also test whether Detect and Respond notice the attack."
-msgstr ""
+msgstr "Operazioni di \\term[red team]{Red Team}: simulazioni realistiche di attacco che verificano anche se Detect e Respond si accorgono dell'attacco."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The phases of a penetration test\\index{PT!phases} are those of \\cref{fig:pt-phases}:"
-msgstr ""
+msgstr "Le fasi di un penetration test\\index{PT!fasi} sono quelle della \\cref{fig:pt-phases}:"
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
@@ -1165,432 +1219,441 @@ msgid ""
 "    \\draw[flow] (a.north) -- ++(0,0.55) -| node[lbl, above, pos=0.25] {additional discovery} (d.north);\n"
 "    \\foreach \\n in {p,d,a} \\draw[flow weak] (\\n.south) -- (\\n.south |- r.north);"
 msgstr ""
+"[node distance=16mm, ph/.style={block, minimum width=27mm, minimum height=8mm}]\n"
+"    \\node[ph] (p) {Pianificazione};\n"
+"    \\node[ph, right=of p] (d) {Scoperta};\n"
+"    \\node[ph, right=of d] (a) {Attacco};\n"
+"    \\node[block=muted, minimum width=113mm, minimum height=8mm, below=11mm of d] (r) {Reporting};\n"
+"    \\draw[flow] (p) -- (d);\n"
+"    \\draw[flow] (d) -- (a);\n"
+"    \\draw[flow] (a.north) -- ++(0,0.55) -| node[lbl, above, pos=0.25] {ulteriore scoperta} (d.north);\n"
+"    \\foreach \\n in {p,d,a} \\draw[flow weak] (\\n.south) -- (\\n.south |- r.north);"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Penetration testing phases (NIST SP 800-115). What the attack phase obtains feeds a new round of discovery; reporting accompanies every phase."
-msgstr ""
+msgstr "Fasi del penetration testing (NIST SP 800-115). Ciò che si ottiene nella fase di attacco alimenta un nuovo giro di scoperta; il reporting accompagna ogni fase."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Planning}: rules, management approval, goals. No testing yet."
-msgstr ""
+msgstr "\\textbf{Pianificazione}: regole, approvazione della direzione, obiettivi. Ancora nessun test."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Discovery}: information gathering, scanning, vulnerability analysis."
-msgstr ""
+msgstr "\\textbf{Scoperta}: raccolta di informazioni, scansione, analisi delle vulnerabilità."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Attack}: verify vulnerabilities by exploiting them; new access leads back to discovery."
-msgstr ""
+msgstr "\\textbf{Attacco}: verificare le vulnerabilità sfruttandole; ogni nuovo accesso riporta alla scoperta."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Reporting}: runs alongside all the other phases."
-msgstr ""
+msgstr "\\textbf{Reporting}: si svolge in parallelo a tutte le altre fasi."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Test types\\index{PT!types} depend on how much the attacker knows about the target and how much the target knows about the test (OSSTMM):\\index{OSSTMM}"
-msgstr ""
+msgstr "I tipi di test\\index{PT!tipi} dipendono da quanto l'attaccante sa del bersaglio e da quanto il bersaglio sa del test (OSSTMM):\\index{OSSTMM}"
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Penetration test types by knowledge of the two parties."
-msgstr ""
+msgstr "Tipi di penetration test in base a ciò che sanno le due parti."
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 #: chapters/02_network/09_ipv6.tex
 msgid "\\toprule Type"
-msgstr ""
+msgstr "\\toprule Tipo"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attacker knows target"
-msgstr ""
+msgstr "L'attaccante conosce il bersaglio"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Target knows of test \\\\ \\midrule Blind"
-msgstr ""
+msgstr "Il bersaglio sa del test \\\\ \\midrule Blind"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "no"
-msgstr ""
+msgstr "no"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "yes \\\\ Double blind"
-msgstr ""
+msgstr "sì \\\\ Double blind"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "no \\\\ Grey box"
-msgstr ""
+msgstr "no \\\\ Grey box"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "partial"
-msgstr ""
+msgstr "in parte"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "yes \\\\ Double grey box"
-msgstr ""
+msgstr "sì \\\\ Double grey box"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "partially \\\\ Tandem"
-msgstr ""
+msgstr "in parte \\\\ Tandem"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "full"
-msgstr ""
+msgstr "del tutto"
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "yes \\\\ Reversal"
-msgstr ""
+msgstr "sì \\\\ Reversal"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 #: chapters/03_computer_security/02_shell_expansions.tex
 msgid "no \\\\ \\bottomrule"
-msgstr ""
+msgstr "no \\\\ \\bottomrule"
 
 #. type: remark
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Blind tests may look more realistic, but they waste the expert's time on information gathering that is better spent on the truly hidden details. When possible, tests run on a \\emph{replica} of the target, but some systems are too complex or too critical to replicate faithfully. This matters most for industrial (OT) systems:\\acro{OT}{Operational Technology} actually exploiting a flaw that crashes the control system of a power grid, or leaves a valve stuck in a chemical plant, can black out a city or cause an explosion. One builds a \\emph{digital twin},\\index{digital twin|idxmain} a virtual model of the plant, and tests that instead, but the model may be wrong, especially when PLCs run proprietary stacks whose internals are unknown: you risk testing something that is not the real thing."
-msgstr ""
+msgstr "I test blind possono sembrare più realistici, ma sprecano il tempo dell'esperto nella raccolta di informazioni, tempo speso meglio sui dettagli davvero nascosti. Quando è possibile, i test si fanno su una \\emph{replica} del bersaglio, ma alcuni sistemi sono troppo complessi o troppo critici per essere replicati fedelmente. Questo conta soprattutto per i sistemi industriali (OT):\\acro{OT}{Operational Technology} sfruttare davvero un difetto che manda in crash il sistema di controllo di una rete elettrica, o che lascia bloccata una valvola in un impianto chimico, può lasciare al buio una città o causare un'esplosione. Si costruisce allora un \\emph{gemello digitale} (digital twin),\\index{gemello digitale|idxmain} un modello virtuale dell'impianto, e si prova quello, ma il modello può essere sbagliato, soprattutto quando i PLC usano stack proprietari di cui non si conosce il funzionamento interno: si rischia di provare qualcosa che non è il sistema vero."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Following a \\textbf{methodology} makes tests consistent, repeatable, and unbiased: OSSTMM\\acro{OSSTMM}{Open Source Security Testing Methodology Manual} (open, general), OWASP\\acro{OWASP}{Open Worldwide Application Security Project} (its testing guide for web applications), PCI DSS\\acro{PCI DSS}{Payment Card Industry Data Security Standard} \\S11.3 (payment sector; the requirement on penetration testing is 11.4 since version 4.0 of the standard), NIST SP 800-115\\index{NIST SP 800-115} (US government standard), ISSAF\\acro{ISSAF}{Information Systems Security Assessment Framework} (no longer actively developed)."
-msgstr ""
+msgstr "Seguire una \\textbf{metodologia} rende i test coerenti, ripetibili e imparziali: OSSTMM\\acro{OSSTMM}{Open Source Security Testing Methodology Manual} (aperta, generale), OWASP\\acro{OWASP}{Open Worldwide Application Security Project} (la sua guida al test delle applicazioni web), PCI DSS\\acro{PCI DSS}{Payment Card Industry Data Security Standard} \\S11.3 (settore dei pagamenti; dalla versione 4.0 dello standard il requisito sul penetration testing è l'11.4), NIST SP 800-115\\index{NIST SP 800-115} (standard del governo statunitense), ISSAF\\acro{ISSAF}{Information Systems Security Assessment Framework} (non più sviluppata attivamente)."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Protect"
-msgstr ""
+msgstr "Protect"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\enquote{Safeguards to manage the organization's cybersecurity risks are used.}\\index{NIST CSF!Protect|idxmain} Lower the likelihood of adverse events and limit their impact. Categories: Identity Management, Authentication and Access Control (PR.AA), Awareness and Training (PR.AT), Data Security (PR.DS), Platform Security (PR.PS), Technology Infrastructure Resilience (PR.IR)."
-msgstr ""
+msgstr "\\enquote{Si usano misure di protezione per gestire i rischi di cybersecurity dell'organizzazione.}\\index{NIST CSF!Protect|idxmain} Ridurre la probabilità degli eventi avversi e limitarne l'impatto. Categorie: Identity Management, Authentication and Access Control (PR.AA), Awareness and Training (PR.AT), Data Security (PR.DS), Platform Security (PR.PS), Technology Infrastructure Resilience (PR.IR)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{System access control},\\index{access control} the keystone of protection, follows the \\textbf{AAA}\\acro{AAA}{Authentication, Authorisation, Accountability} approach: \\emph{authentication}\\index{authentication} (only legitimate users: MFA, certificates; plus identity and credential management, i.e.\\ provisioning and revocation), \\emph{authorisation}\\index{authorisation} (what each user may do, following \\emph{least privilege}\\index{least privilege} and \\emph{separation of duties}),\\index{separation of duties} and \\emph{accountability}\\index{accountability} or auditing, elsewhere also called \\emph{accounting} (logs of what happens, to notice suspicious activity and, after an incident, to discover that a rule was too permissive and refine the policy); plus physical access control."
-msgstr ""
+msgstr "Il \\textbf{controllo degli accessi al sistema},\\index{controllo degli accessi} chiave di volta della protezione, segue l'approccio \\textbf{AAA}:\\acro{AAA}{Authentication, Authorisation, Accountability} \\emph{autenticazione}\\index{autenticazione} (solo utenti legittimi: MFA, certificati; più la gestione delle identità e delle credenziali, cioè assegnazione e revoca), \\emph{autorizzazione}\\index{autorizzazione} (che cosa può fare ogni utente, secondo i principi del \\emph{privilegio minimo}\\index{privilegio minimo} e della \\emph{separazione dei compiti})\\index{separazione dei compiti} e \\emph{accountability}\\index{accountability} o auditing, altrove detta anche \\emph{accounting} (registrare ciò che accade, per notare attività sospette e, dopo un incidente, scoprire che una regola era troppo permissiva e affinare la policy); più il controllo degli accessi fisici."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Network access control}: segmentation,\\index{network segmentation} firewalls, DMZs, VPNs, 802.1X. \\term[zero trust]{Zero trust}: no trust based on network location alone; a policy decision point and a policy enforcement point decide every access, per session."
-msgstr ""
+msgstr "\\textbf{Controllo degli accessi alla rete}: segmentazione,\\index{segmentazione della rete} firewall, DMZ, VPN, 802.1X. \\term[zero trust]{Zero trust}: nessuna fiducia basata solo sulla posizione nella rete; un policy decision point e un policy enforcement point decidono ogni accesso, sessione per sessione."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Data protection} at rest, in transit, and in use: confidentiality via encryption (disks, databases, backups; TLS, IPsec, SSH); integrity via hashes, MACs, digital signatures, code signing; key management; tested backups; configuration management."
-msgstr ""
+msgstr "\\textbf{Protezione dei dati} a riposo, in transito e in uso: riservatezza con la cifratura (dischi, database, backup; TLS, IPsec, SSH); integrità con hash, MAC, firme digitali, firma del codice; gestione delle chiavi; backup provati; gestione della configurazione."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Other measures}: hardening\\index{hardening} and secure baselines (remove unneeded services), patch management,\\index{patch management} malware prevention (allow-listing, EDR), secure development, filtering (e-mail, web, IPS, DoS protection), awareness training."
-msgstr ""
+msgstr "\\textbf{Altre misure}: hardening\\index{hardening} e configurazioni di base sicure (rimuovere i servizi non necessari), gestione delle patch,\\index{gestione delle patch} prevenzione del malware (allow-list, EDR), sviluppo sicuro, filtraggio (e-mail, web, IPS, protezione dal DoS), formazione alla consapevolezza."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Detect"
-msgstr ""
+msgstr "Detect"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\enquote{Possible cybersecurity attacks and compromises are found and analyzed.}\\index{NIST CSF!Detect|idxmain} For lack of time, money, skills, or by mistake, it is never possible to implement every protective measure, and some attacks will get through, so they must be found in time. Categories: Continuous Monitoring (DE.CM), Adverse Event Analysis (DE.AE)."
-msgstr ""
+msgstr "\\enquote{I possibili attacchi e compromissioni di cybersecurity vengono trovati e analizzati.}\\index{NIST CSF!Detect|idxmain} Per mancanza di tempo, denaro o competenze, o per errore, non è mai possibile realizzare tutte le misure di protezione, e alcuni attacchi passeranno, quindi vanno trovati in tempo. Categorie: Continuous Monitoring (DE.CM), Adverse Event Analysis (DE.AE)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[continuous monitoring]{Continuous monitoring} of networks (IDS,\\acro{IDS}{Intrusion Detection System} flow analysis), hosts and data (EDR, host IDS, file integrity monitoring), personnel activity, service providers, and the physical environment. Logs are collected centrally, e.g.\\ in a \\emph{SIEM}.\\acro{SIEM}{Security Information and Event Management}"
-msgstr ""
+msgstr "\\term[monitoraggio continuo]{Monitoraggio continuo} (continuous monitoring) di reti (IDS,\\acro{IDS}{Intrusion Detection System} analisi dei flussi), host e dati (EDR, IDS su host, monitoraggio dell'integrità dei file), attività del personale, fornitori di servizi e ambiente fisico. I log si raccolgono in modo centralizzato, per esempio in un \\emph{SIEM}.\\acro{SIEM}{Security Information and Event Management}"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Adverse event analysis}: correlate multiple sources, integrate threat intelligence,\\index{threat intelligence} estimate impact and scope. \\emph{Signatures}\\index{signature-based detection} catch known attacks; \\emph{anomaly detection}\\index{anomaly detection} also finds unknown ones but with more false positives; \\emph{threat hunting}\\index{threat hunting} searches proactively. An incident is declared when events meet defined criteria."
-msgstr ""
+msgstr "\\textbf{Analisi degli eventi avversi}: correlare più fonti, integrare la threat intelligence,\\index{threat intelligence} stimare impatto e portata. Le \\emph{firme}\\index{rilevamento basato su firme} (signature) riconoscono gli attacchi noti; il \\emph{rilevamento di anomalie}\\index{rilevamento di anomalie} (anomaly detection) trova anche quelli sconosciuti, ma con più falsi positivi; il \\emph{threat hunting}\\index{threat hunting} cerca in modo proattivo. Si dichiara un incidente quando gli eventi soddisfano criteri definiti."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Respond"
-msgstr ""
+msgstr "Respond"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\enquote{Actions regarding a detected cybersecurity incident are taken.}\\index{NIST CSF!Respond|idxmain} Contain the effects following plans prepared and tested in advance: the worst thing that can happen is not knowing what to do and, under pressure, doing exactly the wrong thing. At the end of the response you should know what happened and why, i.e.\\ which shortcomings of Identify and Protect let the attack succeed. Categories: Incident Management (RS.MA), Analysis (RS.AN), Reporting and Communication (RS.CO), Mitigation (RS.MI)."
-msgstr ""
+msgstr "\\enquote{Si interviene in merito a un incidente di cybersecurity rilevato.}\\index{NIST CSF!Respond|idxmain} Contenere gli effetti seguendo piani preparati e provati in anticipo: la cosa peggiore che può succedere è non sapere che cosa fare e, sotto pressione, fare esattamente la cosa sbagliata. Alla fine della risposta si dovrebbe sapere che cosa è successo e perché, cioè quali carenze di Identify e Protect hanno permesso all'attacco di riuscire. Categorie: Incident Management (RS.MA), Analysis (RS.AN), Reporting and Communication (RS.CO), Mitigation (RS.MI)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "In NIST SP 800-61r3,\\index{NIST SP 800-61} Govern, Identify, and Protect are \\emph{preparation}; Detect, Respond, and Recover \\emph{are} incident response;\\index{incident response} lessons learned feed Improvement (this replaces the older cycle: preparation, detection and analysis, containment/eradication/recovery, post-incident activity)."
-msgstr ""
+msgstr "In NIST SP 800-61r3,\\index{NIST SP 800-61} Govern, Identify e Protect sono la \\emph{preparazione}; Detect, Respond e Recover \\emph{sono} la risposta agli incidenti (incident response);\\index{risposta agli incidenti} le lezioni apprese alimentano Improvement (questo sostituisce il ciclo precedente: preparazione, rilevamento e analisi, contenimento/eradicazione/ripristino, attività successive all'incidente)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\textbf{Manage and analyse}: execute the response plan; triage, prioritise, and escalate (not first-come, first-served); find the root cause and magnitude; \\emph{preserve evidence} with integrity and provenance (chain of custody);\\index{chain of custody} notify stakeholders and authorities (GDPR:\\acro{GDPR}{General Data Protection Regulation} 72\\,h; NIS2:\\index{NIS2} early warning within 24\\,h, full notification within 72\\,h); e.g.\\ after a data leak the people concerned must be told, so they can expect a wave of phishing."
-msgstr ""
+msgstr "\\textbf{Gestire e analizzare}: eseguire il piano di risposta; fare il triage, dare priorità ed effettuare l'escalation (non in ordine di arrivo); trovare la causa originaria e l'entità; \\emph{preservare le prove} garantendone integrità e provenienza (catena di custodia);\\index{catena di custodia} informare le parti interessate e le autorità (GDPR:\\acro{GDPR}{General Data Protection Regulation} 72\\,h; NIS2:\\index{NIS2} preallarme entro 24\\,h, notifica completa entro 72\\,h); per esempio, dopo una fuga di dati bisogna avvisare le persone coinvolte, perché possano aspettarsi un'ondata di phishing."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[containment]{Containment}: prevent the incident from spreading (isolate hosts or segments, disable accounts, block addresses), without destroying evidence."
-msgstr ""
+msgstr "\\term[contenimento]{Contenimento} (containment): impedire che l'incidente si propaghi (isolare host o segmenti, disattivare account, bloccare indirizzi), senza distruggere le prove."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\term[eradication]{Eradication}: remove the attacker's foothold (malware, persistence, breached accounts) and fix all exploited vulnerabilities on every affected host."
-msgstr ""
+msgstr "\\term[eradicazione]{Eradicazione} (eradication): rimuovere il punto d'appoggio dell'attaccante (malware, persistenza, account violati) e correggere tutte le vulnerabilità sfruttate su ogni host colpito."
 
 #. type: subsubsection{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Recover"
-msgstr ""
+msgstr "Recover"
 
 #. type: Plain text
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\enquote{Assets and operations affected by a cybersecurity incident are restored.}\\index{NIST CSF!Recover|idxmain} Categories: Incident Recovery Plan Execution (RC.RP), Recovery Communication (RC.CO)."
-msgstr ""
+msgstr "\\enquote{Le risorse e le attività colpite da un incidente di cybersecurity vengono ripristinate.}\\index{NIST CSF!Recover|idxmain} Categorie: Incident Recovery Plan Execution (RC.RP), Recovery Communication (RC.CO)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Prioritise recovery by business criticality against the agreed \\emph{recovery time} and \\emph{recovery point objectives} (RTO, RPO).\\acro[RTO (recovery)]{RTO}{Recovery Time Objective}\\acro{RPO}{Recovery Point Objective}"
-msgstr ""
+msgstr "Dare priorità al ripristino in base alla criticità per l'azienda, rispetto agli obiettivi concordati di \\emph{tempo di ripristino} (recovery time objective) e di \\emph{punto di ripristino} (recovery point objective), RTO e RPO.\\acro[RTO (ripristino)]{RTO}{Recovery Time Objective}\\acro{RPO}{Recovery Point Objective}"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Verify the integrity of backups \\emph{before} restoring; restore, verify, and confirm normal operation."
-msgstr ""
+msgstr "Verificare l'integrità dei backup \\emph{prima} di ripristinarli; ripristinare, verificare e confermare il normale funzionamento."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Declare the end of recovery and write an after-action report; communicate with approved messages."
-msgstr ""
+msgstr "Dichiarare la fine del ripristino e scrivere un rapporto conclusivo (after-action report); comunicare con messaggi approvati."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "\\emph{Tactical} recovery executes the playbook; \\emph{strategic} recovery improves all Functions with the lessons learned."
-msgstr ""
+msgstr "Il ripristino \\emph{tattico} esegue il playbook; quello \\emph{strategico} migliora tutte le Funzioni con le lezioni apprese."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Recovery planning is part of \\emph{business continuity}:\\index{business continuity} even a very impactful attack must not take the company down forever."
-msgstr ""
+msgstr "La pianificazione del ripristino fa parte della \\emph{continuità operativa} (business continuity):\\index{continuità operativa} nemmeno un attacco di grande impatto deve fermare l'azienda per sempre."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "The CSF Functions at a glance. Govern ties them together; lessons learned flow back into Identify."
-msgstr ""
+msgstr "Le Funzioni del CSF in sintesi. Govern le tiene insieme; le lezioni apprese tornano a Identify."
 
 #. type: tabular
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 #: chapters/01_fundamentals/12_pgp.tex chapters/02_network/09_ipv6.tex
 msgid "\\toprule Function"
-msgstr ""
+msgstr "\\toprule Funzione"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Key question"
-msgstr ""
+msgstr "Domanda chiave"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Examples \\\\ \\midrule Identify"
-msgstr ""
+msgstr "Esempi \\\\ \\midrule Identify"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "What do we have, what could go wrong?"
-msgstr ""
+msgstr "Che cosa abbiamo, che cosa può andare storto?"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Inventories, risk assessment, VA, PT \\\\ Protect"
-msgstr ""
+msgstr "Inventari, valutazione del rischio, VA, PT \\\\ Protect"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "How do we prevent or limit harm?"
-msgstr ""
+msgstr "Come preveniamo o limitiamo il danno?"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Access control, segmentation, encryption, hardening, patching, training \\\\ Detect"
-msgstr ""
+msgstr "Controllo degli accessi, segmentazione, cifratura, hardening, patch, formazione \\\\ Detect"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "How do we notice an attack?"
-msgstr ""
+msgstr "Come ci accorgiamo di un attacco?"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Monitoring, IDS/EDR, SIEM correlation, threat hunting \\\\ Respond"
-msgstr ""
+msgstr "Monitoraggio, IDS/EDR, correlazione nel SIEM, threat hunting \\\\ Respond"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "What do we do when it happens?"
-msgstr ""
+msgstr "Che cosa facciamo quando succede?"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Response plan, triage, forensics, containment, eradication, notification \\\\ Recover"
-msgstr ""
+msgstr "Piano di risposta, triage, analisi forense, contenimento, eradicazione, notifica \\\\ Recover"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "How do we get back to normal?"
-msgstr ""
+msgstr "Come torniamo alla normalità?"
 
 #. type: tabularx
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Verified backups, restoration, communication, lessons learned \\\\ \\bottomrule"
-msgstr ""
+msgstr "Backup verificati, ripristino, comunicazione, lezioni apprese \\\\ \\bottomrule"
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attack surface = set of all attack vectors (physical, cyber, human channels)."
-msgstr ""
+msgstr "Superficie di attacco = insieme di tutti i vettori di attacco (canali fisico, cyber, umano)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Attacks succeed through porosity (unexpected vectors) or vulnerabilities (policy or mechanism errors); an exploit takes advantage of a vulnerability. A vulnerability without a practical exploit (unreachable code, the 18th-floor window) does no harm."
-msgstr ""
+msgstr "Gli attacchi riescono attraverso la porosità (vettori inattesi) o le vulnerabilità (errori nella policy o nel meccanismo); un exploit sfrutta una vulnerabilità. Una vulnerabilità senza un exploit praticabile (codice irraggiungibile, la finestra al 18° piano) non fa danni."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Physical access and hardware flaws bypass software defences, and hardware cannot be patched easily."
-msgstr ""
+msgstr "L'accesso fisico e i difetti dell'hardware aggirano le difese software, e l'hardware non si corregge facilmente con una patch."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Zero-day attack: before public disclosure; follow-on attacks: after it, and far more numerous. Window of exposure: from the introduction of the flaw to patch \\emph{applied}; window of opportunity: from the first exploit to patch applied."
-msgstr ""
+msgstr "Attacco zero-day: prima della divulgazione pubblica; attacchi follow-on: dopo, e molto più numerosi. Finestra di esposizione: dall'introduzione del difetto alla patch \\emph{applicata}; finestra di opportunità: dal primo exploit alla patch applicata."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "CVD: confidential report, time to fix (typically up to 90 days), then coordinated publication; disclosure serves defenders and pressures vendors. Remediation removes the flaw; mitigation reduces its risk (PHP2Shell: Unibo traded availability for integrity and confidentiality)."
-msgstr ""
+msgstr "CVD: segnalazione riservata, tempo per correggere (di solito fino a 90 giorni), poi pubblicazione coordinata; la divulgazione serve a chi si difende e mette pressione sui produttori. La remediation elimina il difetto; la mitigazione ne riduce il rischio (PHP2Shell: Unibo ha rinunciato alla disponibilità in cambio di integrità e riservatezza)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "CVE = which vulnerability; CWE = what kind; CVSS = how severe (0 to 10, critical from 9.0)."
-msgstr ""
+msgstr "CVE = quale vulnerabilità; CWE = di che tipo; CVSS = quanto grave (da 0 a 10, critica da 9.0 in su)."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "NIST CSF 2.0: Govern, Identify, Protect, Detect, Respond, Recover."
-msgstr ""
+msgstr "NIST CSF 2.0: Govern, Identify, Protect, Detect, Respond, Recover."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "VA finds known vulnerabilities (false positives); PT exploits them (realistic but risky, especially in OT, where digital twins are used). Coverage can never be complete."
-msgstr ""
+msgstr "Il VA trova le vulnerabilità note (con falsi positivi); il PT le sfrutta (realistico ma rischioso, soprattutto nell'OT, dove si usano i gemelli digitali). La copertura non può mai essere completa."
 
 #. type: itemize
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Protect relies on AAA: authentication, authorisation, accountability."
-msgstr ""
+msgstr "Protect si fonda su AAA: autenticazione, autorizzazione, accountability."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "What is the difference between porosity and a vulnerability? Give an example of each."
-msgstr ""
+msgstr "Qual è la differenza tra porosità e vulnerabilità? Fare un esempio di ciascuna."
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Porosity is an error in identifying the attack surface: a vector exists where it should not (e.g.\\ a forgotten debug port reachable from the Internet). A vulnerability is an error in defining a policy or implementing a mechanism (e.g.\\ a buffer overflow in a legitimate network service)."
-msgstr ""
+msgstr "La porosità è un errore nell'individuare la superficie di attacco: esiste un vettore dove non dovrebbe (per esempio una porta di debug dimenticata e raggiungibile da Internet). Una vulnerabilità è un errore nel definire una policy o nel realizzare un meccanismo (per esempio un buffer overflow in un servizio di rete legittimo)."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Using the vulnerability life cycle, explain why the window of exposure does not end when the vendor releases the patch, and why attacks often \\emph{increase} after disclosure."
-msgstr ""
+msgstr "Usando il ciclo di vita di una vulnerabilità, spiegare perché la finestra di esposizione non finisce quando il produttore rilascia la patch, e perché dopo la divulgazione gli attacchi spesso \\emph{aumentano}."
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Systems remain vulnerable until the patch is actually deployed ($t_a$), which can take weeks or months after its release ($t_p$). After public disclosure ($t_0$) every attacker knows the vulnerability and can build an exploit (mass scans start within minutes), while many systems are still unpatched: these are the follow-on attacks."
-msgstr ""
+msgstr "I sistemi restano vulnerabili finché la patch non viene davvero installata ($t_a$), il che può richiedere settimane o mesi dal rilascio ($t_p$). Dopo la divulgazione pubblica ($t_0$) ogni attaccante conosce la vulnerabilità e può costruire un exploit (le scansioni di massa cominciano entro pochi minuti), mentre molti sistemi non hanno ancora la patch: sono gli attacchi follow-on."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A critical vulnerability is announced but no patch is available yet. What can an administrator do? Classify the action."
-msgstr ""
+msgstr "Viene annunciata una vulnerabilità critica, ma non è ancora disponibile una patch. Che cosa può fare chi amministra un sistema? Classificare l'azione."
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Apply a \\emph{mitigation} (workaround): disable the vulnerable feature, restrict access (firewall rules, VPN only), or take the service offline, as Unibo did for PHP2Shell. It reduces the risk without removing the vulnerability; the \\emph{remediation} is applying the patch once released."
-msgstr ""
+msgstr "Applicare una \\emph{mitigazione} (workaround): disattivare la funzionalità vulnerabile, limitare l'accesso (regole del firewall, solo via VPN) o mettere offline il servizio, come ha fatto Unibo per PHP2Shell. Riduce il rischio senza eliminare la vulnerabilità; la \\emph{remediation} è applicare la patch una volta rilasciata."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Why is a penetration test more informative than a vulnerability assessment, and why is it riskier?"
-msgstr ""
+msgstr "Perché un penetration test dà più informazioni di un vulnerability assessment, e perché è più rischioso?"
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "VA only detects \\emph{known} vulnerabilities, cannot confirm them (false positives), and stops at the surface. PT actually exploits them: this confirms them, shows what an attacker can really reach, and the access obtained can reveal deeper vulnerabilities. Exploitation, however, can damage or disrupt the target, which is why rules of engagement, authorisation, and possibly a replica are needed."
-msgstr ""
+msgstr "Il VA rileva solo vulnerabilità \\emph{note}, non può confermarle (falsi positivi) e si ferma alla superficie. Il PT le sfrutta davvero: così le conferma, mostra che cosa può raggiungere realmente un attaccante, e l'accesso ottenuto può rivelare vulnerabilità più profonde. Lo sfruttamento, però, può danneggiare o interrompere il bersaglio, ed è per questo che servono regole di ingaggio, un'autorizzazione e possibilmente una replica."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "For each of the following, name the CSF Function: (a) keeping an inventory of all servers; (b) enabling MFA; (c) correlating logs in a SIEM; (d) isolating an infected host; (e) restoring data from verified backups."
-msgstr ""
+msgstr "Per ciascuna delle attività seguenti, indicare la Funzione del CSF: (a) tenere un inventario di tutti i server; (b) attivare la MFA; (c) correlare i log in un SIEM; (d) isolare un host infetto; (e) ripristinare i dati da backup verificati."
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "(a) Identify. (b) Protect. (c) Detect. (d) Respond (containment). (e) Recover."
-msgstr ""
+msgstr "(a) Identify. (b) Protect. (c) Detect. (d) Respond (contenimento). (e) Recover."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Using the house example, identify threat, vulnerability, exploit, attack, and countermeasures. Then explain why a hole in a window on the 18th floor of a skyscraper is a vulnerability but poses little risk, and give a software analogue."
-msgstr ""
+msgstr "Usando l'esempio della casa, individuare minaccia, vulnerabilità, exploit, attacco e contromisure. Spiegare poi perché un buco in una finestra al 18° piano di un grattacielo è una vulnerabilità ma comporta poco rischio, e indicare un caso analogo nel software."
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Threat: the burglar. Vulnerability: the hole in the window. Exploit: a ladder reaching the window. Attack: climbing in and stealing. Countermeasures: repairing the window (patch) and installing cameras (prevention/detection, useful also against unknown vulnerabilities). On the 18th floor there is no practical exploit, so the probability factor of the risk is close to zero even though the weakness exists. Software analogue: a buffer overflow in a library function that no code path ever calls (unreachable code)."
-msgstr ""
+msgstr "Minaccia: il ladro. Vulnerabilità: il buco nella finestra. Exploit: una scala che arriva alla finestra. Attacco: salire e rubare. Contromisure: riparare la finestra (patch) e installare telecamere (prevenzione/rilevamento, utili anche contro vulnerabilità sconosciute). Al 18° piano non c'è un exploit praticabile, quindi il fattore probabilità del rischio è vicino a zero anche se la debolezza esiste. Caso analogo nel software: un buffer overflow in una funzione di libreria che nessun percorso del codice chiama mai (codice irraggiungibile)."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Map the PHP2Shell events onto the vulnerability life cycle ($t_v$, $t_e$, $t_d$, $t_0$, $t_p$, $t_a$). Why did the University of Bologna shut down its applications, and which security property did it sacrifice?"
-msgstr ""
+msgstr "Collocare gli eventi di PHP2Shell sul ciclo di vita di una vulnerabilità ($t_v$, $t_e$, $t_d$, $t_0$, $t_p$, $t_a$). Perché l'Università di Bologna ha spento le sue applicazioni, e quale proprietà di sicurezza ha sacrificato?"
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "$t_v$: 2012--2025 (flaws introduced in PHP 5.4, 7.3, 8.5). $t_d$: 11 August (researchers report to the PHP team, which then studies the fix). $t_e$: 17 October at the latest (traceable attacks), possibly earlier; the two labels can also be swapped, with the August report read as the first sign of an exploit and 17 October as the moment the vendor was convinced. $t_0$: 20--21 October (advance notice and CVEs). $t_p$: 21 October 13:30 UTC. $t_a$: 21--22 October for Unibo; never for branches that receive no patch. Between $t_0$ and $t_p$ the existence of the vulnerability (unauthenticated RCE, CVSS 9.2) was public, zero-day attacks were already under way and follow-on attacks were expected, and no patch or signature existed, so the only mitigation was making the services unreachable: Unibo sacrificed availability to protect integrity and confidentiality."
-msgstr ""
+msgstr "$t_v$: 2012--2025 (difetti introdotti in PHP 5.4, 7.3, 8.5). $t_d$: 11 agosto (i ricercatori segnalano i difetti al team di PHP, che poi studia la correzione). $t_e$: 17 ottobre al più tardi (attacchi riconducibili alle vulnerabilità), forse prima; le due etichette si possono anche scambiare, leggendo la segnalazione di agosto come primo segno di un exploit e il 17 ottobre come il momento in cui il produttore si è convinto. $t_0$: 20--21 ottobre (preavviso e CVE). $t_p$: 21 ottobre, 13:30 UTC. $t_a$: 21--22 ottobre per Unibo; mai per i rami che non ricevono una patch. Tra $t_0$ e $t_p$ l'esistenza della vulnerabilità (RCE senza autenticazione, CVSS 9.2) era pubblica, gli attacchi zero-day erano già in corso e ci si aspettavano attacchi follow-on, e non esistevano né patch né firme, quindi l'unica mitigazione era rendere i servizi irraggiungibili: Unibo ha sacrificato la disponibilità per proteggere integrità e riservatezza."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Why are vulnerabilities disclosed publicly at all, given that attackers start scanning within minutes of a CVE publication? What goes wrong if they are disclosed too early, or never?"
-msgstr ""
+msgstr "Perché le vulnerabilità vengono divulgate pubblicamente, visto che gli attaccanti cominciano le scansioni entro pochi minuti dalla pubblicazione di una CVE? Che cosa va storto se vengono divulgate troppo presto, o mai?"
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "Disclosure serves defenders: they learn they are vulnerable and can mitigate even without a patch (filtering, disabling a feature, switching off a service), and it pressures vendors, who historically ignored undisclosed reports. Too early, before the vendor can prepare a fix, it prolongs the window of follow-on attacks; never, it leaves victims unaware and the vendor without incentive. CVD balances these with a confidential report and an embargo (e.g.\\ 90 days), shortened if the flaw is actively exploited."
-msgstr ""
+msgstr "La divulgazione serve a chi si difende: viene a sapere di essere vulnerabile e può mitigare il rischio anche senza una patch (filtrare, disattivare una funzionalità, spegnere un servizio); inoltre mette pressione sui produttori, che storicamente ignoravano le segnalazioni non divulgate. Troppo presto, prima che il produttore possa preparare una correzione, allunga la finestra degli attacchi follow-on; mai, lascia le vittime all'oscuro e il produttore senza incentivi. La CVD bilancia queste esigenze con una segnalazione riservata e un embargo (per esempio 90 giorni), accorciato se il difetto viene sfruttato attivamente."
 
 #. type: exercise
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "You must assess the security of the PLCs controlling a chemical plant. Would you run a vulnerability assessment or a penetration test on the live plant? Discuss."
-msgstr ""
+msgstr "Bisogna valutare la sicurezza dei PLC che controllano un impianto chimico. Conviene fare un vulnerability assessment o un penetration test sull'impianto in funzione? Discutere."
 
 #. type: solution
 #: chapters/01_fundamentals/02_vulnerabilities_defence.tex
 msgid "A VA (fingerprinting versions and matching CVEs) is nearly harmless but cannot find zero-days or estimate the real impact. A PT on the live plant could crash controllers or leave valves stuck, with safety consequences (explosions, environmental damage), so it should not be run there. Options: VA on the live system plus PT on a replica or digital twin, accepting that the model may not match reality (proprietary PLC stacks are hard to model), within strict rules of engagement and an escalation process agreed in advance."
-msgstr ""
+msgstr "Un VA (ricavare le versioni e confrontarle con le CVE) è quasi innocuo, ma non può trovare zero-day né stimare l'impatto reale. Un PT sull'impianto in funzione potrebbe mandare in crash i controllori o lasciare bloccate delle valvole, con conseguenze di safety (esplosioni, danni ambientali), quindi non va fatto lì. Opzioni: VA sul sistema in funzione più PT su una replica o un gemello digitale, accettando che il modello possa non corrispondere alla realtà (gli stack proprietari dei PLC sono difficili da modellare), entro regole di ingaggio rigorose e con un processo di escalation concordato in anticipo."
