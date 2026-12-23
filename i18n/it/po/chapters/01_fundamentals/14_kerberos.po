@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"POT-Creation-Date: 2026-12-23 20:18+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -607,8 +607,8 @@ msgstr "Qualcuno intercetta e registra i messaggi da 3 a 5 di una sessione Kerbe
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
-msgid "(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only inside message 4, encrypted with $K_{c,tgs}$, which the eavesdropper does not have. The ticket also contains the client's address $AD_C$, so $V$ expects the request to come from there (a weak check on its own, since addresses can be forged). (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once."
-msgstr "(a) No: $V$ richiede anche un nuovo autenticatore cifrato con $K_{c,v}$, e $K_{c,v}$ ha viaggiato solo dentro il messaggio 4, cifrata con $K_{c,tgs}$, che chi intercetta non possiede. Inoltre il ticket contiene l'indirizzo del client, $AD_C$, quindi $V$ si aspetta che la richiesta arrivi da lì (da solo è un controllo debole, perché gli indirizzi si possono falsificare). (b) No: il timestamp dell'autenticatore, $TS_5$, è fuori dalla finestra di tolleranza (in genere cinque minuti). Entro la finestra, una copia identica viene scoperta se $V$ ricorda gli autenticatori visti di recente; per questo gli autenticatori sono pensati per essere usati una volta sola."
+msgid "(a) No: $V$ also requires a fresh authenticator encrypted with $K_{c,v}$, and $K_{c,v}$ travelled only encrypted, in message 4 with $K_{c,tgs}$ and inside the ticket with $K_v$: the eavesdropper has neither key. The ticket also contains the client's address $AD_C$, so $V$ expects the request to come from there (a weak check on its own, since addresses can be forged). (b) No: the authenticator's timestamp $TS_5$ is outside the tolerance window (typically five minutes). Within the window, an exact replay is caught if $V$ remembers recently seen authenticators; this is why authenticators are meant to be used only once."
+msgstr "(a) No: $V$ richiede anche un nuovo autenticatore cifrato con $K_{c,v}$, e $K_{c,v}$ ha viaggiato solo cifrata, nel messaggio 4 con $K_{c,tgs}$ e dentro il ticket con $K_v$: chi intercetta non possiede nessuna delle due chiavi. Inoltre il ticket contiene l'indirizzo del client, $AD_C$, quindi $V$ si aspetta che la richiesta arrivi da lì (da solo è un controllo debole, perché gli indirizzi si possono falsificare). (b) No: il timestamp dell'autenticatore, $TS_5$, è fuori dalla finestra di tolleranza (in genere cinque minuti). Entro la finestra, una copia identica viene scoperta se $V$ ricorda gli autenticatori visti di recente; per questo gli autenticatori sono pensati per essere usati una volta sola."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex
@@ -617,8 +617,8 @@ msgstr "A che cosa serve il messaggio 6, $\\Enc_{K_{c,v}}(TS_5 + 1)$? Perché $T
 
 #. type: solution
 #: chapters/01_fundamentals/14_kerberos.tex
-msgid "It authenticates the server to the client: only the real $V$ knows $K_v$, so only it could open $\\mathit{Ticket}_V$, extract $K_{c,v}$, read $TS_5$ from the authenticator, and encrypt $TS_5 + 1$. Returning $TS_5$ unchanged would not prove anything, because an impostor could just send back the encrypted value from the client's own authenticator without decrypting it; the $+1$ forces decryption, transformation, and re-encryption (the same idea as $f(N_2)$ in \\cref{fig:kdc})."
-msgstr "Autentica il server presso il client: solo il vero $V$ conosce $K_v$, quindi solo lui poteva aprire $\\mathit{Ticket}_V$, estrarne $K_{c,v}$, leggere $TS_5$ nell'autenticatore e cifrare $TS_5 + 1$. Restituire $TS_5$ immutato non dimostrerebbe nulla, perché un impostore potrebbe limitarsi a rimandare indietro il valore cifrato preso dall'autenticatore del client, senza decifrarlo; il $+1$ obbliga a decifrare, trasformare e cifrare di nuovo (la stessa idea di $f(N_2)$ nella \\cref{fig:kdc})."
+msgid "It authenticates the server to the client: only the real $V$ knows $K_v$, so only it could open $\\mathit{Ticket}_V$, extract $K_{c,v}$, read $TS_5$ from the authenticator, and encrypt $TS_5 + 1$. Returning $TS_5$ unchanged would prove less, because an impostor could try to assemble the reply from pieces of the client's own encrypted authenticator, without decrypting it; the $+1$ forces decryption, transformation, and re-encryption (the same idea as $f(N_2)$ in \\cref{fig:kdc})."
+msgstr "Autentica il server presso il client: solo il vero $V$ conosce $K_v$, quindi solo lui poteva aprire $\\mathit{Ticket}_V$, estrarne $K_{c,v}$, leggere $TS_5$ nell'autenticatore e cifrare $TS_5 + 1$. Restituire $TS_5$ immutato dimostrerebbe meno, perché un impostore potrebbe provare a comporre la risposta con pezzi dell'autenticatore cifrato del client, senza decifrarlo; il $+1$ obbliga a decifrare, trasformare e cifrare di nuovo (la stessa idea di $f(N_2)$ nella \\cref{fig:kdc})."
 
 #. type: exercise
 #: chapters/01_fundamentals/14_kerberos.tex

@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"POT-Creation-Date: 2026-12-23 20:18+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -130,8 +130,8 @@ msgstr "Fernet\\index{Fernet|idxmain} è la ricetta di alto livello del pacchett
 
 #. type: Plain text
 #: chapters/01_fundamentals/07_python_lab.tex
-msgid "The loop at the end shows the three ways a token is refused: one changed character, a different key, and a token that is two minutes old checked with \\mintinline{python}{ttl=60} (\\mintinline{python}{decrypt_at_time}\\idxcmd{decrypt\\_at\\_time} takes the current time as an argument, so the test does not have to wait). The caller cannot tell which of the three happened."
-msgstr "Il ciclo finale mostra i tre modi in cui un token viene rifiutato: un carattere cambiato, una chiave diversa e un token vecchio di due minuti verificato con \\mintinline{python}{ttl=60} (\\mintinline{python}{decrypt_at_time}\\idxcmd{decrypt\\_at\\_time} riceve l'ora corrente come argomento, quindi il test non deve aspettare). Chi chiama la funzione non può sapere quale dei tre casi si è verificato."
+msgid "The loop at the end shows the three ways a token is refused: changed characters, a different key, and a token that is two minutes old checked with \\mintinline{python}{ttl=60} (\\mintinline{python}{decrypt_at_time}\\idxcmd{decrypt\\_at\\_time} takes the current time as an argument, so the test does not have to wait). The caller cannot tell which of the three happened."
+msgstr "Il ciclo finale mostra i tre modi in cui un token viene rifiutato: dei caratteri cambiati, una chiave diversa e un token vecchio di due minuti verificato con \\mintinline{python}{ttl=60} (\\mintinline{python}{decrypt_at_time}\\idxcmd{decrypt\\_at\\_time} riceve l'ora corrente come argomento, quindi il test non deve aspettare). Chi chiama la funzione non può sapere quale dei tre casi si è verificato."
 
 #. type: paragraph{#2}
 #: chapters/01_fundamentals/07_python_lab.tex
@@ -240,7 +240,7 @@ msgstr "Il \\textbf{salt} non è segreto. Rende la derivazione diversa per ogni 
 #. type: itemize
 #: chapters/01_fundamentals/07_python_lab.tex
 msgid "The \\term[PBKDF2!iteration count]{iteration count} makes each guess deliberately slow. The legitimate user pays $c$ HMACs once per login (a fraction of a second); an attacker trying a dictionary of guesses pays $c$ HMACs \\emph{per guess}. With $c = 600{,}000$ (the 2023 OWASP recommendation for PBKDF2-HMAC-SHA256) an offline attack is $600{,}000$ times slower than with a single hash. The count must grow over time as hardware gets faster."
-msgstr "Il \\term[PBKDF2!numero di iterazioni]{numero di iterazioni} (iteration count) rende volutamente lento ogni tentativo. L'utente legittimo paga $c$ HMAC una volta per login (una frazione di secondo); un attaccante che prova un dizionario di ipotesi paga $c$ HMAC \\emph{per ogni tentativo}. Con $c = 600{,}000$ (la raccomandazione OWASP del 2023 per PBKDF2-HMAC-SHA256) un attacco offline è $600{,}000$ volte più lento che con un singolo hash. Il numero deve crescere nel tempo, man mano che l'hardware diventa più veloce."
+msgstr "Il \\term[PBKDF2!numero di iterazioni]{numero di iterazioni} (iteration count) rende volutamente lento ogni tentativo. L'utente legittimo paga $c$ HMAC una volta per login (una frazione di secondo); un attaccante che prova un dizionario di ipotesi paga $c$ HMAC \\emph{per ogni tentativo}. Con $c = 600{.}000$ (la raccomandazione OWASP del 2023 per PBKDF2-HMAC-SHA256) un attacco offline è $600{.}000$ volte più lento che con un singolo hash. Il numero deve crescere nel tempo, man mano che l'hardware diventa più veloce."
 
 #. type: remark
 #: chapters/01_fundamentals/07_python_lab.tex
@@ -508,12 +508,12 @@ msgstr "(a) L'ora di creazione (il timestamp è in chiaro) e la lunghezza appros
 #. type: exercise
 #: chapters/01_fundamentals/07_python_lab.tex
 msgid "An application stores, for each user, a random 16-byte salt and a Fernet-encrypted file whose key is $\\mathrm{PBKDF2\\text{-}HMAC\\text{-}SHA256}(\\text{password}, \\text{salt}, 600{,}000)$. The database leaks. (a) Why does the salt not need to be secret? (b) How much more work is a 10-million-word dictionary attack against one user, compared with keys derived by a single SHA-256 of the password? (c) What would change if all users shared the same salt?"
-msgstr "Un'applicazione conserva, per ogni utente, un salt casuale di 16 byte e un file cifrato con Fernet la cui chiave è $\\mathrm{PBKDF2\\text{-}HMAC\\text{-}SHA256}(\\text{password}, \\text{salt}, 600{,}000)$. Il database viene trafugato. (a) Perché non serve che il salt sia segreto? (b) Quanto lavoro in più richiede un attacco a dizionario con 10 milioni di parole contro un solo utente, rispetto a chiavi derivate con un singolo SHA-256 della password? (c) Che cosa cambierebbe se tutti gli utenti avessero lo stesso salt?"
+msgstr "Un'applicazione conserva, per ogni utente, un salt casuale di 16 byte e un file cifrato con Fernet la cui chiave è $\\mathrm{PBKDF2\\text{-}HMAC\\text{-}SHA256}(\\text{password}, \\text{salt}, 600{.}000)$. Il database viene trafugato. (a) Perché non serve che il salt sia segreto? (b) Quanto lavoro in più richiede un attacco a dizionario con 10 milioni di parole contro un solo utente, rispetto a chiavi derivate con un singolo SHA-256 della password? (c) Che cosa cambierebbe se tutti gli utenti avessero lo stesso salt?"
 
 #. type: solution
 #: chapters/01_fundamentals/07_python_lab.tex
 msgid "(a) The salt's job is not secrecy but uniqueness: it makes each user's derivation different, so the attacker cannot reuse work across users or precompute tables. The secret is the password. (b) Each guess costs 600{,}000 HMAC computations instead of 1, so $10^7 \\times 6 \\times 10^5 = 6 \\times 10^{12}$ HMACs instead of $10^7$ hashes: $600{,}000$ times more work, per user. A password that is in the dictionary is still eventually found. (c) With a shared salt, users with the same password get the same key (visible in the database), and the attacker can compute the derived key of each dictionary word once and test it against every user simultaneously: the per-user cost advantage disappears."
-msgstr "(a) Il compito del salt non è la segretezza ma l'unicità: rende diversa la derivazione di ogni utente, quindi l'attaccante non può riusare il lavoro da un utente all'altro né precalcolare tabelle. Il segreto è la password. (b) Ogni tentativo costa 600{.}000 calcoli di HMAC invece di 1, quindi $10^7 \\times 6 \\times 10^5 = 6 \\times 10^{12}$ HMAC invece di $10^7$ hash: $600{,}000$ volte più lavoro, per ogni utente. Una password presente nel dizionario prima o poi viene comunque trovata. (c) Con un salt condiviso, gli utenti con la stessa password ottengono la stessa chiave (e nel database si vede), e l'attaccante può calcolare una volta sola la chiave derivata da ogni parola del dizionario e provarla contro tutti gli utenti contemporaneamente: il vantaggio del costo per utente scompare."
+msgstr "(a) Il compito del salt non è la segretezza ma l'unicità: rende diversa la derivazione di ogni utente, quindi l'attaccante non può riusare il lavoro da un utente all'altro né precalcolare tabelle. Il segreto è la password. (b) Ogni tentativo costa 600{.}000 calcoli di HMAC invece di 1, quindi $10^7 \\times 6 \\times 10^5 = 6 \\times 10^{12}$ HMAC invece di $10^7$ hash: $600{.}000$ volte più lavoro, per ogni utente. Una password presente nel dizionario prima o poi viene comunque trovata. (c) Con un salt condiviso, gli utenti con la stessa password ottengono la stessa chiave (e nel database si vede), e l'attaccante può calcolare una volta sola la chiave derivata da ogni parola del dizionario e provarla contro tutti gli utenti contemporaneamente: il vantaggio del costo per utente scompare."
 
 #. type: exercise
 #: chapters/01_fundamentals/07_python_lab.tex

@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 16:17+0100\n"
+"POT-Creation-Date: 2026-12-23 20:18+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -319,8 +319,8 @@ msgstr "Oltre le slide; entrambe sono discusse da Davis \\cite{davis2001}."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
-msgid "\\emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\\Enc(s, k_A^{\\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \\enquote{yes} or \\enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. Schemes other than textbook RSA do not reveal the digest, but the attacker can still run $\\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \\Enc(m \\concat s, k_B^{\\mathrm{pub}})$."
-msgstr "\\emph{La firma rivela il digest.} $s$ viaggia in chiaro, e chiunque abbia la chiave pubblica di $A$ può calcolare $\\Enc(s, k_A^{\\mathrm{pub}}) = H(m)$. Se $m$ si può indovinare (un voto \\enquote{sì} o \\enquote{no}, un importo in un intervallo ristretto), l'attaccante calcola l'hash di ogni candidato e confronta: la cifratura di $m$ è aggirata. Gli schemi diversi da RSA da manuale non rivelano il digest, ma l'attaccante può comunque eseguire $\\Vrfy$ su ogni candidato. La firma va cifrata insieme al messaggio: $c = \\Enc(m \\concat s, k_B^{\\mathrm{pub}})$."
+msgid "\\emph{The signature leaks the digest.} $s$ travels in clear, and anyone with $A$'s public key computes $\\Enc(s, k_A^{\\mathrm{pub}}) = H(m)$. If $m$ is guessable (a vote \\enquote{yes} or \\enquote{no}, an amount from a small range), the attacker hashes each candidate and compares: the encryption of $m$ is bypassed. RSA with PKCS\\#1 v1.5 padding reveals the digest too. PSS, DSA, ECDSA, and EdDSA do not, but the attacker can still run $\\Vrfy$ on each candidate. The signature must be encrypted together with the message: $c = \\Enc(m \\concat s, k_B^{\\mathrm{pub}})$."
+msgstr "\\emph{La firma rivela il digest.} $s$ viaggia in chiaro, e chiunque abbia la chiave pubblica di $A$ può calcolare $\\Enc(s, k_A^{\\mathrm{pub}}) = H(m)$. Se $m$ si può indovinare (un voto \\enquote{sì} o \\enquote{no}, un importo in un intervallo ristretto), l'attaccante calcola l'hash di ogni candidato e confronta: la cifratura di $m$ è aggirata. Anche RSA con il padding PKCS\\#1 v1.5 rivela il digest. PSS, DSA, ECDSA ed EdDSA no, ma l'attaccante può comunque eseguire $\\Vrfy$ su ogni candidato. La firma va cifrata insieme al messaggio: $c = \\Enc(m \\concat s, k_B^{\\mathrm{pub}})$."
 
 #. type: itemize
 #: chapters/01_fundamentals/09_digital_signatures.tex
@@ -428,8 +428,8 @@ msgstr "Gli altri schemi"
 
 #. type: Plain text
 #: chapters/01_fundamentals/09_digital_signatures.tex
-msgid "do not encrypt anything, not even as a mental model. A DSA,\\acro{DSA}{Digital Signature Algorithm} ECDSA,\\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} or EdDSA signature\\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} is a pair of numbers, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \\enquote{recovered} from the signature. \\Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\\cref{sec:asymmetric}), have much larger signatures."
-msgstr "non cifrano nulla, nemmeno come modello mentale. Una firma DSA,\\acro{DSA}{Digital Signature Algorithm} ECDSA\\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} o EdDSA\\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} è una coppia di numeri, e verificarla significa controllare un'equazione tra quella coppia, il digest e la chiave pubblica: il digest non viene mai \\enquote{ricavato} dalla firma. La \\Cref{tab:sig-schemes} elenca gli schemi nominati nelle slide e nella sezione su PGP. Quelli post-quantistici, standardizzati dal NIST nel 2024 (\\cref{sec:asymmetric}), hanno firme molto più grandi."
+msgid "do not encrypt anything, not even as a mental model. A DSA,\\acro{DSA}{Digital Signature Algorithm} ECDSA,\\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} or EdDSA signature\\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} is a pair of values, and verifying means checking an equation between that pair, the digest, and the public key: the digest is never \\enquote{recovered} from the signature. \\Cref{tab:sig-schemes} lists the schemes named on the slides and in the PGP section. The post-quantum ones, standardised by NIST in 2024 (\\cref{sec:asymmetric}), have much larger signatures."
+msgstr "non cifrano nulla, nemmeno come modello mentale. Una firma DSA,\\acro{DSA}{Digital Signature Algorithm} ECDSA\\acro{ECDSA}{Elliptic Curve Digital Signature Algorithm} o EdDSA\\acro{EdDSA}{Edwards-Curve Digital Signature Algorithm} è una coppia di valori, e verificarla significa controllare un'equazione tra quella coppia, il digest e la chiave pubblica: il digest non viene mai \\enquote{ricavato} dalla firma. La \\Cref{tab:sig-schemes} elenca gli schemi nominati nelle slide e nella sezione su PGP. Quelli post-quantistici, standardizzati dal NIST nel 2024 (\\cref{sec:asymmetric}), hanno firme molto più grandi."
 
 #. type: caption{#2}
 #: chapters/01_fundamentals/09_digital_signatures.tex
