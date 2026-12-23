@@ -20,14 +20,14 @@ msgstr ""
 #: chapters/02_network/02_layering.tex chapters/02_network/08_icmp_dhcp_nat.tex
 #: chapters/02_network/11_routing.tex
 msgid "5"
-msgstr ""
+msgstr "5"
 
 #. type: tabular
 #: chapters/02_network/02_layering.tex chapters/02_network/08_icmp_dhcp_nat.tex
 #: chapters/02_network/11_routing.tex
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "3"
-msgstr ""
+msgstr "3"
 
 #.  Source: Callegati/Cerroni, Unit3 slides (IP networking and forwarding), slides 125-163: ICMP, ping
 #.          and traceroute, DHCP, private addresses and NAT; lecture of 11 Dec 2026, online: slides
@@ -37,76 +37,66 @@ msgstr ""
 #. type: section{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "ICMP, DHCP and NAT"
-msgstr ""
+msgstr "ICMP, DHCP e NAT"
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Does IPv4 lack any form of operational control? It provides a best-effort service: it does not guarantee correct delivery, and relies, if needed, on reliable higher-layer protocols (TCP). Nevertheless some control functions are needed: handling anomalous situations, errors and unreachable destinations, and configuring interfaces. Two signalling protocols implement these control-plane functions: ICMP and DHCP."
-msgstr ""
+msgstr "IPv4 è del tutto privo di controllo operativo? Offre un servizio best effort: non garantisce la consegna corretta e, se serve, si affida a protocolli affidabili di livello superiore (TCP). Alcune funzioni di controllo sono comunque necessarie: gestire situazioni anomale, errori e destinazioni irraggiungibili, e configurare le interfacce. Due protocolli di segnalazione realizzano queste funzioni del piano di controllo: ICMP e DHCP."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "These are the small boxes beside IP in the architecture of the Internet protocols. ARP has already been covered; ICMP and DHCP are probably familiar at least by name. IP by itself does not do much: its real goal is just the correct delivery of datagrams. Yet even that cannot be achieved without some simple management capabilities: checking what is going on in the network (otherwise a fault can never be repaired), detecting anomalous situations, identifying errors, modifying the configuration of interfaces. DHCP in particular plays an important role in cybersecurity."
-msgstr ""
+msgstr "Sono i piccoli riquadri accanto a IP nell'architettura dei protocolli di Internet. ARP è già stato trattato; ICMP e DHCP sono probabilmente noti almeno di nome. IP da solo non fa molto: il suo vero scopo è soltanto la consegna corretta dei datagrammi. Eppure nemmeno questo si può ottenere senza alcune semplici funzioni di gestione: controllare che cosa succede nella rete (altrimenti un guasto non si potrebbe mai riparare), rilevare situazioni anomale, individuare errori, modificare la configurazione delle interfacce. DHCP, in particolare, ha un ruolo importante nella cybersecurity."
 
 #. type: subsection{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "ICMP"
-msgstr ""
+msgstr "ICMP"
 
 #. type: definition[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "ICMP, RFC 792"
-msgstr ""
+msgstr "ICMP, RFC 792"
 
 #. type: definition
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The \\textbf{Internet Control Message Protocol}\\acro{ICMP}{Internet Control Message Protocol} performs control functions for IP. IP uses ICMP to handle anomalous situations, so ICMP provides a service to IP; but ICMP packets are encapsulated in IP datagrams, so ICMP is also an IP user. An ICMP packet has:"
-msgstr ""
+msgstr "L'\\textbf{Internet Control Message Protocol}\\acro{ICMP}{Internet Control Message Protocol} svolge funzioni di controllo per IP. IP usa ICMP per gestire le situazioni anomale, quindi ICMP fornisce un servizio a IP; ma i pacchetti ICMP sono incapsulati in datagrammi IP, quindi ICMP è anche un utente di IP. Un pacchetto ICMP ha:"
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\textbf{type} (1 byte): the message type, an error or an information request;"
-msgstr ""
+msgstr "\\textbf{type} (1 byte): il tipo di messaggio, un errore o una richiesta di informazioni;"
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\textbf{code} (1 byte): further detail (e.g.\\ the kind of error);"
-msgstr ""
+msgstr "\\textbf{code} (1 byte): un'indicazione più precisa (per esempio il genere di errore);"
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\textbf{checksum} (2 bytes): detects bit errors in the ICMP message;"
-msgstr ""
+msgstr "\\textbf{checksum} (2 byte): rileva gli errori sui bit nel messaggio ICMP;"
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "additional fields, depending on the type;"
-msgstr ""
+msgstr "altri campi, che dipendono dal tipo;"
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\textbf{data}: for errors, the IP header of the datagram that caused the error and the first 8 bytes of its payload, so that the source can tell which flow it belongs to (the first 8 bytes of a TCP or UDP header contain the ports). Beyond the slides: RFC 1812 lets routers quote more of the datagram, up to a total ICMP packet of 576 bytes."
-msgstr ""
+msgstr "\\textbf{dati}: per gli errori, l'intestazione IP del datagramma che ha causato l'errore e i primi 8 byte del suo payload, così la sorgente può capire a quale flusso appartiene (i primi 8 byte di un'intestazione TCP o UDP contengono le porte). Oltre le slide: la RFC 1812 permette ai router di riportare una parte più lunga del datagramma, fino a un pacchetto ICMP di 576 byte in totale."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "ICMP is a sort of network application: it belongs to the control plane, on top of the data plane of normal IP forwarding. An ICMP packet sits directly inside an IP datagram, inside the layer-2 frame, with no protocol in between. When forwarding fails, for instance when a gateway receives a packet it does not know where to send, that gateway builds an ICMP error message and sends it back to the original source (\\cref{fig:net-icmp-error}), whose address it reads from the IP header of the failed packet: anyone along the path always knows who the source was."
-msgstr ""
+msgstr "ICMP è una sorta di applicazione di rete: appartiene al piano di controllo, sopra il piano dati del normale inoltro IP. Un pacchetto ICMP sta direttamente dentro un datagramma IP, a sua volta dentro il frame di livello 2, senza nessun protocollo in mezzo. Quando l'inoltro fallisce, per esempio quando un gateway riceve un pacchetto che non sa dove inviare, quel gateway costruisce un messaggio di errore ICMP e lo rimanda alla sorgente originale (\\cref{fig:net-icmp-error}), il cui indirizzo legge nell'intestazione IP del pacchetto non consegnato: chiunque si trovi lungo il percorso sa sempre chi era la sorgente."
 
 #. type: tikzpicture
 #: chapters/02_network/08_icmp_dhcp_nat.tex
-#, fuzzy, no-wrap
-#| msgid ""
-#| "[cell/.style={field=#1, minimum height=9mm, anchor=west}]\n"
-#| "    \\node[cell=muted, minimum width=20mm] (ver) at (0,0) {version\\\\1 byte};\n"
-#| "    \\node[cell=muted, minimum width=26mm] (ts) at (ver.east) {timestamp\\\\8 bytes};\n"
-#| "    \\node[cell=muted, minimum width=26mm] (iv) at (ts.east) {IV\\\\16 bytes};\n"
-#| "    \\node[cell=plain, minimum width=44mm] (ct) at (iv.east) {ciphertext\\\\a multiple of 16 bytes};\n"
-#| "    \\node[cell=violet, minimum width=30mm] (tag) at (ct.east) {HMAC tag\\\\32 bytes};\n"
-#| "    \\draw[brace] ([yshift=3pt]ver.north west) -- node[lbl, above=4pt] {authenticated: HMAC-SHA256 with $k_s$ over these four fields} ([yshift=3pt]ct.north east);\n"
-#| "    \\draw[brace mirror] ([yshift=-3pt]ver.south west) -- node[lbl, below=4pt] {readable by anyone} ([yshift=-3pt]iv.south east);\n"
-#| "    \\draw[brace mirror] ([yshift=-3pt]ct.south west) -- node[lbl, below=4pt] {AES-128-CBC with $k_e$} ([yshift=-3pt]ct.south east);"
+#, no-wrap
 msgid ""
 "[cell/.style={field=#1, anchor=west, minimum height=12.5mm}, cell/.default=plain,\n"
 "    sz/.style={note, anchor=north}]\n"
@@ -125,230 +115,237 @@ msgid ""
 "    \\draw[brace] ([yshift=22pt]ip.north west) -- node[lbl, above=4pt] {IP datagram} ([yshift=22pt]q8.north east);\n"
 "    \\draw[brace mirror] ([yshift=-3pt]qip.south west) -- node[lbl, below=4pt] {data: quoted from the datagram\\\\that caused the error} ([yshift=-3pt]q8.south east);"
 msgstr ""
-"[cell/.style={field=#1, minimum height=9mm, anchor=west}]\n"
-"    \\node[cell=muted, minimum width=20mm] (ver) at (0,0) {versione\\\\1 byte};\n"
-"    \\node[cell=muted, minimum width=26mm] (ts) at (ver.east) {timestamp\\\\8 byte};\n"
-"    \\node[cell=muted, minimum width=26mm] (iv) at (ts.east) {IV\\\\16 byte};\n"
-"    \\node[cell=plain, minimum width=44mm] (ct) at (iv.east) {testo cifrato\\\\un multiplo di 16 byte};\n"
-"    \\node[cell=violet, minimum width=30mm] (tag) at (ct.east) {tag HMAC\\\\32 byte};\n"
-"    \\draw[brace] ([yshift=3pt]ver.north west) -- node[lbl, above=4pt] {autenticati: HMAC-SHA256 con $k_s$ su questi quattro campi} ([yshift=3pt]ct.north east);\n"
-"    \\draw[brace mirror] ([yshift=-3pt]ver.south west) -- node[lbl, below=4pt] {leggibili da chiunque} ([yshift=-3pt]iv.south east);\n"
-"    \\draw[brace mirror] ([yshift=-3pt]ct.south west) -- node[lbl, below=4pt] {AES-128-CBC con $k_e$} ([yshift=-3pt]ct.south east);"
+"[cell/.style={field=#1, anchor=west, minimum height=12.5mm}, cell/.default=plain,\n"
+"    sz/.style={note, anchor=north}]\n"
+"    \\node[cell=l2, minimum width=1.6cm] (l2) at (0,0) {intest.\\\\L2};\n"
+"    \\node[cell=l3, minimum width=2.8cm] (ip) at (l2.east) {intest. IP, verso\\\\la sorgente originale};\n"
+"    \\node[cell=blue, minimum width=1.1cm] (ty) at (ip.east) {Type};\n"
+"    \\node[cell=blue, minimum width=1.1cm] (co) at (ty.east) {Code};\n"
+"    \\node[cell=blue, minimum width=1.8cm] (ck) at (co.east) {Checksum};\n"
+"    \\node[cell=blue, minimum width=3.0cm] (ot) at (ck.east) {campi che\\\\dipendono dal tipo};\n"
+"    \\node[cell=l3, minimum width=2.7cm] (qip) at (ot.east) {intestazione IP\\\\del datagramma\\\\non consegnato};\n"
+"    \\node[cell=l4, minimum width=2.2cm] (q8) at (qip.east) {primi 8 byte\\\\del suo payload\\\\(le porte)};\n"
+"    \\node[sz] at (ty.south) {1 byte};\n"
+"    \\node[sz] at (co.south) {1 byte};\n"
+"    \\node[sz] at (ck.south) {2 byte};\n"
+"    \\draw[brace] ([yshift=3pt]ty.north west) -- node[lbl, above=4pt] {messaggio ICMP} ([yshift=3pt]q8.north east);\n"
+"    \\draw[brace] ([yshift=22pt]ip.north west) -- node[lbl, above=4pt] {datagramma IP} ([yshift=22pt]q8.north east);\n"
+"    \\draw[brace mirror] ([yshift=-3pt]qip.south west) -- node[lbl, below=4pt] {dati: copiati dal datagramma\\\\che ha causato l'errore} ([yshift=-3pt]q8.south east);"
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "An ICMP error message on its way back to the source. It travels directly inside an IP datagram, with no transport protocol in between, and quotes the beginning of the datagram that failed: with the ports in the first 8 bytes, the source can tell which flow the error belongs to."
-msgstr ""
+msgstr "Un messaggio di errore ICMP di ritorno verso la sorgente. Viaggia direttamente dentro un datagramma IP, senza nessun protocollo di trasporto in mezzo, e riporta l'inizio del datagramma non consegnato: grazie alle porte nei primi 8 byte, la sorgente può capire a quale flusso si riferisce l'errore."
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Main ICMP messages."
-msgstr ""
+msgstr "I principali messaggi ICMP."
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\toprule Message"
-msgstr ""
+msgstr "\\toprule Messaggio"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Meaning \\\\ \\midrule Destination Unreachable"
-msgstr ""
+msgstr "Significato \\\\ \\midrule Destination Unreachable"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Generated by a gateway when the network or host cannot be reached, or by a host when the higher-layer entity is not available. Codes: 0 network unreachable, 1 host unreachable, 2 protocol unreachable, 3 port unreachable, 4 fragmentation needed but DF set. \\\\ Time Exceeded"
-msgstr ""
+msgstr "Generato da un gateway quando non si può raggiungere la rete o l'host, oppure da un host quando l'entità di livello superiore non è disponibile. Codici: 0 network unreachable, 1 host unreachable, 2 protocol unreachable, 3 port unreachable, 4 fragmentation needed but DF set. \\\\ Time Exceeded"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex chapters/02_network/11_routing.tex
 msgid "11"
-msgstr ""
+msgstr "11"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Code 0: a router discarded a datagram whose TTL reached 0. Code 1: a host's timer expired while waiting for the fragments of a datagram. \\\\ Redirect"
-msgstr ""
+msgstr "Codice 0: un router ha scartato un datagramma il cui TTL è arrivato a 0. Codice 1: il timer di un host è scaduto mentre si aspettavano i frammenti di un datagramma. \\\\ Redirect"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A router tells the source host a better route (next hop) to the destination. \\\\ Echo / Echo Reply"
-msgstr ""
+msgstr "Un router indica all'host sorgente una rotta migliore (next hop) verso la destinazione. \\\\ Echo / Echo Reply"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "8 / 0"
-msgstr ""
+msgstr "8 / 0"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The destination must reply immediately; used to check reachability and transit time. Additional fields: an identifier (the set of echoes of one test) and a sequence number, plus optional test data. \\\\ Timestamp / Reply"
-msgstr ""
+msgstr "La destinazione deve rispondere subito; serve a controllare la raggiungibilità e il tempo di transito. Campi aggiuntivi: un identificatore (l'insieme degli echo di una stessa prova) e un numero di sequenza, più eventuali dati di prova. \\\\ Timestamp / Reply"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "13 / 14"
-msgstr ""
+msgstr "13 / 14"
 
 #. type: tabularx
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The request carries the originate time; the reply adds receive and transmit times, so the transit time can be estimated net of the processing time $T_{\\text{transmit}} - T_{\\text{receive}}$. \\\\ \\bottomrule"
-msgstr ""
+msgstr "La richiesta porta l'istante di partenza; la risposta aggiunge quelli di ricezione e di trasmissione, così si può stimare il tempo di transito al netto del tempo di elaborazione $T_{\\text{trasmissione}} - T_{\\text{ricezione}}$. \\\\ \\bottomrule"
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The codes in detail."
-msgstr ""
+msgstr "I codici in dettaglio."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Codes 0 and 1 concern the gateways.\\index{ICMP!destination unreachable|idxmain} \\emph{Network unreachable} (code 0) means that the gateway tried the longest prefix match and found no entry for the destination's prefix. Beyond the slides: a router with a default route always finds a match, so this message comes from routers without one, such as those in the core of the Internet. \\emph{Host unreachable} (code 1) means that the gateway does have the destination network in its table, but the host does not answer (beyond the slides: typically, ARP on the last hop gets no reply). Codes 2 and 3 concern the destination host: the packet has arrived, but the layer-4 protocol or the port it must be handed to is not active. Code 4 is a special case, usually generated by gateways: the packet should be fragmented to fit the next technology, but its DF bit is set, so the gateway must discard it and tell the source."
-msgstr ""
+msgstr "I codici 0 e 1 riguardano i gateway.\\index{ICMP!destination unreachable|idxmain} \\emph{Network unreachable} (codice 0) significa che il gateway ha provato il longest prefix match e non ha trovato nessuna voce per il prefisso della destinazione. Oltre le slide: un router con una rotta di default trova sempre una corrispondenza, quindi questo messaggio viene da router che non ce l'hanno, come quelli nel nucleo di Internet. \\emph{Host unreachable} (codice 1) significa che il gateway ha la rete di destinazione nella sua tabella, ma l'host non risponde (oltre le slide: tipicamente, ARP sull'ultimo hop non riceve risposta). I codici 2 e 3 riguardano l'host di destinazione: il pacchetto è arrivato, ma il protocollo di livello 4 o la porta a cui va consegnato non è attivo. Il codice 4 è un caso particolare, generato di solito dai gateway: il pacchetto andrebbe frammentato per adattarsi alla tecnologia successiva, ma il suo bit DF è impostato, quindi il gateway deve scartarlo e avvisare la sorgente."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Path MTU discovery."
-msgstr ""
+msgstr "Path MTU discovery."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Code 4 is often used to find out how large a packet can cross a given path.\\index{path MTU discovery} The source sends packets with DF set, as large as possible; each time a Destination Unreachable with code 4 comes back, it makes the packet a little smaller and tries again, until the packet goes through. That size is the largest a packet can have on that path without fragmentation. It is sometimes called the \\enquote{maximum transfer unit}, but the term is \\emph{maximum transmission unit} (MTU), and the value for a whole path is the \\emph{path MTU}. Beyond the slides: since RFC 1191 the router puts the MTU of the next link in the ICMP message, so the source can jump to the right size instead of guessing."
-msgstr ""
+msgstr "Il codice 4 si usa spesso per scoprire quanto può essere grande un pacchetto per attraversare un dato percorso.\\index{path MTU discovery} La sorgente invia pacchetti con DF impostato, i più grandi possibile; ogni volta che torna indietro un Destination Unreachable con codice 4, rimpicciolisce un po' il pacchetto e riprova, finché il pacchetto non passa. Quella è la dimensione massima che un pacchetto può avere su quel percorso senza frammentazione. A volte viene chiamata \\enquote{maximum transfer unit}, ma il termine corretto è \\emph{maximum transmission unit} (MTU), e il valore per un intero percorso è la \\emph{path MTU}. Oltre le slide: dalla RFC 1191 in poi il router scrive nel messaggio ICMP la MTU del link successivo, così la sorgente può passare subito alla dimensione giusta invece di andare per tentativi."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The other messages."
-msgstr ""
+msgstr "Gli altri messaggi."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Time Exceeded with code 0\\index{ICMP!time exceeded|idxmain} is the router's answer to a TTL that was 1 on arrival and reached 0, after which the packet must not be forwarded any more. Code 1 comes from a destination reassembling a fragmented datagram: a timer starts with the first fragment, and if it expires before all fragments have arrived, the host discards what it has and tells the source. With a Redirect,\\index{ICMP!redirect|idxmain} a router tells a host that it is not the right gateway for a destination, and which one is. Echo and Echo Reply implement ping: testing reachability is the basic management task. In the labs, after building and configuring an infrastructure, the first step is to check reachability, because if everything is configured correctly, reachability must be guaranteed; if it does not work, something was done wrong. The Timestamp messages are less popular and seldom used."
-msgstr ""
+msgstr "Time Exceeded con codice 0\\index{ICMP!time exceeded|idxmain} è la risposta del router a un TTL che all'arrivo era 1 ed è sceso a 0, dopo di che il pacchetto non va più inoltrato. Il codice 1 viene da una destinazione che sta riassemblando un datagramma frammentato: con il primo frammento parte un timer, e se scade prima che siano arrivati tutti i frammenti, l'host scarta ciò che ha e avvisa la sorgente. Con un Redirect,\\index{ICMP!redirect|idxmain} un router dice a un host che non è lui il gateway giusto per una destinazione, e qual è quello giusto. Echo ed Echo Reply realizzano il ping: provare la raggiungibilità è il compito di gestione di base. Nei laboratori, dopo aver costruito e configurato un'infrastruttura, il primo passo è controllare la raggiungibilità, perché se tutto è configurato correttamente la raggiungibilità deve essere garantita; se non funziona, qualcosa è stato fatto in modo sbagliato. I messaggi Timestamp sono meno diffusi e si usano di rado."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Ping."
-msgstr ""
+msgstr "Ping."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{ping DEST}\\idxcmd{ping} checks whether DEST is reachable from the source: the source sends an ICMP Echo Request,\\index{ICMP!echo|idxmain} and DEST, if reachable, answers with an Echo Reply. For each reply the output shows its size, DEST's address, the sequence number (on Unix/Linux), the TTL of the reply and the round-trip time (RTT);\\acro{RTT}{Round-Trip Time} at the end come the statistics: lost packets, minimum, average and maximum RTT. An illustrative run on Linux:"
-msgstr ""
+msgstr "\\texttt{ping DEST}\\idxcmd{ping} controlla se DEST è raggiungibile dalla sorgente: la sorgente invia un ICMP Echo Request,\\index{ICMP!echo|idxmain} e DEST, se è raggiungibile, risponde con un Echo Reply. Per ogni risposta l'output mostra la sua dimensione, l'indirizzo di DEST, il numero di sequenza (su Unix/Linux), il TTL della risposta e il tempo di andata e ritorno (round-trip time, RTT);\\acro{RTT}{Round-Trip Time} alla fine ci sono le statistiche: pacchetti persi, RTT minimo, medio e massimo. Un'esecuzione di esempio su Linux:"
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The 56 bytes of test data become 64 with the 8-byte ICMP header and 84 with the 20-byte IP header. \\Cref{tab:net-ping} lists the options."
-msgstr ""
+msgstr "I 56 byte di dati di prova diventano 64 con l'intestazione ICMP di 8 byte e 84 con l'intestazione IP di 20 byte. La \\Cref{tab:net-ping} elenca le opzioni."
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Options of \\texttt{ping}. The Windows column is the slides' (\\texttt{ping /?} for help); the Linux equivalents are added here."
-msgstr ""
+msgstr "Opzioni di \\texttt{ping}. La colonna di Windows è quella delle slide (\\texttt{ping /?} per l'aiuto); gli equivalenti per Linux sono aggiunti qui."
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\toprule Purpose"
-msgstr ""
+msgstr "\\toprule Scopo"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Windows"
-msgstr ""
+msgstr "Windows"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Linux \\\\ \\midrule Number of packets, one per second"
-msgstr ""
+msgstr "Linux \\\\ \\midrule Numero di pacchetti, uno al secondo"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-n N} (default 4)"
-msgstr ""
+msgstr "\\texttt{-n N} (default 4)"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-c N} (default: until Ctrl-C) \\\\ Bytes of data in each packet"
-msgstr ""
+msgstr "\\texttt{-c N} (default: fino a Ctrl-C) \\\\ Byte di dati in ogni pacchetto"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-l M} (default 32)"
-msgstr ""
+msgstr "\\texttt{-l M} (default 32)"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-s M} (default 56) \\\\ Run until stopped with Ctrl-C"
-msgstr ""
+msgstr "\\texttt{-s M} (default 56) \\\\ Continuare finché non si preme Ctrl-C"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-t}"
-msgstr ""
+msgstr "\\texttt{-t}"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "the default \\\\ Set the TTL to \\texttt{T}"
-msgstr ""
+msgstr "il default \\\\ Impostare il TTL a \\texttt{T}"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-i T}"
-msgstr ""
+msgstr "\\texttt{-i T}"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-t T} \\\\ Set the DF bit"
-msgstr ""
+msgstr "\\texttt{-t T} \\\\ Impostare il bit DF"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-f}"
-msgstr ""
+msgstr "\\texttt{-f}"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-M do} \\\\ Timeout for a reply"
-msgstr ""
+msgstr "\\texttt{-M do} \\\\ Timeout per una risposta"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-w} (milliseconds)"
-msgstr ""
+msgstr "\\texttt{-w} (millisecondi)"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-W} (seconds) \\\\ Resolve the address into a DNS name"
-msgstr ""
+msgstr "\\texttt{-W} (secondi) \\\\ Risolvere l'indirizzo in un nome DNS"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-a}"
-msgstr ""
+msgstr "\\texttt{-a}"
 
 #. type: tabular
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{-H} (recent versions) \\\\ \\bottomrule"
-msgstr ""
+msgstr "\\texttt{-H} (versioni recenti) \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The options of ping (packet size, number of packets, how often to send them) make it possible to build management applications that test the network continuously. In the output, the sequence numbers show whether all packets arrived, and the TTL, decremented on the way, shows how many gateways were crossed. Beyond the slides: the TTL shown is that of the reply, which starts from the initial value of the replying host's operating system (typically 64 on Linux and macOS, 128 on Windows); the difference counts the routers on the way back, $64 - 56 = 8$ in the run above."
-msgstr ""
+msgstr "Le opzioni di ping (dimensione dei pacchetti, numero di pacchetti, frequenza di invio) permettono di costruire applicazioni di gestione che provano la rete di continuo. Nell'output i numeri di sequenza mostrano se sono arrivati tutti i pacchetti, e il TTL, decrementato lungo la strada, mostra quanti gateway sono stati attraversati. Oltre le slide: il TTL mostrato è quello della risposta, che parte dal valore iniziale del sistema operativo dell'host che risponde (tipicamente 64 su Linux e macOS, 128 su Windows); la differenza conta i router sulla via del ritorno, $64 - 56 = 8$ nell'esecuzione qui sopra."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Traceroute."
-msgstr ""
+msgstr "Traceroute."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\texttt{tracert DEST}\\idxcmd{tracert} (Windows) shows the path followed from the source to DEST (\\cref{fig:net-traceroute}). The source sends Echo Requests with TTL increasing from 1 to 30 (by default). Each router decrements the TTL; the one that sees it reach 0 discards the packet and returns ICMP Time Exceeded, revealing its address. The probe with TTL $= k$ thus reveals the $k$-th hop, until DEST itself answers. The output lists, for each TTL, the DNS name and IP address of the node and the RTT. Linux \\texttt{traceroute}\\idxcmd{traceroute} uses UDP probes instead; for the principle it makes no difference. Beyond the slides: the UDP probes go to high ports where no application is expected to listen (from 33434 upwards), so that DEST answers with Port Unreachable; \\texttt{traceroute -I} sends Echo Requests like Windows; and both tools send three probes per TTL, which is why each line of the output has three RTTs."
-msgstr ""
+msgstr "\\texttt{tracert DEST}\\idxcmd{tracert} (Windows) mostra il percorso seguito dalla sorgente a DEST (\\cref{fig:net-traceroute}). La sorgente invia degli Echo Request con TTL crescente da 1 a 30 (per impostazione predefinita). Ogni router decrementa il TTL; quello che lo vede arrivare a 0 scarta il pacchetto e risponde con un ICMP Time Exceeded, rivelando il proprio indirizzo. La sonda (probe) con TTL $= k$ rivela quindi il $k$-esimo hop, finché non risponde DEST stesso. L'output elenca, per ogni TTL, il nome DNS e l'indirizzo IP del nodo e l'RTT. In Linux \\texttt{traceroute}\\idxcmd{traceroute} usa invece sonde UDP; per il principio non fa differenza. Oltre le slide: le sonde UDP vanno a porte alte su cui non ci si aspetta nessuna applicazione in ascolto (da 33434 in su), così DEST risponde con Port Unreachable; \\texttt{traceroute -I} invia Echo Request come Windows; ed entrambi gli strumenti inviano tre sonde per ogni TTL, ed è per questo che ogni riga dell'output ha tre RTT."
 
 #. type: tikzpicture
 #: chapters/02_network/08_icmp_dhcp_nat.tex
@@ -377,61 +374,83 @@ msgid ""
 "        \\fi\n"
 "    }"
 msgstr ""
+"    \\node[host]   (s)  at (0,0)    {Sorgente};\n"
+"    \\node[router] (r1) at (3.3,0)  {R1};\n"
+"    \\node[router] (r2) at (6.6,0)  {R2};\n"
+"    \\node[router] (r3) at (9.9,0)  {R3};\n"
+"    \\node[host]   (d)  at (13.2,0) {DEST};\n"
+"    \\draw[link] (s) -- (r1) -- (r2) -- (r3) -- (d);\n"
+"    \\foreach \\n in {s, r1, r2, r3, d} \\draw[lifeline] (\\n.south) -- (\\n |- 0,-5.7);\n"
+"    % probe k dies at hop k: the TTL written on each hop is the one the packet leaves with\n"
+"    \\foreach \\k/\\who in {1/R1, 2/R2, 3/R3, 4/DEST} {\n"
+"        \\pgfmathsetmacro{\\y}{0.3-1.3*\\k}\n"
+"        \\draw[msg] (0,\\y) -- (3.3*\\k,\\y);\n"
+"        \\foreach \\j in {1,...,\\k} {\n"
+"            \\pgfmathtruncatemacro{\\ttl}{\\k-\\j+1}\n"
+"            \\node[lbl, above] at (3.3*\\j-1.65,\\y) {TTL $= \\ttl$};\n"
+"        }\n"
+"        \\draw[flow weak] (3.3*\\k,\\y-0.5) -- (0,\\y-0.5);\n"
+"        \\ifnum\\k<4\n"
+"            \\node[lbl on] at (3.3*\\k-1.65,\\y-0.5) {Time Exceeded};\n"
+"        \\else\n"
+"            \\node[lbl on] at (6.6,\\y-0.5) {Echo Reply (\\texttt{tracert}) o Port Unreachable (\\texttt{traceroute})};\n"
+"        \\fi\n"
+"    }"
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Traceroute over three routers. Each probe starts with a TTL one higher than the previous one and dies one hop further; each Time Exceeded message comes from the router where the probe died and so reveals it, and the answer of DEST ends the search."
-msgstr ""
+msgstr "Traceroute attraverso tre router. Ogni sonda parte con un TTL maggiore di uno rispetto alla precedente e muore un hop più lontano; ogni messaggio Time Exceeded viene dal router in cui la sonda è morta e quindi lo rivela, e la risposta di DEST chiude la ricerca."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The catch: traceroute forces the gateways to do something that is not their core business, and since they are supposed to reply, this can be exploited for denial of service. So nowadays, especially in the core network, this function is often disabled: the gateway discards the expired packet without sending Time Exceeded. Very often a traceroute shows a few hops and then nothing more: the network hides its real topology. Beyond the slides: more precisely, routers usually rate-limit or filter the ICMP messages they generate; a silent router appears as a line of timeouts, and the hops after it may still show up if they answer (as in the first exercise below)."
-msgstr ""
+msgstr "C'è un inconveniente: traceroute costringe i gateway a fare qualcosa che non è il loro mestiere, e poiché ci si aspetta che rispondano, questo si può sfruttare per un denial of service. Perciò oggi, soprattutto nel nucleo della rete, questa funzione è spesso disattivata: il gateway scarta il pacchetto scaduto senza inviare Time Exceeded. Molto spesso un traceroute mostra qualche hop e poi più nulla: la rete nasconde la sua vera topologia. Oltre le slide: per la precisione, di solito i router limitano la frequenza dei messaggi ICMP che generano, oppure li filtrano; un router silenzioso compare come una riga di timeout, e gli hop dopo di esso possono comunque comparire, se rispondono (come nel primo esercizio più avanti)."
 
 #. type: remark[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "ICMP and security"
-msgstr ""
+msgstr "ICMP e la sicurezza"
 
 #. type: remark
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Beyond the slides. ICMP is useful to attackers too: ping sweeps\\index{ping sweep|idxmain} discover which hosts are alive, traceroute maps a network, and forged Redirect messages can divert a host's traffic through an attacker. Firewalls therefore often filter ICMP, but blocking it entirely breaks useful functions: in particular \\enquote{fragmentation needed} messages (type 3, code 4) are what path MTU discovery relies on, and dropping them causes connections that hang on large packets."
-msgstr ""
+msgstr "Oltre le slide. ICMP è utile anche agli attaccanti: i ping sweep\\index{ping sweep|idxmain} scoprono quali host sono attivi, traceroute ricostruisce la mappa di una rete, e messaggi Redirect falsificati possono deviare il traffico di un host attraverso un attaccante. Per questo i firewall spesso filtrano ICMP, ma bloccarlo del tutto compromette funzioni utili: in particolare, è sui messaggi \\enquote{fragmentation needed} (tipo 3, codice 4) che si basa la path MTU discovery, e scartarli provoca connessioni che si bloccano sui pacchetti grandi."
 
 #. type: subsection{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "DHCP"
-msgstr ""
+msgstr "DHCP"
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The initial configuration of an IP interface can be manual or automatic. \\textbf{DHCP} (Dynamic Host Configuration Protocol, RFC 2131 and 2132)\\acro{DHCP}{Dynamic Host Configuration Protocol} configures automatically and dynamically the IP address, netmask, broadcast address, host name, default gateway, and DNS server. It runs over UDP, server on port 67 and client on port 68, in four messages (\\cref{fig:net-dhcp}):"
-msgstr ""
+msgstr "La configurazione iniziale di un'interfaccia IP può essere manuale o automatica. \\textbf{DHCP} (Dynamic Host Configuration Protocol, RFC 2131 e 2132)\\acro{DHCP}{Dynamic Host Configuration Protocol} configura in modo automatico e dinamico l'indirizzo IP, la netmask, l'indirizzo di broadcast, il nome dell'host, il default gateway e il server DNS. Gira su UDP, con il server sulla porta 67 e il client sulla porta 68, in quattro messaggi (\\cref{fig:net-dhcp}):"
 
 #. type: enumerate
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\term[DHCP!DISCOVER]{DHCPDISCOVER}: when a host activates its interface it \\emph{broadcasts} a request looking for a DHCP server (it has no address yet);"
-msgstr ""
+msgstr "\\term[DHCP!DISCOVER]{DHCPDISCOVER}: quando un host attiva la propria interfaccia invia in \\emph{broadcast} una richiesta per cercare un server DHCP (non ha ancora un indirizzo);"
 
 #. type: enumerate
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\term[DHCP!OFFER]{DHCPOFFER}: each DHCP server that hears it replies proposing an IP address;"
-msgstr ""
+msgstr "\\term[DHCP!OFFER]{DHCPOFFER}: ogni server DHCP che la riceve risponde proponendo un indirizzo IP;"
 
 #. type: enumerate
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\term[DHCP!REQUEST]{DHCPREQUEST}: the host accepts one of the offers and requests the configuration, identifying the chosen server;"
-msgstr ""
+msgstr "\\term[DHCP!REQUEST]{DHCPREQUEST}: l'host accetta una delle offerte e richiede la configurazione, indicando il server scelto;"
 
 #. type: enumerate
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\term[DHCP!ACK]{DHCPACK}: the chosen server replies with the configuration parameters."
-msgstr ""
+msgstr "\\term[DHCP!ACK]{DHCPACK}: il server scelto risponde con i parametri di configurazione."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A detailed analysis, with examples and traffic captures, is on the course's Virtuale page. Beyond the slides: the address is granted for a limited time, a \\emph{lease}.\\index{DHCP!lease|idxmain} At half the lease (timer T1) the client asks the server that granted it for an extension, with a unicast DHCPREQUEST; if no answer has come by 87.5\\% of the lease (T2), it broadcasts the request to any server; when the lease expires it must stop using the address."
-msgstr ""
+msgstr "Un'analisi dettagliata, con esempi e catture di traffico, si trova nella pagina Virtuale del corso. Oltre le slide: l'indirizzo viene concesso per un tempo limitato, un \\emph{lease}.\\index{DHCP!lease|idxmain} A metà del lease (timer T1) il client chiede una proroga al server che glielo ha concesso, con un DHCPREQUEST in unicast; se entro l'87,5\\% del lease (T2) non è arrivata nessuna risposta, invia la richiesta in broadcast a qualsiasi server; quando il lease scade deve smettere di usare l'indirizzo."
 
 #. type: tikzpicture
 #: chapters/02_network/08_icmp_dhcp_nat.tex
@@ -452,141 +471,155 @@ msgid ""
 "    \\node[note, anchor=north east, align=right] at (13.3,-4.1) {not chosen: {\\upshape\\ttfamily .77} returns to the pool};\n"
 "    \\draw[msg] (8.4,-5.2) -- node[lbl, above] {(4) DHCPACK: address, netmask, gateway, DNS, lease} (0,-5.2);"
 msgstr ""
+"    \\node[party] (c) at (0,0)    {Client};\n"
+"    \\node[party] (a) at (8.4,0)  {Server A};\n"
+"    \\node[party] (b) at (13.4,0) {Server B};\n"
+"    \\foreach \\n in {c, a, b} \\draw[lifeline] (\\n.south) -- ++(0,-5.6);\n"
+"    % the two broadcasts reach every server: a dot where the frame is also received\n"
+"    \\draw[msg] (0,-1.1) -- node[lbl, above, pos=0.313] {(1) DHCPDISCOVER, broadcast} (13.4,-1.1);\n"
+"    \\node[note, below] at (4.2,-1.1) {da {\\upshape\\ttfamily 0.0.0.0:68} a {\\upshape\\ttfamily 255.255.255.255:67}};\n"
+"    \\node[dot] at (8.4,-1.1) {};\n"
+"    \\draw[msg] (8.4,-2.3) -- node[lbl, above] {(2) DHCPOFFER: \\texttt{192.168.10.50}} (0,-2.3);\n"
+"    \\draw[msg] (13.4,-3.0) -- node[lbl, above, pos=0.687] {(2) DHCPOFFER: \\texttt{192.168.10.77}} (0,-3.0);\n"
+"    \\draw[msg] (0,-4.0) -- node[lbl, above, pos=0.313] {(3) DHCPREQUEST, broadcast: \\texttt{.50} dal server A} (13.4,-4.0);\n"
+"    \\node[dot] at (8.4,-4.0) {};\n"
+"    \\node[note, anchor=north east, align=right] at (13.3,-4.1) {non scelto: {\\upshape\\ttfamily .77} torna nel pool};\n"
+"    \\draw[msg] (8.4,-5.2) -- node[lbl, above] {(4) DHCPACK: indirizzo, netmask, gateway, DNS, lease} (0,-5.2);"
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The four DHCP messages with two servers on the LAN. The client has no address yet, so it broadcasts; the REQUEST is broadcast too, and by naming server A it also tells server B that its offer was not taken."
-msgstr ""
+msgstr "I quattro messaggi DHCP con due server sulla LAN. Il client non ha ancora un indirizzo, quindi trasmette in broadcast; anche il REQUEST è in broadcast e, nominando il server A, dice anche al server B che la sua offerta non è stata accettata."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "An interface is correctly configured with address, netmask, broadcast address, default gateway and DNS server (the host name is not strictly needed). In the past all this was written by hand; nowadays you connect to a network and it works, because somebody else gives you the information, and that somebody is DHCP. Like ARP, DHCP builds on the broadcast capability of layer 2. The DISCOVER, sent in broadcast on the LAN, asks: \\enquote{I would like my interface configured; is there anyone who can do that?} Every server able to do it answers with an OFFER (\\enquote{yes, I'm here}), carrying the proposed address and, usually, the other parameters. The client chooses among the offers with some logic built into its software, which the user does not control, and sends a REQUEST naming the chosen server and offer, again in broadcast. Why in broadcast, if the client already knows the server? Because in this way it tells the chosen server that it accepts, and implicitly tells every other server that made an offer that its offer is declined. The chosen server confirms with an ACK, which restates the configuration; after it, the interface is fully configured and working in the IP network."
-msgstr ""
+msgstr "Un'interfaccia è configurata correttamente quando ha indirizzo, netmask, indirizzo di broadcast, default gateway e server DNS (il nome dell'host non è strettamente necessario). In passato tutto questo si scriveva a mano; oggi ci si collega a una rete e funziona, perché qualcun altro fornisce le informazioni, e quel qualcuno è DHCP. Come ARP, DHCP si basa sulla capacità di broadcast del livello 2. Il DISCOVER, inviato in broadcast sulla LAN, chiede: \\enquote{Vorrei che la mia interfaccia fosse configurata; c'è qualcuno che può farlo?} Ogni server in grado di farlo risponde con un OFFER (\\enquote{sì, sono qui}), che porta l'indirizzo proposto e, di solito, gli altri parametri. Il client sceglie tra le offerte con una logica incorporata nel suo software, che l'utente non controlla, e invia un REQUEST che nomina il server e l'offerta scelti, di nuovo in broadcast. Perché in broadcast, se il client conosce già il server? Perché in questo modo dice al server scelto che accetta e, implicitamente, dice a ogni altro server che aveva fatto un'offerta che la sua è stata rifiutata. Il server scelto conferma con un ACK, che ripete la configurazione; dopo di che l'interfaccia è completamente configurata e funzionante nella rete IP."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "What is worth remembering is that DHCP needs broadcast: without it, it could not be implemented. Broadcast is not a mandatory feature, but it is very useful and exploited for many tasks. Precisely: on LANs it is native (\\cref{sec:net-lan}); it is missing only on some other layer-2 technologies, such as point-to-point links and ATM or Frame Relay networks. Beyond the slides: a broadcast stops at the router, so a network without a DHCP server of its own needs a \\emph{relay agent}\\index{DHCP!relay agent|idxmain} on its router, which passes the clients' requests on to a server elsewhere, in unicast."
-msgstr ""
+msgstr "La cosa da ricordare è che DHCP ha bisogno del broadcast: senza, non si potrebbe realizzare. Il broadcast non è una funzionalità obbligatoria, ma è molto utile e viene sfruttato per molti compiti. Per la precisione: sulle LAN è nativo (\\cref{sec:net-lan}); manca solo in alcune altre tecnologie di livello 2, come i link punto-punto e le reti ATM o Frame Relay. Oltre le slide: un broadcast si ferma al router, quindi una rete senza un proprio server DHCP ha bisogno di un \\emph{relay agent}\\index{DHCP!relay agent|idxmain} sul suo router, che passa le richieste dei client a un server che si trova altrove, in unicast."
 
 #. type: remark[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Rogue DHCP servers"
-msgstr ""
+msgstr "I rogue DHCP server"
 
 #. type: remark
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Beyond the slides. DHCP is not authenticated, and a client typically takes the first suitable offer. A rogue server\\index{rogue DHCP server|idxmain} in the broadcast domain that answers before the legitimate one can name itself as default gateway or DNS server, and so put itself in the middle of the victim's traffic. Switches counter it with \\emph{DHCP snooping}:\\index{DHCP snooping|idxmain} server messages (offers, acknowledgements) are accepted only from the ports that lead to the trusted servers. The attacks on DHCP as treated in the course, including the exhaustion of the server's pool (\\emph{DHCP starvation}) and the defences against it, are in \\cref{sec:net-attacks}."
-msgstr ""
+msgstr "Oltre le slide. DHCP non è autenticato, e in genere un client accetta la prima offerta adatta. Un server abusivo (rogue)\\index{rogue DHCP server|idxmain} nel dominio di broadcast che risponde prima di quello legittimo può indicare sé stesso come default gateway o come server DNS, e mettersi così in mezzo al traffico della vittima. Gli switch lo contrastano con il \\emph{DHCP snooping}:\\index{DHCP snooping|idxmain} i messaggi dei server (offerte, ACK) sono accettati solo dalle porte che portano ai server fidati. Gli attacchi a DHCP trattati nel corso, compreso l'esaurimento del pool del server (\\emph{DHCP starvation}), e le relative difese sono nella \\cref{sec:net-attacks}."
 
 #. type: subsection{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Private addresses"
-msgstr ""
+msgstr "Indirizzi privati"
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "To sum up: ICMP helps check the operation of IP, ping and traceroute are the most typical applications built on it, and DHCP configures the interfaces. These functions, implemented in IPv4 by ancillary protocols, must be performed by someone: if DHCP is dropped, something else must do its job. IPv6 shows how (\\cref{sec:net-ipv6}). First, though, the problem of address exhaustion, and before it how addresses are managed."
-msgstr ""
+msgstr "Riassumendo: ICMP aiuta a controllare il funzionamento di IP, ping e traceroute sono le applicazioni più tipiche costruite su di esso, e DHCP configura le interfacce. Queste funzioni, realizzate in IPv4 da protocolli ausiliari, deve pur svolgerle qualcuno: se si elimina DHCP, qualcos'altro deve fare il suo lavoro. IPv6 mostra come (\\cref{sec:net-ipv6}). Prima, però, c'è il problema dell'esaurimento degli indirizzi, e prima ancora il modo in cui gli indirizzi sono gestiti."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Who assigns addresses."
-msgstr ""
+msgstr "Chi assegna gli indirizzi."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Addresses are managed hierarchically. ICANN,\\acro{ICANN}{Internet Corporation for Assigned Names and Numbers} through its IANA function, allocates blocks to the five \\textbf{Regional Internet Registries} (RIRs):\\index{RIR} ARIN (North America), RIPE NCC (Europe, the Middle East and Central Asia), APNIC (Asia-Pacific), LACNIC (Latin America and the Caribbean) and AFRINIC (Africa). RIRs allocate to National and Local Internet Registries (NIRs, LIRs),\\acro{NIR}{National Internet Registry}\\acro{LIR}{Local Internet Registry} typically Internet service providers, which assign addresses to the end users. In short: more or less one RIR per continent, with RIPE NCC, the European one, as the example."
-msgstr ""
+msgstr "Gli indirizzi sono gestiti in modo gerarchico. L'ICANN,\\acro{ICANN}{Internet Corporation for Assigned Names and Numbers} attraverso la sua funzione IANA, assegna blocchi ai cinque \\textbf{Regional Internet Registry} (RIR):\\index{RIR} ARIN (Nord America), RIPE NCC (Europa, Medio Oriente e Asia centrale), APNIC (Asia-Pacifico), LACNIC (America Latina e Caraibi) e AFRINIC (Africa). I RIR assegnano blocchi ai National e Local Internet Registry (NIR, LIR),\\acro{NIR}{National Internet Registry}\\acro{LIR}{Local Internet Registry} tipicamente provider Internet, che assegnano gli indirizzi agli utenti finali. In breve: più o meno un RIR per continente, con il RIPE NCC, quello europeo, come esempio."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Exhaustion."
-msgstr ""
+msgstr "L'esaurimento."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The timeline in the slides: IPv4 standardised by RFC 791 (September 1981); the first commercial ISP,\\acro{ISP}{Internet Service Provider} The World (1989); the ROAD group (Routing and Addressing) created in November 1991; the first description of the exhaustion problem, RFC 1338 (June 1992); CIDR (RFC 1519, September 1993) and NAT (RFC 1631, May 1994) proposed as remedies; IPv6 proposed with RFC 1883 (the slides date it December 1996; it was published in December 1995).\\index{IPv4!address exhaustion|idxmain} On 3 February 2011 IANA handed out its last five free /8 blocks, one to each RIR (the slides mark January 2011: on 31 January the last two ordinary /8s had gone to APNIC, which triggered this final distribution). The RIRs then came down to their own last /8, handed out under restrictive rules: APNIC in April 2011, RIPE NCC in September 2012, ARIN in April 2014, LACNIC in June 2014, AFRINIC in March 2017. (The slides give June 2014 for ARIN and September 2014 for LACNIC; ARIN's pool was completely empty in September 2015.) In November 2019 RIPE NCC allocated its last /22; since then requests wait in a queue for recovered addresses."
-msgstr ""
+msgstr "La cronologia nelle slide: IPv4 standardizzato dalla RFC 791 (settembre 1981); il primo ISP\\acro{ISP}{Internet Service Provider} commerciale, The World (1989); il gruppo ROAD (Routing and Addressing) creato nel novembre 1991; la prima descrizione del problema dell'esaurimento, la RFC 1338 (giugno 1992); CIDR (RFC 1519, settembre 1993) e NAT (RFC 1631, maggio 1994) proposti come rimedi; IPv6 proposto con la RFC 1883 (le slide la datano dicembre 1996; fu pubblicata nel dicembre 1995).\\index{IPv4!esaurimento degli indirizzi|idxmain} Il 3 febbraio 2011 la IANA distribuì i suoi ultimi cinque blocchi /8 liberi, uno a ciascun RIR (le slide indicano gennaio 2011: il 31 gennaio gli ultimi due /8 ordinari erano andati all'APNIC, il che fece scattare questa distribuzione finale). I RIR arrivarono poi al proprio ultimo /8, distribuito con regole restrittive: APNIC nell'aprile 2011, RIPE NCC nel settembre 2012, ARIN nell'aprile 2014, LACNIC nel giugno 2014, AFRINIC nel marzo 2017. (Le slide indicano giugno 2014 per ARIN e settembre 2014 per LACNIC; il pool di ARIN si svuotò del tutto nel settembre 2015.) Nel novembre 2019 il RIPE NCC assegnò la sua ultima /22; da allora le richieste aspettano in coda gli indirizzi recuperati."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Note that exhausted does not mean that all addresses are used: they are all \\emph{allocated}, inside networks assigned to someone. As in the trivial numbering plan of \\cref{ex:net-plan}, addresses allocated to a network but unused cannot be taken away, unless the numbering policy leaves spare blocks completely free; the same happened at the scale of the Internet. Since 3 February 2011 the free pool at the top is empty, and whoever wants addresses today must ask and queue until somebody gives some back, or obtain them from someone who sub-leases them. The chart in the slides is easy to misread as a waiting time near zero up to January 2011 and long since, in years. In fact it is the RIPE NCC waiting list for recovered addresses, with times in days, which starts in November 2019, when RIPE NCC allocated its last /22. The queue stayed almost empty until late 2021, then the number of LIRs in it rose to about 1250 in early 2023 and has drifted down since, while the waiting time peaked at about 600 days in 2025; at the time of the screenshot (early 2026), 785 LIRs were in the queue, and the one at its head had been waiting 473 days, more than a year."
-msgstr ""
+msgstr "Si noti che esauriti non significa che tutti gli indirizzi siano usati: sono tutti \\emph{assegnati}, dentro reti attribuite a qualcuno. Come nel semplice piano di numerazione dell'\\cref{ex:net-plan}, gli indirizzi assegnati a una rete ma inutilizzati non si possono togliere, a meno che la politica di numerazione non lasci completamente liberi dei blocchi di riserva; lo stesso è successo alla scala di Internet. Dal 3 febbraio 2011 il pool libero al vertice è vuoto, e chi oggi vuole degli indirizzi deve farne richiesta e aspettare in coda finché qualcuno non ne restituisce, oppure ottenerli da chi li subaffitta. Il grafico nelle slide si può facilmente fraintendere, leggendolo come un tempo di attesa vicino a zero fino a gennaio 2011 e lungo da allora in poi, misurato in anni. In realtà è la lista di attesa del RIPE NCC per gli indirizzi recuperati, con i tempi in giorni, che comincia nel novembre 2019, quando il RIPE NCC assegnò la sua ultima /22. La coda rimase quasi vuota fino alla fine del 2021, poi il numero di LIR in attesa salì a circa 1250 all'inizio del 2023 e da allora è lentamente diminuito, mentre il tempo di attesa ha toccato un massimo di circa 600 giorni nel 2025; al momento della schermata (inizio 2026) in coda c'erano 785 LIR, e il primo aspettava da 473 giorni, più di un anno."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "IPv4 addresses are many, but not enough for today's Internet. How can IPv4 still be used?"
-msgstr ""
+msgstr "Gli indirizzi IPv4 sono molti, ma non abbastanza per l'Internet di oggi. Come si può continuare a usare IPv4?"
 
 #. type: definition[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Private address spaces, RFC 1918"
-msgstr ""
+msgstr "Spazi di indirizzi privati, RFC 1918"
 
 #. type: definition
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Ranges reserved for IP networks used by organisations internally: \\texttt{10.0.0.0/8} (\\texttt{10.0.0.0}--\\texttt{10.255.255.255}), \\texttt{172.16.0.0/12} (\\texttt{172.16.0.0}--\\texttt{172.31.255.255}), \\texttt{192.168.0.0/16} (\\texttt{192.168.0.0}--\\texttt{192.168.255.255}).\\index{private address|idxmain}"
-msgstr ""
+msgstr "Intervalli riservati alle reti IP che le organizzazioni usano al proprio interno: \\texttt{10.0.0.0/8} (\\texttt{10.0.0.0}--\\texttt{10.255.255.255}), \\texttt{172.16.0.0/12} (\\texttt{172.16.0.0}--\\texttt{172.31.255.255}), \\texttt{192.168.0.0/16} (\\texttt{192.168.0.0}--\\texttt{192.168.255.255}).\\index{indirizzo privato|idxmain}"
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "What does private mean? RFC 1918 divides an enterprise's hosts into three categories: (1) hosts that need no access outside the enterprise; (2) hosts that need only a limited set of outside services (e-mail, file transfer, remote login), which can be handled by mediating gateways such as application-layer gateways, and for which unrestricted external access may even be undesirable for privacy or security; (3) hosts that need network-layer access outside. Categories 1 and 2 are \\enquote{private}: their addresses must be unambiguous within the enterprise but may be ambiguous between enterprises. Category 3 hosts are \\enquote{public} and need globally unique addresses. Because private addresses have no global meaning, routing information about them must not be propagated outside the enterprise, packets with private source or destination addresses should not be forwarded across inter-enterprise links, and providers' routers are expected to reject routing information about them. Indirect references to them, such as DNS records, should also stay inside the enterprise."
-msgstr ""
+msgstr "Che cosa significa privato? La RFC 1918 divide gli host di un'azienda in tre categorie: (1) host che non hanno bisogno di nessun accesso all'esterno dell'azienda; (2) host che hanno bisogno solo di un insieme limitato di servizi esterni (e-mail, trasferimento di file, login remoto), che possono essere gestiti da gateway intermediari come quelli di livello applicativo, e per i quali un accesso esterno senza restrizioni può persino essere indesiderabile per ragioni di privacy o di sicurezza; (3) host che hanno bisogno di un accesso all'esterno a livello di rete. Le categorie 1 e 2 sono \\enquote{private}: i loro indirizzi devono essere univoci dentro l'azienda ma possono essere ambigui tra un'azienda e l'altra. Gli host della categoria 3 sono \\enquote{pubblici} e hanno bisogno di indirizzi unici a livello globale. Poiché gli indirizzi privati non hanno un significato globale, le informazioni di routing che li riguardano non devono essere propagate fuori dall'azienda, i pacchetti con indirizzi sorgente o di destinazione privati non dovrebbero essere inoltrati sui link tra aziende diverse, e ci si aspetta che i router dei provider rifiutino le informazioni di routing che li riguardano. Anche i riferimenti indiretti a questi indirizzi, come i record DNS, dovrebbero restare dentro l'azienda."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The point of the RFC is that, in practice, the big routers inside the Internet will never know anything about these networks. That is the advantage: since they are not routed on the Internet, they can be used locally with no conflicts, because packets carrying them will never travel the global Internet and clash with somebody else using the same numbers. On this distinction between private and public, a technology everybody knows by name was built: network address translation.\\acro{NAT}{Network Address Translation}"
-msgstr ""
+msgstr "Il punto centrale della RFC è che, in pratica, i grandi router dentro Internet non sapranno mai nulla di queste reti. È questo il vantaggio: poiché non sono instradate su Internet, si possono usare localmente senza conflitti, perché i pacchetti che portano questi indirizzi non viaggeranno mai nell'Internet globale e non si scontreranno con qualcun altro che usa gli stessi numeri. Su questa distinzione tra privato e pubblico è stata costruita una tecnologia che tutti conoscono di nome: la traduzione degli indirizzi di rete (network address translation).\\acro{NAT}{Network Address Translation}"
 
 #. type: subsection{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT"
-msgstr ""
+msgstr "NAT"
 
 #. type: definition[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT and NAPT"
-msgstr ""
+msgstr "NAT e NAPT"
 
 #. type: definition
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A technique for forwarding IP packets while rewriting their addresses: \\textbf{NAT} rewrites IP addresses; \\textbf{NAPT}\\acro{NAPT}{Network Address Port Translation} rewrites IP addresses and ports. Defined in RFC 3022 to let private IP networks access public ones through a dedicated gateway, saving public addresses and allowing private addresses to be reused."
-msgstr ""
+msgstr "Una tecnica per inoltrare pacchetti IP riscrivendone gli indirizzi: il \\textbf{NAT} riscrive gli indirizzi IP; il \\textbf{NAPT}\\acro{NAPT}{Network Address Port Translation} riscrive gli indirizzi IP e le porte. È definita nella RFC 3022 per permettere alle reti IP private di accedere a quelle pubbliche attraverso un gateway dedicato, risparmiando indirizzi pubblici e consentendo di riutilizzare quelli privati."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Motivation: overcome the shortage of IP addresses, sharing one or a few public addresses to access the global network. As a side effect it also brings some security, by hiding the addresses and structure of the internal network and, if properly implemented, making internal hosts unreachable from outside; but it is \\emph{not a replacement for a firewall}."
-msgstr ""
+msgstr "Motivazione: superare la scarsità di indirizzi IP, condividendo uno o pochi indirizzi pubblici per accedere alla rete globale. Come effetto collaterale porta anche un po' di sicurezza, perché nasconde gli indirizzi e la struttura della rete interna e, se realizzato correttamente, rende gli host interni irraggiungibili dall'esterno; ma \\emph{non sostituisce un firewall}."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Why a translation is needed."
-msgstr ""
+msgstr "Perché serve una traduzione."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Start from a plain gateway between a private network and the Internet. A packet with a private destination is stopped on the way out, since the Internet routers know no route to it. A packet to a public server can reach it, but the replies are addressed to the private source address, and they are stopped at the boundary of the server's network, since the routing information about private addresses is not present anywhere. So the gateway must do more than read its forwarding table: it must modify the packets. A NAT gateway has two IP protocol stacks, one on the private side and one on the public side, joined by a \\term[NAT!mapping]{mapping function} that translates the addresses."
-msgstr ""
+msgstr "Partiamo da un semplice gateway tra una rete privata e Internet. Un pacchetto con una destinazione privata viene fermato all'uscita, perché i router di Internet non conoscono nessuna rotta per raggiungerla. Un pacchetto verso un server pubblico può arrivare, ma le risposte sono indirizzate all'indirizzo sorgente privato, e vengono fermate al confine della rete del server, perché le informazioni di routing sugli indirizzi privati non sono presenti da nessuna parte. Il gateway deve quindi fare di più che leggere la propria tabella di routing: deve modificare i pacchetti. Un gateway NAT ha due stack di protocolli IP, uno sul lato privato e uno sul lato pubblico, uniti da una \\term[NAT!mapping]{funzione di mapping} che traduce gli indirizzi."
 
 #. type: example[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Basic NAT and NAPT"
-msgstr ""
+msgstr "NAT di base e NAPT"
 
 #. type: example
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A gateway with internal address \\texttt{192.168.10.254} connects \\texttt{192.168.10.0/24} to the public network \\texttt{137.204.191.0/24}; the external server is \\texttt{137.204.191.140}."
-msgstr ""
+msgstr "Un gateway con indirizzo interno \\texttt{192.168.10.254} collega \\texttt{192.168.10.0/24} alla rete pubblica \\texttt{137.204.191.0/24}; il server esterno è \\texttt{137.204.191.140}."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\term[NAT!basic]{Basic NAT} (static or dynamic) maps each internal address to one of the gateway's public addresses and leaves the ports alone: \\texttt{192.168.10.1:3123} $\\to$ \\texttt{137.204.191.141:3123} towards port 80; \\texttt{192.168.10.2:5039} $\\to$ \\texttt{137.204.191.142:5039} towards port 22. The number of simultaneous translations is limited by the number of public addresses available."
-msgstr ""
+msgstr "Il \\term[NAT!di base]{NAT di base} (basic NAT, statico o dinamico) associa ogni indirizzo interno a uno degli indirizzi pubblici del gateway e non tocca le porte: \\texttt{192.168.10.1:3123} $\\to$ \\texttt{137.204.191.141:3123} verso la porta 80; \\texttt{192.168.10.2:5039} $\\to$ \\texttt{137.204.191.142:5039} verso la porta 22. Il numero di traduzioni simultanee è limitato dal numero di indirizzi pubblici disponibili."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "\\textbf{NAPT} also translates ports, so a single public address, \\texttt{137.204.191.141}, suffices (\\cref{fig:net-napt}). In the slide the second host happens to choose the same source port as the first, 3123. The gateway recognises replies by the public port they are addressed to, so each internal address and port needs its own public port: host 1 keeps 3123, host 2 gets 4131."
-msgstr ""
+msgstr "Il \\textbf{NAPT} traduce anche le porte, quindi basta un solo indirizzo pubblico, \\texttt{137.204.191.141} (\\cref{fig:net-napt}). Nella slide il secondo host sceglie per caso la stessa porta sorgente del primo, 3123. Il gateway riconosce le risposte dalla porta pubblica a cui sono indirizzate, quindi ogni coppia di indirizzo e porta interni ha bisogno di una propria porta pubblica: l'host 1 mantiene la 3123, l'host 2 riceve la 4131."
 
 #. type: tikzpicture
 #: chapters/02_network/08_icmp_dhcp_nat.tex
@@ -637,31 +670,75 @@ msgid ""
 "        \\node[ep] at (9.5,\\y) {\\c};\n"
 "    }"
 msgstr ""
+"[\n"
+"    ep/.style={field=#1, font=\\scriptsize\\ttfamily, minimum width=3.3cm, minimum height=5.2mm},\n"
+"    ep/.default=plain,\n"
+"    tag/.style={field=muted, minimum width=7mm, minimum height=5.2mm},\n"
+"    addr/.style={lbl, font=\\scriptsize\\ttfamily}]\n"
+"    % #1 centre x, #2 y of the arrow, #3 tone of the source, #4 source, #5 tone of the destination, #6 destination\n"
+"    \\newcommand{\\naptpacket}[6]{%\n"
+"        \\node[tag, anchor=south east] at (#1-1.3,#2) {src};\n"
+"        \\node[ep=#3, anchor=south west] at (#1-1.3,#2) {#4};\n"
+"        \\node[tag, anchor=north east] at (#1-1.3,#2) {dst};\n"
+"        \\node[ep=#5, anchor=north west] at (#1-1.3,#2) {#6};}\n"
+"    \\node[party, minimum height=10mm] (h) at (0,0) {Host 2\\\\[-2pt]{\\scriptsize\\ttfamily\\mdseries 192.168.10.2}};\n"
+"    \\node[party=strong, minimum height=10mm] (g) at (6.2,0) {Gateway NAPT};\n"
+"    \\node[party, minimum height=10mm] (v) at (12.4,0) {Server\\\\[-2pt]{\\scriptsize\\ttfamily\\mdseries 137.204.191.140}};\n"
+"    \\node[addr, left=1pt of g] {192.168.10.254};\n"
+"    \\node[addr, right=1pt of g] {137.204.191.141};\n"
+"    \\node[note] at (3.1,0.8) {rete privata {\\upshape\\ttfamily 192.168.10.0/24}};\n"
+"    \\node[note] at (9.3,0.8) {rete pubblica};\n"
+"    \\foreach \\n in {h, v} \\draw[lifeline] (\\n.south) -- ++(0,-3.6);\n"
+"    \\draw[lifeline] (g.south) -- (6.2,-4.65);\n"
+"    % outgoing packet: the gateway rewrites the source\n"
+"    \\draw[msg] (0,-1.55) -- (6.2,-1.55);\n"
+"    \\draw[msg] (6.2,-1.55) -- (12.4,-1.55);\n"
+"    \\naptpacket{3.1}{-1.55}{plain}{192.168.10.2:3123}{plain}{137.204.191.140:22}\n"
+"    \\naptpacket{9.3}{-1.55}{orange}{137.204.191.141:4131}{plain}{137.204.191.140:22}\n"
+"    % reply: the gateway rewrites the destination\n"
+"    \\draw[msg] (12.4,-3.3) -- (6.2,-3.3);\n"
+"    \\draw[msg] (6.2,-3.3) -- (0,-3.3);\n"
+"    \\naptpacket{9.3}{-3.3}{plain}{137.204.191.140:22}{plain}{137.204.191.141:4131}\n"
+"    \\naptpacket{3.1}{-3.3}{plain}{137.204.191.140:22}{orange}{192.168.10.2:3123}\n"
+"    \\node[stepno] at (0.5,-1.27) {1};\n"
+"    \\node[stepno] at (6.7,-1.27) {2};\n"
+"    \\node[stepno] at (11.9,-3.02) {3};\n"
+"    \\node[stepno] at (5.7,-3.02) {4};\n"
+"    % translation table\n"
+"    \\node[heading, anchor=south] at (6.2,-5.35) {Tabella di traduzione del gateway};\n"
+"    \\foreach \\t/\\x in {endpoint interno/2.9, endpoint pubblico/6.2, endpoint remoto/9.5}\n"
+"        \\node[ep=muted, font=\\scriptsize] at (\\x,-5.62) {\\t};\n"
+"    \\foreach \\a/\\b/\\c/\\y in {192.168.10.1:3123/137.204.191.141:3123/137.204.191.140:80/-6.14,\n"
+"                             192.168.10.2:3123/137.204.191.141:4131/137.204.191.140:22/-6.66} {\n"
+"        \\node[ep] at (2.9,\\y) {\\a};\n"
+"        \\node[ep] at (6.2,\\y)  {\\b};\n"
+"        \\node[ep] at (9.5,\\y) {\\c};\n"
+"    }"
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAPT with a single public address, with the numbers of the slides. On the way out (1, 2) the gateway replaces the source address and port with its own; on the way back (3, 4) it restores the destination. The rewritten fields are in orange, and both come from the second row of the table. The server only ever sees \\texttt{137.204.191.141}. Host 1 (not drawn) already holds public port 3123, so host 2's port 3123 is mapped to 4131."
-msgstr ""
+msgstr "NAPT con un solo indirizzo pubblico, con i numeri delle slide. All'andata (1, 2) il gateway sostituisce l'indirizzo e la porta sorgente con i propri; al ritorno (3, 4) ripristina la destinazione. I campi riscritti sono in arancione, ed entrambi vengono dalla seconda riga della tabella. Il server vede sempre e solo \\texttt{137.204.191.141}. L'host 1 (non disegnato) occupa già la porta pubblica 3123, quindi la porta 3123 dell'host 2 viene associata alla 4131."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Basic NAT lets the private addresses be used locally, perhaps simply because it is easier, with occasional connectivity outside; but it saves nothing, since two internal hosts need two public addresses. (Precisely, that holds for static NAT; dynamic NAT shares a pool, and saves addresses when fewer hosts are active at once than there are public addresses.) Real NATs today share one public address among all the internal hosts. If two clients happen to pick the same source port, translating only the address would produce two flows with the same public address and port, and nobody could tell which packets come from which host. So the gateway, when it detects the collision, also translates the port: this is NAPT, the device everybody uses all the time. Any number of private hosts can then reach the outside through one or a few public addresses, multiplexing their connections on them. Precisely: in the slide the two connections go to different server ports (80 and 22), so they would still differ as TCP connections, which are identified by both endpoints; the ambiguity is complete when both go to the same server port. A NAPT avoids it anyway by giving each internal endpoint its own public port."
-msgstr ""
+msgstr "Il NAT di base permette di usare gli indirizzi privati localmente, magari solo perché è più comodo, con una connettività occasionale verso l'esterno; ma non risparmia nulla, perché due host interni hanno bisogno di due indirizzi pubblici. (Per la precisione, questo vale per il NAT statico; il NAT dinamico condivide un pool, e risparmia indirizzi quando gli host attivi nello stesso momento sono meno degli indirizzi pubblici.) I NAT reali di oggi condividono un solo indirizzo pubblico tra tutti gli host interni. Se due client scelgono per caso la stessa porta sorgente, tradurre solo l'indirizzo produrrebbe due flussi con lo stesso indirizzo pubblico e la stessa porta, e nessuno saprebbe dire quali pacchetti vengono da quale host. Perciò il gateway, quando rileva la collisione, traduce anche la porta: questo è il NAPT, il dispositivo che tutti usano in continuazione. Un numero qualsiasi di host privati può così raggiungere l'esterno attraverso uno o pochi indirizzi pubblici, su cui vengono multiplate le loro connessioni. Per la precisione: nella slide le due connessioni vanno a porte diverse del server (80 e 22), quindi sarebbero comunque distinte come connessioni TCP, che sono identificate da entrambi gli endpoint; l'ambiguità è completa quando tutte e due vanno alla stessa porta del server. Un NAPT la evita in ogni caso, dando a ogni endpoint interno una propria porta pubblica."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Direction of connections."
-msgstr ""
+msgstr "La direzione delle connessioni."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Connections typically go from the private to the public network: the NAT records the active mappings in a table and performs the reverse translation when replies arrive. Whether an internal host can be contacted from outside depends on the NAT type and configuration. With \\term{port forwarding}, the NAT lets in packets destined to specific ports, translating them to a chosen internal host: e.g.\\ \\texttt{137.204.191.141:80} $\\to$ \\texttt{192.168.10.1:80} and \\texttt{137.204.191.141:8080} $\\to$ \\texttt{192.168.10.2:8080}, so two internal servers are reachable through one public address (\\cref{fig:net-portfwd}). Beyond the slides: a mapping does not live for ever. It is removed when the TCP connection closes, or after a period of silence (for UDP, which has no end of connection, typically a minute or two), which is why applications that must stay reachable through a NAT send periodic keepalives. ICMP has no ports: for Echo messages the gateway uses the Identifier in their place."
-msgstr ""
+msgstr "Le connessioni vanno tipicamente dalla rete privata a quella pubblica: il NAT registra i mapping attivi in una tabella e applica la traduzione inversa quando arrivano le risposte. Se un host interno possa essere contattato dall'esterno dipende dal tipo di NAT e dalla configurazione. Con il \\term{port forwarding} il NAT lascia entrare i pacchetti destinati a porte specifiche, traducendoli verso un host interno scelto: per esempio \\texttt{137.204.191.141:80} $\\to$ \\texttt{192.168.10.1:80} e \\texttt{137.204.191.141:8080} $\\to$ \\texttt{192.168.10.2:8080}, così due server interni sono raggiungibili attraverso un solo indirizzo pubblico (\\cref{fig:net-portfwd}). Oltre le slide: un mapping non vive per sempre. Viene rimosso quando la connessione TCP si chiude, oppure dopo un periodo di silenzio (per UDP, che non ha una fine della connessione, tipicamente un minuto o due), ed è per questo che le applicazioni che devono restare raggiungibili attraverso un NAT inviano keepalive periodici. ICMP non ha porte: per i messaggi Echo il gateway usa al loro posto l'Identifier."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "This is very important for cybersecurity. The mapping function keeps track of the private addresses and ports and of the public ones they are translated to, and must translate in both directions: private to public on the way out, public to private on the way in, since the internal hosts keep their private addresses. But when? If the mapping is created only when an internal host sends something out, and the reverse translation is applied only to what comes back, NAT becomes a little shield for the private network. Nobody outside even knows that an internal host exists, and packets sent to it are blocked at the NAT; only when the host itself starts talking to the outside does it reveal itself, creating a mapping through which packets from outside can now reach it. This is not fully true in general, since NAT implementations differ, but it is the concept."
-msgstr ""
+msgstr "Questo è molto importante per la cybersecurity. La funzione di mapping tiene traccia degli indirizzi e delle porte privati e di quelli pubblici in cui vengono tradotti, e deve tradurre in entrambe le direzioni: da privato a pubblico in uscita, da pubblico a privato in entrata, perché gli host interni mantengono i loro indirizzi privati. Ma quando? Se il mapping viene creato solo quando un host interno invia qualcosa verso l'esterno, e la traduzione inversa si applica solo a ciò che torna indietro, il NAT diventa un piccolo scudo per la rete privata. All'esterno nessuno sa nemmeno che un host interno esiste, e i pacchetti inviati a quell'host vengono bloccati dal NAT; solo quando è l'host stesso a cominciare a parlare con l'esterno si rivela, creando un mapping attraverso il quale ora i pacchetti dall'esterno possono raggiungerlo. In generale questo non è del tutto vero, perché le implementazioni del NAT sono diverse tra loro, ma il concetto è questo."
 
 #. type: tikzpicture
 #: chapters/02_network/08_icmp_dhcp_nat.tex
@@ -684,148 +761,164 @@ msgid ""
 "    \\draw[flow bad] (c.east |- 0,-1.2) -- node[dst, text=themered] {to any other port} (g.west |- 0,-1.2);\n"
 "    \\node[note, text=themered, anchor=west] at (g.east |- 0,-1.2) {no rule and no mapping: dropped};"
 msgstr ""
+"[addr/.style={lbl, font=\\scriptsize\\ttfamily},\n"
+"    dst/.style={lbl, above, font=\\scriptsize}]\n"
+"    \\node[party, minimum height=36mm] (c) at (0,0) {Host\\\\esterno};\n"
+"    \\node[party=strong, minimum height=36mm] (g) at (6.4,0) {Gateway\\\\NAT};\n"
+"    \\node[party, minimum height=10mm] (w1) at (12.9,1.2) {Server web\\\\[-2pt]{\\scriptsize\\ttfamily\\mdseries 192.168.10.1}};\n"
+"    \\node[party, minimum height=10mm] (w2) at (12.9,0) {Server\\\\[-2pt]{\\scriptsize\\ttfamily\\mdseries 192.168.10.2}};\n"
+"    \\node[addr, anchor=south east] at (g.north west) {137.204.191.141};\n"
+"    \\node[addr, anchor=south west] at (g.north east) {192.168.10.254};\n"
+"    \\node[note] at (3.2,2.3) {rete pubblica};\n"
+"    \\node[note] at (9.65,2.3) {rete privata {\\upshape\\ttfamily 192.168.10.0/24}};\n"
+"    \\draw[msg] (c.east |- 0,1.2) -- node[dst] {a \\texttt{137.204.191.141:80}} (g.west |- 0,1.2);\n"
+"    \\draw[msg] (g.east |- 0,1.2) -- node[dst] {a \\texttt{192.168.10.1:80}} (w1.west);\n"
+"    \\draw[msg] (c.east |- 0,0) -- node[dst] {a \\texttt{137.204.191.141:8080}} (g.west |- 0,0);\n"
+"    \\draw[msg] (g.east |- 0,0) -- node[dst] {a \\texttt{192.168.10.2:8080}} (w2.west);\n"
+"    \\draw[flow bad] (c.east |- 0,-1.2) -- node[dst, text=themered] {a qualsiasi altra porta} (g.west |- 0,-1.2);\n"
+"    \\node[note, text=themered, anchor=west] at (g.east |- 0,-1.2) {nessuna regola né mapping: scartato};"
 
 #. type: caption{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Port forwarding with the rules of the text. Two forwarding rules make two internal servers reachable through the gateway's single public address; any other packet from outside that matches no rule and no mapping created from inside stops at the gateway."
-msgstr ""
+msgstr "Port forwarding con le regole del testo. Due regole di inoltro rendono due server interni raggiungibili attraverso l'unico indirizzo pubblico del gateway; ogni altro pacchetto dall'esterno, che non corrisponde a nessuna regola e a nessun mapping creato dall'interno, si ferma al gateway."
 
 #. type: warning[#1]
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT is not a firewall"
-msgstr ""
+msgstr "Il NAT non è un firewall"
 
 #. type: warning
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The shield is a by-product of address translation, not a filtering policy. A NAT does not inspect what crosses an existing mapping and puts no limit on outbound connections (malware calling its controller gets out); port forwarding opens a hole on purpose; and some implementations accept on an open mapping packets from any outside source. IPv6 networks, moreover, normally have no NAT at all: there the firewall is the only barrier (\\cref{sec:net-firewalls-vpn})."
-msgstr ""
+msgstr "Lo scudo è un sottoprodotto della traduzione degli indirizzi, non una policy di filtraggio. Un NAT non ispeziona ciò che attraversa un mapping esistente e non mette nessun limite alle connessioni in uscita (un malware che chiama chi lo controlla riesce a uscire); il port forwarding apre un varco di proposito; e alcune implementazioni accettano, su un mapping aperto, pacchetti da qualsiasi sorgente esterna. Inoltre le reti IPv6 di norma non hanno affatto un NAT: lì il firewall è l'unica barriera (\\cref{sec:net-firewalls-vpn})."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "To offer a service from inside, port forwarding is configured: for instance, a web server on \\texttt{192.168.10.1} and a rule that translates requests to \\texttt{137.204.191.141:80} into \\texttt{192.168.10.1}, so the packets reach the hidden server. Some may have done this on their home router, to reach a service at home from outside: either the inside host calls out first, or port forwarding is needed. It is tempting to read the name as keeping the port while changing the address, but it means that traffic arriving at a public port is forwarded to an internal host, and the port can be translated too (public port 8080 to internal port 80, for example). How to configure NAT and port forwarding with \\texttt{iptables},\\idxcmd{iptables} the tool typically used under Linux, is shown in the lab (\\cref{sec:net-lab-config})."
-msgstr ""
+msgstr "Per offrire un servizio dall'interno si configura il port forwarding: per esempio, un server web su \\texttt{192.168.10.1} e una regola che traduce le richieste a \\texttt{137.204.191.141:80} in \\texttt{192.168.10.1}, così i pacchetti raggiungono il server nascosto. Qualcuno forse l'ha fatto sul router di casa, per raggiungere dall'esterno un servizio domestico: o è l'host interno a chiamare per primo, oppure serve il port forwarding. Si è tentati di leggere nel nome che la porta resta la stessa e cambia l'indirizzo, ma significa che il traffico che arriva a una porta pubblica viene inoltrato a un host interno, e anche la porta può essere tradotta (per esempio dalla porta pubblica 8080 alla porta interna 80). Come si configurano il NAT e il port forwarding con \\texttt{iptables},\\idxcmd{iptables} lo strumento tipicamente usato in Linux, è mostrato nel laboratorio (\\cref{sec:net-lab-config})."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The slides also show a real capture through a NAT, made with the predecessor of Wireshark. Inside, host \\texttt{192.168.10.174}, port 3770, loads a page from the web server \\texttt{137.204.24.12:80}; outside, the same packets carry the source \\texttt{137.204.57.76:3770}: only the address was rewritten, the port was kept."
-msgstr ""
+msgstr "Le slide mostrano anche una cattura reale attraverso un NAT, fatta con il predecessore di Wireshark. All'interno l'host \\texttt{192.168.10.174}, porta 3770, carica una pagina dal server web \\texttt{137.204.24.12:80}; all'esterno gli stessi pacchetti portano come sorgente \\texttt{137.204.57.76:3770}: è stato riscritto solo l'indirizzo, la porta è rimasta la stessa."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT and applications."
-msgstr ""
+msgstr "Il NAT e le applicazioni."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT should be transparent to applications: it modifies the IP and TCP/UDP headers but not the payload. This is a problem whenever an application carries IP addresses in its data. FTP, for example, uses two parallel connections: a control connection (TCP port 21) for commands and a data connection for transfers, whose parameters are carried in the data of the first. A NAT that does not understand FTP leaves an internal address in the payload. Beyond the slides, concretely: in FTP's active mode the client of the example would send \\texttt{PORT 192,168,10,1,12,51}, that is \\enquote{open the data connection to \\texttt{192.168.10.1}, port $12 \\cdot 256 + 51 = 3123$}: an address the server cannot reach, and a port for which the gateway has no mapping."
-msgstr ""
+msgstr "Il NAT dovrebbe essere trasparente per le applicazioni: modifica le intestazioni IP e TCP/UDP ma non il payload. Questo è un problema ogni volta che un'applicazione porta indirizzi IP nei propri dati. FTP, per esempio, usa due connessioni parallele: una connessione di controllo (porta TCP 21) per i comandi e una connessione dati per i trasferimenti, i cui parametri viaggiano nei dati della prima. Un NAT che non capisce FTP lascia un indirizzo interno nel payload. Oltre le slide, in concreto: nella modalità attiva di FTP il client dell'esempio invierebbe \\texttt{PORT 192,168,10,1,12,51}, cioè \\enquote{apri la connessione dati verso \\texttt{192.168.10.1}, porta $12 \\cdot 256 + 51 = 3123$}: un indirizzo che il server non può raggiungere, e una porta per la quale il gateway non ha nessun mapping."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT is not always a solution, sometimes it is a problem: outside, packets come from one address and port, inside the numbers are different, so an application relying on them can break. FTP,\\acro{FTP}{File Transfer Protocol} not much used any more but around for a long time, agrees on the control channel which port the data channel will use; if a NAT on the way changes it, the connection cannot happen. Voice over IP is built in a similar way: the control plane sets up the connection between the two terminals, and if addresses and ports change along the way, the configuration it computed is no longer correct and the call does not work. Beyond the slides: NAT devices often include application-level helpers that rewrite such payloads for known protocols (FTP, SIP), and VoIP applications discover their public address and port with techniques such as STUN and ICE."
-msgstr ""
+msgstr "Il NAT non è sempre una soluzione, a volte è un problema: all'esterno i pacchetti vengono da un certo indirizzo e da una certa porta, all'interno i numeri sono diversi, quindi un'applicazione che ci fa affidamento può smettere di funzionare. FTP,\\acro{FTP}{File Transfer Protocol} ormai poco usato ma in circolazione da molto tempo, concorda sul canale di controllo quale porta userà il canale dati; se un NAT lungo la strada la cambia, la connessione non può avvenire. Il voice over IP è costruito in modo simile: il piano di controllo prepara la connessione tra i due terminali, e se indirizzi e porte cambiano lungo la strada, la configurazione che ha calcolato non è più corretta e la chiamata non funziona. Oltre le slide: spesso i dispositivi NAT includono moduli a livello applicativo che riscrivono questi payload per i protocolli noti (FTP, SIP), e le applicazioni VoIP scoprono il proprio indirizzo pubblico e la propria porta pubblica con tecniche come STUN e ICE."
 
 #. type: paragraph{#2}
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The problems."
-msgstr ""
+msgstr "I problemi."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Private networks and NAT (at the end user and \\enquote{carrier grade},\\index{carrier-grade NAT|idxmain} i.e.\\ at the provider, which then numbers its customers from the shared range \\texttt{100.64.0.0/10} of RFC 6598, beyond the slides) compromise the ideal transparency of the Internet and break the separation of functions between layers: a router works at the network layer, but if it also performs NAT or firewall functions it must process transport-layer headers too. Moreover, the variable-size IPv4 header makes fast hardware processing inefficient (a high-end router handles hundreds of Gbit/s, i.e.\\ hundreds of millions of packets per second), and IPv4 fragmentation and header checksum computation slow it down further. Still, NAT and NAPT let private numbering and global connectivity coexist and have greatly reduced the need for public IPv4 addresses: thanks to them, IPv4 is still extremely widespread despite address exhaustion."
-msgstr ""
+msgstr "Le reti private e il NAT (presso l'utente finale e \\enquote{carrier grade},\\index{carrier-grade NAT|idxmain} cioè presso il provider, che in tal caso numera i propri clienti dall'intervallo condiviso \\texttt{100.64.0.0/10} della RFC 6598, oltre le slide) compromettono la trasparenza ideale di Internet e rompono la separazione delle funzioni tra i livelli: un router lavora al livello di rete, ma se svolge anche funzioni di NAT o di firewall deve elaborare anche le intestazioni del livello di trasporto. Inoltre l'intestazione IPv4 di dimensione variabile rende inefficiente l'elaborazione veloce in hardware (un router di fascia alta gestisce centinaia di Gbit/s, cioè centinaia di milioni di pacchetti al secondo), e la frammentazione e il calcolo dell'header checksum di IPv4 la rallentano ulteriormente. Eppure NAT e NAPT fanno convivere numerazione privata e connettività globale e hanno ridotto di molto il bisogno di indirizzi IPv4 pubblici: grazie a loro IPv4 è ancora estremamente diffuso nonostante l'esaurimento degli indirizzi."
 
 #. type: Plain text
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The key points: private numbering is used very often, and should be used whenever a network has no specific need to go outside. This also solves the planning problem of \\cref{ex:net-plan}: if the hosts do not need the Internet, each site can get a whole /24 out of \\texttt{10.0.0.0/8}, with numbers that will never run out. If they do need the Internet, a NAT must be provided somewhere."
-msgstr ""
+msgstr "I punti chiave: la numerazione privata si usa molto spesso, e andrebbe usata ogni volta che una rete non ha una necessità specifica di uscire all'esterno. Questo risolve anche il problema di pianificazione dell'\\cref{ex:net-plan}: se gli host non hanno bisogno di Internet, ogni sede può avere un'intera /24 presa da \\texttt{10.0.0.0/8}, con numeri che non finiranno mai. Se invece ne hanno bisogno, da qualche parte va previsto un NAT."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "ICMP (RFC 792), carried directly in IP, part of the control plane: errors (Destination Unreachable 3, Time Exceeded 11, Redirect 5) and information (Echo 8/0, Timestamp 13/14). Error messages go back to the source and quote the IP header and first 8 bytes of the offending datagram."
-msgstr ""
+msgstr "ICMP (RFC 792), trasportato direttamente in IP, parte del piano di controllo: errori (Destination Unreachable 3, Time Exceeded 11, Redirect 5) e informazioni (Echo 8/0, Timestamp 13/14). I messaggi di errore tornano alla sorgente e riportano l'intestazione IP e i primi 8 byte del datagramma che ha causato l'errore."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Destination Unreachable codes 0--1 come from gateways (no route; host not answering), 2--3 from the destination (protocol or port not active), 4 when DF forbids fragmentation: the basis of path MTU discovery."
-msgstr ""
+msgstr "Destination Unreachable: i codici 0--1 vengono dai gateway (nessuna rotta; l'host non risponde), 2--3 dalla destinazione (protocollo o porta non attivi), 4 quando DF vieta la frammentazione: la base della path MTU discovery."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Ping: Echo Request/Reply, RTT and losses; the first check after configuring a network. Traceroute: probes with increasing TTL (Echo on Windows, UDP on Linux), each router at TTL 0 answers Time Exceeded; many routers no longer answer, hiding the topology."
-msgstr ""
+msgstr "Ping: Echo Request/Reply, RTT e perdite; il primo controllo dopo aver configurato una rete. Traceroute: sonde con TTL crescente (Echo su Windows, UDP su Linux), ogni router in cui il TTL arriva a 0 risponde Time Exceeded; molti router non rispondono più, nascondendo la topologia."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "DHCP (UDP 67/68): DISCOVER (broadcast), OFFER, REQUEST (broadcast, so that the other servers know they were declined), ACK; configures address, netmask, gateway, DNS, for the duration of a lease. Needs broadcast; unauthenticated."
-msgstr ""
+msgstr "DHCP (UDP 67/68): DISCOVER (broadcast), OFFER, REQUEST (broadcast, così gli altri server sanno di essere stati rifiutati), ACK; configura indirizzo, netmask, gateway e DNS per la durata di un lease. Ha bisogno del broadcast; non è autenticato."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "IANA/ICANN, RIRs, LIRs; the IANA pool emptied in early 2011, and addresses are allocated, not all used. Private ranges (RFC 1918): \\texttt{10/8}, \\texttt{172.16/12}, \\texttt{192.168/16}; never routed on the Internet, so reusable everywhere."
-msgstr ""
+msgstr "IANA/ICANN, RIR, LIR; il pool della IANA si è svuotato all'inizio del 2011, e gli indirizzi sono tutti assegnati, non tutti usati. Intervalli privati (RFC 1918): \\texttt{10/8}, \\texttt{172.16/12}, \\texttt{192.168/16}; mai instradati su Internet, quindi riutilizzabili ovunque."
 
 #. type: itemize
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "NAT rewrites addresses, NAPT addresses and ports; mapping table in both directions; created by outgoing traffic, so internal hosts are hidden until they talk; port forwarding for inbound access. Saves IPv4 addresses, hides the internal network (not a firewall), but breaks transparency, layering, and applications carrying addresses (FTP, VoIP)."
-msgstr ""
+msgstr "Il NAT riscrive gli indirizzi, il NAPT indirizzi e porte; tabella dei mapping nelle due direzioni; creata dal traffico in uscita, quindi gli host interni sono nascosti finché non parlano; port forwarding per l'accesso dall'esterno. Risparmia indirizzi IPv4 e nasconde la rete interna (non è un firewall), ma rompe la trasparenza, la separazione tra i livelli e le applicazioni che trasportano indirizzi (FTP, VoIP)."
 
 #. type: exercise
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Explain how traceroute discovers the routers on a path. What does the output show if the third router silently drops expired packets instead of sending ICMP messages?"
-msgstr ""
+msgstr "Spiegare come traceroute scopre i router lungo un percorso. Che cosa mostra l'output se il terzo router scarta in silenzio i pacchetti scaduti invece di inviare messaggi ICMP?"
 
 #. type: solution
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The source sends probes with TTL 1, 2, 3, \\dots; the router that decrements the TTL to 0 discards the probe and returns ICMP Time Exceeded, whose source address identifies it, and the RTT is measured. Probe $k$ thus reveals hop $k$, until the destination answers (Echo Reply, or Port Unreachable for UDP probes). If the third router sends no ICMP, line 3 shows timeouts (\\texttt{*}), but the following lines still appear, since the later probes pass through it normally."
-msgstr ""
+msgstr "La sorgente invia sonde con TTL 1, 2, 3, \\dots; il router che decrementa il TTL fino a 0 scarta la sonda e risponde con un ICMP Time Exceeded, il cui indirizzo sorgente lo identifica, e si misura l'RTT. La sonda $k$ rivela quindi l'hop $k$, finché non risponde la destinazione (Echo Reply, oppure Port Unreachable per le sonde UDP). Se il terzo router non invia nessun ICMP, la riga 3 mostra dei timeout (\\texttt{*}), ma le righe successive compaiono comunque, perché le sonde seguenti lo attraversano normalmente."
 
 #. type: exercise
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A host sends 1500-byte datagrams with DF set to a server; the path contains a link with an MTU of 1400 bytes. What happens, and how can the host find the largest size that crosses the path?"
-msgstr ""
+msgstr "Un host invia a un server datagrammi di 1500 byte con DF impostato; il percorso contiene un link con una MTU di 1400 byte. Che cosa succede, e come può l'host trovare la dimensione massima che attraversa il percorso?"
 
 #. type: solution
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The router before the 1400-byte link cannot forward the datagram without fragmenting it, and DF forbids fragmentation: it discards the datagram and returns ICMP Destination Unreachable, code 4 (fragmentation needed but DF set). The host retries with smaller datagrams, still with DF, until no error comes back: the largest size that passes is the path MTU, here 1400 bytes. With RFC 1191 the router includes the next-hop MTU (1400) in the ICMP message, so a single error suffices. If a firewall drops these ICMP messages, the host never learns the cause, and large packets silently disappear."
-msgstr ""
+msgstr "Il router prima del link da 1400 byte non può inoltrare il datagramma senza frammentarlo, e DF vieta la frammentazione: scarta il datagramma e risponde con un ICMP Destination Unreachable, codice 4 (fragmentation needed but DF set). L'host riprova con datagrammi più piccoli, sempre con DF, finché non torna più nessun errore: la dimensione massima che passa è la path MTU, qui 1400 byte. Con la RFC 1191 il router include nel messaggio ICMP la MTU del next hop (1400), quindi basta un solo errore. Se un firewall scarta questi messaggi ICMP, l'host non viene mai a sapere la causa, e i pacchetti grandi spariscono in silenzio."
 
 #. type: exercise
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Two hosts \\texttt{192.168.1.10} and \\texttt{192.168.1.11} behind a NAPT gateway with the single public address \\texttt{203.0.113.5} both open a connection from source port 50000 to \\texttt{198.51.100.7:443}. Write a possible translation table and explain how replies are delivered."
-msgstr ""
+msgstr "Due host, \\texttt{192.168.1.10} e \\texttt{192.168.1.11}, dietro un gateway NAPT con l'unico indirizzo pubblico \\texttt{203.0.113.5}, aprono entrambi una connessione dalla porta sorgente 50000 verso \\texttt{198.51.100.7:443}. Scrivere una possibile tabella di traduzione e spiegare come vengono consegnate le risposte."
 
 #. type: solution
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "For example: \\texttt{192.168.1.10:50000} $\\leftrightarrow$ \\texttt{203.0.113.5:50000} and \\texttt{192.168.1.11:50000} $\\leftrightarrow$ \\texttt{203.0.113.5:50001} (the second port is changed because the first is taken). Replies from \\texttt{198.51.100.7:443} arrive at \\texttt{203.0.113.5:50000} or \\texttt{:50001}; the gateway looks up the destination port in the table, rewrites the destination address and port to the internal ones, and forwards the packet."
-msgstr ""
+msgstr "Per esempio: \\texttt{192.168.1.10:50000} $\\leftrightarrow$ \\texttt{203.0.113.5:50000} e \\texttt{192.168.1.11:50000} $\\leftrightarrow$ \\texttt{203.0.113.5:50001} (la seconda porta viene cambiata perché la prima è occupata). Le risposte da \\texttt{198.51.100.7:443} arrivano a \\texttt{203.0.113.5:50000} o \\texttt{:50001}; il gateway cerca la porta di destinazione nella tabella, riscrive l'indirizzo e la porta di destinazione con quelli interni e inoltra il pacchetto."
 
 #. type: exercise
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Why is NAT said to provide some security as a side effect, and why is it not a firewall?"
-msgstr ""
+msgstr "Perché si dice che il NAT dà un po' di sicurezza come effetto collaterale, e perché non è un firewall?"
 
 #. type: solution
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "Internal addresses and the internal structure are hidden, and an unsolicited packet from outside matches no mapping, so it cannot reach an internal host. But this is a consequence of address translation, not a policy: NAT does not inspect or filter the traffic of established mappings, port forwarding deliberately exposes internal services, outbound connections (e.g.\\ by malware) are unrestricted, and some NAT types accept inbound packets on existing mappings from any source. Filtering policy is the job of a firewall."
-msgstr ""
+msgstr "Gli indirizzi interni e la struttura interna sono nascosti, e un pacchetto non richiesto che arriva dall'esterno non corrisponde a nessun mapping, quindi non può raggiungere un host interno. Ma questa è una conseguenza della traduzione degli indirizzi, non una policy: il NAT non ispeziona né filtra il traffico dei mapping già stabiliti, il port forwarding espone di proposito dei servizi interni, le connessioni in uscita (per esempio quelle di un malware) non hanno restrizioni, e alcuni tipi di NAT accettano, sui mapping esistenti, pacchetti in entrata da qualsiasi sorgente. Applicare una policy di filtraggio è compito di un firewall."
 
 #. type: exercise
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A client receives two DHCP offers, from servers S1 and S2, and chooses S1's. Why does it send its DHCPREQUEST in broadcast rather than to S1 alone?"
-msgstr ""
+msgstr "Un client riceve due offerte DHCP, dai server S1 e S2, e sceglie quella di S1. Perché invia il suo DHCPREQUEST in broadcast e non soltanto a S1?"
 
 #. type: solution
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The client has no confirmed address yet, and the broadcast reaches every server at once. The REQUEST names the chosen server: S1 learns that its offer is accepted and answers with an ACK, while S2, seeing a REQUEST that names another server, learns that its offer was declined and can return the proposed address to its pool. A unicast to S1 would leave S2 waiting, with the address reserved for nothing."
-msgstr ""
+msgstr "Il client non ha ancora un indirizzo confermato, e il broadcast raggiunge tutti i server in una volta. Il REQUEST nomina il server scelto: S1 viene a sapere che la sua offerta è accettata e risponde con un ACK, mentre S2, vedendo un REQUEST che nomina un altro server, viene a sapere che la sua offerta è stata rifiutata e può rimettere nel proprio pool l'indirizzo proposto. Un unicast a S1 lascerebbe S2 in attesa, con l'indirizzo riservato per nulla."
 
 #. type: exercise
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "A laptop joins a café's Wi-Fi and obtains its configuration by DHCP. What could an attacker connected to the same network do, and what is the effect?"
-msgstr ""
+msgstr "Un portatile si collega al Wi-Fi di un bar e ottiene la configurazione tramite DHCP. Che cosa potrebbe fare un attaccante collegato alla stessa rete, e con quale effetto?"
 
 #. type: solution
 #: chapters/02_network/08_icmp_dhcp_nat.tex
 msgid "The DISCOVER is broadcast, so the attacker sees it and can answer with its own OFFER faster than the café's router, giving the laptop a valid address but the attacker's machine as default gateway and/or DNS server. All the laptop's traffic to the Internet, or its name resolution, then passes through the attacker (man in the middle), who can read unencrypted traffic and redirect the victim to fake sites. DHCP has no authentication; DHCP snooping on switches or access points blocks offers from untrusted ports."
-msgstr ""
+msgstr "Il DISCOVER è in broadcast, quindi l'attaccante lo vede e può rispondere con un proprio OFFER più in fretta del router del bar, dando al portatile un indirizzo valido ma la macchina dell'attaccante come default gateway e/o server DNS. Tutto il traffico del portatile verso Internet, o la sua risoluzione dei nomi, passa allora attraverso l'attaccante (man in the middle), che può leggere il traffico non cifrato e reindirizzare la vittima verso siti falsi. DHCP non ha autenticazione; il DHCP snooping sugli switch o sugli access point blocca le offerte provenienti da porte non fidate."
