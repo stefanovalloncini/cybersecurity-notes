@@ -46,292 +46,292 @@ msgstr "1"
 #. type: section{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Shell Scripting"
-msgstr ""
+msgstr "Shell scripting"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "A command line is enough for one-off checks. As soon as a task needs input parameters, a decision, or the same operation on many files, it is clearer to write a script. Typical examples are a script that works on a directory given on the command line, and one that repeats a check on every file. This section covers the constructs needed for that: parameters, conditions, and loops."
-msgstr ""
+msgstr "Per un controllo occasionale basta una riga di comando. Quando un'attività richiede parametri in ingresso, una decisione o la stessa operazione su molti file, è più chiaro scrivere uno script. Esempi tipici sono uno script che lavora su una directory indicata sulla riga di comando e uno che ripete un controllo su ogni file. Questa sezione tratta i costrutti che servono per farlo: parametri, condizioni e cicli."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Positional parameters"
-msgstr ""
+msgstr "Parametri posizionali"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The arguments of a script are available as numbered variables, the \\term[positional parameter]{positional parameters}:"
-msgstr ""
+msgstr "Gli argomenti di uno script sono disponibili come variabili numerate, i \\term[parametro posizionale]{parametri posizionali}:"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{\\$0}: the name of the script (used in the first exercise, \\cref{sec:shell-basics});\\idxcmd[0]{\\$0}"
-msgstr ""
+msgstr "\\texttt{\\$0}: il nome dello script (usato nel primo esercizio, \\cref{sec:shell-basics});\\idxcmd[0]{\\$0}"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{\\$1}, \\texttt{\\$2}, \\dots: the arguments, in order (from the tenth on, with braces: \\texttt{\\$\\{10\\}});"
-msgstr ""
+msgstr "\\texttt{\\$1}, \\texttt{\\$2}, \\dots: gli argomenti, in ordine (dal decimo in poi, con le parentesi graffe: \\texttt{\\$\\{10\\}});"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{\\$\\#}: the number of arguments.\\idxcmd[\\#]{\\$\\#} A script that needs three arguments checks \\texttt{\\$\\#} at the start and stops, with a usage message, if one is missing;"
-msgstr ""
+msgstr "\\texttt{\\$\\#}: il numero di argomenti.\\idxcmd[\\#]{\\$\\#} Uno script che ha bisogno di tre argomenti controlla \\texttt{\\$\\#} all'inizio e, se ne manca uno, si ferma con un messaggio che spiega l'uso;"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{\\$@} and \\texttt{\\$*}: all the arguments.\\idxcmd[\"@]{\\$\"@}\\idxcmd[*]{\\$*}"
-msgstr ""
+msgstr "\\texttt{\\$@} e \\texttt{\\$*}: tutti gli argomenti.\\idxcmd[\"@]{\\$\"@}\\idxcmd[*]{\\$*}"
 
 #. type: remark[#1]
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{\\$@} versus \\texttt{\\$*}"
-msgstr ""
+msgstr "\\texttt{\\$@} e \\texttt{\\$*} a confronto"
 
 #. type: remark
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The slides describe both as \\enquote{all arguments}, and unquoted they are indeed the same: the arguments, split again into words. Quoted, they differ. \\texttt{\"\\$@\"} expands to each argument as a separate word, exactly as it was passed, while \\texttt{\"\\$*\"} joins all the arguments into a single word, separated by spaces. With the two arguments \\texttt{\"one two\"} and \\texttt{three}:"
-msgstr ""
+msgstr "Le slide descrivono entrambi come \\enquote{tutti gli argomenti}, e senza virgolette sono in effetti la stessa cosa: gli argomenti, suddivisi di nuovo in parole. Tra virgolette sono diversi. \\texttt{\"\\$@\"} si espande in una parola separata per ogni argomento, esattamente come è stato passato, mentre \\texttt{\"\\$*\"} unisce tutti gli argomenti in un'unica parola, separati da spazi. Con i due argomenti \\texttt{\"one two\"} e \\texttt{three}:"
 
 #. type: tabular
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\toprule \\textbf{Loop}"
-msgstr ""
+msgstr "\\toprule \\textbf{Ciclo}"
 
 #. type: tabular
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\textbf{Iterations}"
-msgstr ""
+msgstr "\\textbf{Iterazioni}"
 
 #. type: tabular
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\textbf{Values of \\texttt{a}} \\\\ \\midrule \\texttt{for a in \\$@} or \\texttt{\\$*}"
-msgstr ""
+msgstr "\\textbf{Valori di \\texttt{a}} \\\\ \\midrule \\texttt{for a in \\$@} o \\texttt{\\$*}"
 
 #. type: tabular
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{one}, \\texttt{two}, \\texttt{three} \\\\ \\texttt{for a in \"\\$@\"}"
-msgstr ""
+msgstr "\\texttt{one}, \\texttt{two}, \\texttt{three} \\\\ \\texttt{for a in \"\\$@\"}"
 
 #. type: tabular
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{one two}, \\texttt{three} \\\\ \\texttt{for a in \"\\$*\"}"
-msgstr ""
+msgstr "\\texttt{one two}, \\texttt{three} \\\\ \\texttt{for a in \"\\$*\"}"
 
 #. type: tabular
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{one two three} \\\\ \\bottomrule"
-msgstr ""
+msgstr "\\texttt{one two three} \\\\ \\bottomrule"
 
 #. type: remark
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Only \\texttt{\"\\$@\"} preserves the arguments: use it to loop over them or to pass them on to another command."
-msgstr ""
+msgstr "Solo \\texttt{\"\\$@\"} conserva gli argomenti: va usato per scorrerli in un ciclo o per passarli a un altro comando."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Exercise 9."
-msgstr ""
+msgstr "Esercizio 9."
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The script of \\cref{ex:shell-hellop} prints information about itself and its arguments. The owner of the file is not available directly, so it comes from \\texttt{stat} through\\idxcmd{stat} command substitution. One could print the whole output of \\texttt{stat} and cut it with \\texttt{cut}, but the manual gives an option that prints the owner alone, which is simpler. The labels raise the quoting issue of \\cref{sec:shell-expansions}: in the string \\texttt{\"Total number of arguments (\\$\\#)\"} the shell expands \\texttt{\\$\\#} to the number, so to print the characters \\texttt{\\$\\#} the dollar must be escaped, \\texttt{\\textbackslash\\$\\#}."
-msgstr ""
+msgstr "Lo script dell'\\cref{ex:shell-hellop} stampa informazioni su se stesso e sui propri argomenti. Il proprietario del file non è disponibile direttamente, quindi si ottiene da \\texttt{stat} con\\idxcmd{stat} una sostituzione di comando. Si potrebbe stampare tutto l'output di \\texttt{stat} e ritagliarlo con \\texttt{cut}, ma il manuale indica un'opzione che stampa solo il proprietario, ed è più semplice. Le etichette sollevano il problema del quoting visto nella \\cref{sec:shell-expansions}: nella stringa \\texttt{\"Total number of arguments (\\$\\#)\"} la shell espande \\texttt{\\$\\#} nel numero, quindi per stampare i caratteri \\texttt{\\$\\#} bisogna mettere un backslash davanti al dollaro, \\texttt{\\textbackslash\\$\\#}."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Including scripts."
-msgstr ""
+msgstr "Includere altri script."
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{source} \\emph{FILENAME} [\\emph{arguments}] reads and executes the commands of \\emph{FILENAME} in the \\emph{current} shell (POSIX spells it \\texttt{.}).\\idxcmd{source} It is often used for configuration files that define variables:"
-msgstr ""
+msgstr "\\texttt{source} \\emph{FILENAME} [\\emph{argomenti}] legge ed esegue i comandi di \\emph{FILENAME} nella shell \\emph{corrente} (in POSIX si scrive \\texttt{.}).\\idxcmd{source} Si usa spesso per i file di configurazione che definiscono variabili:"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Beyond the slides: \\texttt{source} runs whatever the file contains, with the privileges of the script. A configuration file that other users can modify is therefore a way to run code as whoever runs the script, for example as root."
-msgstr ""
+msgstr "Oltre le slide: \\texttt{source} esegue qualunque cosa il file contenga, con i privilegi dello script. Un file di configurazione che altri utenti possono modificare è quindi un modo per eseguire codice con i privilegi di chi lancia lo script, per esempio come root."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Conditions"
-msgstr ""
+msgstr "Condizioni"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\textbf{\\texttt{if}}\\idxcmd{if} chooses what to execute based on the \\term{exit status} of a command. Every command returns one when it ends, and the shell stores the status of the last command in \\texttt{\\$?}:\\idxcmd[?]{\\$?} \\texttt{0} means \\textbf{success}, anything else failure, \\texttt{1} being a general error. Unlike most languages, then, \\enquote{true} is 0. The block starts with \\texttt{if} and ends with \\texttt{fi}, with \\texttt{then} and an optional \\texttt{else}, as in the script above. Beyond the slides, any command can be the condition, not only a test:"
-msgstr ""
+msgstr "\\textbf{\\texttt{if}}\\idxcmd{if} sceglie che cosa eseguire in base all'\\term{exit status} di un comando. Ogni comando ne restituisce uno quando termina, e la shell salva quello dell'ultimo comando in \\texttt{\\$?}:\\idxcmd[?]{\\$?} \\texttt{0} vuol dire \\textbf{successo}, qualsiasi altro valore un fallimento, e \\texttt{1} è un errore generico. A differenza della maggior parte dei linguaggi, quindi, \\enquote{vero} è 0. Il blocco inizia con \\texttt{if} e finisce con \\texttt{fi}, con un \\texttt{then} e un \\texttt{else} facoltativo, come nello script qui sopra. Oltre le slide, la condizione può essere un comando qualsiasi, non solo un test:"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The condition is usually evaluated by the \\textbf{\\texttt{test}}\\idxcmd{test} command, which has two forms: \\texttt{test \\$a -lt \\$b} and \\texttt{[ \\$a -lt \\$b ]}. The keywords are tokens like the others (\\cref{sec:shell-expansions}): the shell recognises \\texttt{if} as an opening keyword, expects a command to test, and then the \\texttt{then} and \\texttt{else} parts."
-msgstr ""
+msgstr "Di solito la condizione viene valutata dal comando \\textbf{\\texttt{test}}\\idxcmd{test}, che ha due forme: \\texttt{test \\$a -lt \\$b} e \\texttt{[ \\$a -lt \\$b ]}. Le parole chiave sono token come gli altri (\\cref{sec:shell-expansions}): la shell riconosce \\texttt{if} come parola chiave di apertura, si aspetta un comando da valutare e poi le parti \\texttt{then} ed \\texttt{else}."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Exit status values"
-msgstr ""
+msgstr "Valori dell'exit status"
 
 #. type: remark
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The general error is 1, not $-1$. Exit statuses are numbers from 0 to 255: \\texttt{exit -1} actually returns 255, and \\texttt{exit 300} returns 44 (the value modulo 256). Beyond the slides, some values have a conventional meaning: 2 misuse of a built-in, 126 command found but not executable, 127 command not found, $128+n$ terminated by signal $n$ (130 for Ctrl-C, signal 2). A script should exit with distinct non-zero values for distinct errors, as Exercise 10 asks."
-msgstr ""
+msgstr "L'errore generico è 1, non $-1$. Gli exit status sono numeri da 0 a 255: \\texttt{exit -1} restituisce in realtà 255, ed \\texttt{exit 300} restituisce 44 (il valore modulo 256). Oltre le slide, alcuni valori hanno un significato convenzionale: 2 uso scorretto di un built-in, 126 comando trovato ma non eseguibile, 127 comando non trovato, $128+n$ terminato dal segnale $n$ (130 per Ctrl-C, segnale 2). Uno script dovrebbe terminare con valori diversi da zero, e distinti per errori distinti, come chiede l'esercizio 10."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The status of a pipeline, and \\texttt{set -e}"
-msgstr ""
+msgstr "Lo stato di una pipeline e \\texttt{set -e}"
 
 #. type: remark
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Beyond the slides. The exit status of a pipeline is that of its \\emph{last} command: \\texttt{ls /nonexistent | wc -l} returns 0 although \\texttt{ls} failed. \\texttt{set -o pipefail}\\idxcmd{set -o pipefail} makes a pipeline fail when any of its commands fails. By default a script also carries on after a command has failed. \\texttt{set -e} at the top\\idxcmd{set -e} makes it stop at the first failure, with exceptions that are easy to forget: a command tested by \\texttt{if}, \\texttt{while}, \\texttt{\\&\\&} or \\texttt{||} does not stop the script, and neither does anything inside a function called in such a test. It is a safety net, not a replacement for checking the commands that matter."
-msgstr ""
+msgstr "Oltre le slide. L'exit status di una pipeline è quello del suo \\emph{ultimo} comando: \\texttt{ls /nonexistent | wc -l} restituisce 0 anche se \\texttt{ls} è fallito. Con \\texttt{set -o pipefail}\\idxcmd{set -o pipefail} una pipeline fallisce quando fallisce uno qualsiasi dei suoi comandi. Di default, inoltre, uno script prosegue anche dopo che un comando è fallito. Un \\texttt{set -e} all'inizio\\idxcmd{set -e} lo fa fermare al primo fallimento, con eccezioni che si dimenticano facilmente: un comando valutato da \\texttt{if}, \\texttt{while}, \\texttt{\\&\\&} o \\texttt{||} non ferma lo script, e non lo ferma nemmeno ciò che sta dentro una funzione chiamata in un test di questo tipo. È una rete di sicurezza, non sostituisce il controllo dei comandi che contano."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Brackets, spaces and semicolons."
-msgstr ""
+msgstr "Parentesi quadre, spazi e punti e virgola."
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{[} is a built-in command, not punctuation: \\texttt{type -a [} shows that it is both a built-in and a program (\\texttt{/bin/[} or \\texttt{/usr/bin/[}). Its last argument must be \\texttt{]}. Hence two rules:"
-msgstr ""
+msgstr "\\texttt{[} è un comando built-in, non punteggiatura: \\texttt{type -a [} mostra che è sia un built-in sia un programma (\\texttt{/bin/[} o \\texttt{/usr/bin/[}). Il suo ultimo argomento deve essere \\texttt{]}. Da qui due regole:"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "the \\textbf{spaces} inside the brackets are required. \\texttt{[\\$A -lt \\$B ]} gives \\texttt{[1: command not found} (with \\texttt{A=1}), and \\texttt{[ \\$A -lt \\$B]} gives \\mintinline{text}{[: missing `]'}. A space forgotten by accident is one of the most common slips;"
-msgstr ""
+msgstr "gli \\textbf{spazi} all'interno delle parentesi quadre sono obbligatori. \\texttt{[\\$A -lt \\$B ]} dà \\texttt{[1: command not found} (con \\texttt{A=1}), e \\texttt{[ \\$A -lt \\$B]} dà \\mintinline{text}{[: missing `]'}. Uno spazio dimenticato è una delle sviste più comuni;"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{;} is a command separator, and can replace a newline. To write \\texttt{then} on the same line as the condition, a \\texttt{;} is needed before it, otherwise \\texttt{then} is taken as another argument of \\texttt{[} and the shell reports a syntax error at the next keyword (\\texttt{else}, or \\texttt{fi} if there is no \\texttt{else}):"
-msgstr ""
+msgstr "\\texttt{;} è un separatore di comandi e può sostituire un a capo. Per scrivere \\texttt{then} sulla stessa riga della condizione serve un \\texttt{;} prima, altrimenti \\texttt{then} viene preso come un altro argomento di \\texttt{[} e la shell segnala un errore di sintassi alla parola chiave successiva (\\texttt{else}, oppure \\texttt{fi} se non c'è un \\texttt{else}):"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Shell operators, after the slides: the arithmetic ones work inside \\texttt{\\$((\\dots))}, the others are arguments of \\texttt{test}. Numbers are compared with \\texttt{-lt}, \\texttt{-gt} and the like, because \\texttt{<} and \\texttt{>} would be redirections."
-msgstr ""
+msgstr "Operatori della shell, secondo le slide: quelli aritmetici funzionano dentro \\texttt{\\$((\\dots))}, gli altri sono argomenti di \\texttt{test}. I numeri si confrontano con \\texttt{-lt}, \\texttt{-gt} e simili, perché \\texttt{<} e \\texttt{>} sarebbero redirezioni."
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\toprule Arithmetic (in \\texttt{\\$((\\dots))})"
-msgstr ""
+msgstr "\\toprule Aritmetici (in \\texttt{\\$((\\dots))})"
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{+ - * / \\%} \\\\ Relational (numbers only)"
-msgstr ""
+msgstr "\\texttt{+ - * / \\%} \\\\ Relazionali (solo numeri)"
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{-eq} equal, \\texttt{-ne} not equal, \\texttt{-gt} greater than, \\texttt{-lt} less than, \\texttt{-ge} greater or equal, \\texttt{-le} less or equal \\\\ Boolean"
-msgstr ""
+msgstr "\\texttt{-eq} uguale, \\texttt{-ne} diverso, \\texttt{-gt} maggiore, \\texttt{-lt} minore, \\texttt{-ge} maggiore o uguale, \\texttt{-le} minore o uguale \\\\ Booleani"
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{!} not, \\texttt{-o} or, \\texttt{-a} and \\\\ String"
-msgstr ""
+msgstr "\\texttt{!} not, \\texttt{-o} or, \\texttt{-a} and \\\\ Stringhe"
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{=} equal, \\texttt{!=} not equal, \\texttt{-z} zero length, \\texttt{-n} non-zero length \\\\ \\midrule File tests"
-msgstr ""
+msgstr "\\texttt{=} uguale, \\texttt{!=} diverso, \\texttt{-z} lunghezza zero, \\texttt{-n} lunghezza diversa da zero \\\\ \\midrule Test sui file"
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{-e} exists, \\texttt{-f} regular file (not a directory or device), \\texttt{-d} directory, \\texttt{-L} symbolic link, \\texttt{-S} socket, \\texttt{-r}/\\texttt{-w}/\\texttt{-x} readable/writable/executable \\emph{by the user running the test}, \\texttt{-N} modified since it was last read \\\\ File comparison"
-msgstr ""
+msgstr "\\texttt{-e} esiste, \\texttt{-f} file normale (non una directory o un dispositivo), \\texttt{-d} directory, \\texttt{-L} link simbolico, \\texttt{-S} socket, \\texttt{-r}/\\texttt{-w}/\\texttt{-x} leggibile/scrivibile/eseguibile \\emph{dall'utente che esegue il test}, \\texttt{-N} modificato dopo l'ultima lettura \\\\ Confronto tra file"
 
 #. type: tabularx
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{f1 -nt f2}: \\texttt{f1} is newer than \\texttt{f2}; \\texttt{f1 -ot f2}: older \\\\ \\bottomrule"
-msgstr ""
+msgstr "\\texttt{f1 -nt f2}: \\texttt{f1} è più recente di \\texttt{f2}; \\texttt{f1 -ot f2}: più vecchio \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The slides list \\texttt{-D} for sockets; the operator is \\texttt{-S} (\\texttt{-D} does not exist and gives \\texttt{unary operator expected}). The file tests are what scripts use to check their input: whether the file given as a parameter exists, whether it is a directory, whether it is writable. They may look like an alternative to matching the output of \\texttt{ls -l} with \\texttt{grep} as in \\cref{ex:shell-ex4}, but they answer a different question: \\texttt{-r}, \\texttt{-w} and \\texttt{-x} tell whether the user \\emph{running the test} can read, write or execute the file, not which permission bits are set for owner, group and others (for that, use \\texttt{find -perm} or \\texttt{stat}). \\texttt{-nt} and \\texttt{-ot} tell whether something changed, for instance whether a newer version of a file exists."
-msgstr ""
+msgstr "Le slide indicano \\texttt{-D} per i socket; l'operatore è \\texttt{-S} (\\texttt{-D} non esiste e dà \\texttt{unary operator expected}). I test sui file sono ciò che gli script usano per controllare il proprio input: se il file passato come parametro esiste, se è una directory, se è scrivibile. Possono sembrare un'alternativa al cercare corrispondenze nell'output di \\texttt{ls -l} con \\texttt{grep}, come nell'\\cref{ex:shell-ex4}, ma rispondono a una domanda diversa: \\texttt{-r}, \\texttt{-w} e \\texttt{-x} dicono se l'utente \\emph{che esegue il test} può leggere, scrivere o eseguire il file, non quali bit di permesso sono impostati per proprietario, gruppo e altri (per questo si usa \\texttt{find -perm} o \\texttt{stat}). \\texttt{-nt} e \\texttt{-ot} dicono se qualcosa è cambiato, per esempio se esiste una versione più recente di un file."
 
 #. type: warning[#1]
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Unquoted variables in \\texttt{[ ]}"
-msgstr ""
+msgstr "Variabili senza virgolette in \\texttt{[ ]}"
 
 #. type: warning
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Beyond the slides. \\texttt{[} is an ordinary command, so its arguments go through word splitting like any others, and a test on an unquoted variable can give the wrong answer without any message:"
-msgstr ""
+msgstr "Oltre le slide. \\texttt{[} è un comando ordinario, quindi i suoi argomenti passano per la suddivisione in parole come tutti gli altri, e un test su una variabile senza virgolette può dare la risposta sbagliata senza alcun messaggio:"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "with an empty \\texttt{x}, \\texttt{[ -n \\$x ]} becomes \\texttt{[ -n ]}, which is \\emph{true} (a one-argument test checks only that the argument is not empty, and \\texttt{-n} is not empty), while \\texttt{[ -n \"\\$x\" ]} is correctly false;"
-msgstr ""
+msgstr "con \\texttt{x} vuota, \\texttt{[ -n \\$x ]} diventa \\texttt{[ -n ]}, che è \\emph{vero} (un test con un solo argomento controlla soltanto che l'argomento non sia vuoto, e \\texttt{-n} non è vuoto), mentre \\texttt{[ -n \"\\$x\" ]} risulta correttamente falso;"
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "with \\texttt{x=\"a b\"}, \\texttt{[ \\$x = \"a b\" ]} fails with \\enquote{too many arguments}, and with an empty \\texttt{x} with \\enquote{unary operator expected}. Both count as false, so an \\texttt{if} silently takes the \\texttt{else} branch."
-msgstr ""
+msgstr "con \\texttt{x=\"a b\"}, \\texttt{[ \\$x = \"a b\" ]} fallisce con \\enquote{too many arguments}, e con \\texttt{x} vuota con \\enquote{unary operator expected}. Entrambi i casi valgono come falso, quindi un \\texttt{if} prende il ramo \\texttt{else} senza segnalare nulla."
 
 #. type: warning
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Quote every variable inside \\texttt{[ ]}. POSIX deprecates \\texttt{-a} and \\texttt{-o}, because they are ambiguous with some arguments; combine separate tests with the shell's operators instead: \\texttt{[ -d \"\\$S\" ] \\&\\& [ -d \"\\$D\" ]}."
-msgstr ""
+msgstr "Dentro \\texttt{[ ]} ogni variabile va messa tra virgolette. POSIX depreca \\texttt{-a} e \\texttt{-o}, perché con certi argomenti sono ambigui; al loro posto si combinano test separati con gli operatori della shell: \\texttt{[ -d \"\\$S\" ] \\&\\& [ -d \"\\$D\" ]}."
 
 #. type: warning
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Bash also has the keyword \\texttt{[[ \\dots ]]}. Being part of the syntax and not a command, it does not split words (\\texttt{[[ -n \\$x ]]} is safe), accepts \\texttt{\\&\\&} and \\texttt{||} inside, and matches glob patterns with \\texttt{==}. Two cautions: it does not exist in \\texttt{sh}, and inside it \\texttt{<} and \\texttt{>} compare \\emph{strings}, so \\texttt{[[ 2 < 10 ]]} is false. Numbers are compared with \\texttt{-lt} and the like there too."
-msgstr ""
+msgstr "Bash ha anche la parola chiave \\texttt{[[ \\dots ]]}. Poiché fa parte della sintassi e non è un comando, non suddivide in parole (\\texttt{[[ -n \\$x ]]} è sicuro), accetta al suo interno \\texttt{\\&\\&} e \\texttt{||} e con \\texttt{==} confronta con i glob pattern. Due avvertenze: non esiste in \\texttt{sh}, e al suo interno \\texttt{<} e \\texttt{>} confrontano \\emph{stringhe}, quindi \\texttt{[[ 2 < 10 ]]} è falso. Anche lì i numeri si confrontano con \\texttt{-lt} e simili."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{case}."
-msgstr ""
+msgstr "\\texttt{case}."
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Several alternatives on one value are handled by \\texttt{case}.\\idxcmd{case} Each alternative is a pattern followed by \\texttt{)}, is closed by \\texttt{;;}, and \\texttt{*} catches everything else:"
-msgstr ""
+msgstr "Più alternative su uno stesso valore si gestiscono con \\texttt{case}.\\idxcmd{case} Ogni alternativa è un pattern seguito da \\texttt{)} e si chiude con \\texttt{;;}, e \\texttt{*} raccoglie tutto il resto:"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{read} reads\\idxcmd{read} a line from standard input into the variable; \\texttt{-p} prints a prompt first."
-msgstr ""
+msgstr "\\texttt{read} legge\\idxcmd{read} una riga dallo standard input e la mette nella variabile; \\texttt{-p} stampa prima un prompt."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Loops"
-msgstr ""
+msgstr "Cicli"
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The shell has three loops:\\index{loop|idxmain} \\texttt{for},\\idxcmd{for} \\texttt{while} and\\idxcmd{while} \\texttt{until}.\\idxcmd{until} The body is delimited by \\texttt{do} and \\texttt{done}, as an \\texttt{if} block is by \\texttt{then} and \\texttt{fi}. The same care with newlines and semicolons applies: the list of values must be ended by a newline or by \\texttt{;} before \\texttt{do}, so \\texttt{for i in 1 2 3 4 5 do echo \\$i; done} is a syntax error."
-msgstr ""
+msgstr "La shell ha tre cicli:\\index{ciclo|idxmain} \\texttt{for},\\idxcmd{for} \\texttt{while} e\\idxcmd{while} \\texttt{until}.\\idxcmd{until} Il corpo è delimitato da \\texttt{do} e \\texttt{done}, come un blocco \\texttt{if} lo è da \\texttt{then} e \\texttt{fi}. Serve la stessa attenzione agli a capo e ai punti e virgola: l'elenco dei valori deve terminare con un a capo o con \\texttt{;} prima di \\texttt{do}, quindi \\texttt{for i in 1 2 3 4 5 do echo \\$i; done} è un errore di sintassi."
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "At each iteration of \\texttt{for}, the variable takes the next value of the list. The loop is particularly handy combined with expansions. \\texttt{seq 10}\\idxcmd{seq} prints the numbers from 1 to 10, so \\texttt{for i in \\$(seq 10)} loops over them, like a counting loop in other languages (\\texttt{\\{1..10\\}} also works). With a pathname expansion the loop runs over the files that exist, and inside it any check from this chapter can be applied to each one: permissions, size, modification date."
-msgstr ""
+msgstr "A ogni iterazione di \\texttt{for} la variabile prende il valore successivo dell'elenco. Il ciclo è comodo soprattutto insieme alle espansioni. \\texttt{seq 10}\\idxcmd{seq} stampa i numeri da 1 a 10, quindi \\texttt{for i in \\$(seq 10)} li scorre, come un ciclo con contatore in altri linguaggi (funziona anche \\texttt{\\{1..10\\}}). Con un'espansione dei pathname il ciclo scorre i file che esistono, e al suo interno si può applicare a ciascuno qualsiasi controllo visto in questo capitolo: permessi, dimensione, data di modifica."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "A pattern that matches nothing"
-msgstr ""
+msgstr "Un pattern senza corrispondenze"
 
 #. type: remark
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Beyond the slides. If the directory contains no \\texttt{.txt} file, bash leaves \\texttt{*.txt} unexpanded (\\cref{sec:shell-expansions}), and the loop runs once with \\texttt{f} set to the literal string \\texttt{*.txt}. Guard the body with \\texttt{[ -e \"\\$f\" ] || continue}, or set \\texttt{shopt -s nullglob}\\idxcmd{shopt}, which makes a pattern with no match expand to nothing."
-msgstr ""
+msgstr "Oltre le slide. Se la directory non contiene alcun file \\texttt{.txt}, bash lascia \\texttt{*.txt} senza espanderlo (\\cref{sec:shell-expansions}), e il ciclo viene eseguito una volta con \\texttt{f} uguale alla stringa letterale \\texttt{*.txt}. Si può proteggere il corpo con \\texttt{[ -e \"\\$f\" ] || continue}, oppure impostare \\texttt{shopt -s nullglob}\\idxcmd{shopt}, con cui un pattern senza corrispondenze si espande in niente."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Reading a file line by line"
-msgstr ""
+msgstr "Leggere un file riga per riga"
 
 #. type: remark
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Beyond the slides. A log is processed one line at a time with \\texttt{while read}. The input must be redirected into the loop, not piped: with a pipe the loop runs in a subshell (\\cref{sec:shell-redirections}) and the variables it sets are lost (\\cref{fig:shell-while-read})."
-msgstr ""
+msgstr "Oltre le slide. Un log si elabora una riga alla volta con \\texttt{while read}. L'input va rediretto nel ciclo, non passato con una pipe: con una pipe il ciclo viene eseguito in una subshell (\\cref{sec:shell-redirections}) e le variabili che imposta vanno perse (\\cref{fig:shell-while-read})."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/04_shell_scripting.tex
@@ -358,73 +358,93 @@ msgid ""
 "    \\draw[flow] (f) -- node[lbl, right] {standard input} (sh2);\n"
 "    \\node[note, anchor=north] at (f.south) {no subshell};"
 msgstr ""
+"[\n"
+"    pr/.style={block=#1, font=\\footnotesize, minimum height=10mm},\n"
+"    pr/.default=blue,\n"
+"    ttl/.style={heading, anchor=west}]\n"
+"    % (a) through a pipe\n"
+"    \\node[ttl] at (-0.35,0.95) {(a)\\enspace\\texttt{cat auth.log | while read \\dots}};\n"
+"    \\node[pr=strong] (sh) at (3.6,0) {shell\\\\\\texttt{n=0}\\\\\\texttt{echo \\$n}: \\texttt{0}};\n"
+"    \\node[pr] (c1) at (1.3,-2.2) {subshell\\\\\\texttt{cat auth.log}};\n"
+"    \\node[pr] (c2) at (5.9,-2.2) {subshell che esegue il ciclo\\\\la sua \\texttt{n}: 1, 2, \\dots};\n"
+"    \\draw[flow] (c1) -- node[lbl, above] {pipe} (c2);\n"
+"    \\draw[flow weak, -] (sh.south) -- node[lbl, right] {avvia} ++(0,-0.6) coordinate (t);\n"
+"    \\draw[flow weak] (t) -| (c1.north);\n"
+"    \\draw[flow weak] (t) -| (c2.north);\n"
+"    \\node[note, anchor=north] at (c2.south) {persa alla fine del ciclo};\n"
+"    % (b) with a redirection\n"
+"    \\node[ttl] at (9.15,0.95) {(b)\\enspace\\texttt{while read \\dots\\ done < auth.log}};\n"
+"    \\node[pr=strong] (sh2) at (12.9,0) {shell, esegue da sé il ciclo\\\\\\texttt{n}: 1, 2, \\dots\\\\\\texttt{echo \\$n}: il numero di righe};\n"
+"    \\node[data, font=\\footnotesize\\ttfamily, minimum height=10mm] (f) at (12.9,-2.2) {auth.log};\n"
+"    \\draw[flow] (f) -- node[lbl, right] {standard input} (sh2);\n"
+"    \\node[note, anchor=north] at (f.south) {nessuna subshell};"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Counting the lines of \\texttt{auth.log} with \\texttt{while read}. (a) Each command of the pipeline runs in a subshell, so the loop increments a copy of \\texttt{n} that disappears with it, and the shell still has \\texttt{n=0}. (b) With the file redirected into the loop, the loop runs in the shell itself and the count stays in its \\texttt{n}."
-msgstr ""
+msgstr "Contare le righe di \\texttt{auth.log} con \\texttt{while read}. (a) Ogni comando della pipeline viene eseguito in una subshell, quindi il ciclo incrementa una copia di \\texttt{n} che scompare insieme alla subshell, e la shell ha ancora \\texttt{n=0}. (b) Con il file rediretto nel ciclo, il ciclo viene eseguito nella shell stessa e il conteggio resta nella sua \\texttt{n}."
 
 #. type: Plain text
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "As a final consideration, a chatbot can write these scripts for you. The point is to know what each piece does, since the scripts you will write for computer and network security are the ones whose details matter. The classic book on the subject is \\cite{newham2005bash}. Permissions and processes follow in \\cref{sec:linux-users,sec:processes}."
-msgstr ""
+msgstr "Un'ultima considerazione: questi script li può scrivere anche un chatbot. L'importante è sapere che cosa fa ogni pezzo, perché gli script che si scrivono per la sicurezza dei computer e delle reti sono proprio quelli in cui contano i dettagli. Il libro classico sull'argomento è \\cite{newham2005bash}. Permessi e processi seguono nelle \\cref{sec:linux-users,sec:processes}."
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{\\$0} script name, \\texttt{\\$1}\\dots\\ arguments, \\texttt{\\$\\#} their number, \\texttt{\"\\$@\"} all of them as separate words, \\texttt{\"\\$*\"} as one word."
-msgstr ""
+msgstr "\\texttt{\\$0} nome dello script, \\texttt{\\$1}\\dots\\ argomenti, \\texttt{\\$\\#} il loro numero, \\texttt{\"\\$@\"} tutti come parole separate, \\texttt{\"\\$*\"} tutti come un'unica parola."
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{source file} runs a file in the current shell, e.g.\\ to load configuration variables."
-msgstr ""
+msgstr "\\texttt{source file} esegue un file nella shell corrente, per esempio per caricare variabili di configurazione."
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{if}/\\texttt{then}/\\texttt{else}/\\texttt{fi} tests the exit status of a command: 0 is success. \\texttt{\\$?} holds the status of the last command; for a pipeline it is that of its last command."
-msgstr ""
+msgstr "\\texttt{if}/\\texttt{then}/\\texttt{else}/\\texttt{fi} valuta l'exit status di un comando: 0 è successo. \\texttt{\\$?} contiene quello dell'ultimo comando; per una pipeline è quello del suo ultimo comando."
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{test} or \\texttt{[ \\dots ]}, with spaces inside the brackets, quotes around the variables, and \\texttt{;} before \\texttt{then} on the same line. Numbers: \\texttt{-eq -ne -lt -le -gt -ge}; strings: \\texttt{= != -z -n}; files: \\texttt{-e -f -d -L -S -r -w -x -nt -ot}."
-msgstr ""
+msgstr "\\texttt{test} o \\texttt{[ \\dots ]}, con gli spazi all'interno delle parentesi, le virgolette intorno alle variabili e \\texttt{;} prima di \\texttt{then} sulla stessa riga. Numeri: \\texttt{-eq -ne -lt -le -gt -ge}; stringhe: \\texttt{= != -z -n}; file: \\texttt{-e -f -d -L -S -r -w -x -nt -ot}."
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{case \\dots\\ in pattern ) \\dots ;; esac} for multiple alternatives."
-msgstr ""
+msgstr "\\texttt{case \\dots\\ in pattern ) \\dots ;; esac} per più alternative."
 
 #. type: itemize
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "\\texttt{for}/\\texttt{while}/\\texttt{until} with \\texttt{do}/\\texttt{done}; \\texttt{for} over \\texttt{\\$(seq n)} or over a pathname pattern."
-msgstr ""
+msgstr "\\texttt{for}/\\texttt{while}/\\texttt{until} con \\texttt{do}/\\texttt{done}; \\texttt{for} su \\texttt{\\$(seq n)} o su un pattern di pathname."
 
 #. type: exercise
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "(Slides, Exercise 9.) Write a script that prints information about itself and its arguments (hint: \\texttt{stat}):"
-msgstr ""
+msgstr "(Slide, esercizio 9.) Scrivere uno script che stampa informazioni su se stesso e sui propri argomenti (suggerimento: \\texttt{stat}):"
 
 #. type: solution
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "Each label escapes its \\texttt{\\$}, so that the characters are printed instead of being expanded, while the unescaped \\texttt{\\$*}, \\texttt{\\$@}, \\texttt{\\$1} and \\texttt{\\$\\#} are expanded inside the double quotes."
-msgstr ""
+msgstr "In ogni etichetta il \\texttt{\\$} è preceduto da un backslash, così i caratteri vengono stampati invece che espansi, mentre \\texttt{\\$*}, \\texttt{\\$@}, \\texttt{\\$1} e \\texttt{\\$\\#} senza backslash vengono espansi dentro le virgolette doppie."
 
 #. type: exercise
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "(Slides, Exercise 10.) Write a script \\texttt{sh cpextr.sh <EXT> <SRC> <DST>} that copies all files with extension \\texttt{EXT} from directory \\texttt{SRC} into the subdirectory \\texttt{tmp/} of \\texttt{DST}. With fewer than three arguments it prints the usage and exits with status~1. If \\texttt{SRC} or \\texttt{DST} does not exist it prints a message and exits with status~2. If \\texttt{DST} has no \\texttt{tmp/} subdirectory, the script creates it. It does not show command errors, only a final message with the number of files in the destination directory."
-msgstr ""
+msgstr "(Slide, esercizio 10.) Scrivere uno script \\texttt{sh cpextr.sh <EXT> <SRC> <DST>} che copia tutti i file con estensione \\texttt{EXT} dalla directory \\texttt{SRC} nella sottodirectory \\texttt{tmp/} di \\texttt{DST}. Con meno di tre argomenti stampa come si usa e termina con exit status~1. Se \\texttt{SRC} o \\texttt{DST} non esiste stampa un messaggio e termina con exit status~2. Se \\texttt{DST} non ha una sottodirectory \\texttt{tmp/}, lo script la crea. Non mostra gli errori dei comandi, solo un messaggio finale con il numero di file nella directory di destinazione."
 
 #. type: solution
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The arguments are given names (here \\texttt{EXT}, \\texttt{SRC}, \\texttt{DST}) instead of repeating \\texttt{\\$1}, \\texttt{\\$2}, \\texttt{\\$3}, which is only a convention but makes the script readable. Note that \\enquote{does not exist} should also cover a path that exists but is a regular file. \\texttt{[ ! -d \\dots ]} handles both, since \\texttt{-d} is true only for an existing directory. Errors are hidden by redirecting the commands' standard error to \\texttt{/dev/null} (\\texttt{mkdir -p \"\\$DST/tmp\"} would do the test and the creation in one step). \\texttt{tr -d ' '} removes the spaces with which macOS \\texttt{wc} pads the count; GNU \\texttt{wc} prints the bare number. The test \\texttt{\\$\\# -lt 3} accepts extra arguments; \\texttt{-ne 3} would require exactly three. For the directories, both options work: one test combining the two checks, or two separate \\texttt{if}s with a different message for the source and the destination."
-msgstr ""
+msgstr "Agli argomenti si danno dei nomi (qui \\texttt{EXT}, \\texttt{SRC}, \\texttt{DST}) invece di ripetere \\texttt{\\$1}, \\texttt{\\$2}, \\texttt{\\$3}: è solo una convenzione, ma rende lo script leggibile. Si noti che \\enquote{non esiste} dovrebbe comprendere anche un percorso che esiste ma è un file normale. \\texttt{[ ! -d \\dots ]} copre entrambi i casi, perché \\texttt{-d} è vero solo per una directory esistente. Gli errori si nascondono redirigendo lo standard error dei comandi su \\texttt{/dev/null} (\\texttt{mkdir -p \"\\$DST/tmp\"} farebbe il test e la creazione in un solo passo). \\texttt{tr -d ' '} toglie gli spazi con cui \\texttt{wc} di macOS allinea il conteggio; \\texttt{wc} di GNU stampa solo il numero. Il test \\texttt{\\$\\# -lt 3} accetta argomenti in più; \\texttt{-ne 3} ne richiederebbe esattamente tre. Per le directory vanno bene entrambe le soluzioni: un solo test che combina i due controlli, oppure due \\texttt{if} separati con un messaggio diverso per l'origine e per la destinazione."
 
 #. type: exercise
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "(Slides, Exercise 11.) Write a script \\texttt{sh count\\_word\\_in\\_txt.sh <WORD>} that searches the \\texttt{.txt} files of the current directory containing the given string and, for each of them, shows the hash of the file name and the number of occurrences of the string (hint: \\texttt{md5}, and \\texttt{grep -c})."
-msgstr ""
+msgstr "(Slide, esercizio 11.) Scrivere uno script \\texttt{sh count\\_word\\_in\\_txt.sh <WORD>} che cerca i file \\texttt{.txt} della directory corrente che contengono la stringa data e, per ciascuno, mostra l'hash del nome del file e il numero di occorrenze della stringa (suggerimento: \\texttt{md5} e \\texttt{grep -c})."
 
 #. type: solution
 #: chapters/03_computer_security/04_shell_scripting.tex
 msgid "The loop is a \\texttt{for} over a pathname expansion; the word comes from the first parameter. \\texttt{-F} makes \\texttt{grep} search for the string literally (without it, a dot in the word would match any character), and \\texttt{--} protects it from a word starting with \\texttt{-}. \\texttt{md5} is the macOS command of the hint; Linux has \\texttt{md5sum}, which reads standard input, hence \\texttt{printf} without a trailing newline. Note that \\texttt{grep -c} counts \\emph{lines} that contain the word, not occurrences: a line with the word twice counts once. To count occurrences, use \\texttt{grep -oF -- \"\\$1\" \"\\$f\" | wc -l}. The slides ask for the hash of the file's name; for a hash of its content it is \\texttt{md5sum \"\\$f\"} (\\texttt{md5 -q \"\\$f\"} on macOS)."
-msgstr ""
+msgstr "Il ciclo è un \\texttt{for} su un'espansione dei pathname; la parola viene dal primo parametro. Con \\texttt{-F} \\texttt{grep} cerca la stringa alla lettera (senza, un punto nella parola corrisponderebbe a qualsiasi carattere), e \\texttt{--} lo protegge da una parola che inizia con \\texttt{-}. \\texttt{md5} è il comando di macOS del suggerimento; Linux ha \\texttt{md5sum}, che legge lo standard input, da cui \\texttt{printf} senza un a capo finale. Si noti che \\texttt{grep -c} conta le \\emph{righe} che contengono la parola, non le occorrenze: una riga in cui la parola compare due volte conta una volta sola. Per contare le occorrenze si usa \\texttt{grep -oF -- \"\\$1\" \"\\$f\" | wc -l}. Le slide chiedono l'hash del nome del file; per l'hash del contenuto si usa \\texttt{md5sum \"\\$f\"} (\\texttt{md5 -q \"\\$f\"} su macOS)."
