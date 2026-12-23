@@ -24,157 +24,157 @@ msgstr ""
 #. type: section{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Redirections, Pipes and Filters"
-msgstr ""
+msgstr "Redirezioni, pipe e filtri"
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Streams and redirections"
-msgstr ""
+msgstr "Flussi e redirezioni"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "In Unix and Linux, data streams and peripherals (\\emph{device files})\\index{device file} are treated as files. Every process starts with three numbered \\term[standard stream]{standard streams}:"
-msgstr ""
+msgstr "In Unix e Linux i flussi di dati e le periferiche (i \\emph{file di dispositivo}, device file)\\index{file di dispositivo} sono trattati come file. Ogni processo parte con tre \\term[flusso standard]{flussi standard} (standard stream) numerati:"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{0}, standard input (\\texttt{stdin}), by default the keyboard;"
-msgstr ""
+msgstr "\\textbf{0}, standard input (\\texttt{stdin}), di default la tastiera;"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{1}, standard output (\\texttt{stdout}), by default the terminal;"
-msgstr ""
+msgstr "\\textbf{1}, standard output (\\texttt{stdout}), di default il terminale;"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{2}, standard error (\\texttt{stderr}), by default the terminal as well."
-msgstr ""
+msgstr "\\textbf{2}, standard error (\\texttt{stderr}), di default anch'esso il terminale."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The numbers are \\term[file descriptor]{file descriptors}: for each process the kernel keeps a table of open files, and a descriptor is a position in that table. A program writes its results to descriptor 1 and its error messages to descriptor 2 without knowing what they are connected to. Normal output and error messages are thus separate streams that happen to go to the same place. \\term[redirection]{Redirection operators} change where a stream goes, and \\textbf{pipes} connect commands to each other. Redirections are what turn a check into a log: a script that runs overnight should not print on a terminal nobody looks at. It writes to a file, and the next morning you find out what went wrong."
-msgstr ""
+msgstr "I numeri sono \\term[file descriptor]{file descriptor}: per ogni processo il kernel tiene una tabella dei file aperti, e un descrittore è una posizione in quella tabella. Un programma scrive i risultati sul descrittore 1 e i messaggi di errore sul descrittore 2 senza sapere a che cosa sono collegati. L'output normale e i messaggi di errore sono quindi flussi separati che, di fatto, finiscono nello stesso posto. Gli \\term[redirezione]{operatori di redirezione} cambiano la destinazione di un flusso, e le \\textbf{pipe} collegano i comandi tra loro. Sono le redirezioni a trasformare un controllo in un log: uno script che gira di notte non deve stampare su un terminale che nessuno guarda. Scrive su un file, e la mattina dopo si scopre che cosa è andato storto."
 
 #. type: caption{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Redirection operators. \\texttt{2>\\&1} makes stream 2 a copy of stream 1."
-msgstr ""
+msgstr "Operatori di redirezione. \\texttt{2>\\&1} fa del flusso 2 una copia del flusso 1."
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\toprule \\textbf{Stream}"
-msgstr ""
+msgstr "\\toprule \\textbf{Flusso}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{Overwrite}"
-msgstr ""
+msgstr "\\textbf{Sovrascrittura}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{Append} \\\\ \\midrule Standard input"
-msgstr ""
+msgstr "\\textbf{Aggiunta in coda} \\\\ \\midrule Standard input"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{< file}"
-msgstr ""
+msgstr "\\texttt{< file}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(\\texttt{<<} is a here-document, see below) \\\\ Standard output"
-msgstr ""
+msgstr "(\\texttt{<<} è un here document, spiegato sotto) \\\\ Standard output"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{> file}"
-msgstr ""
+msgstr "\\texttt{> file}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{>> file} \\\\ Standard error"
-msgstr ""
+msgstr "\\texttt{>> file} \\\\ Standard error"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{2> file}"
-msgstr ""
+msgstr "\\texttt{2> file}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{2>> file} \\\\ \\bottomrule"
-msgstr ""
+msgstr "\\texttt{2>> file} \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Each command can carry its own redirections: \\texttt{ls *.sh >> access.log 2>> error.log} appends the listing to \\texttt{access.log} and any error message to \\texttt{error.log}. In a script, \\texttt{exec} with only\\idxcmd{exec} redirections changes the streams of the whole rest of the script."
-msgstr ""
+msgstr "Ogni comando può avere le proprie redirezioni: \\texttt{ls *.sh >> access.log 2>> error.log} aggiunge l'elenco in coda ad \\texttt{access.log} e gli eventuali messaggi di errore in coda a \\texttt{error.log}. In uno script, \\texttt{exec} seguito solo\\idxcmd{exec} da redirezioni cambia i flussi di tutto il resto dello script."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Two slips in the slides"
-msgstr ""
+msgstr "Due sviste nelle slide"
 
 #. type: remark
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The slides give \\texttt{exec > access.log > error.log} as the way to redirect a script's output and errors. As written, both redirections apply to standard output, and the last one wins: \\texttt{access.log} is created empty, the normal output goes to \\texttt{error.log}, and the errors still go to the terminal. The intended line is \\texttt{exec > access.log 2> error.log}. The table of operators in the slides also lists \\texttt{<<} as \\enquote{append} for standard input. Input cannot be appended to: \\texttt{<<} introduces a \\term[redirection!here document]{here-document}, whose input is the following lines of the script, up to a delimiter word:"
-msgstr ""
+msgstr "Le slide indicano \\texttt{exec > access.log > error.log} come il modo di redirigere l'output e gli errori di uno script. Scritte così, entrambe le redirezioni si applicano allo standard output, e vince l'ultima: \\texttt{access.log} viene creato vuoto, l'output normale va in \\texttt{error.log} e gli errori vanno ancora sul terminale. La riga che si voleva scrivere è \\texttt{exec > access.log 2> error.log}. La tabella degli operatori nelle slide elenca anche \\texttt{<<} come \\enquote{append} per lo standard input. All'input non si può aggiungere nulla in coda: \\texttt{<<} introduce un \\term[redirezione!here document]{here document}, il cui input sono le righe successive dello script, fino a una parola che fa da delimitatore:"
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{/dev/null}."
-msgstr ""
+msgstr "\\texttt{/dev/null}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "A black hole: whatever is written to it disappears.\\idxcmd[dev/null]{/dev/null} It silences the output or the errors of a command:"
-msgstr ""
+msgstr "Un buco nero: tutto ciò che vi si scrive sparisce.\\idxcmd[dev/null]{/dev/null} Serve a mettere a tacere l'output o gli errori di un comando:"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "It is not a directory but a special \\emph{file} (a character device), which is why output can be written to it."
-msgstr ""
+msgstr "Non è una directory ma un \\emph{file} speciale (un dispositivo a caratteri), ed è per questo che ci si può scrivere l'output."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Where does the output go?"
-msgstr ""
+msgstr "Dove va l'output?"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Consider the destination of the output and of the error for a series of commands. \\texttt{ls -z} is used because \\texttt{-z} is not a valid option, so it is a command that writes only an error message."
-msgstr ""
+msgstr "Consideriamo la destinazione dell'output e dell'errore per una serie di comandi. Si usa \\texttt{ls -z} perché \\texttt{-z} non è un'opzione valida, quindi è un comando che scrive solo un messaggio di errore."
 
 #. type: enumerate
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{ls >> list.log}: the listing is appended to \\texttt{list.log}."
-msgstr ""
+msgstr "\\texttt{ls >> list.log}: l'elenco viene aggiunto in coda a \\texttt{list.log}."
 
 #. type: enumerate
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{ls -z >> list.log}: only stream 1 is redirected, so the error still appears on the terminal and the file is unchanged."
-msgstr ""
+msgstr "\\texttt{ls -z >> list.log}: è rediretto solo il flusso 1, quindi l'errore compare ancora sul terminale e il file resta invariato."
 
 #. type: enumerate
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{ls -z >> list.log 2>> error.log}: the error goes to \\texttt{error.log}."
-msgstr ""
+msgstr "\\texttt{ls -z >> list.log 2>> error.log}: l'errore va in \\texttt{error.log}."
 
 #. type: enumerate
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{ls -z >> list.log 2>\\&1}: the error goes to \\texttt{list.log}."
-msgstr ""
+msgstr "\\texttt{ls -z >> list.log 2>\\&1}: l'errore va in \\texttt{list.log}."
 
 #. type: enumerate
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{ls -z 2>\\&1 >> list.log}: the error goes to the \\emph{terminal}, and only normal output, here nothing, would go to \\texttt{list.log}."
-msgstr ""
+msgstr "\\texttt{ls -z 2>\\&1 >> list.log}: l'errore va sul \\emph{terminale}, e solo l'output normale, qui assente, andrebbe in \\texttt{list.log}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The last two differ only in the order, and are easy to confuse (one might even expect a loop). The rule: redirections are processed \\textbf{from left to right}, and \\texttt{2>\\&1} makes stream 2 a \\emph{copy} of stream 1 \\emph{as it is at that moment}, not a permanent link to it (\\cref{fig:shell-streams}). In case 4, stream 1 already points to the file when stream 2 is copied from it, so both end up in the file. In case 5, stream 1 still points to the terminal when it is copied; it is redirected to the file only afterwards, and stream 2 keeps pointing to the terminal. There is no loop: each redirection is executed once, and only changes where a stream points. To send both streams to a file, then, the file comes first: \\texttt{command > file 2>\\&1}."
-msgstr ""
+msgstr "Gli ultimi due differiscono solo nell'ordine e si confondono facilmente (ci si potrebbe persino aspettare un ciclo). La regola: le redirezioni vengono elaborate \\textbf{da sinistra a destra}, e \\texttt{2>\\&1} fa del flusso 2 una \\emph{copia} del flusso 1 \\emph{com'è in quel momento}, non un collegamento permanente (\\cref{fig:shell-streams}). Nel caso 4 il flusso 1 punta già al file quando il flusso 2 ne diventa la copia, quindi finiscono entrambi nel file. Nel caso 5 il flusso 1 punta ancora al terminale quando viene copiato; viene rediretto sul file solo dopo, e il flusso 2 continua a puntare al terminale. Non c'è nessun ciclo: ogni redirezione viene eseguita una volta sola, e cambia soltanto la destinazione di un flusso. Per mandare entrambi i flussi in un file, quindi, prima va scritto il file: \\texttt{command > file 2>\\&1}."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/03_redirections_filters.tex
@@ -219,51 +219,89 @@ msgid ""
 "    \\draw[flow] (c1.south) -- node[lbl on] {2} ++(0,-0.75) -| (tm.south);\n"
 "    \\draw[wire] (c2.south) -- node[lbl on] {2} ++(0,-0.75) node[dot] {};"
 msgstr ""
+"[\n"
+"    fd/.style={field=#1, font=\\footnotesize\\ttfamily, minimum width=6mm}, fd/.default=blue,\n"
+"    tgt/.style={data=#1, font=\\footnotesize, minimum width=14mm, minimum height=5.5mm}, tgt/.default=plain,\n"
+"    ttl/.style={heading, anchor=west},\n"
+"    redir/.style={lbl, above, font=\\footnotesize\\ttfamily}]\n"
+"    % (a) and (b): the two descriptors after each redirection; orange marks the one that was just set\n"
+"    \\foreach \\n/\\x/\\y/\\a/\\b/\\ta/\\tb in {\n"
+"        a0/0/0/T/T/blue/blue,       a1/5.7/0/F/T/orange/blue,     a2/11.4/0/F/F/blue/orange,\n"
+"        b0/0/-2.75/T/T/blue/blue,   b1/5.7/-2.75/T/T/blue/orange, b2/11.4/-2.75/F/T/orange/blue} {\n"
+"        \\node[fd=\\ta] (\\n-1) at (\\x,\\y+0.3) {1};\n"
+"        \\node[fd=\\tb] (\\n-2) at (\\x,\\y-0.3) {2};\n"
+"        \\node[tgt] (\\n-F) at (\\x+2.2,\\y+0.42) {list.log};\n"
+"        \\node[tgt=muted] (\\n-T) at (\\x+2.2,\\y-0.42) {terminale};\n"
+"        \\draw[flow] (\\n-1.east) -- ([yshift=1.5pt]\\n-\\a.west);\n"
+"        \\draw[flow] (\\n-2.east) -- ([yshift=-1.5pt]\\n-\\b.west);\n"
+"    }\n"
+"    \\node[ttl] at (-0.4,1.15) {(a)\\enspace\\texttt{ls -z >> list.log 2>\\&1}};\n"
+"    \\draw[flow] (3.2,0) -- node[redir] {>> list.log} (5.15,0);\n"
+"    \\draw[flow] (8.9,0) -- node[redir] {2>\\&1} (10.85,0);\n"
+"    \\node[note] at (12.7,-1.05) {2 copia 1: il file};\n"
+"    \\node[ttl] at (-0.4,-1.6) {(b)\\enspace\\texttt{ls -z 2>\\&1 >> list.log}};\n"
+"    \\draw[flow] (3.2,-2.75) -- node[redir] {2>\\&1} (5.15,-2.75);\n"
+"    \\draw[flow] (8.9,-2.75) -- node[redir] {>> list.log} (10.85,-2.75);\n"
+"    \\node[note] at (7.0,-3.8) {2 copia 1: ancora il terminale};\n"
+"    \\node[note] at (12.7,-3.8) {si sposta solo 1};\n"
+"    % (c): a pipeline\n"
+"    \\node[ttl] at (-0.4,-4.5) {(c)\\enspace\\texttt{command1 | command2}};\n"
+"    \\node[tgt=muted] (kb) at (0.45,-5.4) {tastiera};\n"
+"    \\node[block] (c1) at (3.5,-5.4) {\\texttt{command1}};\n"
+"    \\node[tgt=muted] (pp) at (6.75,-5.4) {pipe (buffer\\\\del kernel)};\n"
+"    \\node[block] (c2) at (10.4,-5.4) {\\texttt{command2}};\n"
+"    \\node[tgt=muted] (tm) at (13.6,-5.4) {terminale};\n"
+"    \\draw[flow] (kb) -- node[lbl on, pos=0.72] {0} (c1);\n"
+"    \\draw[flow] (c1) -- node[lbl on, pos=0.28] {1} (pp);\n"
+"    \\draw[flow] (pp) -- node[lbl on, pos=0.45] {0} (c2);\n"
+"    \\draw[flow] (c2) -- node[lbl on, pos=0.28] {1} (tm);\n"
+"    \\draw[flow] (c1.south) -- node[lbl on] {2} ++(0,-0.75) -| (tm.south);\n"
+"    \\draw[wire] (c2.south) -- node[lbl on] {2} ++(0,-0.75) node[dot] {};"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "What redirections and pipes reconnect. In (a) and (b) the same two redirections are processed from left to right in opposite orders, and \\texttt{2>\\&1} copies whatever stream 1 points to at that moment: the error message of \\texttt{ls -z} ends in the file in (a), on the terminal in (b). In (c) the pipe connects only stream 1 of the first command to stream 0 of the second; the error messages of both commands still reach the terminal."
-msgstr ""
+msgstr "Che cosa ricollegano le redirezioni e le pipe. In (a) e (b) le stesse due redirezioni sono elaborate da sinistra a destra in ordine opposto, e \\texttt{2>\\&1} copia la destinazione che il flusso 1 ha in quel momento: il messaggio di errore di \\texttt{ls -z} finisce nel file in (a), sul terminale in (b). In (c) la pipe collega solo il flusso 1 del primo comando al flusso 0 del secondo; i messaggi di errore di entrambi i comandi arrivano ancora al terminale."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Pipes"
-msgstr ""
+msgstr "Le pipe"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "A \\term{pipe} \\texttt{|} connects the standard output of a command to the standard input of the next one (\\cref{fig:shell-streams}c). A command line can contain several pipes, and many commands are designed as \\term[filter]{filters}: they read a stream, transform it, and write the result."
-msgstr ""
+msgstr "Una \\term{pipe} \\texttt{|} collega lo standard output di un comando allo standard input del successivo (\\cref{fig:shell-streams}c). Una riga di comando può contenere più pipe, e molti comandi sono progettati come \\term[filtro]{filtri} (filter): leggono un flusso, lo trasformano e scrivono il risultato."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "How a pipeline works:"
-msgstr ""
+msgstr "Come funziona una pipeline:"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "the flow is \\textbf{unidirectional}, always from left to right;"
-msgstr ""
+msgstr "il flusso è \\textbf{unidirezionale}, sempre da sinistra a destra;"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Unix pipes use a \\textbf{buffer} of the operating system, not temporary files (as MS-DOS did), so the commands run \\textbf{at the same time} and data flows continuously from one to the next. This makes everything much faster, so the content of many files can be read very quickly;"
-msgstr ""
+msgstr "le pipe di Unix usano un \\textbf{buffer} del sistema operativo, non file temporanei (come faceva MS-DOS), quindi i comandi girano \\textbf{contemporaneamente} e i dati scorrono di continuo dall'uno all'altro. Tutto diventa molto più veloce, e il contenuto di molti file si può leggere in pochissimo tempo;"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "each command of a pipeline runs in a \\textbf{subshell}, with a difference the slides point out: an external command replaces the subshell process with the program, while a built-in runs inside the subshell itself;"
-msgstr ""
+msgstr "ogni comando di una pipeline gira in una \\textbf{subshell}, con una differenza che le slide fanno notare: un comando esterno sostituisce il processo della subshell con il programma, mentre un comando built-in gira dentro la subshell stessa;"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "the operating system handles the dependencies: a command waiting for data from the previous one (\\texttt{sort} must read all its input before writing anything) simply waits."
-msgstr ""
+msgstr "alle dipendenze pensa il sistema operativo: un comando che aspetta i dati dal precedente (\\texttt{sort} deve leggere tutto il suo input prima di scrivere qualcosa) semplicemente attende."
 
 #. type: warning[#1]
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Pipe pitfalls"
-msgstr ""
+msgstr "Le insidie delle pipe"
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
@@ -274,337 +312,337 @@ msgstr "Oltre le slide."
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "A pipe carries only standard output: error messages still go to the terminal, and \\texttt{ls /nonexistent | wc -l} prints the error \\emph{and} \\texttt{0}. To send both through the pipe, write \\texttt{2>\\&1 |} (bash~4 also accepts \\texttt{|\\&})."
-msgstr ""
+msgstr "Una pipe trasporta solo lo standard output: i messaggi di errore vanno ancora sul terminale, e \\texttt{ls /nonexistent | wc -l} stampa l'errore \\emph{e} \\texttt{0}. Per mandare entrambi nella pipe si scrive \\texttt{2>\\&1 |} (bash~4 accetta anche \\texttt{|\\&})."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Every part of a pipeline runs in a subshell, so a variable set there is lost when the pipeline ends: after \\texttt{echo x | read v}, \\texttt{v} is still empty in bash. The usual victim is a counter updated in a loop that reads from a pipe (\\cref{sec:shell-scripting})."
-msgstr ""
+msgstr "Ogni parte di una pipeline gira in una subshell, quindi una variabile impostata lì va persa quando la pipeline termina: dopo \\texttt{echo x | read v}, in bash \\texttt{v} è ancora vuota. La vittima tipica è un contatore aggiornato in un ciclo che legge da una pipe (\\cref{sec:shell-scripting})."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Exercise 3."
-msgstr ""
+msgstr "Esercizio 3."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The first three pipelines (\\cref{ex:shell-ex3}) use \\texttt{ls -t}, which sorts by modification time with the newest first, \\texttt{head}, \\texttt{cat} and\\idxcmd{cat} \\texttt{wc -l}.\\idxcmd{wc} The natural start is the hint, \\texttt{ls -t}, followed by \\texttt{head -n 5} to take the first lines. There is never a single solution: \\texttt{wc} also accepts file names directly. Build each pipeline incrementally, checking the output at every step."
-msgstr ""
+msgstr "Le prime tre pipeline (\\cref{ex:shell-ex3}) usano \\texttt{ls -t}, che ordina per data di modifica a partire dal file più recente, \\texttt{head}, \\texttt{cat} e\\idxcmd{cat} \\texttt{wc -l}.\\idxcmd{wc} Il punto di partenza naturale è il suggerimento, \\texttt{ls -t}, seguito da \\texttt{head -n 5} per prendere le prime righe. Non c'è mai una sola soluzione: \\texttt{wc} accetta anche direttamente i nomi dei file. Conviene costruire ogni pipeline un pezzo alla volta, controllando l'output a ogni passo."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Searching text: \\texttt{grep} and regular expressions"
-msgstr ""
+msgstr "Cercare nel testo: \\texttt{grep} e le espressioni regolari"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{grep} \\emph{pattern}\\idxcmd{grep} [\\emph{files}] prints the lines of its input that contain the pattern. The input is one or more files, or standard input (the output of a pipe). The pattern can be a plain string or a regular expression. Useful options: \\texttt{-i} case-insensitive, \\texttt{-c} count the matching lines instead of printing them, \\texttt{-v} print the lines that do \\emph{not} match, \\texttt{-n} prefix each line with its line number. Beyond the slides, three more are used below: \\texttt{-l} prints only the names of the files that contain a match, \\texttt{-o} only the matching part of each line, and \\texttt{-F} takes the pattern as a plain string. \\texttt{egrep},\\idxcmd{egrep} used in the slides, is \\texttt{grep~-E}:\\idxcmd{grep -E} \\emph{extended} regular expressions, in which \\texttt{+ ? | ( ) \\{ \\}} are operators without a backslash. Recent GNU grep warns that \\texttt{egrep} is obsolescent, so write \\texttt{grep -E}."
-msgstr ""
+msgstr "\\texttt{grep} \\emph{pattern}\\idxcmd{grep} [\\emph{file}] stampa le righe del suo input che contengono il pattern. L'input è uno o più file, oppure lo standard input (l'output di una pipe). Il pattern può essere una semplice stringa o un'espressione regolare. Opzioni utili: \\texttt{-i} non distingue tra maiuscole e minuscole, \\texttt{-c} conta le righe che corrispondono invece di stamparle, \\texttt{-v} stampa le righe che \\emph{non} corrispondono, \\texttt{-n} mette davanti a ogni riga il suo numero. Oltre le slide, più avanti se ne usano altre tre: \\texttt{-l} stampa solo i nomi dei file che contengono una corrispondenza, \\texttt{-o} solo la parte di ogni riga che corrisponde, e \\texttt{-F} prende il pattern come una semplice stringa. \\texttt{egrep},\\idxcmd{egrep} usato nelle slide, è \\texttt{grep~-E}:\\idxcmd{grep -E} espressioni regolari \\emph{estese}, in cui \\texttt{+ ? | ( ) \\{ \\}} sono operatori senza bisogno del backslash. Le versioni recenti di GNU grep avvertono che \\texttt{egrep} è obsolescente, quindi è meglio scrivere \\texttt{grep -E}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "A \\term{regular expression} is a sequence of characters that defines a search pattern. Regular expressions are used far beyond \\texttt{grep}, and the exact syntax varies among tools and languages. Most characters match themselves. The reserved ones express alternatives, groups, quantifiers and positions:"
-msgstr ""
+msgstr "Un'\\term{espressione regolare} (regular expression) è una sequenza di caratteri che definisce un pattern di ricerca. Le espressioni regolari si usano ben oltre \\texttt{grep}, e la sintassi esatta varia da uno strumento e da un linguaggio all'altro. La maggior parte dei caratteri corrisponde a se stessa. Quelli riservati esprimono alternative, gruppi, quantificatori e posizioni:"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Regular expression metacharacters (extended syntax, \\texttt{grep -E})."
-msgstr ""
+msgstr "Metacaratteri delle espressioni regolari (sintassi estesa, \\texttt{grep -E})."
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\toprule \\texttt{hello}"
-msgstr ""
+msgstr "\\toprule \\texttt{hello}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "the exact sequence \\texttt{hello}"
-msgstr ""
+msgstr "l'esatta sequenza \\texttt{hello}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{(a|b)}"
-msgstr ""
+msgstr "\\texttt{(a|b)}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{a} or \\texttt{b} \\\\ \\texttt{[abc]}"
-msgstr ""
+msgstr "\\texttt{a} o \\texttt{b} \\\\ \\texttt{[abc]}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "one character: a, b or c"
-msgstr ""
+msgstr "un carattere: a, b o c"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{a?}"
-msgstr ""
+msgstr "\\texttt{a?}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "zero or one \\texttt{a} \\\\ \\texttt{[\\textasciicircum abc]}"
-msgstr ""
+msgstr "zero o una \\texttt{a} \\\\ \\texttt{[\\textasciicircum abc]}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "any character except a, b, c"
-msgstr ""
+msgstr "un carattere qualsiasi tranne a, b, c"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{a*}"
-msgstr ""
+msgstr "\\texttt{a*}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "zero or more \\texttt{a} \\\\ \\texttt{[a-z]}"
-msgstr ""
+msgstr "zero o più \\texttt{a} \\\\ \\texttt{[a-z]}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "any character in the range a--z"
-msgstr ""
+msgstr "un carattere dell'intervallo a--z"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{a+}"
-msgstr ""
+msgstr "\\texttt{a+}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "one or more \\texttt{a} \\\\ \\texttt{.}"
-msgstr ""
+msgstr "una o più \\texttt{a} \\\\ \\texttt{.}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "any single character"
-msgstr ""
+msgstr "un carattere qualsiasi"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{a\\{2,4\\}}"
-msgstr ""
+msgstr "\\texttt{a\\{2,4\\}}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "between 2 and 4 \\texttt{a} \\\\ \\texttt{\\textasciicircum}, \\texttt{\\$}"
-msgstr ""
+msgstr "da 2 a 4 \\texttt{a} \\\\ \\texttt{\\textasciicircum}, \\texttt{\\$}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "start, end of the line"
-msgstr ""
+msgstr "inizio, fine della riga"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{( )}"
-msgstr ""
+msgstr "\\texttt{( )}"
 
 #. type: tabular
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "a group of atoms \\\\ \\bottomrule"
-msgstr ""
+msgstr "un gruppo di atomi \\\\ \\bottomrule"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Quantifiers apply to the preceding character or group. A pattern matches anywhere in the line unless it is anchored with \\texttt{\\textasciicircum} and \\texttt{\\$}, and this matters in \\cref{ex:shell-ex4}: \\texttt{a.\\{19\\}} matches every line that contains an \\texttt{a} followed by 19 characters, including longer words. Only \\texttt{\\textasciicircum a.\\{19\\}\\$} means \\enquote{exactly 20 characters, starting with a}."
-msgstr ""
+msgstr "I quantificatori si applicano al carattere o al gruppo che li precede. Un pattern può corrispondere in qualsiasi punto della riga, a meno che non sia ancorato con \\texttt{\\textasciicircum} e \\texttt{\\$}, e questo conta nell'\\cref{ex:shell-ex4}: \\texttt{a.\\{19\\}} corrisponde a ogni riga che contiene una \\texttt{a} seguita da 19 caratteri, comprese le parole più lunghe. Solo \\texttt{\\textasciicircum a.\\{19\\}\\$} significa \\enquote{esattamente 20 caratteri, con una a iniziale}."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Cutting, sorting, counting"
-msgstr ""
+msgstr "Tagliare, ordinare, contare"
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{cut}."
-msgstr ""
+msgstr "\\texttt{cut}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Extracts parts of each line: by character position, \\texttt{-c} with a list or range of columns, or by field, \\texttt{-d} for the delimiter (a tab if omitted) and \\texttt{-f} for the field number.\\idxcmd{cut} \\texttt{-c} is like taking a substring, and \\texttt{-d}/\\texttt{-f} like the \\texttt{split} function of higher-level languages. With the file of the slides:"
-msgstr ""
+msgstr "Estrae parti di ogni riga: in base alla posizione dei caratteri, \\texttt{-c} con un elenco o un intervallo di colonne, oppure per campi, \\texttt{-d} per il delimitatore (un tab se omesso) e \\texttt{-f} per il numero del campo.\\idxcmd{cut} \\texttt{-c} equivale a prendere una sottostringa, e \\texttt{-d}/\\texttt{-f} alla funzione \\texttt{split} dei linguaggi di livello più alto. Con il file delle slide:"
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{rev}."
-msgstr ""
+msgstr "\\texttt{rev}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Reverses the characters of every line.\\idxcmd{rev} Combined with \\texttt{cut} it extracts a field counted \\emph{from the end}, which is useful when lines have a variable number of fields: reverse, take the first field, reverse again."
-msgstr ""
+msgstr "Inverte l'ordine dei caratteri di ogni riga.\\idxcmd{rev} Insieme a \\texttt{cut} estrae un campo contato \\emph{dalla fine}, cosa utile quando le righe hanno un numero variabile di campi: invertire, prendere il primo campo, invertire di nuovo."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{sort} and \\texttt{uniq}."
-msgstr ""
+msgstr "\\texttt{sort} e \\texttt{uniq}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{sort} sorts\\idxcmd{sort} lines: alphabetically by default, \\texttt{-n} numerically, \\texttt{-r} in reverse, \\texttt{-u} keeping only distinct lines. \\texttt{uniq} removes\\idxcmd{uniq} repeated lines, but only \\textbf{adjacent} ones; this is why it almost always follows \\texttt{sort} (and \\texttt{sort -u} is equivalent to \\texttt{sort | uniq}). Options of \\texttt{uniq}: \\texttt{-c} precede each line with its number of occurrences, \\texttt{-d} print only repeated lines, \\texttt{-s} \\emph{n} ignore the first $n$ characters when comparing."
-msgstr ""
+msgstr "\\texttt{sort} ordina\\idxcmd{sort} le righe: di default in ordine alfabetico, con \\texttt{-n} in ordine numerico, con \\texttt{-r} in ordine inverso, con \\texttt{-u} tenendo solo le righe distinte. \\texttt{uniq} elimina\\idxcmd{uniq} le righe ripetute, ma solo quelle \\textbf{adiacenti}; per questo segue quasi sempre \\texttt{sort} (e \\texttt{sort -u} equivale a \\texttt{sort | uniq}). Opzioni di \\texttt{uniq}: \\texttt{-c} mette davanti a ogni riga il numero delle sue occorrenze, \\texttt{-d} stampa solo le righe ripetute, \\texttt{-s} \\emph{n} ignora i primi $n$ caratteri nel confronto."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{head} and \\texttt{tail}."
-msgstr ""
+msgstr "\\texttt{head} e \\texttt{tail}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The first or last part of a stream: 10 lines by default, \\texttt{-n}~$N$ lines, \\texttt{-c}~$C$ bytes.\\idxcmd{head}\\idxcmd{tail} The slides add \\texttt{tail -r} (reverse order), which exists only in BSD and macOS; GNU systems have \\texttt{tac} instead. Beyond the slides: \\texttt{tail -f}\\idxcmd{tail -f} keeps the file open and prints new lines as they are written, the usual way to watch a log live."
-msgstr ""
+msgstr "La prima o l'ultima parte di un flusso: 10 righe di default, \\texttt{-n}~$N$ righe, \\texttt{-c}~$C$ byte.\\idxcmd{head}\\idxcmd{tail} Le slide aggiungono \\texttt{tail -r} (ordine inverso), che esiste solo in BSD e macOS; i sistemi GNU hanno invece \\texttt{tac}. Oltre le slide: \\texttt{tail -f}\\idxcmd{tail -f} tiene aperto il file e stampa le nuove righe man mano che vengono scritte, il modo abituale di seguire un log in tempo reale."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{/etc/passwd}."
-msgstr ""
+msgstr "\\texttt{/etc/passwd}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Exercises 5 and 6 use the list of user accounts, one per line, seven fields separated by colons: \\emph{name}:\\emph{password}:\\emph{UID}:\\emph{GID}:\\emph{comment}:\\emph{home}:\\emph{shell}.\\idxcmd[etc/passwd]{/etc/passwd} The first step is simply to look at the file to find the delimiter. On macOS the file starts with comment lines (\\texttt{\\#}) and the system accounts' names start with \\texttt{\\_}, hence the hints of the slides. Beyond the slides: on Linux the password field contains only \\texttt{x}, since the hashes are kept in \\texttt{/etc/shadow},\\idxcmd[etc/shadow]{/etc/shadow} which ordinary users cannot read (on macOS the field is \\texttt{*} and the hashes are kept elsewhere), and service accounts have a non-interactive shell such as \\texttt{/usr/sbin/nologin} or \\texttt{/usr/bin/false}. Listing the accounts that \\emph{do} have a real shell is a basic audit: those are the ones that can log in."
-msgstr ""
+msgstr "Gli esercizi 5 e 6 usano l'elenco degli account utente, uno per riga, sette campi separati da due punti: \\emph{nome}:\\emph{password}:\\emph{UID}:\\emph{GID}:\\emph{commento}:\\emph{home}:\\emph{shell}.\\idxcmd[etc/passwd]{/etc/passwd} Il primo passo è semplicemente guardare il file per trovare il delimitatore. Su macOS il file comincia con delle righe di commento (\\texttt{\\#}) e i nomi degli account di sistema cominciano con \\texttt{\\_}, da cui i suggerimenti delle slide. Oltre le slide: su Linux il campo della password contiene solo \\texttt{x}, perché gli hash sono conservati in \\texttt{/etc/shadow},\\idxcmd[etc/shadow]{/etc/shadow} che gli utenti normali non possono leggere (su macOS il campo è \\texttt{*} e gli hash sono conservati altrove), e gli account di servizio hanno una shell non interattiva come \\texttt{/usr/sbin/nologin} o \\texttt{/usr/bin/false}. Elencare gli account che \\emph{hanno} una vera shell è un audit di base: sono quelli che possono fare il login."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Transforming text: \\texttt{tr} and \\texttt{sed}"
-msgstr ""
+msgstr "Trasformare il testo: \\texttt{tr} e \\texttt{sed}"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "These two are covered only briefly; the slides are the reference."
-msgstr ""
+msgstr "Questi due comandi sono trattati solo brevemente; il riferimento sono le slide."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{tr}"
-msgstr ""
+msgstr "\\texttt{tr}"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\emph{string1 string2} copies standard input to standard output, replacing each character of \\emph{string1} with the corresponding one of \\emph{string2}.\\idxcmd{tr} If \\emph{string2} is shorter, its last character is repeated. \\texttt{tr -d \"A\"} deletes every \\texttt{A}; \\texttt{tr \"[:lower:]\" \"[:upper:]\"} converts to uppercase; \\texttt{tr \" ;,.:?\\textbackslash!\" \"\\textbackslash n\"} turns every space and punctuation mark into a newline, that is, puts one word per line."
-msgstr ""
+msgstr "\\emph{stringa1 stringa2} copia lo standard input sullo standard output, sostituendo ogni carattere di \\emph{stringa1} con quello corrispondente di \\emph{stringa2}.\\idxcmd{tr} Se \\emph{stringa2} è più corta, il suo ultimo carattere viene ripetuto. \\texttt{tr -d \"A\"} cancella ogni \\texttt{A}; \\texttt{tr \"[:lower:]\" \"[:upper:]\"} converte in maiuscolo; \\texttt{tr \" ;,.:?\\textbackslash!\" \"\\textbackslash n\"} trasforma ogni spazio e ogni segno di punteggiatura in un a capo, cioè mette una parola per riga."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{sed}"
-msgstr ""
+msgstr "\\texttt{sed}"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "is a stream editor: it applies a list of editing commands to every line of its input. It is flexible and powerful, and complex transformations are possible.\\idxcmd{sed}"
-msgstr ""
+msgstr "è un editor di flussi (stream editor): applica un elenco di comandi di modifica a ogni riga del suo input. È flessibile e potente, e permette trasformazioni complesse.\\idxcmd{sed}"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The patterns of \\texttt{sed} and \\texttt{grep} are best written in single quotes, as in the last line. Inside double quotes the shell expands \\texttt{\\$} and backslashes before the command sees them (\\cref{sec:shell-expansions}); the third example works only because \\texttt{\\$/} is not a valid expansion."
-msgstr ""
+msgstr "Conviene scrivere i pattern di \\texttt{sed} e \\texttt{grep} tra apici singoli, come nell'ultima riga. Dentro le virgolette doppie la shell espande \\texttt{\\$} e i backslash prima che il comando li veda (\\cref{sec:shell-expansions}); il terzo esempio funziona solo perché \\texttt{\\$/} non è un'espansione valida."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Searching files: \\texttt{find}"
-msgstr ""
+msgstr "Cercare file: \\texttt{find}"
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{find}\\idxcmd{find} \\emph{tree} \\emph{expression} searches a directory tree at run time, evaluating the expression on every file. Besides names, it can select files by the metadata an administrator cares about:"
-msgstr ""
+msgstr "\\texttt{find}\\idxcmd{find} \\emph{albero} \\emph{espressione} cerca in un albero di directory al momento dell'esecuzione, valutando l'espressione su ogni file. Oltre che in base al nome, può selezionare i file in base ai metadati che interessano a chi amministra un sistema:"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{-type} (\\texttt{f} file, \\texttt{d} directory, \\texttt{l} symbolic link), \\texttt{-name} (case-sensitive pattern), \\texttt{-iname} (case-insensitive);"
-msgstr ""
+msgstr "\\texttt{-type} (\\texttt{f} file, \\texttt{d} directory, \\texttt{l} link simbolico), \\texttt{-name} (pattern che distingue tra maiuscole e minuscole), \\texttt{-iname} (che non le distingue);"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{-size} (\\texttt{+1G}: larger than 1~GiB), \\texttt{-user}, \\texttt{-group};"
-msgstr ""
+msgstr "\\texttt{-size} (\\texttt{+1G}: più grande di 1~GiB), \\texttt{-user}, \\texttt{-group};"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "times, in days: \\texttt{-atime} last access, \\texttt{-mtime} last modification of the content, \\texttt{-ctime} last change of the \\emph{status}."
-msgstr ""
+msgstr "tempi, in giorni: \\texttt{-atime} ultimo accesso, \\texttt{-mtime} ultima modifica del contenuto, \\texttt{-ctime} ultimo cambiamento dello \\emph{stato}."
 
 #. type: remark[#1]
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{-ctime} is not the modification time"
-msgstr ""
+msgstr "\\texttt{-ctime} non è la data di modifica"
 
 #. type: remark
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The slides describe \\texttt{-ctime} as the last modification time. That is \\texttt{-mtime}. \\texttt{-ctime} is the \\emph{change} time of the inode:\\index{ctime} it is updated when the content changes, but also when permissions, owner or links change. The difference matters in security. \\texttt{chmod} changes the ctime but not the mtime, and the mtime can be set to any value with \\texttt{touch},\\idxcmd{touch} while the ctime cannot be set by ordinary means. Also, the numbers count whole days: \\texttt{-ctime 1} means between 24 and 48 hours ago, \\texttt{-ctime -1} less than 24 hours, \\texttt{-ctime +7} at least 8 days (the elapsed time is rounded down to whole days). Finally, the pattern must be quoted: an unquoted \\texttt{*sh} would be expanded by the shell in the \\emph{current} directory before \\texttt{find} even starts (\\cref{sec:shell-expansions})."
-msgstr ""
+msgstr "Le slide descrivono \\texttt{-ctime} come la data dell'ultima modifica. Quella è \\texttt{-mtime}. \\texttt{-ctime} è la data di \\emph{cambiamento} (change time) dell'inode:\\index{ctime} viene aggiornata quando cambia il contenuto, ma anche quando cambiano i permessi, il proprietario o i link. La differenza è importante per la sicurezza. \\texttt{chmod} cambia il ctime ma non l'mtime, e l'mtime si può impostare a qualsiasi valore con \\texttt{touch},\\idxcmd{touch} mentre il ctime non si può impostare con mezzi ordinari. Inoltre i numeri contano giorni interi: \\texttt{-ctime 1} significa tra 24 e 48 ore fa, \\texttt{-ctime -1} meno di 24 ore, \\texttt{-ctime +7} almeno 8 giorni (il tempo trascorso è arrotondato per difetto a giorni interi). Infine, il pattern va messo tra virgolette: un \\texttt{*sh} senza virgolette verrebbe espanso dalla shell nella directory \\emph{corrente} prima ancora che \\texttt{find} parta (\\cref{sec:shell-expansions})."
 
 #. type: paragraph{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{-exec}."
-msgstr ""
+msgstr "\\texttt{-exec}."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{find} can run a command on each file it finds.\\idxcmd{find -exec} \\texttt{\\{\\}} is replaced by the path of the file (it can appear several times), and \\texttt{\\textbackslash;}, mandatory, ends the command."
-msgstr ""
+msgstr "\\texttt{find} può eseguire un comando su ogni file che trova.\\idxcmd{find -exec} \\texttt{\\{\\}} viene sostituito dal percorso del file (può comparire più volte), e \\texttt{\\textbackslash;}, obbligatorio, chiude il comando."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The second example searches the \\emph{content} of the files, not their names. Be careful: \\texttt{-exec} combines two powerful things: \\texttt{find ... -exec /bin/rm \\{\\} \\textbackslash;} deletes every file that matches the criteria, which may be what you want for old logs, or a disaster if the criteria are wrong. As with \\texttt{mkdir} and \\texttt{echo} in \\cref{sec:shell-expansions}, run the same \\texttt{find} without the action first, and look at the list. Beyond the slides: \\texttt{-exec \\dots\\ \\{\\} +} passes many files to a single command instead of starting one process per file."
-msgstr ""
+msgstr "Il secondo esempio cerca nel \\emph{contenuto} dei file, non nei loro nomi. Attenzione: \\texttt{-exec} combina due cose potenti: \\texttt{find ... -exec /bin/rm \\{\\} \\textbackslash;} cancella ogni file che soddisfa i criteri, il che può essere quello che si vuole per dei vecchi log, o un disastro se i criteri sono sbagliati. Come per \\texttt{mkdir} ed \\texttt{echo} nella \\cref{sec:shell-expansions}, conviene eseguire prima lo stesso \\texttt{find} senza l'azione e guardare l'elenco. Oltre le slide: \\texttt{-exec \\dots\\ \\{\\} +} passa molti file a un solo comando invece di avviare un processo per ogni file."
 
 #. type: subsection{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Other utilities"
-msgstr ""
+msgstr "Altri strumenti"
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{\\texttt{diff}}\\idxcmd{diff} \\emph{f1} \\emph{f2} prints the differences between two files line by line, e.g.\\ to see what changed between two versions of a script or a configuration file. In the example of the slides, \\texttt{2c2} means that line 2 was changed (\\texttt{< apple 20 5} became \\texttt{> apple 20 8000}), and \\texttt{4d3} that line 4 (\\texttt{blueberry 7 15}) was deleted."
-msgstr ""
+msgstr "\\textbf{\\texttt{diff}}\\idxcmd{diff} \\emph{f1} \\emph{f2} stampa riga per riga le differenze tra due file, per esempio per vedere che cosa è cambiato tra due versioni di uno script o di un file di configurazione. Nell'esempio delle slide, \\texttt{2c2} significa che la riga 2 è stata cambiata (\\texttt{< apple 20 5} è diventata \\texttt{> apple 20 8000}), e \\texttt{4d3} che la riga 4 (\\texttt{blueberry 7 15}) è stata cancellata."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{\\texttt{paste}}\\idxcmd{paste} merges corresponding lines of files side by side, separated by a tab. \\textbf{\\texttt{join}}\\idxcmd{join} works like the join operator of relational databases: it merges the lines of two files that have the same key (by default the first field). Both inputs must be sorted on the key."
-msgstr ""
+msgstr "\\textbf{\\texttt{paste}}\\idxcmd{paste} unisce le righe corrispondenti di più file affiancandole, separate da un tab. \\textbf{\\texttt{join}}\\idxcmd{join} funziona come l'operatore di join dei database relazionali: unisce le righe di due file che hanno la stessa chiave (di default il primo campo). Entrambi gli input devono essere ordinati in base alla chiave."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\textbf{\\texttt{tar}}\\idxcmd{tar} (\\enquote{tape archive}) packs files into one archive, compressed or not: \\texttt{-c} create, \\texttt{-x} extract, \\texttt{-t} list, \\texttt{-v} verbose, \\texttt{-f} \\emph{archive} the archive file, \\texttt{-z} gzip compression."
-msgstr ""
+msgstr "\\textbf{\\texttt{tar}}\\idxcmd{tar} (\\enquote{tape archive}) riunisce più file in un unico archivio, compresso o no: \\texttt{-c} crea, \\texttt{-x} estrae, \\texttt{-t} elenca, \\texttt{-v} modalità verbosa, \\texttt{-f} \\emph{archivio} il file di archivio, \\texttt{-z} compressione gzip."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Unix \\textbf{compressors} compress one file at a time: given several files, they produce several compressed files. The behaviour of WinZip or WinRAR (many files in one compressed archive) is obtained by combining them with \\texttt{tar}. \\texttt{gzip}/\\texttt{gunzip} use Lempel--Ziv coding (LZ77);\\idxcmd{gzip} \\texttt{bzip2}/\\texttt{bunzip2} are block-sorting compressors.\\idxcmd{bzip2}"
-msgstr ""
+msgstr "I \\textbf{compressori} di Unix comprimono un file alla volta: se ricevono più file, producono più file compressi. Il comportamento di WinZip o WinRAR (molti file in un unico archivio compresso) si ottiene combinandoli con \\texttt{tar}. \\texttt{gzip}/\\texttt{gunzip} usano la codifica di Lempel--Ziv (LZ77);\\idxcmd{gzip} \\texttt{bzip2}/\\texttt{bunzip2} sono compressori basati sull'ordinamento di blocchi (block-sorting).\\idxcmd{bzip2}"
 
 #. type: remark[#1]
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{tar} options in the slides"
-msgstr ""
+msgstr "Le opzioni di \\texttt{tar} nelle slide"
 
 #. type: remark
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Two of the \\texttt{tar} examples in the slides do not do what they say. In a group of options, \\texttt{f} takes the next word as the archive name, so it must come \\emph{last}: \\texttt{tar -cfv users.tar /home/} creates an archive called \\texttt{v}, containing \\texttt{users.tar} (if it exists) and \\texttt{/home/}. In the same way, \\texttt{tar -cfz users.tgz /home/} creates an uncompressed archive called \\texttt{z}. The correct forms are \\texttt{tar -cvf users.tar /home/} and \\texttt{tar -czf users.tgz /home/}. The pipeline \\texttt{tar -cf - /home/ | gzip -c users.tgz} is also wrong: \\texttt{gzip} would try to compress a file called \\texttt{users.tgz}. It should be \\texttt{tar -cf - /home/ | gzip -c > users.tgz}, where \\texttt{-} means standard output."
-msgstr ""
+msgstr "Due degli esempi di \\texttt{tar} nelle slide non fanno quello che dicono. In un gruppo di opzioni, \\texttt{f} prende la parola successiva come nome dell'archivio, quindi deve stare per \\emph{ultima}: \\texttt{tar -cfv users.tar /home/} crea un archivio chiamato \\texttt{v}, che contiene \\texttt{users.tar} (se esiste) e \\texttt{/home/}. Allo stesso modo, \\texttt{tar -cfz users.tgz /home/} crea un archivio non compresso chiamato \\texttt{z}. Le forme corrette sono \\texttt{tar -cvf users.tar /home/} e \\texttt{tar -czf users.tgz /home/}. È sbagliata anche la pipeline \\texttt{tar -cf - /home/ | gzip -c users.tgz}: \\texttt{gzip} cercherebbe di comprimere un file chiamato \\texttt{users.tgz}. Dovrebbe essere \\texttt{tar -cf - /home/ | gzip -c > users.tgz}, dove \\texttt{-} indica lo standard output."
 
 #. type: example[#1]
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Counting failed logins"
-msgstr ""
+msgstr "Contare i login falliti"
 
 #. type: example
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Beyond the slides: the commands of this section are what the slides' conclusion means by processing logs to detect anomalies. On Debian and Ubuntu, SSH logins are logged in \\texttt{/var/log/auth.log}.\\idxcmd[var/log/auth.log]{/var/log/auth.log} Each failed password attempt produces a line like"
-msgstr ""
+msgstr "Oltre le slide: sono i comandi di questa sezione quelli a cui si riferisce la conclusione delle slide quando parla di elaborare i log per rilevare anomalie. Su Debian e Ubuntu i login SSH vengono registrati in \\texttt{/var/log/auth.log}.\\idxcmd[var/log/auth.log]{/var/log/auth.log} Ogni tentativo fallito di inserire la password produce una riga come"
 
 #. type: example
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The number of fields before the address varies (\\enquote{for root} or \\enquote{for invalid user admin}), but the address is always the fourth field from the end: the \\texttt{rev}--\\texttt{cut}--\\texttt{rev} trick seen above extracts it (\\cref{fig:shell-rev-cut-rev})."
-msgstr ""
+msgstr "Il numero di campi prima dell'indirizzo varia (\\enquote{for root} o \\enquote{for invalid user admin}), ma l'indirizzo è sempre il quarto campo dalla fine: il trucco \\texttt{rev}--\\texttt{cut}--\\texttt{rev} visto sopra lo estrae (\\cref{fig:shell-rev-cut-rev})."
 
 #. type: example
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The result is the list of the addresses with the most failed attempts, the first sign of a password-guessing attack (\\cref{sec:user-auth}). On systems that log through \\texttt{systemd}, \\texttt{journalctl -u ssh}\\idxcmd{journalctl} (\\texttt{sshd} on Red Hat systems) produces the same lines."
-msgstr ""
+msgstr "Il risultato è l'elenco degli indirizzi con più tentativi falliti, il primo segno di un attacco che cerca di indovinare le password (\\cref{sec:user-auth}). Sui sistemi che registrano i log tramite \\texttt{systemd}, \\texttt{journalctl -u ssh}\\idxcmd{journalctl} (\\texttt{sshd} sui sistemi Red Hat) produce le stesse righe."
 
 #. type: tikzpicture
 #: chapters/03_computer_security/03_redirections_filters.tex
@@ -634,108 +672,131 @@ msgid ""
 "    \\row{-2.2}  \\W{plain}{5.311.0.302}\n"
 "    \\row{-3.3} \\W{orange}{203.0.113.5}"
 msgstr ""
+"[\n"
+"    st/.style={block=#1, font=\\footnotesize, text width=28mm, minimum height=6.5mm},\n"
+"    st/.default=blue,\n"
+"    w/.style={data=#1, font=\\footnotesize\\ttfamily, minimum width=0pt, minimum height=5.5mm, inner xsep=3pt,\n"
+"        text height=7pt, text depth=2pt},\n"
+"    w/.default=plain,\n"
+"    rest/.style={lbl, font=\\footnotesize\\ttfamily, text=themegray},\n"
+"    ix/.style={font=\\scriptsize, text=themegray, inner sep=1.5pt, anchor=south}]\n"
+"    \\def\\row#1{\\coordinate (last) at (1.85,#1);}\n"
+"    \\def\\W#1#2{\\node[w=#1, right=1mm of last] (last) {#2};}\n"
+"    \\def\\N#1{\\node[ix] at (last.north) {#1};}\n"
+"    \\node[st=muted] (s0) at (0,0)     {riga di \\texttt{auth.log}};\n"
+"    \\node[st]       (s1) at (0,-1.1) {\\texttt{rev}};\n"
+"    \\node[st]       (s2) at (0,-2.2)  {\\texttt{cut -d\\textquotesingle\\ \\textquotesingle\\ -f4}};\n"
+"    \\node[st]       (s3) at (0,-3.3) {\\texttt{rev}};\n"
+"    \\foreach \\a/\\b in {s0/s1, s1/s2, s2/s3} \\draw[flow] (\\a) -- (\\b);\n"
+"    \\node[rest, anchor=west] (last) at (1.95,0) {Nov 28 \\dots\\ invalid user admin};\n"
+"    \\W{plain}{from}\\N{5} \\W{orange}{203.0.113.5}\\N{4} \\W{plain}{port}\\N{3} \\W{plain}{52211}\\N{2} \\W{plain}{ssh2}\\N{1}\n"
+"    \\row{-1.1}\n"
+"    \\W{plain}{2hss}\\N{1} \\W{plain}{11225}\\N{2} \\W{plain}{trop}\\N{3} \\W{orange}{5.311.0.302}\\N{4} \\W{plain}{morf}\\N{5}\n"
+"    \\node[rest, anchor=west, right=1mm of last] {nimda resu dilavni \\dots\\ 82 voN};\n"
+"    \\row{-2.2}  \\W{plain}{5.311.0.302}\n"
+"    \\row{-3.3} \\W{orange}{203.0.113.5}"
 
 #. type: caption{#2}
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The \\texttt{rev}--\\texttt{cut}--\\texttt{rev} trick on the line of the example. The small numbers count the fields from the end of the line, and after \\texttt{rev} from its start: the address is the fourth field from the end whatever comes before it, so after \\texttt{rev} it is field 4, which \\texttt{cut} can select. The second \\texttt{rev} turns it the right way round."
-msgstr ""
+msgstr "Il trucco \\texttt{rev}--\\texttt{cut}--\\texttt{rev} sulla riga dell'esempio. I numeri piccoli contano i campi dalla fine della riga e, dopo \\texttt{rev}, dal suo inizio: l'indirizzo è il quarto campo dalla fine qualunque cosa lo preceda, quindi dopo \\texttt{rev} è il campo 4, che \\texttt{cut} può selezionare. Il secondo \\texttt{rev} lo rimette nel verso giusto."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Three standard streams: 0 input, 1 output, 2 error. \\texttt{>} overwrites, \\texttt{>>} appends, \\texttt{2>} redirects errors, \\texttt{2>\\&1} copies stream 1 into 2 at that point. Redirections are processed left to right, so order matters: \\texttt{> file 2>\\&1} sends both to the file, \\texttt{2>\\&1 > file} only the output (\\cref{fig:shell-streams})."
-msgstr ""
+msgstr "Tre flussi standard: 0 input, 1 output, 2 errori. \\texttt{>} sovrascrive, \\texttt{>>} aggiunge in coda, \\texttt{2>} redirige gli errori, \\texttt{2>\\&1} copia il flusso 1 nel 2 in quel momento. Le redirezioni vengono elaborate da sinistra a destra, quindi l'ordine conta: \\texttt{> file 2>\\&1} manda entrambi nel file, \\texttt{2>\\&1 > file} solo l'output (\\cref{fig:shell-streams})."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{/dev/null} discards whatever is written to it."
-msgstr ""
+msgstr "\\texttt{/dev/null} scarta tutto ciò che vi si scrive."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "Pipes connect stdout to stdin through a kernel buffer; the commands run concurrently, each in a subshell, so variables set inside a pipeline are lost. Only stdout goes through the pipe."
-msgstr ""
+msgstr "Le pipe collegano stdout a stdin attraverso un buffer del kernel; i comandi girano contemporaneamente, ognuno in una subshell, quindi le variabili impostate dentro una pipeline vanno perse. Nella pipe passa solo stdout."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{grep} filters lines by regular expression (\\texttt{-i}, \\texttt{-v}, \\texttt{-c}, \\texttt{-n}, \\texttt{-E}); anchor with \\texttt{\\textasciicircum} and \\texttt{\\$} to match whole lines."
-msgstr ""
+msgstr "\\texttt{grep} filtra le righe con un'espressione regolare (\\texttt{-i}, \\texttt{-v}, \\texttt{-c}, \\texttt{-n}, \\texttt{-E}); ancorarla con \\texttt{\\textasciicircum} e \\texttt{\\$} per far corrispondere righe intere."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{cut} (\\texttt{-c}, \\texttt{-d -f}), \\texttt{rev}, \\texttt{sort} (\\texttt{-n -r -u}), \\texttt{uniq} (adjacent lines only, \\texttt{-c}), \\texttt{head}, \\texttt{tail}, \\texttt{tr}, \\texttt{sed} build text-processing pipelines; \\texttt{sort | uniq -c | sort -rn | head} is the frequency count."
-msgstr ""
+msgstr "\\texttt{cut} (\\texttt{-c}, \\texttt{-d -f}), \\texttt{rev}, \\texttt{sort} (\\texttt{-n -r -u}), \\texttt{uniq} (solo righe adiacenti, \\texttt{-c}), \\texttt{head}, \\texttt{tail}, \\texttt{tr}, \\texttt{sed} servono a costruire pipeline che elaborano testo; \\texttt{sort | uniq -c | sort -rn | head} è il conteggio delle frequenze."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{find} selects files by name, type, size, owner, and times (\\texttt{-mtime} content, \\texttt{-ctime} status), and \\texttt{-exec} acts on them: check the list before acting."
-msgstr ""
+msgstr "\\texttt{find} seleziona i file per nome, tipo, dimensione, proprietario e tempi (\\texttt{-mtime} contenuto, \\texttt{-ctime} stato), e \\texttt{-exec} agisce su di essi: controllare l'elenco prima di agire."
 
 #. type: itemize
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "\\texttt{diff}, \\texttt{paste}, \\texttt{join}; \\texttt{tar -cvf}/\\texttt{-xvf}/\\texttt{-czf}, with \\texttt{f} last."
-msgstr ""
+msgstr "\\texttt{diff}, \\texttt{paste}, \\texttt{join}; \\texttt{tar -cvf}/\\texttt{-xvf}/\\texttt{-czf}, con \\texttt{f} per ultima."
 
 #. type: Plain text
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "All solutions were tested in bash; where GNU (Linux) and BSD (macOS) tools differ, both are given."
-msgstr ""
+msgstr "Tutte le soluzioni sono state provate in bash; dove gli strumenti GNU (Linux) e BSD (macOS) differiscono, sono riportate entrambe le versioni."
 
 #. type: exercise
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(Slides, Exercises 3.) (1)~Display the five newest files in the current directory. (2)~Display the total number of lines of all \\texttt{.txt} files in a given directory. (3)~The same, preceded by the label \\enquote{Lines: }."
-msgstr ""
+msgstr "(Slide, Esercizi 3.) (1)~Mostrare i cinque file più recenti della directory corrente. (2)~Mostrare il numero totale di righe di tutti i file \\texttt{.txt} in una data directory. (3)~Lo stesso, preceduto dall'etichetta \\enquote{Lines: }."
 
 #. type: solution
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "With \\texttt{wc -l dir/*.txt} the total is the last line of the output, after the per-file counts (printed only when there are at least two files). In (3) the substitution is deliberately left unquoted: on macOS \\texttt{wc} pads the number with spaces, and word splitting removes them."
-msgstr ""
+msgstr "Con \\texttt{wc -l dir/*.txt} il totale è l'ultima riga dell'output, dopo i conteggi dei singoli file (viene stampato solo se ci sono almeno due file). In (3) la sostituzione è lasciata di proposito senza virgolette: su macOS \\texttt{wc} aggiunge degli spazi davanti al numero, e la suddivisione in parole li elimina."
 
 #. type: exercise
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(Slides, Exercises 4.) (1)~Use \\texttt{egrep} to extract all commented lines from all \\texttt{.sh} scripts in the current directory. (2)~Find all files in the current directory writable by the owner only (hint: the output of \\texttt{ls -l}). (3)~Find all words in the system dictionary \\texttt{/usr/share/dict/words} that start with \\enquote{A} (case-insensitive) and are 20 characters long."
-msgstr ""
+msgstr "(Slide, Esercizi 4.) (1)~Usare \\texttt{egrep} per estrarre tutte le righe commentate da tutti gli script \\texttt{.sh} della directory corrente. (2)~Trovare tutti i file della directory corrente scrivibili solo dal proprietario (suggerimento: l'output di \\texttt{ls -l}). (3)~Trovare nel dizionario di sistema \\texttt{/usr/share/dict/words} tutte le parole che cominciano con \\enquote{A} (maiuscola o minuscola) e sono lunghe 20 caratteri."
 
 #. type: solution
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(1)~A comment is a line whose first non-blank character is \\texttt{\\#}; with several files, \\texttt{grep} prefixes each line with the file name. Comments after a command on the same line are not matched.  (2)~In the mode string of \\texttt{ls -l} (for example \\texttt{-rw-r-{}-r-{}-}), character~1 is the type (\\texttt{-} for a regular file) and characters 3, 6 and 9 are the write permissions of owner, group and others. The expression looks for a \\texttt{w} in the owner's position, and a hyphen in those of the group and the others. Beyond the slides, \\texttt{find . -maxdepth 1 -type f -perm -u=w ! -perm -g=w ! -perm -o=w} does the same without parsing text (it also lists hidden files, which \\texttt{ls -l} omits).  (3)~Without anchors, the expression also returns longer words, because a 30-character word contains a match. Two \\texttt{grep}s also work, one for the initial letter and one for the length; the single anchored expression does both. \\texttt{-i} makes it case-insensitive. On Debian and Ubuntu the dictionary comes from a package such as \\texttt{wamerican}."
-msgstr ""
+msgstr "(1)~Un commento è una riga il cui primo carattere non bianco è \\texttt{\\#}; con più file, \\texttt{grep} mette davanti a ogni riga il nome del file. I commenti che seguono un comando sulla stessa riga non vengono trovati. (2)~Nella stringa dei permessi di \\texttt{ls -l} (per esempio \\texttt{-rw-r-{}-r-{}-}), il carattere~1 è il tipo (\\texttt{-} per un file normale) e i caratteri 3, 6 e 9 sono i permessi di scrittura di proprietario, gruppo e altri. L'espressione cerca una \\texttt{w} nella posizione del proprietario e un trattino in quelle del gruppo e degli altri. Oltre le slide, \\texttt{find . -maxdepth 1 -type f -perm -u=w ! -perm -g=w ! -perm -o=w} fa lo stesso senza analizzare del testo (ed elenca anche i file nascosti, che \\texttt{ls -l} omette). (3)~Senza ancore l'espressione restituisce anche parole più lunghe, perché una parola di 30 caratteri contiene una corrispondenza. Vanno bene anche due \\texttt{grep}, uno per la lettera iniziale e uno per la lunghezza; la singola espressione ancorata fa entrambe le cose. \\texttt{-i} fa sì che maiuscole e minuscole siano equivalenti. Su Debian e Ubuntu il dizionario viene da un pacchetto come \\texttt{wamerican}."
 
 #. type: exercise
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(Slides, Exercises 5.) Extract from \\texttt{/etc/passwd}: (1)~all user names, excluding commented lines; (2)~the same, excluding names that start with \\texttt{\\_}; (3)~all shell paths."
-msgstr ""
+msgstr "(Slide, Esercizi 5.) Estrarre da \\texttt{/etc/passwd}: (1)~tutti i nomi utente, escludendo le righe commentate; (2)~lo stesso, escludendo i nomi che cominciano con \\texttt{\\_}; (3)~tutti i percorsi delle shell."
 
 #. type: solution
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The option that inverts the match is lowercase \\texttt{-v}, not \\texttt{-V}."
-msgstr ""
+msgstr "L'opzione che inverte la selezione è \\texttt{-v} minuscola, non \\texttt{-V}."
 
 #. type: exercise
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(Slides, Exercises 6.) (1)~Extract the user names of \\texttt{/etc/passwd} in alphabetical order. (2)~Find the three directories in \\texttt{/public/} that use the most space (hint: \\texttt{du}). (3)~Find the three files in \\texttt{/tmp/} modified most recently (hint: \\texttt{stat -f \"\\%m\\%t\\%Sm \\%N\"})."
-msgstr ""
+msgstr "(Slide, Esercizi 6.) (1)~Estrarre i nomi utente di \\texttt{/etc/passwd} in ordine alfabetico. (2)~Trovare le tre directory in \\texttt{/public/} che occupano più spazio (suggerimento: \\texttt{du}). (3)~Trovare i tre file in \\texttt{/tmp/} modificati più di recente (suggerimento: \\texttt{stat -f \"\\%m\\%t\\%Sm \\%N\"})."
 
 #. type: solution
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The pattern in all three: extract the information, sort it, keep the first lines. In (2) \\texttt{-s} gives one total per directory, and \\texttt{-k} fixes the unit (KiB), so that \\texttt{sort -n} compares like with like. With \\texttt{-h} the sizes become human-readable (\\texttt{12K}, \\texttt{3.4G}), and need \\texttt{sort -rh}, available in GNU and recent macOS \\texttt{sort}. In (3) the format of the hint is BSD \\texttt{stat}: \\texttt{\\%m} is the modification time in seconds, used for sorting, followed by a tab, the readable date and the name; \\texttt{cut -f2-} drops the number. GNU \\texttt{stat} uses \\texttt{-c} and different letters. \\texttt{ls -t /tmp | head -n 3} gives the names alone on both."
-msgstr ""
+msgstr "Lo schema è lo stesso in tutti e tre: estrarre l'informazione, ordinarla, tenere le prime righe. In (2) \\texttt{-s} dà un solo totale per directory, e \\texttt{-k} fissa l'unità (KiB), così che \\texttt{sort -n} confronti valori omogenei. Con \\texttt{-h} le dimensioni diventano più leggibili (\\texttt{12K}, \\texttt{3.4G}), e serve \\texttt{sort -rh}, disponibile nel \\texttt{sort} di GNU e in quello delle versioni recenti di macOS. In (3) il formato del suggerimento è quello dello \\texttt{stat} di BSD: \\texttt{\\%m} è la data di modifica in secondi, usata per ordinare, seguita da un tab, dalla data leggibile e dal nome; \\texttt{cut -f2-} elimina il numero. Lo \\texttt{stat} di GNU usa \\texttt{-c} e lettere diverse. \\texttt{ls -t /tmp | head -n 3} dà solo i nomi, su entrambi i sistemi."
 
 #. type: exercise
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(Slides, Exercise 7.) Write a command line that creates the frequency list of the words in the first column of a CSV file with four comma-separated values per line, and shows only the three most frequent ones (\\texttt{10 orange}, \\texttt{8 apple}, \\texttt{5 strawberry})."
-msgstr ""
+msgstr "(Slide, Esercizio 7.) Scrivere una riga di comando che crei l'elenco delle frequenze delle parole nella prima colonna di un file CSV con quattro valori separati da virgole per riga, e mostri solo le tre più frequenti (\\texttt{10 orange}, \\texttt{8 apple}, \\texttt{5 strawberry})."
 
 #. type: solution
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "It is best built step by step. \\texttt{cut} extracts the first column. \\texttt{sort} brings identical words together, which \\texttt{uniq} needs, since it only merges adjacent lines. \\texttt{uniq -c} counts them, \\texttt{sort -rn} orders by count, highest first, and \\texttt{head} keeps three. \\texttt{grep -c} may look like a way to count, but it counts the lines matching one given pattern, not the occurrences of every word."
-msgstr ""
+msgstr "Conviene costruirla passo per passo. \\texttt{cut} estrae la prima colonna. \\texttt{sort} mette vicine le parole identiche, cosa di cui \\texttt{uniq} ha bisogno, perché unisce solo le righe adiacenti. \\texttt{uniq -c} le conta, \\texttt{sort -rn} le ordina in base al conteggio, dal più alto, e \\texttt{head} ne tiene tre. \\texttt{grep -c} può sembrare un modo per contare, ma conta le righe che corrispondono a un dato pattern, non le occorrenze di ogni parola."
 
 #. type: exercise
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "(Slides, Exercise 8.) Write a command line that extracts the words of a text file, where words are separated by spaces and the punctuation marks \\texttt{, . ? : ;}, excluding numbers and empty lines, and lists them in uppercase, without duplicates, from the most used."
-msgstr ""
+msgstr "(Slide, Esercizio 8.) Scrivere una riga di comando che estragga le parole di un file di testo, in cui le parole sono separate da spazi e dai segni di punteggiatura \\texttt{, . ? : ;}, escludendo i numeri e le righe vuote, e le elenchi in maiuscolo, senza duplicati, a partire dalla più usata."
 
 #. type: solution
 #: chapters/03_computer_security/03_redirections_filters.tex
 msgid "The first \\texttt{tr} puts one word per line; adjacent separators produce empty lines, which the first \\texttt{grep} removes, and the second drops the numbers. Uppercase \\emph{before} counting, so that \\enquote{The} and \\enquote{the} are the same word. The final \\texttt{sed} removes the counts added by \\texttt{uniq -c}, leaving the words in order of frequency."
-msgstr ""
+msgstr "Il primo \\texttt{tr} mette una parola per riga; i separatori adiacenti producono righe vuote, che il primo \\texttt{grep} elimina, mentre il secondo toglie i numeri. La conversione in maiuscolo va fatta \\emph{prima} di contare, così che \\enquote{The} e \\enquote{the} siano la stessa parola. Il \\texttt{sed} finale elimina i conteggi aggiunti da \\texttt{uniq -c}, lasciando le parole in ordine di frequenza."
