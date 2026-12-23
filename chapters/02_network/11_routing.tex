@@ -605,7 +605,7 @@ BGP is even more sensitive, because it advertises prefixes that aggregate large 
 \label{fig:net-leak}
 \end{figure}
 
-\paragraph{Path manipulation.} A malicious AS misrepresents the advertised \texttt{AS\_PATH} to influence route selection, so traffic may traverse unexpected networks or become unreachable.\index{BGP!path manipulation|idxmain} Protection: AS-path filters and policies. Origin validation does not validate the full path; \term{BGPsec} addresses path authorisation.
+\paragraph{Path manipulation.} A malicious AS misrepresents the advertised \texttt{AS\_PATH} to influence route selection, so traffic may traverse unexpected networks, or destinations may become unreachable.\index{BGP!path manipulation|idxmain} Protection: AS-path filters and policies. Origin validation does not validate the full path; \term{BGPsec} addresses path authorisation.
 
 \paragraph{Control-plane DoS.} Attacks on routing sessions disrupt communication between neighbours, so routes may be withdrawn; excessive updates or route advertisements consume processing time and memory, delaying convergence and possibly exhausting resources. The effect is loss of reachability, unstable paths and widespread service disruption. Protection: protect the routing sessions, filter control-plane traffic, limit resource usage, monitor update rates.
 
@@ -666,7 +666,7 @@ Settle 7 (0): $d(1) = 2$, $d(6) = 3$. Settle 1 (2): $d(2) = 3$, $d(3) = 8$. Sett
 \end{solution}
 
 \begin{exercise}
-In \cref{ex:net-aspath}: (a) what does the router of AS5 do with the advertisement of \texttt{151.16.0.0/14} with \texttt{AS\_PATH} AS1 AS5 AS3, and why? (b) AS4 receives the prefix with AS\_PATH AS5 AS3 and AS2 AS5 AS3. Which one does it use? (c) If AS4 advertises its choice to AS5, what happens?
+In \cref{ex:net-aspath}: (a) what does the router of AS5 do with the advertisement of \texttt{151.16.0.0/14} with \texttt{AS\_PATH} AS1 AS5 AS3, and why? (b) AS4 receives the prefix with \texttt{AS\_PATH} AS5 AS3 and AS2 AS5 AS3. Which one does it use? (c) If AS4 advertises its choice to AS5, what happens?
 \end{exercise}
 \begin{solution}
 (a) It finds its own AS in the path, so accepting the route would send traffic for AS3 out to AS1 only to come back through AS5: a loop. It rejects it. (b) It depends on AS4's policy. Its import policy can set a higher \texttt{LOCAL\_PREF} on routes from AS2 (e.g.\ a cheaper peering link), and then it uses the longer path through AS2; with equal local preference, the shorter \texttt{AS\_PATH} (through AS5 directly) is normally preferred. (c) AS4 prepends itself (AS4 AS5 AS3, or AS4 AS2 AS5 AS3), so AS5 finds itself in the path and rejects it; AS4's export policy might also simply not advertise it to AS5.
