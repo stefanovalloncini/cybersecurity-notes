@@ -12,6 +12,7 @@ AROUND = 30                  # unchanged characters kept around it
 
 CONTROL_WORD = re.compile(r"\\(?:[A-Za-z@]+|.)", re.DOTALL)
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+CENTURY = re.compile(r"\b[IVX]+(?=(?:--[IVX]+)? secolo\b)")
 # in a figure a comma separates coordinates, and a minus belongs to the number
 FIGURE_NUMBER = re.compile(r"(?:(?<![\w.-])-)?\d+(?:\.\d+)*")
 CONTROL_NAMES = {"\t": "tab", "\r": "\\r", "\a": "\\a", "\b": "\\b", "\f": "\\f", "\v": "\\v"}
@@ -84,13 +85,19 @@ def command_difference(english, translated, figure):
     return difference("LaTeX commands differ", expected, found)
 
 
+def _century(match):
+    """XIX before "secolo" as 19: Italian writes centuries in Roman numerals."""
+    values = [dict(I=1, V=5, X=10)[letter] for letter in match.group()]
+    return str(sum(-a if a < b else a for a, b in zip(values, values[1:] + [0])))
+
+
 def number_difference(english, translated):
     """The same numbers, in any order and with either decimal or thousands separator."""
     written = {}
 
     def numbers(text):
         counted = collections.Counter()
-        for number in NUMBER.findall(text):
+        for number in NUMBER.findall(CENTURY.sub(_century, text)):
             key = number.replace(".", ",")
             written.setdefault(key, number)
             counted[key] += 1

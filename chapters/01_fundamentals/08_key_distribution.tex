@@ -53,7 +53,7 @@ Master keys still have to be distributed somehow, but the scale of the problem d
 \begin{enumerate}
     \item $A$ asks the KDC for a session key to talk to $B$, and includes a \textbf{nonce} $N_1$: a fresh value never used before (a timestamp, a counter, or a random number).
     \item The KDC answers with two parts. The first is encrypted under $A$'s master key, so only $A$ can read it: the session key $K_s$, plus a copy of the request, so that $A$ can check that the request was not altered on its way to the KDC (e.g.\ $ID_B$ replaced by the attacker's identity), and $N_1$, so that $A$ knows the answer is fresh and not the replay of an old reply. The second part, encrypted under $B$'s master key, is meant for $B$; $A$ cannot read it and simply forwards it.
-    \item $A$ sends $B$ that second part, sometimes called a \emph{ticket}. $B$ learns $K_s$ and that it is meant for a conversation with $A$; since only the KDC knows $K_b$, the ticket must come from the KDC.
+    \item $A$ sends $B$ that second part, sometimes called a \emph{ticket}. $B$ learns $K_s$ and that it is meant for a conversation with $A$; since only the KDC and $B$ itself know $K_b$, the ticket must come from the KDC.
     \item $B$ sends a nonce $N_2$ encrypted with the new session key.
     \item $A$ replies with $f(N_2)$, a simple transformation such as $N_2 + 1$, encrypted with $K_s$.
 \end{enumerate}

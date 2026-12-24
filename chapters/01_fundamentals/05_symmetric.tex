@@ -882,7 +882,7 @@ With the same key, a nonce must never be used twice.\index{nonce!reuse|idxmain} 
 \begin{summary}
 \begin{itemize}
     \item Caesar (25 keys) falls to brute force; monoalphabetic substitution ($26!$ keys) falls to frequency analysis; polyalphabetic ciphers (Vigenère, Enigma) are harder but leak through key periodicity and known plaintext.
-    \item The one-time pad ($c = m \xor k$, truly random key as long as the message, used once) has perfect secrecy: every plaintext is equally likely given the ciphertext. Key reuse leaks $m_1 \xor m_2$.
+    \item The one-time pad ($c = m \xor k$, truly random key as long as the message, used once) has perfect secrecy: the ciphertext leaves the probability of every plaintext unchanged. Key reuse leaks $m_1 \xor m_2$.
     \item Real ciphers have only computational secrecy: a short key, safe because $2^{128}$ keys cannot be searched.
     \item Stream ciphers XOR a pseudo-random keystream (long period, good randomness, long key); block ciphers transform fixed blocks (DES 64/56 bits, AES 128-bit blocks with 128/192/256-bit keys).
     \item DES: initial permutation, 16 Feistel rounds with 48-bit round keys, inverse permutation. Insecure since 1999 (56-bit key); replaced by AES.
