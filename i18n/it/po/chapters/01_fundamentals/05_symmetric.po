@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Cybersecurity Notes 1.0\n"
-"POT-Creation-Date: 2026-12-23 20:18+0100\n"
+"POT-Creation-Date: 2026-12-24 07:40+0100\n"
 "PO-Revision-Date: 2026-12-23 16:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -98,7 +98,7 @@ msgstr "Perché è debole."
 #. type: Plain text
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "Brute force\\index{brute force} is trivial because (i)~the algorithms are known, (ii)~there are only \\textbf{25 useful keys} (shift 0 is the identity), and (iii)~the plaintext language is known and easy to recognise. The attacker decrypts with every key and keeps the one that produces meaningful text: among 25 candidates, usually only one (at most two) reads as natural language."
-msgstr "La forza bruta\\index{forza bruta} è banale perché (i)~gli algoritmi sono noti, (ii)~ci sono solo \\textbf{25 chiavi utili} (lo scorrimento 0 è l'identità) e (iii)~la lingua del testo in chiaro è nota e facile da riconoscere. L'attaccante decifra con ogni chiave e tiene quella che produce un testo sensato: tra 25 candidati, di solito uno solo (al massimo due) si legge come linguaggio naturale."
+msgstr "La forza bruta\\index{forza bruta} è banale perché (i)~gli algoritmi sono noti, (ii)~ci sono solo \\textbf{25 chiavi utili} (lo scorrimento 0 è l'identità) e (iii)~la lingua del testo in chiaro è nota e facile da riconoscere. L'attaccante decifra con ogni chiave e tiene quella che produce un testo sensato: tra 25 candidati, di solito uno solo (al massimo due) è un testo in linguaggio naturale."
 
 #. type: example[#1]
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -618,7 +618,7 @@ msgstr "Cifrario a flusso"
 #. type: definition
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "Encrypts a data stream one bit or one byte at a time, by XORing it with a \\term{keystream} produced by a pseudo-random generator seeded with the key: $c_i = m_i \\xor z_i$, with $z = \\mathrm{PRG}(K)$.\\index{stream cipher|idxmain}"
-msgstr "Cifra un flusso di dati un bit o un byte alla volta (stream cipher), combinandolo in XOR con un \\term{keystream} prodotto da un generatore pseudocasuale che ha la chiave come seme: $c_i = m_i \\xor z_i$, con $z = \\mathrm{PRG}(K)$.\\index{cifrario a flusso|idxmain}"
+msgstr "Un cifrario a flusso (stream cipher) cifra un flusso di dati un bit o un byte alla volta, combinandolo in XOR con un \\term{keystream} prodotto da un generatore pseudocasuale che ha la chiave come seme: $c_i = m_i \\xor z_i$, con $z = \\mathrm{PRG}(K)$.\\index{cifrario a flusso|idxmain}"
 
 #. type: Plain text
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -668,7 +668,7 @@ msgstr "\\textbf{L'IV si ripete.} Con 24 bit tutti i valori si esauriscono dopo 
 #. type: itemize
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "\\textbf{RC4 leaks the key through related seeds.} The seeds $\\mathrm{IV} \\concat K$ of different packets share $K$ and start with a known IV. From enough captured packets the attacker recovers $K$ itself (Fluhrer, Mantin, and Shamir, 2001; later refinements need only tens of thousands of packets, a few minutes of traffic)."
-msgstr "\\textbf{RC4 rivela la chiave attraverso semi correlati.} I semi $\\mathrm{IV} \\concat K$ di pacchetti diversi hanno in comune $K$ e iniziano con un IV noto. Con abbastanza pacchetti catturati l'attaccante ricava la stessa $K$ (Fluhrer, Mantin e Shamir, 2001; con i perfezionamenti successivi bastano decine di migliaia di pacchetti, qualche minuto di traffico)."
+msgstr "\\textbf{RC4 rivela la chiave attraverso semi correlati.} I semi $\\mathrm{IV} \\concat K$ di pacchetti diversi hanno in comune $K$ e iniziano con un IV noto. Con abbastanza pacchetti catturati l'attaccante ricava $K$ stessa (Fluhrer, Mantin e Shamir, 2001; con i perfezionamenti successivi bastano decine di migliaia di pacchetti, qualche minuto di traffico)."
 
 #. type: tikzpicture
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -760,7 +760,7 @@ msgstr "Cifrario a blocchi"
 #. type: definition
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "Encrypts a fixed-size block of $b$ bits as a whole into a ciphertext block of the same size, using the shared key: $\\Enc_K : \\{0,1\\}^b \\to \\{0,1\\}^b$ is a key-dependent permutation.\\index{block cipher|idxmain} Typical block sizes are 64 bits (DES) and 128 bits (AES)."
-msgstr "Cifra tutto insieme un blocco di dimensione fissa di $b$ bit (block cipher), trasformandolo in un blocco di testo cifrato della stessa dimensione con la chiave condivisa: $\\Enc_K : \\{0,1\\}^b \\to \\{0,1\\}^b$ è una permutazione che dipende dalla chiave.\\index{cifrario a blocchi|idxmain} Dimensioni tipiche del blocco sono 64 bit (DES) e 128 bit (AES)."
+msgstr "Un cifrario a blocchi (block cipher) cifra tutto insieme un blocco di dimensione fissa di $b$ bit, trasformandolo in un blocco di testo cifrato della stessa dimensione con la chiave condivisa: $\\Enc_K : \\{0,1\\}^b \\to \\{0,1\\}^b$ è una permutazione che dipende dalla chiave.\\index{cifrario a blocchi|idxmain} Dimensioni tipiche del blocco sono 64 bit (DES) e 128 bit (AES)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -1012,7 +1012,7 @@ msgstr "Round di Feistel"
 #. type: definition
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "The 64-bit block is split into two 32-bit halves $L_{i-1}, R_{i-1}$.\\index{Feistel network!round|idxmain} Round $i$ computes (\\cref{fig:feistel})  \\[ L_i = R_{i-1}, \\qquad R_i = L_{i-1} \\xor F(R_{i-1}, K_i).  \\] In DES the round function $F$ (i)~expands $R_{i-1}$ from 32 to 48 bits (E table), (ii)~XORs it with the 48-bit round key, (iii)~passes the result through eight \\term[S-box]{S-boxes} that substitute and contract it back to 32 bits, and (iv)~applies a permutation P."
-msgstr "Il blocco di 64 bit è diviso in due metà di 32 bit $L_{i-1}, R_{i-1}$.\\index{rete di Feistel!round|idxmain} Il round $i$ calcola (\\cref{fig:feistel})  \\[ L_i = R_{i-1}, \\qquad R_i = L_{i-1} \\xor F(R_{i-1}, K_i).  \\] In DES la funzione di round $F$ (i)~espande $R_{i-1}$ da 32 a 48 bit (tabella E), (ii)~la combina in XOR con la chiave di round di 48 bit, (iii)~fa passare il risultato attraverso otto \\term{S-box}, che lo sostituiscono e lo riportano a 32 bit, e (iv)~applica una permutazione P."
+msgstr "Il blocco di 64 bit è diviso in due metà di 32 bit $L_{i-1}, R_{i-1}$.\\index{rete di Feistel!round|idxmain} Il round $i$ calcola (\\cref{fig:feistel})  \\[ L_i = R_{i-1}, \\qquad R_i = L_{i-1} \\xor F(R_{i-1}, K_i).  \\] In DES la funzione di round $F$ (i)~espande $R_{i-1}$ da 32 a 48 bit (tabella E), (ii)~combina il valore espanso in XOR con la chiave di round di 48 bit, (iii)~fa passare il risultato attraverso otto \\term{S-box}, che lo sostituiscono e lo riportano a 32 bit, e (iv)~applica una permutazione P."
 
 #. type: remark[#1]
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -1163,7 +1163,7 @@ msgstr "Ricerca esaustiva della chiave"
 #. type: definition
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "Try every possible key until the decryption makes sense.\\index{exhaustive key search|idxmain}\\index{brute force} With an $n$-bit key there are $2^n$ keys; on average the right one is found after $2^{n-1}$ attempts."
-msgstr "Provare ogni chiave possibile finché la decifratura non dà un risultato sensato (exhaustive key search).\\index{ricerca esaustiva della chiave|idxmain}\\index{forza bruta} Con una chiave di $n$ bit ci sono $2^n$ chiavi; in media quella giusta si trova dopo $2^{n-1}$ tentativi."
+msgstr "L'attacco (exhaustive key search) che prova ogni chiave possibile finché la decifratura non dà un risultato sensato.\\index{ricerca esaustiva della chiave|idxmain}\\index{forza bruta} Con una chiave di $n$ bit ci sono $2^n$ chiavi; in media quella giusta si trova dopo $2^{n-1}$ tentativi."
 
 #. type: Plain text
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -1309,7 +1309,7 @@ msgstr "Modo operativo"
 #. type: definition
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "A technique that specifies how to apply a block cipher to messages longer than one block, adapting the algorithm to an application.\\index{mode of operation|idxmain} NIST\\index{NIST} defined five modes (ECB, CBC, CFB, OFB, CTR), usable with any symmetric block cipher (3DES, AES)."
-msgstr "Una tecnica che specifica come applicare un cifrario a blocchi a messaggi più lunghi di un blocco, adattando l'algoritmo a un'applicazione (mode of operation).\\index{modo operativo|idxmain} Il NIST\\index{NIST} ha definito cinque modi (ECB, CBC, CFB, OFB, CTR), utilizzabili con qualsiasi cifrario a blocchi simmetrico (3DES, AES)."
+msgstr "Una tecnica (mode of operation) che specifica come applicare un cifrario a blocchi a messaggi più lunghi di un blocco, adattando l'algoritmo a un'applicazione.\\index{modo operativo|idxmain} Il NIST\\index{NIST} ha definito cinque modi (ECB, CBC, CFB, OFB, CTR), utilizzabili con qualsiasi cifrario a blocchi simmetrico (3DES, AES)."
 
 #. type: Plain text
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -2018,7 +2018,7 @@ msgstr "Cifratura autenticata (AE / AEAD)"
 #. type: definition
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "A scheme that encrypts and authenticates in one operation, providing confidentiality, integrity, and authenticity of the message.\\acro{AE}{Authenticated Encryption} Decryption either returns the plaintext or \\emph{rejects} a ciphertext that has been tampered with. AEAD (\\emph{with associated data})\\acro{AEAD}{Authenticated Encryption with Associated Data} also authenticates data that is sent in clear, such as packet headers."
-msgstr "Uno schema che cifra e autentica in un'unica operazione (authenticated encryption), garantendo riservatezza, integrità e autenticità del messaggio.\\acro{AE}{Authenticated Encryption} La decifratura o restituisce il testo in chiaro o \\emph{rifiuta} un testo cifrato che è stato manomesso. AEAD (\\emph{with associated data}, con dati associati)\\acro{AEAD}{Authenticated Encryption with Associated Data} autentica anche dati inviati in chiaro, come le intestazioni dei pacchetti."
+msgstr "Uno schema (authenticated encryption) che cifra e autentica in un'unica operazione, garantendo riservatezza, integrità e autenticità del messaggio.\\acro{AE}{Authenticated Encryption} La decifratura o restituisce il testo in chiaro o \\emph{rifiuta} un testo cifrato che è stato manomesso. AEAD (\\emph{with associated data}, con dati associati)\\acro{AEAD}{Authenticated Encryption with Associated Data} autentica anche dati inviati in chiaro, come le intestazioni dei pacchetti."
 
 #. type: Plain text
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -2171,8 +2171,8 @@ msgstr "Il cifrario di Cesare (25 chiavi) cede alla forza bruta; la sostituzione
 
 #. type: itemize
 #: chapters/01_fundamentals/05_symmetric.tex
-msgid "The one-time pad ($c = m \\xor k$, truly random key as long as the message, used once) has perfect secrecy: every plaintext is equally likely given the ciphertext. Key reuse leaks $m_1 \\xor m_2$."
-msgstr "Il one-time pad ($c = m \\xor k$, con una chiave davvero casuale, lunga quanto il messaggio e usata una volta sola) ha segretezza perfetta: dato il testo cifrato, tutti i testi in chiaro sono ugualmente probabili. Il riuso della chiave rivela $m_1 \\xor m_2$."
+msgid "The one-time pad ($c = m \\xor k$, truly random key as long as the message, used once) has perfect secrecy: the ciphertext leaves the probability of every plaintext unchanged. Key reuse leaks $m_1 \\xor m_2$."
+msgstr "Il one-time pad ($c = m \\xor k$, con una chiave davvero casuale, lunga quanto il messaggio e usata una volta sola) ha segretezza perfetta: il testo cifrato lascia invariata la probabilità di ogni testo in chiaro. Il riuso della chiave rivela $m_1 \\xor m_2$."
 
 #. type: itemize
 #: chapters/01_fundamentals/05_symmetric.tex
@@ -2242,7 +2242,7 @@ msgstr "Spiegare che cosa significa \\emph{segretezza perfetta} e perché AES-12
 #. type: solution
 #: chapters/01_fundamentals/05_symmetric.tex
 msgid "Perfect secrecy means that observing the ciphertext does not change the probability of any plaintext: $\\Pr[M=m \\mid C=c] = \\Pr[M=m]$, even for an attacker with unlimited computing power. It requires at least as many keys as messages. AES-128 has $2^{128}$ keys, far fewer than the $2^{8\\,000\\,000}$ possible 1~MB files: for a given ciphertext only $2^{128}$ plaintexts are possible, and typically only one of them is meaningful, so an unbounded attacker could find it by brute force. AES only offers computational secrecy: the search is infeasible in practice."
-msgstr "Segretezza perfetta significa che osservare il testo cifrato non cambia la probabilità di alcun testo in chiaro: $\\Pr[M=m \\mid C=c] = \\Pr[M=m]$, nemmeno per un attaccante con potenza di calcolo illimitata. Richiede almeno tante chiavi quanti sono i messaggi. AES-128 ha $2^{128}$ chiavi, molte meno dei $2^{8\\,000\\,000}$ possibili file di 1~MB: per un dato testo cifrato sono possibili solo $2^{128}$ testi in chiaro, e in genere uno solo di essi è sensato, quindi un attaccante senza limiti di calcolo potrebbe trovarlo con la forza bruta. AES offre solo segretezza computazionale: in pratica la ricerca è infattibile."
+msgstr "Segretezza perfetta significa che osservare il testo cifrato non cambia la probabilità di alcun testo in chiaro: $\\Pr[M=m \\mid C=c] = \\Pr[M=m]$, nemmeno per un attaccante con potenza di calcolo illimitata. Richiede almeno tante chiavi quanti sono i messaggi. AES-128 ha $2^{128}$ chiavi, molte meno dei $2^{8\\,000\\,000}$ possibili file di 1~MB: per un dato testo cifrato sono possibili solo $2^{128}$ testi in chiaro, e in genere uno solo di essi è sensato, quindi un attaccante senza limiti di calcolo potrebbe trovarlo con la forza bruta. AES offre solo segretezza computazionale: in pratica la ricerca è impraticabile."
 
 #. type: exercise
 #: chapters/01_fundamentals/05_symmetric.tex

@@ -418,7 +418,7 @@ msgstr "I numeri casuali in pratica."
 #. type: itemize
 #: chapters/01_fundamentals/04_base_mechanisms.tex
 msgid "Use the generator of the operating system: \\texttt{/dev/urandom}\\idxcmd[dev/urandom]{/dev/urandom} or the \\texttt{getrandom()}\\idxcmd{getrandom()} system call on Linux, the \\texttt{secrets} module\\idxcmd{secrets} or \\texttt{os.urandom}\\idxcmd{os.urandom} in Python. Beyond the slides, this generator is the chain of \\cref{fig:rng-pipeline} run by the kernel: a CSPRNG seeded, and regularly reseeded, from an entropy pool\\index{entropy pool} fed by interrupt and device timings and by the hardware generator of the CPU. The old advice to read keys only from the blocking \\texttt{/dev/random}\\idxcmd[dev/random]{/dev/random} is obsolete: since Linux 5.6 both devices give the output of the same CSPRNG, and \\texttt{/dev/random} waits only until it has been seeded for the first time after boot."
-msgstr "Usare il generatore del sistema operativo: \\texttt{/dev/urandom}\\idxcmd[dev/urandom]{/dev/urandom} o la chiamata di sistema \\texttt{getrandom()}\\idxcmd{getrandom()} su Linux, il modulo \\texttt{secrets}\\idxcmd{secrets} o \\texttt{os.urandom}\\idxcmd{os.urandom} in Python. Oltre le slide, questo generatore è la catena della \\cref{fig:rng-pipeline} realizzata dal kernel: un CSPRNG che riceve il seme, rinnovato regolarmente, da un pool di entropia\\index{pool di entropia} alimentato dai tempi degli interrupt e dei dispositivi e dal generatore hardware della CPU. Il vecchio consiglio di leggere le chiavi solo da \\texttt{/dev/random},\\idxcmd[dev/random]{/dev/random} che è bloccante, è superato: da Linux 5.6 entrambi i dispositivi danno l'output dello stesso CSPRNG, e \\texttt{/dev/random} aspetta solo che abbia ricevuto il primo seme dopo l'avvio."
+msgstr "Usare il generatore del sistema operativo: \\texttt{/dev/urandom}\\idxcmd[dev/urandom]{/dev/urandom} o la chiamata di sistema \\texttt{getrandom()}\\idxcmd{getrandom()} su Linux, il modulo \\texttt{secrets}\\idxcmd{secrets} o \\texttt{os.urandom}\\idxcmd{os.urandom} in Python. Oltre le slide, questo generatore è la catena della \\cref{fig:rng-pipeline} realizzata dal kernel: un CSPRNG che riceve il seme, rinnovato regolarmente, da un pool di entropia\\index{pool di entropia} alimentato dai tempi degli interrupt e dei dispositivi e dal generatore hardware della CPU. Il vecchio consiglio di leggere le chiavi solo da \\texttt{/dev/random},\\idxcmd[dev/random]{/dev/random} che è bloccante, è superato: da Linux 5.6 entrambi i dispositivi danno l'output dello stesso CSPRNG, e \\texttt{/dev/random} aspetta solo che il CSPRNG abbia ricevuto il primo seme dopo l'avvio."
 
 #. type: itemize
 #: chapters/01_fundamentals/04_base_mechanisms.tex
@@ -972,7 +972,7 @@ msgstr "Attacco di estensione della lunghezza"
 #. type: definition
 #: chapters/01_fundamentals/04_base_mechanisms.tex
 msgid "For a Merkle--Damgård hash, knowing $H(m_1)$ and the \\emph{length} of $m_1$ (but not its content) is enough to compute $H(m_1 \\concat \\mathit{pad} \\concat m_2)$ for any $m_2$ of the attacker's choice, where $\\mathit{pad}$ is the padding that $H$ would have appended to $m_1$.\\index{length-extension attack|idxmain}"
-msgstr "Per un hash di Merkle--Damgård, conoscere $H(m_1)$ e la \\emph{lunghezza} di $m_1$ (ma non il suo contenuto) basta per calcolare $H(m_1 \\concat \\mathit{pad} \\concat m_2)$ per qualsiasi $m_2$ scelto dall'attaccante, dove $\\mathit{pad}$ è il padding che $H$ avrebbe aggiunto in coda a $m_1$ (length-extension attack).\\index{attacco di estensione della lunghezza|idxmain}"
+msgstr "L'attacco (length-extension attack) sfrutta il fatto che, per un hash di Merkle--Damgård, conoscere $H(m_1)$ e la \\emph{lunghezza} di $m_1$ (ma non il suo contenuto) basta per calcolare $H(m_1 \\concat \\mathit{pad} \\concat m_2)$ per qualsiasi $m_2$ scelto dall'attaccante, dove $\\mathit{pad}$ è il padding che $H$ avrebbe aggiunto in coda a $m_1$.\\index{attacco di estensione della lunghezza|idxmain}"
 
 #. type: Plain text
 #: chapters/01_fundamentals/04_base_mechanisms.tex
@@ -1313,7 +1313,7 @@ msgstr "MD5 e SHA-1 sono violati; SHA-2 è lo standard; SHA-3 l'alternativa."
 #. type: itemize
 #: chapters/01_fundamentals/04_base_mechanisms.tex
 msgid "A plain hash gives integrity only if the hash itself is protected; a MAC (shared key) gives integrity and authenticity, not confidentiality, non-repudiation or replay protection."
-msgstr "Un semplice hash dà integrità solo se l'hash stesso è protetto; un MAC (chiave condivisa) dà integrità e autenticità, non riservatezza, non ripudio o protezione dal replay."
+msgstr "Un semplice hash dà integrità solo se l'hash stesso è protetto; un MAC (chiave condivisa) dà integrità e autenticità, ma non la riservatezza, il non ripudio o la protezione dal replay."
 
 #. type: itemize
 #: chapters/01_fundamentals/04_base_mechanisms.tex
